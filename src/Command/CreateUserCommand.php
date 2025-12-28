@@ -31,6 +31,13 @@ final class CreateUserCommand extends Command
     {
         $this
             ->addArgument('email', InputArgument::OPTIONAL, 'Email de l’utilisateur')
+
+            ->addOption('prenom', null, InputOption::VALUE_OPTIONAL, 'Prénom')
+            ->addOption('nom', null, InputOption::VALUE_OPTIONAL, 'Nom')
+            ->addOption('fonction', null, InputOption::VALUE_OPTIONAL, 'Fonction')
+            ->addOption('matricule', null, InputOption::VALUE_OPTIONAL, 'Matricule')
+            ->addOption('password', null, InputOption::VALUE_OPTIONAL, 'Mot de passe')
+
             ->addOption('role', null, InputOption::VALUE_OPTIONAL, 'Rôle principal', 'ROLE_USER')
             ->addOption('force-2fa', null, InputOption::VALUE_NONE, 'Rendre la 2FA obligatoire');
     }
@@ -40,11 +47,8 @@ final class CreateUserCommand extends Command
         $helper = $this->getHelper('question');
 
         /* ========= EMAIL ========= */
-        $email = $input->getArgument('email');
-        if (!$email) {
-            $emailQuestion = new Question('Email : ');
-            $email = $helper->ask($input, $output, $emailQuestion);
-        }
+        $email = $input->getArgument('email')
+            ?? $helper->ask($input, $output, new Question('Email : '));
 
         if (!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $output->writeln('<error>Email invalide.</error>');
@@ -52,38 +56,50 @@ final class CreateUserCommand extends Command
         }
 
         /* ========= PRENOM ========= */
-        $prenom = $helper->ask($input, $output, new Question('Prénom : '));
+        $prenom = $input->getOption('prenom')
+            ?? $helper->ask($input, $output, new Question('Prénom : '));
+
         if (!$prenom) {
             $output->writeln('<error>Le prénom est obligatoire.</error>');
             return Command::FAILURE;
         }
 
         /* ========= NOM ========= */
-        $nom = $helper->ask($input, $output, new Question('Nom : '));
+        $nom = $input->getOption('nom')
+            ?? $helper->ask($input, $output, new Question('Nom : '));
+
         if (!$nom) {
             $output->writeln('<error>Le nom est obligatoire.</error>');
             return Command::FAILURE;
         }
 
         /* ========= FONCTION ========= */
-        $fonction = $helper->ask($input, $output, new Question('Fonction : '));
+        $fonction = $input->getOption('fonction')
+            ?? $helper->ask($input, $output, new Question('Fonction : '));
+
         if (!$fonction) {
             $output->writeln('<error>La fonction est obligatoire.</error>');
             return Command::FAILURE;
         }
 
         /* ========= MATRICULE ========= */
-        $matricule = $helper->ask($input, $output, new Question('Matricule : '));
+        $matricule = $input->getOption('matricule')
+            ?? $helper->ask($input, $output, new Question('Matricule : '));
+
         if (!$matricule) {
             $output->writeln('<error>Le matricule est obligatoire.</error>');
             return Command::FAILURE;
         }
 
         /* ========= PASSWORD ========= */
-        $passwordQuestion = new Question('Mot de passe : ');
-        $passwordQuestion->setHidden(true);
-        $passwordQuestion->setHiddenFallback(false);
-        $password = $helper->ask($input, $output, $passwordQuestion);
+        $password = $input->getOption('password');
+
+        if (!$password) {
+            $passwordQuestion = new Question('Mot de passe : ');
+            $passwordQuestion->setHidden(true);
+            $passwordQuestion->setHiddenFallback(false);
+            $password = $helper->ask($input, $output, $passwordQuestion);
+        }
 
         if (!$password || strlen($password) < 8) {
             $output->writeln('<error>Mot de passe trop court (min 8 caractères).</error>');
@@ -91,16 +107,15 @@ final class CreateUserCommand extends Command
         }
 
         /* ========= ROLE ========= */
-        $roleOption = strtoupper($input->getOption('role'));
+        $role = strtoupper($input->getOption('role'));
         $allowedRoles = ['ROLE_USER', 'ROLE_ADMIN'];
 
-        if (!in_array($roleOption, $allowedRoles, true)) {
-            $roleQuestion = new ChoiceQuestion(
-                'Choisir un rôle',
-                $allowedRoles,
-                0
+        if (!in_array($role, $allowedRoles, true)) {
+            $role = $helper->ask(
+                $input,
+                $output,
+                new ChoiceQuestion('Choisir un rôle', $allowedRoles, 0)
             );
-            $roleOption = $helper->ask($input, $output, $roleQuestion);
         }
 
         /* ========= USER ========= */
@@ -110,27 +125,18 @@ final class CreateUserCommand extends Command
         $user->setNom($nom);
         $user->setFonction($fonction);
         $user->setMatricule($matricule);
-        $user->setRoles([$roleOption]);
+        $user->setRoles([$role]);
         $user->setIsTwoFactorEnabled(false);
-        $user->setTwoFactorRequired(
-            (bool) $input->getOption('force-2fa')
-        );
+        $user->setTwoFactorRequired((bool) $input->getOption('force-2fa'));
 
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $password);
-        $user->setPassword($hashedPassword);
+        $user->setPassword(
+            $this->passwordHasher->hashPassword($user, $password)
+        );
 
         $this->em->persist($user);
         $this->em->flush();
 
-        /* ========= OUTPUT ========= */
-        $output->writeln('');
         $output->writeln('<info>Utilisateur créé avec succès.</info>');
-        $output->writeln('Nom complet : ' . $prenom . ' ' . $nom);
-        $output->writeln('Fonction : ' . $fonction);
-        $output->writeln('Matricule : ' . $matricule);
-        $output->writeln('Email : ' . $email);
-        $output->writeln('Rôle : ' . $roleOption);
-        $output->writeln('2FA obligatoire : ' . ($user->isTwoFactorRequired() ? 'OUI' : 'NON'));
 
         return Command::SUCCESS;
     }
