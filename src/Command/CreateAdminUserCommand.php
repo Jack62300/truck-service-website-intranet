@@ -3,7 +3,6 @@
 namespace App\Command;
 
 use App\Entity\User;
-use App\Entity\Fonction;
 use App\Repository\FonctionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -28,7 +27,6 @@ final class CreateAdminUserCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /** 🔐 Données ADMIN — MODIFIER ICI SI BESOIN */
         $email = 'devunity62400@gmail.com';
         $prenom = 'Benoit';
         $nom = 'Delobel';
@@ -37,31 +35,21 @@ final class CreateAdminUserCommand extends Command
         $role = 'ROLE_ADMIN';
         $fonctionLabel = 'Agent de sécurité';
 
-        /** 🔎 Vérifier si l’utilisateur existe déjà */
-        $existingUser = $this->em
-            ->getRepository(User::class)
-            ->findOneBy(['email' => $email]);
-
-        if ($existingUser) {
-            $output->writeln('<comment>L’utilisateur admin existe déjà. Aucune action effectuée.</comment>');
+        if ($this->em->getRepository(User::class)->findOneBy(['email' => $email])) {
+            $output->writeln('<comment>Admin déjà existant.</comment>');
             return Command::SUCCESS;
         }
 
-        /** 🔎 Récupération de la fonction */
         $fonction = $this->fonctionRepository->findOneBy([
             'label' => $fonctionLabel,
             'active' => true,
         ]);
 
         if (!$fonction) {
-            $output->writeln(sprintf(
-                '<error>La fonction "%s" n’existe pas ou n’est pas active.</error>',
-                $fonctionLabel
-            ));
+            $output->writeln('<error>Fonction inexistante.</error>');
             return Command::FAILURE;
         }
 
-        /** 👤 Création utilisateur */
         $user = new User();
         $user->setEmail($email);
         $user->setPrenom($prenom);
@@ -71,19 +59,14 @@ final class CreateAdminUserCommand extends Command
         $user->setRoles([$role]);
         $user->setIsTwoFactorEnabled(false);
         $user->setTwoFactorRequired(false);
-
-        $hashedPassword = $this->passwordHasher->hashPassword($user, $plainPassword);
-        $user->setPassword($hashedPassword);
+        $user->setPassword(
+            $this->passwordHasher->hashPassword($user, $plainPassword)
+        );
 
         $this->em->persist($user);
         $this->em->flush();
 
-        /** ✅ Sortie */
-        $output->writeln('<info>Utilisateur administrateur créé avec succès.</info>');
-        $output->writeln(sprintf('Email : %s', $email));
-        $output->writeln(sprintf('Nom : %s %s', $prenom, $nom));
-        $output->writeln(sprintf('Fonction : %s', $fonctionLabel));
-        $output->writeln(sprintf('Rôle : %s', $role));
+        $output->writeln('<info>Administrateur créé avec succès.</info>');
 
         return Command::SUCCESS;
     }
