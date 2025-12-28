@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: DejaVu Sans, Arial, sans-serif; font-size: 12px; }
+    h1 { font-size: 18px; margin: 0 0 10px 0; }
+    .meta { margin: 0 0 15px 0; }
+    .meta div { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #333; padding: 6px 8px; vertical-align: top; }
+    th { background: #eee; }
+    .right { text-align: right; }
+  </style>
+</head>
+<body>
+
+<h1>Tableau des tâches — {{ board.shift == 'DAY' ? 'Jour' : 'Nuit' }}</h1>
+
+<div class="meta">
+  <div><strong>Date :</strong> {{ board.boardDate|date('d/m/Y') }}</div>
+  <div><strong>Sauvegardé le :</strong> {{ board.savedAt ? board.savedAt|date('d/m/Y H:i') : '-' }}</div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Heure</th>
+      <th>Tâche</th>
+      <th>Début</th>
+      <th>Fin</th>
+      <th>Agent</th>
+      <th>Synthèse</th>
+      <th>Pointage</th>
+      <th>Raison</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for t in board.tasks|sort((a, b) => a.scheduledAt <=> b.scheduledAt) %}
+      <tr>
+        <td class="right">{{ t.scheduledAt ? t.scheduledAt|date('H:i') : '-' }}</td>
+        <td>{{ t.title }}</td>
+        <td class="right">{{ t.startedAt ? t.startedAt|date('H:i') : '-' }}</td>
+        <td class="right">{{ t.endedAt ? t.endedAt|date('H:i') : '-' }}</td>
+        <td>{{ t.agent1 ?: '-' }}</td>
+        <td>{{ t.technicalSummary ? t.technicalSummary|replace({'_':' '}) : '-' }}</td>
+        <td>
+          {% if t.template and t.template.hasPointage %}
+            {{ t.pointageStatus }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ t.startReason ?: '-' }}</td>
+      </tr>
+    {% else %}
+      <tr>
+        <td colspan="8" style="text-align:center;">Aucune tâche</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+</body>
+</html>

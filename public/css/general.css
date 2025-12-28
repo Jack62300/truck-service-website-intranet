@@ -1,0 +1,95 @@
+/* =====================================================
+   TWV DESIGN SYSTEM – GLOBAL
+   ===================================================== */
+
+:root {
+    /* ===============================
+       BRAND COLORS (GLOBAL)
+       =============================== */
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    /* ===============================
+       TEXT (GLOBAL)
+       =============================== */
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --text-inverse: var(--twv-black);
+
+    /* ===============================
+       BACKGROUNDS (GLOBAL)
+       =============================== */
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+
+    /* ===============================
+       BORDERS & SHADOWS (GLOBAL)
+       =============================== */
+    --border-color: #333333;
+    --border-radius: 6px;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+
+    /* ===============================
+       TRANSITIONS (GLOBAL)
+       =============================== */
+    --transition-fast: 0.2s ease;
+
+    /* =================================================
+       LOGIN PAGE VARIABLES
+       (utilisées UNIQUEMENT dans login.css)
+       ================================================= */
+    --login-bg-left: linear-gradient(
+        135deg,
+        var(--twv-dark-gray),
+        var(--twv-black)
+    );
+
+    --login-card-bg: var(--bg-surface);
+    --login-card-width: 360px;
+
+     --profile-background: var(--bg-main);
+    --profile-card-bg: var(--bg-surface);
+    --profile-card-border: var(--border-color);
+    --profile-accent: var(--twv-yellow);
+    --profile-text: var(--text-primary);
+    --profile-text-secondary: var(--text-secondary);
+    --profile-input-bg: var(--twv-gray);
+    --profile-input-border: #444444;
+    --profile-avatar-border: var(--twv-yellow);
+    --profile-button-bg: var(--twv-yellow);
+    --profile-button-text: var(--text-inverse);
+    --profile-button-hover: #e0b000;
+    --profile-success: #10b981;
+    --profile-danger: #ef4444;
+}
+/* =====================================================
+   BASE LAYOUT – base.html.twig
+   ===================================================== */
+
+* {
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+a {
+    color: var(--twv-yellow);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}

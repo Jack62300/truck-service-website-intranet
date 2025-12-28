@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Double authentification{% endblock %}
+
+{% block body %}
+  <h1>Double authentification</h1>
+
+  <p>Ouvre Google Authenticator et saisis le code.</p>
+
+  {% if authenticationError %}
+    <div class="alert alert-danger">Code invalide.</div>
+  {% endif %}
+
+  <form action="{{ path('2fa_login_check') }}" method="post">
+    <div>
+      <label>Code</label>
+      <input type="text" name="_auth_code" inputmode="numeric" autocomplete="one-time-code" required>
+    </div>
+
+    <button type="submit">Valider</button>
+  </form>
+
+  <p><a href="{{ path('app_logout') }}">Se déconnecter</a></p>
+{% endblock %}

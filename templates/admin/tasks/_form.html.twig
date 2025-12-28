@@ -1,0 +1,51 @@
+
+{% block body %}
+{{ form_start(form) }}
+
+<div class="row g-3">
+
+  {# === Informations générales === #}
+  <div class="col-12">
+    <h6 class="border-bottom pb-1">Informations générales</h6>
+  </div>
+
+  <div class="col-md-6">
+    {{ form_row(form.title) }}
+  </div>
+
+  <div class="col-md-3">
+    {{ form_row(form.shift) }}
+  </div>
+
+
+  {# === Planification === #}
+  <div class="col-12 mt-3">
+    <h6 class="border-bottom pb-1">Planification</h6>
+  </div>
+
+  <div class="col-md-4">
+    {{ form_row(form.scheduledAt) }}
+  </div>
+
+
+  {# === Statuts métier === #}
+
+  {# === Notes admin === #}
+  </div>
+
+</div>
+
+<div class="mt-4 d-flex gap-2">
+  <button class="btn btn-success">
+    {{ button_label|default('Enregistrer') }}
+  </button>
+
+  <a href="{{ path('admin_tasks_index') }}"
+     class="btn btn-outline-secondary">
+    Annuler
+  </a>
+</div>
+
+{{ form_end(form) }}
+
+{% endblock %}

@@ -1,0 +1,285 @@
+/* =====================================================
+   NAVBAR STYLES – navbar.css
+   ===================================================== */
+
+:root {
+    /* ===============================
+       NAVBAR VARIABLES
+       =============================== */
+    --navbar-bg: var(--twv-black);
+    --navbar-border: var(--border-color);
+    --navbar-text: var(--text-primary);
+    --navbar-text-secondary: var(--text-secondary);
+    --navbar-accent: var(--twv-yellow);
+    --navbar-hover: rgba(242, 195, 0, 0.1);
+    --navbar-active: var(--twv-yellow);
+    --navbar-logo-bg: var(--twv-yellow);
+    --navbar-logo-text: var(--twv-black);
+    --logo-size: 45px;
+}
+
+/* ===============================
+   MAIN CONTENT & LAYOUT
+   =============================== */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.main-content {
+    flex: 1;
+    background-color: var(--bg-main);
+}
+
+/* ===============================
+   NAVBAR STYLES
+   =============================== */
+.navbar {
+    background: linear-gradient(135deg, var(--twv-black), var(--twv-dark-gray));
+    border-bottom: 2px solid var(--navbar-border);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    padding: 1rem 0;
+}
+
+.navbar-container {
+    max-width: 100%;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   BRAND & LOGO
+   =============================== */
+.navbar-brand {
+    margin-right: 2rem;
+    transition: transform var(--transition-fast);
+    padding: 0 !important;
+}
+
+.navbar-brand:hover {
+    transform: scale(1.05);
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.logo-icon {
+    width: var(--logo-size);
+    height: var(--logo-size);
+    background: linear-gradient(135deg, var(--navbar-logo-bg), #f5d866);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: var(--navbar-logo-text);
+    box-shadow: 0 4px 15px rgba(242, 195, 0, 0.3);
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.brand-name {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--navbar-accent);
+    letter-spacing: 2px;
+}
+
+.brand-tagline {
+    font-size: 0.75rem;
+    color: var(--navbar-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+}
+
+/* ===============================
+   NAVBAR TOGGLE (MOBILE)
+   =============================== */
+.navbar-toggler {
+    border: 2px solid var(--navbar-accent);
+    padding: 0.25rem 0.5rem;
+    transition: all var(--transition-fast);
+}
+
+.navbar-toggler:focus {
+    box-shadow: 0 0 0 0.25rem rgba(242, 195, 0, 0.25);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23f2c300' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ===============================
+   NAVIGATION ITEMS
+   =============================== */
+.navbar-nav {
+    gap: 0.5rem;
+}
+
+.nav-item {
+    position: relative;
+}
+
+.nav-link {
+    color: var(--navbar-text) !important;
+    font-weight: 500;
+    padding: 0.75rem 1.25rem !important;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 4px;
+    position: relative;
+}
+
+.nav-link i {
+    font-size: 1rem;
+    transition: all var(--transition-fast);
+}
+
+.nav-link:hover {
+    color: var(--navbar-accent) !important;
+    background-color: var(--navbar-hover);
+}
+
+.nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background-color: var(--navbar-accent);
+    transition: all var(--transition-fast);
+    transform: translateX(-50%);
+}
+
+.nav-link:hover::after {
+    width: 70%;
+}
+
+.nav-link.active {
+    color: var(--navbar-accent) !important;
+    background-color: var(--navbar-hover);
+}
+
+.nav-link.active::after {
+    width: 70%;
+}
+
+/* ===============================
+   DROPDOWN MENU
+   =============================== */
+.dropdown-menu {
+    background-color: var(--twv-dark-gray) !important;
+    border: 1px solid var(--navbar-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+    margin-top: 0.5rem;
+    min-width: 200px;
+}
+
+.dropdown-item {
+    color: var(--navbar-text) !important;
+    padding: 0.75rem 1rem !important;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.dropdown-item i {
+    width: 1.25rem;
+    text-align: center;
+    color: var(--navbar-accent);
+}
+
+.dropdown-item:hover {
+    background-color: var(--navbar-hover) !important;
+    color: var(--navbar-accent) !important;
+}
+
+.dropdown-divider {
+    border-color: var(--navbar-border) !important;
+    margin: 0.5rem 0 !important;
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (max-width: 991px) {
+    .navbar-container {
+        padding: 0 1rem;
+    }
+
+    .navbar-brand {
+        margin-right: 1rem;
+    }
+
+    .brand-name {
+        font-size: 1.25rem;
+        letter-spacing: 1px;
+    }
+
+    .brand-tagline {
+        font-size: 0.65rem;
+    }
+
+    .logo-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+
+    .nav-link {
+        padding: 0.6rem 1rem !important;
+    }
+
+    .nav-link::after {
+        display: none;
+    }
+
+    .nav-link:hover::after {
+        width: 0;
+    }
+
+    .navbar-nav {
+        margin-top: 1rem;
+        border-top: 1px solid var(--navbar-border);
+        padding-top: 1rem;
+    }
+
+    .dropdown-menu {
+        background-color: var(--twv-gray) !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar-container {
+        padding: 0 1rem;
+    }
+
+    .brand-logo {
+        gap: 0.5rem;
+    }
+
+    .logo-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1rem;
+    }
+
+    .brand-name {
+        font-size: 1.1rem;
+    }
+}

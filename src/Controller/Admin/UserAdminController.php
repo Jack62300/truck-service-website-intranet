@@ -1,0 +1,183 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\User;
+use App\Form\UserType;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Routing\Attribute\Route;
+use Doctrine\ORM\Tools\Pagination\Paginator;
+
+
+
+#[Route('/admin/users')]
+class UserAdminController extends AbstractController
+{
+    /**
+     * Liste + recherche + pagination
+     */
+    #[Route('', name: 'admin_users_index', methods: ['GET'])]
+    public function index(Request $request, UserRepository $repo): Response
+    {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $q = trim((string) $request->query->get('q', ''));
+        $active = $request->query->get('active');
+
+        $page  = max(1, (int) $request->query->get('page', 1));
+        $limit = 30;
+
+        $activeFilter = null;
+        if ($active === '1') {
+            $activeFilter = true;
+        } elseif ($active === '0') {
+            $activeFilter = false;
+        }
+
+        $data = $repo->searchPaginated(
+            $q,
+            $activeFilter,
+            $page,
+            $limit
+        );
+
+        return $this->render('admin/users/index.html.twig', [
+            'users'  => $data['items'],
+            'page'   => $data['page'],
+            'pages'  => $data['pages'],
+            'total'  => $data['total'],
+            'q'      => $q,
+            'active' => $active,
+        ]);
+    }
+
+    /**
+     * Création utilisateur
+     */
+    #[Route('/new', name: 'admin_users_new', methods: ['GET','POST'])]
+    public function new(
+        Request $request,
+        EntityManagerInterface $em,
+        UserPasswordHasherInterface $hasher
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $user = new User();
+        $user->setRoles(['ROLE_USER']);
+        $user->setIsActive(true);
+
+        $form = $this->createForm(UserType::class, $user, [
+            'admin_mode' => true,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            $plainPassword = $form->get('password')->getData();
+            if (!$plainPassword) {
+                $this->addFlash('danger', 'Le mot de passe est obligatoire.');
+                return $this->render('admin/users/new.html.twig', [
+                    'form' => $form->createView(),
+                ]);
+            }
+
+            $user->setPassword(
+                $hasher->hashPassword($user, $plainPassword)
+            );
+
+            $em->persist($user);
+            $em->flush();
+
+            $this->addFlash('success', 'Utilisateur créé.');
+            return $this->redirectToRoute('admin_users_index');
+        }
+
+        return $this->render('admin/users/new.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+
+    /**
+     * Édition utilisateur
+     */
+    #[Route('/{id}/edit', name: 'admin_users_edit', methods: ['GET','POST'])]
+    public function edit(
+        User $user,
+        Request $request,
+        EntityManagerInterface $em,
+        UserPasswordHasherInterface $hasher
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        $form = $this->createForm(UserType::class, $user, [
+            'admin_mode' => true,
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+
+            $plainPassword = $form->get('password')->getData();
+            if ($plainPassword) {
+                $user->setPassword(
+                    $hasher->hashPassword($user, $plainPassword)
+                );
+            }
+
+            $em->flush();
+
+            $this->addFlash('success', 'Utilisateur mis à jour.');
+            return $this->redirectToRoute('admin_users_index');
+        }
+
+        return $this->render('admin/users/edit.html.twig', [
+            'user' => $user,
+            'form' => $form->createView(),
+        ]);
+    }
+
+    /**
+     * Activation / désactivation utilisateur
+     */
+    #[Route('/{id}/toggle', name: 'admin_users_toggle', methods: ['POST'])]
+    public function toggle(
+        User $user,
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        if (
+            !$this->isCsrfTokenValid(
+                'toggle_user_' . $user->getId(),
+                $request->request->get('_token')
+            )
+        ) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($user === $this->getUser()) {
+            $this->addFlash(
+                'danger',
+                'Vous ne pouvez pas bloquer votre propre compte.'
+            );
+            return $this->redirectToRoute('admin_users_index');
+        }
+
+        $user->setIsActive(!$user->isActive());
+        $em->flush();
+
+        $this->addFlash(
+            'success',
+            $user->isActive()
+                ? 'Compte utilisateur réactivé.'
+                : 'Compte utilisateur bloqué.'
+        );
+
+        return $this->redirectToRoute('admin_users_index');
+    }
+}

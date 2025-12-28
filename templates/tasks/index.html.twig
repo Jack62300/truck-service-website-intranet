@@ -1,0 +1,237 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tâches{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/tasks.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="tasks-container">
+		<div class="container-lg">
+			<!-- Header Section -->
+			<div class="tasks-header">
+				<div>
+					<h1>Gestion des Tâches</h1>
+					<p class="header-subtitle">Gérez et suivez vos tâches quotidiennes</p>
+				</div>
+
+				<!-- Shift Selector + Actions -->
+				<div class="shift-selector d-flex gap-2 align-items-center">
+					<div class="dropdown">
+						<button class="btn-shift dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+							<i class="fas fa-clock"></i>
+							Poste: <strong>{{ shift == SHIFT_DAY ? 'Jour' : 'Nuit' }}</strong>
+						</button>
+
+						<ul class="dropdown-menu dropdown-menu-end shift-dropdown">
+							<li>
+								<a class="dropdown-item {% if shift == SHIFT_DAY %}active{% endif %}"
+								   href="{{ path('tasks_index', { shift: SHIFT_DAY }) }}">
+									<i class="fas fa-sun"></i>
+									Jour
+								</a>
+							</li>
+							<li>
+								<a class="dropdown-item {% if shift == SHIFT_NIGHT %}active{% endif %}"
+								   href="{{ path('tasks_index', { shift: SHIFT_NIGHT }) }}">
+									<i class="fas fa-moon"></i>
+									Nuit
+								</a>
+							</li>
+						</ul>
+					</div>
+
+					{# ✅ Boutons Tableau #}
+					<form method="post" action="{{ path('tasks_board_export', {shift: shift}) }}" style="display:inline;">
+						<input type="hidden" name="_token" value="{{ csrf_token('board_export_' ~ shift) }}">
+						<button class="btn btn-primary" type="submit" title="Sauvegarder + PDF + Reset">
+							<i class="fas fa-file-pdf"></i> Sauvegarder (PDF)
+						</button>
+					</form>
+
+					<form method="post" action="{{ path('tasks_board_reset', {shift: shift}) }}" style="display:inline;">
+						<input type="hidden" name="_token" value="{{ csrf_token('board_reset_' ~ shift) }}">
+						<button class="btn btn-outline-secondary" type="submit" title="Reset depuis templates">
+							<i class="fas fa-rotate-left"></i> Reset
+						</button>
+					</form>
+
+					<a class="btn btn-outline-info" href="{{ path('tasks_board_history', {shift: shift}) }}">
+						<i class="fas fa-clock-rotate-left"></i> Historique
+					</a>
+
+					{% if is_granted('ROLE_ADMIN') %}
+						<a href="{{ path('admin_task_templates_index') }}" target="_blank">
+							<button class="btn btn-success btn-admin-tasks">
+								<i class="fa-solid fa-hammer"></i> Administration (Templates)
+							</button>
+						</a>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- Alerts -->
+			{% for label, messages in app.flashes %}
+				{% for message in messages %}
+					<div class="alert alert-{{ label }}" role="alert">
+						<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+						{{ message }}
+					</div>
+				{% endfor %}
+			{% endfor %}
+
+			<!-- Tasks Table Card -->
+			<div class="tasks-table-card">
+				{% if tasks|length > 0 %}
+					<div class="table-responsive">
+						<table class="tasks-table">
+							<thead>
+								<tr>
+									<th class="col-scheduled">
+										<i class="fas fa-calendar-alt"></i>
+										Heure prévue
+									</th>
+									<th class="col-task">
+										<i class="fas fa-tasks"></i>
+										Tâche
+									</th>
+									<th class="col-times">
+										<i class="fas fa-play-circle"></i>
+										Début
+									</th>
+									<th class="col-times">
+										<i class="fas fa-stop-circle"></i>
+										Fin
+									</th>
+									<th class="col-agent">
+										<i class="fas fa-user"></i>
+										Agent 1
+									</th>
+									<th class="col-summary">
+										<i class="fas fa-file-alt"></i>
+										Synthèse
+									</th>
+									<th class="col-summary">
+										<i class="fas fa-map-marker-alt"></i>
+										Pointage
+									</th>
+									<th class="col-actions">
+										<i class="fas fa-sliders-h"></i>
+										Actions
+									</th>
+								</tr>
+							</thead>
+
+							<tbody>
+								{% for t in tasks %}
+									<tr class="task-row {% if t.locked %}task-locked{% endif %} {% if t.startedAt and not t.endedAt %}task-active{% endif %}">
+										<td class="cell-scheduled">
+											<div class="time-wrapper">
+												<span class="date-value">{{ t.scheduledAt|date('d/m') }}</span>
+												<span class="time-value">{{ t.scheduledAt|date('H:i') }}</span>
+											</div>
+										</td>
+
+										<td class="cell-task">
+											<span class="task-title">{{ t.title }}</span>
+										</td>
+
+										<td class="cell-times">
+											{% if t.startedAt %}
+												<span class="time-badge">{{ t.startedAt|date('H:i') }}</span>
+											{% else %}
+												<span class="empty-time">-</span>
+											{% endif %}
+										</td>
+
+										<td class="cell-times">
+											{% if t.endedAt %}
+												<span class="time-badge">{{ t.endedAt|date('H:i') }}</span>
+											{% else %}
+												<span class="empty-time">-</span>
+											{% endif %}
+										</td>
+
+										<td class="cell-agent">
+											{% if t.agent1 %}
+												<span class="agent-badge">{{ t.agent1 }}</span>
+											{% else %}
+												<span class="empty-agent">-</span>
+											{% endif %}
+										</td>
+
+										<td class="cell-summary">
+											<span class="status-badge
+												{% if t.technicalSummary == 'NON_FAIT' %}status-danger
+												{% elseif t.technicalSummary == 'EN_COURS_DE_CONTROLE' or t.technicalSummary == 'EN_COURS' %}status-warning
+												{% else %}status-success{% endif %}">
+												{{ t.technicalSummary|replace({'_': ' '}) }}
+											</span>
+										</td>
+
+										<td class="cell-summary">
+											{% if t.hasPointage %}
+												{% set ps = t.pointageStatus %}
+												<span class="status-badge
+													{% if ps in ['OK'] %}status-success
+													{% elseif ps in ['KO','NOT_DONE'] %}status-danger
+													{% else %}status-warning{% endif %}">
+													{% if ps == 'IN_PROGRESS' %}Pointage en cours
+													{% elseif ps == 'TO_CONTROL' %}Pointage à contrôler
+													{% elseif ps == 'OK' %}Pointage conforme
+													{% elseif ps == 'KO' %}Pointage non conforme
+													{% elseif ps == 'NOT_DONE' %}Pointage aucun
+													{% else %}—{% endif %}
+												</span>
+											{% else %}
+												<span class="empty-value">-</span>
+											{% endif %}
+										</td>
+
+										<td class="cell-actions">
+											<div class="action-buttons-group">
+												<a class="btn-icon {% if t.locked %}disabled{% endif %}"
+												   href="{% if not t.locked %}{{ path('tasks_edit_agents', {id: t.id}) }}{% else %}javascript:void(0){% endif %}"
+												   title="Gérer les agents"
+												   {% if t.locked %}disabled{% endif %}>
+													<i class="fas fa-users"></i>
+												</a>
+
+												{% if not t.locked and t.startedAt is null %}
+													<form method="post" action="{{ path('tasks_start', {id: t.id}) }}" style="display: inline;">
+														<input type="hidden" name="_token" value="{{ csrf_token('start' ~ t.id) }}">
+														<button type="submit" class="btn-icon btn-success" title="Commencer la tâche">
+															<i class="fas fa-play"></i>
+														</button>
+													</form>
+												{% elseif not t.locked and t.startedAt is not null and t.endedAt is null %}
+													<form method="post" action="{{ path('tasks_stop', {id: t.id}) }}" style="display: inline;">
+														<input type="hidden" name="_token" value="{{ csrf_token('stop' ~ t.id) }}">
+														<button type="submit" class="btn-icon btn-danger" title="Arrêter la tâche">
+															<i class="fas fa-stop"></i>
+														</button>
+													</form>
+												{% else %}
+													<button class="btn-icon btn-locked" disabled title="Tâche verrouillée">
+														<i class="fas fa-lock"></i>
+													</button>
+												{% endif %}
+											</div>
+										</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+				{% else %}
+					<div class="empty-state">
+						<i class="fas fa-inbox"></i>
+						<h3>Aucune tâche</h3>
+						<p>Il n'y a pas de tâche à afficher pour ce poste.</p>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

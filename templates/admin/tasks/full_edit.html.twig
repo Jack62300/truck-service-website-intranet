@@ -1,0 +1,349 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Édition Complète Tâche{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-tasks-full.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="task-full-edit-container">
+	<div class="container-lg">
+
+		<!-- HEADER -->
+		<div class="full-edit-header">
+			<a href="{{ path('admin_tasks_index') }}" class="header-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+			<div>
+				<h1>Édition Complète de la Tâche</h1>
+				<p class="header-subtitle">Accès avancé à tous les paramètres</p>
+			</div>
+		</div>
+
+		<!-- WARNING ALERT -->
+		<div class="alert alert-warning" role="alert">
+			<i class="fas fa-exclamation-triangle"></i>
+			<div>
+				<strong>Attention :</strong> Modification réservée à l'administration. Utilisez avec prudence.
+			</div>
+		</div>
+
+		<!-- FORM CARD -->
+		<div class="form-card">
+			{{ form_start(form, {
+				attr: {
+					class: 'full-edit-form',
+					novalidate: 'novalidate'
+				}
+			}) }}
+
+			<!-- SECTION: INFORMATIONS GÉNÉRALES -->
+			<div class="form-section">
+				<div class="section-header">
+					<i class="fas fa-info-circle"></i>
+					<h2>Informations Générales</h2>
+				</div>
+
+				<div class="section-content">
+					{% if form.title is defined %}
+						<div class="form-group full-width">
+							<label for="{{ form.title.vars.id }}" class="form-label">
+								<i class="fas fa-heading"></i>
+								{{ form.title.vars.label }}
+							</label>
+							{{ form_widget(form.title, { attr: { class: 'form-control' } }) }}
+							{% if form.title.vars.errors|length > 0 %}
+								<div class="form-error">
+									<i class="fas fa-exclamation-circle"></i>
+									{% for error in form.title.vars.errors %}
+										<span>{{ error.message }}</span>
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+					{% endif %}
+
+					<div class="form-row two-cols">
+						{% if form.shift is defined %}
+							<div class="form-group">
+								<label for="{{ form.shift.vars.id }}" class="form-label">
+									<i class="fas fa-clock"></i>
+									{{ form.shift.vars.label }}
+								</label>
+								{{ form_widget(form.shift, { attr: { class: 'form-control' } }) }}
+								{% if form.shift.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.shift.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+
+						{% if form.scheduledAt is defined %}
+							<div class="form-group">
+								<label for="{{ form.scheduledAt.vars.id }}" class="form-label">
+									<i class="fas fa-calendar-alt"></i>
+									{{ form.scheduledAt.vars.label }}
+								</label>
+								{{ form_widget(form.scheduledAt, { attr: { class: 'form-control' } }) }}
+								{% if form.scheduledAt.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.scheduledAt.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<!-- SECTION: TEMPS RÉELS -->
+			<div class="form-section">
+				<div class="section-header">
+					<i class="fas fa-stopwatch"></i>
+					<h2>Temps Réels</h2>
+				</div>
+
+				<div class="section-content">
+					<div class="form-row two-cols">
+						{% if form.startedAt is defined %}
+							<div class="form-group">
+								<label for="{{ form.startedAt.vars.id }}" class="form-label">
+									<i class="fas fa-play-circle"></i>
+									{{ form.startedAt.vars.label }}
+								</label>
+								{{ form_widget(form.startedAt, { attr: { class: 'form-control' } }) }}
+								{% if form.startedAt.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.startedAt.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+
+						{% if form.endedAt is defined %}
+							<div class="form-group">
+								<label for="{{ form.endedAt.vars.id }}" class="form-label">
+									<i class="fas fa-stop-circle"></i>
+									{{ form.endedAt.vars.label }}
+								</label>
+								{{ form_widget(form.endedAt, { attr: { class: 'form-control' } }) }}
+								{% if form.endedAt.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.endedAt.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<!-- SECTION: AGENTS RESPONSABLES -->
+			<div class="form-section">
+				<div class="section-header">
+					<i class="fas fa-users"></i>
+					<h2>Agents Responsables</h2>
+				</div>
+
+				<div class="section-content">
+					<div class="form-row three-cols">
+						{% if form.agent1 is defined %}
+							<div class="form-group">
+								<div class="agent-badge agent-primary">
+									<i class="fas fa-star"></i> Principal
+								</div>
+								<label for="{{ form.agent1.vars.id }}" class="form-label">
+									{{ form.agent1.vars.label }}
+								</label>
+								{{ form_widget(form.agent1, { attr: { class: 'form-control' } }) }}
+								{% if form.agent1.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.agent1.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+
+						{% if form.agent2 is defined %}
+							<div class="form-group">
+								<div class="agent-badge agent-secondary">
+									<i class="fas fa-users"></i> Secondaire
+								</div>
+								<label for="{{ form.agent2.vars.id }}" class="form-label">
+									{{ form.agent2.vars.label }}
+								</label>
+								{{ form_widget(form.agent2, { attr: { class: 'form-control' } }) }}
+								{% if form.agent2.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.agent2.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+
+						{% if form.agent3 is defined %}
+							<div class="form-group">
+								<div class="agent-badge agent-optional">
+									<i class="fas fa-user-plus"></i> Optionnel
+								</div>
+								<label for="{{ form.agent3.vars.id }}" class="form-label">
+									{{ form.agent3.vars.label }}
+								</label>
+								{{ form_widget(form.agent3, { attr: { class: 'form-control' } }) }}
+								{% if form.agent3.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.agent3.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			<!-- SECTION: CONTRÔLE & VALIDATION -->
+			<div class="form-section">
+				<div class="section-header">
+					<i class="fas fa-sliders-h"></i>
+					<h2>Contrôle & Validation</h2>
+				</div>
+
+				<div class="section-content">
+					<div class="form-row two-cols">
+						{% if form.controlStatus is defined %}
+							<div class="form-group">
+								<label for="{{ form.controlStatus.vars.id }}" class="form-label">
+									<i class="fas fa-check-square"></i>
+									{{ form.controlStatus.vars.label }}
+								</label>
+								{{ form_widget(form.controlStatus, { attr: { class: 'form-control' } }) }}
+								{% if form.controlStatus.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.controlStatus.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+
+						{% if form.pointageStatus is defined %}
+							<div class="form-group">
+								<label for="{{ form.pointageStatus.vars.id }}" class="form-label">
+									<i class="fas fa-map-marker-alt"></i>
+									{{ form.pointageStatus.vars.label }}
+								</label>
+								{{ form_widget(form.pointageStatus, { attr: { class: 'form-control' } }) }}
+								{% if form.pointageStatus.vars.errors|length > 0 %}
+									<div class="form-error">
+										<i class="fas fa-exclamation-circle"></i>
+										{% for error in form.pointageStatus.vars.errors %}
+											<span>{{ error.message }}</span>
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+
+					{% if form.locked is defined %}
+						<div class="form-group checkbox-group">
+							<div class="checkbox-wrapper">
+								{{ form_widget(form.locked, { attr: { class: 'form-check-input' } }) }}
+								<label for="{{ form.locked.vars.id }}" class="form-check-label">
+									<i class="fas fa-lock"></i>
+									Verrouiller cette tâche
+								</label>
+							</div>
+							<p class="form-help-text">
+								<i class="fas fa-info-circle"></i>
+								La tâche ne pourra plus être modifiée si verrouillée
+							</p>
+							{% if form.locked.vars.errors|length > 0 %}
+								<div class="form-error">
+									<i class="fas fa-exclamation-circle"></i>
+									{% for error in form.locked.vars.errors %}
+										<span>{{ error.message }}</span>
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+					{% endif %}
+				</div>
+			</div>
+
+			<!-- SECTION: NOTES INTERNES -->
+			{% if form.notes is defined %}
+				<div class="form-section">
+					<div class="section-header">
+						<i class="fas fa-sticky-note"></i>
+						<h2>Notes Internes</h2>
+					</div>
+
+					<div class="section-content">
+						<div class="form-group full-width">
+							<label for="{{ form.notes.vars.id }}" class="form-label">
+								{{ form.notes.vars.label }}
+							</label>
+							{{ form_widget(form.notes, { attr: { class: 'form-control', rows: 4 } }) }}
+							<p class="form-help-text">
+								<i class="fas fa-info-circle"></i>
+								Notes et observations internes sur cette tâche
+							</p>
+							{% if form.notes.vars.errors|length > 0 %}
+								<div class="form-error">
+									<i class="fas fa-exclamation-circle"></i>
+									{% for error in form.notes.vars.errors %}
+										<span>{{ error.message }}</span>
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+					</div>
+				</div>
+			{% endif %}
+
+			<!-- FORM ACTIONS -->
+			<div class="form-actions">
+				<button type="submit" class="btn-submit">
+					<i class="fas fa-save"></i>
+					Enregistrer les modifications
+				</button>
+
+				<a href="{{ path('admin_tasks_index') }}" class="btn-cancel">
+					<i class="fas fa-times"></i>
+					Annuler
+				</a>
+			</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

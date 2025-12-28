@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/settings-shift.css') }}">
+{% endblock %}
+
+{% block title %}Administration - Horaires & Fenêtres d'exécution{% endblock %}
+
+{% block body %}
+<div class="settings-shift-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div>
+				<h1>
+					<i class="fas fa-clock"></i>
+					Horaires & Fenêtres d'exécution
+				</h1>
+				<p class="header-subtitle">Configurez les paramètres des postes de travail</p>
+			</div>
+		</div>
+
+		<!-- Alerts -->
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}" role="alert">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'settings-form' } }) }}
+
+				<!-- Timezone Field -->
+				<div class="form-group">
+					<label for="{{ form.timezone.vars.id }}" class="form-label">
+						<i class="fas fa-globe"></i>
+						{{ form.timezone.vars.label }}
+					</label>
+					
+					{{ form_widget(form.timezone, { 
+						attr: { 
+							class: 'form-control'
+						}
+					}) }}
+					
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Sélectionnez le fuseau horaire de votre organisation
+					</p>
+					
+					{% if form.timezone.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.timezone.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Two Column Layout -->
+				<div class="form-row">
+					<!-- Day Start Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.dayStart.vars.id }}" class="form-label">
+							<i class="fas fa-sun"></i>
+							{{ form.dayStart.vars.label }}
+						</label>
+						
+						{{ form_widget(form.dayStart, { 
+							attr: { 
+								class: 'form-control',
+								type: 'time'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Heure de début du poste jour
+						</p>
+						
+						{% if form.dayStart.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.dayStart.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Night Start Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.nightStart.vars.id }}" class="form-label">
+							<i class="fas fa-moon"></i>
+							{{ form.nightStart.vars.label }}
+						</label>
+						
+						{{ form_widget(form.nightStart, { 
+							attr: { 
+								class: 'form-control',
+								type: 'time'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Heure de début du poste nuit
+						</p>
+						
+						{% if form.nightStart.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.nightStart.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Two Column Layout -->
+				<div class="form-row">
+					<!-- Early Start Minutes Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.earlyStartMinutes.vars.id }}" class="form-label">
+							<i class="fas fa-forward"></i>
+							{{ form.earlyStartMinutes.vars.label }}
+						</label>
+						
+						{{ form_widget(form.earlyStartMinutes, { 
+							attr: { 
+								class: 'form-control',
+								type: 'number',
+								min: '0',
+								step: '5',
+								placeholder: '0'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Minutes avant l'heure prévue pour démarrer
+						</p>
+						
+						{% if form.earlyStartMinutes.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.earlyStartMinutes.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Late Start Minutes Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.lateStartMinutes.vars.id }}" class="form-label">
+							<i class="fas fa-backward"></i>
+							{{ form.lateStartMinutes.vars.label }}
+						</label>
+						
+						{{ form_widget(form.lateStartMinutes, { 
+							attr: { 
+								class: 'form-control',
+								type: 'number',
+								min: '0',
+								step: '5',
+								placeholder: '0'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Minutes après l'heure prévue avant de bloquer le démarrage
+						</p>
+						
+						{% if form.lateStartMinutes.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.lateStartMinutes.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-save"></i>
+						Enregistrer les paramètres
+					</button>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

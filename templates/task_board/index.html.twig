@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des tableaux{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <h1 class="mb-4">
+        <i class="fas fa-archive"></i>
+        Historique des tableaux
+    </h1>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {% if boards is empty %}
+        <div class="alert alert-info">
+            Aucun tableau sauvegardé.
+        </div>
+    {% else %}
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Poste</th>
+                    <th>Enregistré le</th>
+                    <th>PDF</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for board in boards %}
+                <tr>
+                    <td>{{ board.boardDate|date('d/m/Y') }}</td>
+                    <td>
+                        <span class="badge bg-{{ board.shift == 'DAY' ? 'warning' : 'dark' }}">
+                            {{ board.shift == 'DAY' ? 'Jour' : 'Nuit' }}
+                        </span>
+                    </td>
+                    <td>{{ board.savedAt|date('d/m/Y H:i') }}</td>
+                    <td>
+                        {% if board.pdfPath %}
+                            <a href="{{ path('task_board_pdf', {id: board.id}) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ path('task_board_show', {id: board.id}) }}"
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-eye"></i> Voir
+                        </a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</div>
+{% endblock %}

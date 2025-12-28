@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Fonctions{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-fonctions.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-fonctions-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="admin-header">
+			<div>
+				<h1>Gestion des Fonctions</h1>
+				<p class="header-subtitle">Alimente le menu déroulant "Fonction" des utilisateurs</p>
+			</div>
+
+			<div class="header-actions">
+				<a href="{{ path('admin_users_index') }}" class="btn-outline-warning">
+					<i class="fas fa-users"></i>
+					Utilisateurs
+				</a>
+				<a href="{{ path('admin_fonctions_new') }}" class="btn-primary">
+					<i class="fas fa-plus"></i>
+					Ajouter une fonction
+				</a>
+			</div>
+		</div>
+
+		<!-- Alerts -->
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}" role="alert">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Fonctions Table Card -->
+		<div class="fonctions-table-card">
+			{% if fonctions|length > 0 %}
+				<div class="table-responsive">
+					<table class="fonctions-table">
+						<thead>
+							<tr>
+								<th class="col-label">
+									<i class="fas fa-briefcase"></i>
+									Fonction
+								</th>
+								<th class="col-status">
+									<i class="fas fa-toggle-on"></i>
+									Statut
+								</th>
+								<th class="col-actions">
+									<i class="fas fa-cog"></i>
+									Actions
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for f in fonctions %}
+								<tr class="fonction-row {% if not f.active %}fonction-inactive{% endif %}">
+									<td class="cell-label">
+										<span class="label-value">{{ f.label }}</span>
+									</td>
+									<td class="cell-status">
+										{% if f.active %}
+											<span class="status-badge status-active">
+												<i class="fas fa-check-circle"></i>
+												Actif
+											</span>
+										{% else %}
+											<span class="status-badge status-inactive">
+												<i class="fas fa-times-circle"></i>
+												Inactif
+											</span>
+										{% endif %}
+									</td>
+									<td class="cell-actions">
+										<div class="action-buttons">
+											<a href="{{ path('admin_fonctions_edit', {id: f.id}) }}" 
+												class="btn-action btn-edit" 
+												title="Modifier la fonction">
+												<i class="fas fa-edit"></i>
+											</a>
+
+											<form method="post"
+												action="{{ path('admin_fonctions_delete', {id: f.id}) }}"
+												style="display: inline;"
+												onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette fonction ?');">
+												<input type="hidden" name="_token" value="{{ csrf_token('delete_fonction_' ~ f.id) }}">
+												<button class="btn-action btn-delete" 
+													type="submit"
+													title="Supprimer la fonction">
+													<i class="fas fa-trash"></i>
+												</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% else %}
+				<!-- Empty State -->
+				<div class="empty-state">
+					<i class="fas fa-inbox"></i>
+					<h3>Aucune fonction</h3>
+					<p>Il n'y a pas de fonction à afficher.</p>
+					<a class="btn-primary" href="{{ path('admin_fonctions_new') }}">
+						<i class="fas fa-plus"></i>
+						Créer la première fonction
+					</a>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

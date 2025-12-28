@@ -1,0 +1,604 @@
+/* =====================================================
+   ADMIN TASKS EDIT PAGE STYLES – admin-tasks-edit.css
+   ===================================================== */
+
+:root {
+    /* ===============================
+       EDIT PAGE VARIABLES
+       =============================== */
+    --edit-background: var(--bg-main);
+    --edit-card-bg: var(--bg-surface);
+    --edit-card-border: var(--border-color);
+    --edit-text: var(--text-primary);
+    --edit-text-secondary: var(--text-secondary);
+    --edit-accent: var(--twv-yellow);
+    
+    /* Form Colors */
+    --form-input-bg: var(--twv-gray);
+    --form-input-border: #444444;
+    --form-input-focus: var(--twv-yellow);
+    --form-label-color: var(--edit-text);
+    
+    /* Button Colors */
+    --btn-submit-bg: var(--twv-yellow);
+    --btn-submit-text: var(--text-inverse);
+    --btn-submit-hover: #e0b000;
+    --btn-cancel-bg: var(--twv-gray);
+    --btn-cancel-border: var(--form-input-border);
+    --btn-cancel-text: var(--edit-text);
+    --btn-advanced-bg: #f59e0b;
+    --btn-advanced-hover: #d97706;
+}
+
+/* ===============================
+   CONTAINER & LAYOUT
+   =============================== */
+.edit-container {
+    min-height: calc(100vh - 100px);
+    padding: 2.5rem 0;
+    background-color: var(--edit-background);
+}
+
+.container-lg {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   HEADER SECTION
+   =============================== */
+.edit-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--edit-card-border);
+    animation: slideInDown 0.5s ease;
+}
+
+.header-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-gray));
+    border: 2px solid var(--edit-accent);
+    border-radius: 8px;
+    color: var(--edit-accent);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.header-back:hover {
+    background: linear-gradient(135deg, var(--twv-gray), var(--twv-light-gray));
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+    transform: translateX(-3px);
+}
+
+.edit-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--edit-accent);
+    margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+    color: var(--edit-text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ===============================
+   FORM CARD
+   =============================== */
+.form-card {
+    background: linear-gradient(135deg, var(--edit-card-bg), var(--twv-gray));
+    border: 1px solid var(--edit-card-border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+    animation: slideInUp 0.5s ease;
+}
+
+.form-card:hover {
+    border-color: var(--edit-accent);
+    box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+}
+
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* ===============================
+   FORM CONTENT
+   =============================== */
+.form-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Form Row for grouped fields */
+.form-content > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Full Width Form Group */
+.form-group.full-width {
+    grid-column: 1 / -1;
+    width: 100%;
+}
+
+/* Form Row - 2 Columns Layout */
+.form-row {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.form-row.two-cols {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.form-row.two-cols .form-group {
+    width: 100%;
+}
+
+/* ===============================
+   FORM GROUP
+   =============================== */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    color: var(--form-label-color);
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: block;
+    text-transform: capitalize;
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: #ef4444;
+}
+
+/* ===============================
+   FORM CONTROLS
+   =============================== */
+.form-control,
+textarea.form-control,
+select.form-control {
+    background-color: var(--form-input-bg);
+    border: 1px solid var(--form-input-border);
+    color: var(--edit-text);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+    font-family: inherit;
+    transition: all 0.3s ease;
+    width: 100%;
+    min-height: 44px;
+}
+
+.form-control::placeholder {
+    color: var(--edit-text-secondary);
+}
+
+.form-control:hover {
+    border-color: rgba(242, 195, 0, 0.5);
+    background-color: var(--form-input-bg);
+    color: var(--edit-text);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--form-input-focus);
+    background-color: var(--form-input-bg);
+    color: var(--edit-text);
+    box-shadow: 0 0 0 0.3rem rgba(242, 195, 0, 0.25);
+}
+
+/* Textarea */
+textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+    padding: 1rem;
+    font-size: 0.95rem;
+}
+
+/* Select */
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f2c300' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+    background-color: var(--form-input-bg);
+    color: var(--edit-text);
+}
+
+select.form-control option {
+    background-color: var(--twv-dark-gray);
+    color: var(--edit-text);
+    padding: 0.5rem;
+}
+
+select.form-control option:checked {
+    background: linear-gradient(var(--edit-accent), var(--edit-accent));
+    background-color: var(--edit-accent);
+    color: var(--text-inverse);
+}
+
+/* ===============================
+   FORM ERRORS
+   =============================== */
+.form-error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: #ef4444;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+    animation: slideInUp 0.3s ease;
+}
+
+.form-error i {
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.form-group .form-error {
+    display: none;
+}
+
+/* Show errors when present */
+.form-group.has-error .form-error {
+    display: flex;
+}
+
+/* ===============================
+   FORM ACTIONS
+   =============================== */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    padding-top: 2rem;
+    border-top: 2px solid var(--edit-card-border);
+    margin-top: 1rem;
+}
+
+.action-group-primary {
+    display: flex;
+    gap: 1rem;
+    flex: 1;
+}
+
+/* Submit Button */
+.btn-submit {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--btn-submit-bg), #e0b000);
+    border: none;
+    border-radius: 8px;
+    color: var(--btn-submit-text);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+}
+
+.btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(242, 195, 0, 0.4);
+}
+
+.btn-submit:hover i {
+    transform: rotate(20deg);
+}
+
+.btn-submit:active {
+    transform: translateY(-1px);
+}
+
+.btn-submit i {
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+/* Cancel Button */
+.btn-cancel {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    background-color: var(--btn-cancel-bg);
+    border: 2px solid var(--edit-accent);
+    border-radius: 8px;
+    color: var(--edit-accent);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-cancel:hover {
+    background-color: var(--edit-accent);
+    color: var(--btn-submit-text);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+}
+
+.btn-cancel:hover i {
+    transform: rotate(90deg);
+}
+
+.btn-cancel:active {
+    transform: translateY(-1px);
+}
+
+.btn-cancel i {
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+/* Advanced Edit Button */
+.btn-advanced {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background-color: var(--btn-advanced-bg);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-advanced:hover {
+    background-color: var(--btn-advanced-hover);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.4);
+}
+
+.btn-advanced:hover i {
+    transform: rotate(180deg);
+}
+
+.btn-advanced:active {
+    transform: translateY(-1px);
+}
+
+.btn-advanced i {
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+/* ===============================
+   CHECKBOX & RADIO STYLES
+   =============================== */
+input[type="checkbox"],
+input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--edit-accent);
+}
+
+/* ===============================
+   ANIMATIONS
+   =============================== */
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+   =============================== */
+@media (max-width: 1024px) {
+    .container-lg {
+        padding: 0 1.5rem;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .edit-container {
+        padding: 1.5rem 0;
+    }
+
+    .container-lg {
+        padding: 0 1rem;
+    }
+
+    .edit-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        gap: 1rem;
+    }
+
+    .header-back {
+        width: 45px;
+        height: 45px;
+        font-size: 1rem;
+    }
+
+    .edit-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .edit-form {
+        gap: 1.5rem;
+    }
+
+    .form-content {
+        gap: 1.25rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 1.5rem;
+    }
+
+    .action-group-primary {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-submit,
+    .btn-cancel {
+        padding: 0.85rem 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .btn-advanced {
+        width: 100%;
+        padding: 0.9rem 1.5rem;
+        font-size: 0.85rem;
+    }
+
+    .form-control,
+    textarea.form-control,
+    select.form-control {
+        padding: 0.75rem 1rem;
+        font-size: 0.95rem;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+}
+
+@media (max-width: 480px) {
+    .edit-container {
+        padding: 1rem 0;
+    }
+
+    .container-lg {
+        padding: 0 0.75rem;
+    }
+
+    .edit-header {
+        margin-bottom: 1.25rem;
+        padding-bottom: 1.25rem;
+        gap: 0.75rem;
+    }
+
+    .header-back {
+        width: 40px;
+        height: 40px;
+    }
+
+    .edit-header h1 {
+        font-size: 1.25rem;
+    }
+
+    .form-card {
+        padding: 1rem;
+        border-radius: 8px;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+
+    .form-control,
+    textarea.form-control,
+    select.form-control {
+        padding: 0.7rem 0.75rem;
+        font-size: 0.9rem;
+        min-height: 40px;
+    }
+
+    textarea.form-control {
+        min-height: 90px;
+    }
+
+    .form-error {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .btn-submit,
+    .btn-cancel,
+    .btn-advanced {
+        padding: 0.75rem 1rem;
+        font-size: 0.8rem;
+    }
+
+    .form-actions {
+        gap: 0.5rem;
+    }
+}

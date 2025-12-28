@@ -1,0 +1,197 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Nouvelle Tâche Récurrente{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-task-template-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="task-template-form-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div>
+				<h1>Créer une Tâche Récurrente</h1>
+				<p class="header-subtitle">Ajoutez un nouveau modèle de tâche quotidienne</p>
+			</div>
+			<a href="{{ path('admin_task_templates_index') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'task-template-form' } }) }}
+
+				<!-- Title Field -->
+				<div class="form-group">
+					<label for="{{ form.title.vars.id }}" class="form-label">
+						<i class="fas fa-heading"></i>
+						{{ form.title.vars.label }}
+					</label>
+					
+					{{ form_widget(form.title, { 
+						attr: { 
+							class: 'form-control',
+							placeholder: 'Ex: Nettoyage des locaux'
+						}
+					}) }}
+					
+					{% if form.title.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.title.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Two Column Layout -->
+				<div class="form-row">
+					<!-- Shift Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.shift.vars.id }}" class="form-label">
+							<i class="fas fa-clock"></i>
+							{{ form.shift.vars.label }}
+						</label>
+						
+						{{ form_widget(form.shift, { 
+							attr: { 
+								class: 'form-control'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Sélectionnez le poste pour cette tâche
+						</p>
+						
+						{% if form.shift.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.shift.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Planned Time Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.plannedTime.vars.id }}" class="form-label">
+							<i class="fas fa-hourglass-start"></i>
+							{{ form.plannedTime.vars.label }}
+						</label>
+						
+						{{ form_widget(form.plannedTime, { 
+							attr: { 
+								class: 'form-control',
+								type: 'time'
+							}
+						}) }}
+						
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Heure de début quotidienne de la tâche
+						</p>
+						
+						{% if form.plannedTime.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.plannedTime.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Notes Field -->
+				<div class="form-group">
+					<label for="{{ form.notes.vars.id }}" class="form-label">
+						<i class="fas fa-sticky-note"></i>
+						{{ form.notes.vars.label }}
+					</label>
+					
+					{{ form_widget(form.notes, { 
+						attr: { 
+							class: 'form-control',
+							placeholder: 'Ajouter des notes ou des instructions spécifiques',
+							rows: 4
+						}
+					}) }}
+					
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Optionnel - Informations supplémentaires pour les responsables
+					</p>
+
+					<div class="form-group mt-3">
+						{{ form_label(form.hasPointage) }}
+						{{ form_widget(form.hasPointage) }}
+						{{ form_help(form.hasPointage) }}
+						{{ form_errors(form.hasPointage) }}
+					</div>
+					
+					{% if form.notes.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.notes.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Active Checkbox Field -->
+				<div class="form-group">
+					<div class="form-check-wrapper">
+						<div class="form-check">
+							{{ form_widget(form.active, { 
+								attr: { 
+									class: 'form-check-input'
+								}
+							}) }}
+							<label for="{{ form.active.vars.id }}" class="form-check-label">
+								<i class="fas fa-toggle-on"></i>
+								{{ form.active.vars.label }}
+							</label>
+						</div>
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							La tâche sera visible et active si cette case est cochée
+						</p>
+					</div>
+					
+					{% if form.active.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.active.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-check"></i>
+						Créer la tâche
+					</button>
+					<a class="btn-cancel" href="{{ path('admin_task_templates_index') }}">
+						<i class="fas fa-times"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

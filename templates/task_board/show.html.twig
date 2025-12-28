@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau du {{ board.boardDate|date('d/m/Y') }}{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+
+    <h1 class="mb-3">
+        Tableau du {{ board.boardDate|date('d/m/Y') }}
+        — {{ board.shift == 'DAY' ? 'Jour' : 'Nuit' }}
+    </h1>
+
+    <a href="{{ path('task_board_pdf', {id: board.id}) }}"
+       class="btn btn-outline-primary mb-3">
+        <i class="fas fa-file-pdf"></i> Télécharger le PDF
+    </a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Heure</th>
+                <th>Tâche</th>
+                <th>Agent</th>
+                <th>Statut</th>
+                <th>Pointage</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for task in tasks %}
+            <tr>
+                <td>{{ task.scheduledAt|date('H:i') }}</td>
+                <td>{{ task.title }}</td>
+                <td>{{ task.agent1 ?: '-' }}</td>
+                <td>{{ task.technicalSummary|replace({'_':' '}) }}</td>
+                <td>
+                    {% if task.hasPointage %}
+                        <span class="badge bg-info">
+                            {{ task.pointageStatus|replace({'_':' '}) }}
+                        </span>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('task_board_index') }}" class="btn btn-secondary mt-3">
+        Retour
+    </a>
+</div>
+{% endblock %}

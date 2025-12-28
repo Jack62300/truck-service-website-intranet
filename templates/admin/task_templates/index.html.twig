@@ -1,0 +1,158 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Tâches Récurrentes{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-task-templates.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-task-templates-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="admin-header">
+			<div>
+				<h1>Tâches Récurrentes</h1>
+				<p class="header-subtitle">Modèles quotidiens - Source des tableaux de tâches</p>
+			</div>
+
+			<div class="header-actions">
+				<a href="{{ path('admin_task_templates_new') }}" class="btn-primary">
+					<i class="fas fa-plus"></i>
+					Ajouter une tâche
+				</a>
+			</div>
+		</div>
+
+		<!-- Alerts -->
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}" role="alert">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Task Templates Table Card -->
+		<div class="templates-table-card">
+			{% if items|length > 0 %}
+				<div class="table-responsive">
+					<table class="templates-table">
+						<thead>
+							<tr>
+								<th class="col-title">
+									<i class="fas fa-tasks"></i>
+									Titre
+								</th>
+								<th class="col-shift">
+									<i class="fas fa-clock"></i>
+									Poste
+								</th>
+								<th class="col-time">
+									<i class="fas fa-hourglass-start"></i>
+									Heure Prévue
+								</th>
+								<th class="col-status">
+									<i class="fas fa-toggle-on"></i>
+									Statut
+								</th>
+								<th>
+									<i class="fas fa-map-marker-alt"></i>
+									Pointage
+								</th>
+								<th class="col-actions">
+									<i class="fas fa-cog"></i>
+									Actions
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for t in items %}
+								<tr class="template-row {% if not t.active %}template-inactive{% endif %}">
+									<td class="cell-title">
+										<span class="title-value">{{ t.title }}</span>
+									</td>
+									<td class="cell-shift">
+										<span class="shift-badge {% if t.shift == 'DAY' %}shift-day{% else %}shift-night{% endif %}">
+											{% if t.shift == 'DAY' %}
+												<i class="fas fa-sun"></i>
+												Jour
+											{% else %}
+												<i class="fas fa-moon"></i>
+												Nuit
+											{% endif %}
+										</span>
+									</td>
+									<td class="cell-time">
+										<span class="time-badge">{{ t.plannedTime|date('H:i') }}</span>
+									</td>
+									<td class="cell-status">
+										{% if t.active %}
+											<span class="status-badge status-active">
+												<i class="fas fa-check-circle"></i>
+												Actif
+											</span>
+										{% else %}
+											<span class="status-badge status-inactive">
+												<i class="fas fa-times-circle"></i>
+												Inactif
+											</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if t.hasPointage %}
+											<span class="badge bg-warning">
+												<i class="fas fa-location-dot"></i>
+												Oui
+											</span>
+										{% else %}
+											<span class="badge bg-secondary">
+												Non
+											</span>
+										{% endif %}
+									</td>
+									<td class="cell-actions">
+										<div class="action-buttons">
+											<a class="btn-action btn-edit" 
+												href="{{ path('admin_task_templates_edit', {id: t.id}) }}"
+												title="Modifier la tâche">
+												<i class="fas fa-edit"></i>
+											</a>
+
+											<form method="post"
+												action="{{ path('admin_task_templates_delete', {id: t.id}) }}"
+												style="display: inline;"
+												onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche récurrente ?');">
+												<input type="hidden" name="_token" value="{{ csrf_token('delete_tpl_' ~ t.id) }}">
+												<button class="btn-action btn-delete" 
+													type="submit"
+													title="Supprimer la tâche">
+													<i class="fas fa-trash"></i>
+												</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% else %}
+				<!-- Empty State -->
+				<div class="empty-state">
+					<i class="fas fa-inbox"></i>
+					<h3>Aucune tâche récurrente</h3>
+					<p>Il n'y a pas de modèle de tâche à afficher.</p>
+					<a class="btn-primary" href="{{ path('admin_task_templates_new') }}">
+						<i class="fas fa-plus"></i>
+						Créer la première tâche
+					</a>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

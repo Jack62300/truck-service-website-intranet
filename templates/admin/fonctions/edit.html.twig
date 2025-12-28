@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Modifier Fonction{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-form-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div>
+				<h1>Modifier la Fonction</h1>
+				<p class="header-subtitle">Modifiez les paramètres de la fonction</p>
+			</div>
+			<a href="{{ path('admin_fonctions_index') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'admin-form' } }) }}
+
+				<!-- Label Field -->
+				<div class="form-group">
+					<label for="{{ form.label.vars.id }}" class="form-label">
+						<i class="fas fa-briefcase"></i>
+						{{ form.label.vars.label }}
+					</label>
+					
+					{{ form_widget(form.label, { 
+						attr: { 
+							class: 'form-control',
+							placeholder: 'Ex: Directeur, Responsable, Agent...'
+						}
+					}) }}
+					
+					{% if form.label.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.label.vars.errors %}
+								{{ error.message }}
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Active Field -->
+				<div class="form-group">
+					<div class="form-check-wrapper">
+						<div class="form-check">
+							{{ form_widget(form.active, { 
+								attr: { 
+									class: 'form-check-input'
+								}
+							}) }}
+							<label for="{{ form.active.vars.id }}" class="form-check-label">
+								<i class="fas fa-toggle-on"></i>
+								{{ form.active.vars.label }}
+							</label>
+						</div>
+						<p class="form-help-text">
+							Activez cette fonction pour qu'elle apparaisse dans le menu des utilisateurs
+						</p>
+					</div>
+					
+					{% if form.active.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.active.vars.errors %}
+								{{ error.message }}
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-save"></i>
+						Enregistrer les modifications
+					</button>
+					<a class="btn-cancel" href="{{ path('admin_fonctions_index') }}">
+						<i class="fas fa-times"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier la tâche{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-tasks-edit.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="edit-container">
+		<div class="container-lg">
+			<!-- Header -->
+			<div class="edit-header">
+				<a href="{{ path('admin_tasks_index') }}" class="header-back">
+					<i class="fas fa-arrow-left"></i>
+				</a>
+				<div>
+					<h1>Modifier la Tâche</h1>
+					<p class="header-subtitle">Édition simple des informations principales</p>
+				</div>
+			</div>
+
+			<!-- Form Card -->
+			<div class="form-card">
+				{{ form_start(form, {
+					attr: {
+						class: 'edit-form',
+						novalidate: 'novalidate'
+					}
+				}) }}
+
+				<div class="form-content">
+					<!-- Titre -->
+					<div class="form-group full-width">
+						{{ form_label(form.title) }}
+						{{ form_widget(form.title, { 'attr': { 'class': 'form-control' } }) }}
+						{% if form_errors(form.title) %}
+							<div class="form-error">
+								{% for error in form.title.vars.errors %}
+									<i class="fas fa-exclamation-circle"></i>
+									{{ error.message }}
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Poste + Heure prévue (2 colonnes) -->
+					<div class="form-row two-cols">
+						<!-- Poste -->
+						<div class="form-group">
+							{{ form_label(form.shift) }}
+							{{ form_widget(form.shift, { 'attr': { 'class': 'form-control' } }) }}
+							{% if form_errors(form.shift) %}
+								<div class="form-error">
+									{% for error in form.shift.vars.errors %}
+										<i class="fas fa-exclamation-circle"></i>
+										{{ error.message }}
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+
+						<!-- Heure prévue -->
+						<div class="form-group">
+							{{ form_label(form.scheduledAt) }}
+							{{ form_widget(form.scheduledAt, { 'attr': { 'class': 'form-control' } }) }}
+							{% if form_errors(form.scheduledAt) %}
+								<div class="form-error">
+									{% for error in form.scheduledAt.vars.errors %}
+										<i class="fas fa-exclamation-circle"></i>
+										{{ error.message }}
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+					</div>
+
+					<!-- Notes (si présent) -->
+					{% if form.notes is defined %}
+						<div class="form-group full-width">
+							{{ form_label(form.notes) }}
+							{{ form_widget(form.notes, { 'attr': { 'class': 'form-control' } }) }}
+							{% if form_errors(form.notes) %}
+								<div class="form-error">
+									{% for error in form.notes.vars.errors %}
+										<i class="fas fa-exclamation-circle"></i>
+										{{ error.message }}
+									{% endfor %}
+								</div>
+							{% endif %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<div class="action-group-primary">
+						<button type="submit" class="btn-submit">
+							<i class="fas fa-save"></i>
+							Enregistrer
+						</button>
+
+						<a href="{{ path('admin_tasks_index') }}" class="btn-cancel">
+							<i class="fas fa-times"></i>
+							Annuler
+						</a>
+					</div>
+
+					<a href="{{ path('admin_tasks_full', { id: task.id }) }}" class="btn-advanced">
+						<i class="fas fa-cog"></i>
+						Édition avancée
+					</a>
+				</div>
+
+				{{ form_end(form) }}
+			</div>
+		</div>
+	</div>
+{% endblock %}

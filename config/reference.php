@@ -1152,6 +1152,28 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *             cache_pool?: string, // The cache pool to use for storing the limiter state // Default: "cache.rate_limiter"
  *             storage_service?: string, // The service ID of a custom storage implementation, this precedes any configured "cache_pool" // Default: null
  *         },
+ *         two_factor?: array{
+ *             check_path?: scalar|null, // Default: "/2fa_check"
+ *             post_only?: bool, // Default: true
+ *             auth_form_path?: scalar|null, // Default: "/2fa"
+ *             always_use_default_target_path?: bool, // Default: false
+ *             default_target_path?: scalar|null, // Default: "/"
+ *             success_handler?: scalar|null, // Default: null
+ *             failure_handler?: scalar|null, // Default: null
+ *             authentication_required_handler?: scalar|null, // Default: null
+ *             auth_code_parameter_name?: scalar|null, // Default: "_auth_code"
+ *             trusted_parameter_name?: scalar|null, // Default: "_trusted"
+ *             remember_me_sets_trusted?: scalar|null, // Default: false
+ *             multi_factor?: bool, // Default: false
+ *             prepare_on_login?: bool, // Default: false
+ *             prepare_on_access_denied?: bool, // Default: false
+ *             enable_csrf?: scalar|null, // Default: false
+ *             csrf_parameter?: scalar|null, // Default: "_csrf_token"
+ *             csrf_token_id?: scalar|null, // Default: "two_factor"
+ *             csrf_header?: scalar|null, // Default: null
+ *             csrf_token_manager?: scalar|null, // Default: "scheb_two_factor.csrf_token_manager"
+ *             provider?: scalar|null, // Default: null
+ *         },
  *         x509?: array{
  *             provider?: scalar|null,
  *             user?: scalar|null, // Default: "SSL_CLIENT_S_DN_Email"
@@ -1509,6 +1531,69 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *     generate_final_classes?: bool, // Default: true
  *     generate_final_entities?: bool, // Default: false
  * }
+ * @psalm-type SymfonycastsVerifyEmailConfig = array{
+ *     lifetime?: int, // The length of time in seconds that a signed URI is valid for after it is created. // Default: 3600
+ * }
+ * @psalm-type VichUploaderConfig = array{
+ *     default_filename_attribute_suffix?: scalar|null, // Default: "_name"
+ *     db_driver: scalar|null,
+ *     storage?: scalar|null, // Default: "file_system"
+ *     use_flysystem_to_resolve_uri?: bool, // Default: false
+ *     twig?: scalar|null, // twig requires templating // Default: true
+ *     form?: scalar|null, // Default: true
+ *     metadata?: array{
+ *         cache?: scalar|null, // Default: "file"
+ *         type?: scalar|null, // Default: "attribute"
+ *         file_cache?: array{
+ *             dir?: scalar|null, // Default: "%kernel.cache_dir%/vich_uploader"
+ *         },
+ *         auto_detection?: bool, // Default: true
+ *         directories?: list<array{ // Default: []
+ *             path: scalar|null,
+ *             namespace_prefix?: scalar|null, // Default: ""
+ *         }>,
+ *     },
+ *     mappings?: array<string, array{ // Default: []
+ *         uri_prefix?: scalar|null, // Default: "/uploads"
+ *         upload_destination?: scalar|null, // Default: null
+ *         namer?: string|array{
+ *             service?: scalar|null, // Default: null
+ *             options?: mixed, // Default: null
+ *         },
+ *         directory_namer?: string|array{
+ *             service?: scalar|null, // Default: null
+ *             options?: mixed, // Default: null
+ *         },
+ *         delete_on_remove?: scalar|null, // Default: true
+ *         erase_fields?: scalar|null, // Default: true
+ *         delete_on_update?: scalar|null, // Default: true
+ *         inject_on_load?: scalar|null, // Default: false
+ *         namer_keep_extension?: scalar|null, // Default: false
+ *         db_driver?: scalar|null, // Default: null
+ *     }>,
+ * }
+ * @psalm-type SchebTwoFactorConfig = array{
+ *     persister?: scalar|null, // Default: "scheb_two_factor.persister.doctrine"
+ *     model_manager_name?: scalar|null, // Default: null
+ *     security_tokens?: list<scalar|null>,
+ *     ip_whitelist?: list<scalar|null>,
+ *     ip_whitelist_provider?: scalar|null, // Default: "scheb_two_factor.default_ip_whitelist_provider"
+ *     two_factor_token_factory?: scalar|null, // Default: "scheb_two_factor.default_token_factory"
+ *     two_factor_provider_decider?: scalar|null, // Default: "scheb_two_factor.default_provider_decider"
+ *     two_factor_condition?: scalar|null, // Default: null
+ *     code_reuse_cache?: scalar|null, // Default: null
+ *     code_reuse_cache_duration?: int, // Default: 60
+ *     code_reuse_default_handler?: scalar|null, // Default: null
+ *     google?: bool|array{
+ *         enabled?: scalar|null, // Default: false
+ *         form_renderer?: scalar|null, // Default: null
+ *         issuer?: scalar|null, // Default: null
+ *         server_name?: scalar|null, // Default: null
+ *         template?: scalar|null, // Default: "@SchebTwoFactor/Authentication/form.html.twig"
+ *         digits?: int, // Default: 6
+ *         leeway?: int, // Default: 0
+ *     },
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1522,6 +1607,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *     twig_extra?: TwigExtraConfig,
  *     security?: SecurityConfig,
  *     monolog?: MonologConfig,
+ *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *     vich_uploader?: VichUploaderConfig,
+ *     scheb_two_factor?: SchebTwoFactorConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1538,6 +1626,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         maker?: MakerConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         vich_uploader?: VichUploaderConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1552,6 +1643,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         twig_extra?: TwigExtraConfig,
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         vich_uploader?: VichUploaderConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1567,6 +1661,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         twig_extra?: TwigExtraConfig,
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
+ *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
+ *         vich_uploader?: VichUploaderConfig,
+ *         scheb_two_factor?: SchebTwoFactorConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

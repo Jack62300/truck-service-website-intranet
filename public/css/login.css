@@ -1,0 +1,315 @@
+@import url("general.css");
+
+/* ===================== CONTENEUR PRINCIPAL ===================== */
+.login-wrapper {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, var(--twv-black) 0%, var(--twv-dark-gray) 50%, var(--twv-black) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Fond animé */
+.login-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(242, 195, 0, 0.08) 0%, transparent 70%);
+  animation: drift 20s ease-in-out infinite;
+  z-index: 0;
+}
+
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(40px, 40px); }
+}
+
+.login-wrapper > .container-fluid {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===================== CARTE DE LOGIN ===================== */
+.login-card {
+  background: rgba(17, 17, 17, 0.8);
+  border-radius: 12px;
+  overflow: hidden;
+  animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 
+    0 20px 60px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: blur(10px);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* En-tête de la carte */
+.login-card .card-header {
+  background: linear-gradient(135deg, rgba(17, 17, 17, 0.95) 0%, rgba(30, 30, 30, 0.9) 100%) !important;
+  border-bottom: 1px solid rgba(242, 195, 0, 0.2) !important;
+}
+
+.login-card .card-title {
+  font-size: 28px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.5px;
+  color: var(--text-primary) !important;
+}
+
+/* Contenu de la carte */
+.login-card .card-body {
+  background: rgba(17, 17, 17, 0.9) !important;
+}
+
+/* Pied de page de la carte */
+.login-card .card-footer {
+  background: transparent !important;
+  border-top: 1px solid var(--twv-gray) !important;
+}
+
+/* ===================== FORMULAIRE ===================== */
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ===================== LABELS ===================== */
+.form-label {
+  color: var(--text-primary) !important;
+  font-weight: 500 !important;
+  font-size: 13px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+/* ===================== INPUTS ===================== */
+.form-control {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--twv-gray) !important;
+  padding: 0.75rem 0.5rem !important;
+  font-size: 15px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-control::placeholder {
+  color: var(--text-secondary) !important;
+  opacity: 0.6;
+}
+
+.form-control:focus {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+  border-bottom: 2px solid var(--twv-yellow) !important;
+  box-shadow: none !important;
+  padding-bottom: calc(0.75rem - 1px) !important;
+}
+
+/* Input group text */
+.input-group-text {
+  background: transparent !important;
+  color: var(--text-secondary) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--twv-gray) !important;
+  font-size: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 0.75rem 0 !important;
+}
+
+.input-group.focused .input-group-text {
+  color: var(--twv-yellow) !important;
+  border-bottom-color: var(--twv-yellow) !important;
+  transform: scale(1.1);
+}
+
+.input-group.focused .form-control {
+  border-bottom-color: var(--twv-yellow) !important;
+}
+
+/* ===================== CHECKBOX ===================== */
+.form-check-input {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--twv-gray) !important;
+  background-color: transparent !important;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-check-input:checked {
+  background-color: var(--twv-yellow) !important;
+  border-color: var(--twv-yellow) !important;
+  box-shadow: inset 0 3px 4px rgba(0, 0, 0, 0.3);
+}
+
+.form-check-input:focus {
+  border-color: var(--twv-yellow) !important;
+  box-shadow: 0 0 0 0.25rem rgba(242, 195, 0, 0.25) !important;
+}
+
+.form-check-label {
+  color: var(--text-secondary) !important;
+  cursor: pointer;
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-check:hover .form-check-label {
+  color: var(--text-primary) !important;
+}
+
+/* ===================== BOUTON ===================== */
+.btn-login {
+  background: linear-gradient(135deg, var(--twv-yellow) 0%, #e6b700 100%) !important;
+  color: var(--text-inverse) !important;
+  border: none !important;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  border-radius: 8px !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 
+    0 4px 16px rgba(242, 195, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.btn-login::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-login:hover {
+  background: linear-gradient(135deg, #e6b700 0%, #d9ae00 100%) !important;
+  box-shadow: 
+    0 8px 24px rgba(242, 195, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  transform: translateY(-2px);
+  color: var(--text-inverse) !important;
+}
+
+.btn-login:hover::before {
+  left: 100%;
+}
+
+.btn-login:active {
+  transform: translateY(0);
+  box-shadow: 
+    0 2px 8px rgba(242, 195, 0, 0.2),
+    inset 0 1px 0 rgba(0, 0, 0, 0.1) !important;
+}
+
+/* ===================== ALERTES ===================== */
+.alert {
+  background: linear-gradient(135deg, rgba(255, 80, 80, 0.15) 0%, rgba(255, 80, 80, 0.05) 100%) !important;
+  border: 1px solid rgba(255, 80, 80, 0.3) !important;
+  color: #ff6b6b !important;
+  border-radius: 8px !important;
+  animation: shakeAlert 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  margin-bottom: 20px;
+}
+
+@keyframes shakeAlert {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.alert-danger {
+  color: #ff6b6b !important;
+}
+
+.btn-close {
+  filter: brightness(0) saturate(100%) invert(70%) sepia(77%) saturate(1389%) hue-rotate(0deg) brightness(102%) contrast(101%);
+}
+
+/* ===================== LIENS ===================== */
+.text-warning {
+  color: var(--twv-yellow) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+a.text-warning:hover {
+  opacity: 0.8;
+  text-decoration: underline !important;
+}
+
+/* ===================== TEXTE ===================== */
+.text-light {
+  color: var(--text-primary) !important;
+}
+
+.text-secondary {
+  color: var(--text-secondary) !important;
+}
+
+.fw-500 {
+  font-weight: 500;
+}
+
+.fw-600 {
+  font-weight: 600;
+}
+
+/* ===================== UTILITAIRES ===================== */
+.border-secondary-custom {
+  border-bottom-color: var(--twv-gray) !important;
+}
+
+/* ===================== RESPONSIVE ===================== */
+@media (max-width: 576px) {
+  .login-card {
+    margin: 16px;
+  }
+
+  .login-card .card-body {
+    padding: 30px 20px !important;
+  }
+
+  .login-card .card-header {
+    padding: 24px 20px !important;
+  }
+
+  .login-card .card-footer {
+    padding: 20px !important;
+  }
+
+  .login-card .card-title {
+    font-size: 24px !important;
+  }
+
+  .btn-login {
+    padding: 12px 20px !important;
+  }
+
+  .input-group-lg > .input-group-text {
+    padding: 0.5rem 0 !important;
+    font-size: 14px;
+  }
+
+  .input-group-lg > .form-control {
+    padding: 0.5rem 0.25rem !important;
+    font-size: 14px;
+  }
+}

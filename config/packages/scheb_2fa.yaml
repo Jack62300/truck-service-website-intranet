@@ -1,0 +1,11 @@
+scheb_two_factor:
+  security_tokens:
+    - Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken
+
+  google:
+    enabled: true
+    issuer: 'TWV'
+    server_name: 'TWV'
+    digits: 6
+    leeway: 1
+    

@@ -1,0 +1,818 @@
+/* =====================================================
+   TASKS PAGE STYLES – tasks.css
+   ===================================================== */
+
+:root {
+    /* ===============================
+       TASKS PAGE VARIABLES
+       =============================== */
+    --tasks-background: var(--bg-main);
+    --tasks-card-bg: var(--bg-surface);
+    --tasks-card-border: var(--border-color);
+    --tasks-text: var(--text-primary);
+    --tasks-text-secondary: var(--text-secondary);
+    --tasks-accent: var(--twv-yellow);
+    
+    /* Table Colors */
+    --table-header-bg: var(--twv-gray);
+    --table-header-text: var(--twv-yellow);
+    --table-row-hover: rgba(242, 195, 0, 0.08);
+    --table-border: #444444;
+    
+    /* Status Colors */
+    --status-danger-color: #ef4444;
+    --status-warning-color: #f59e0b;
+    --status-success-color: #10b981;
+    --status-info-color: #3b82f6;
+}
+
+/* ===============================
+   CONTAINER & LAYOUT
+   =============================== */
+.tasks-container {
+    min-height: calc(100vh - 100px);
+    padding: 2.5rem 0;
+    background-color: var(--tasks-background);
+}
+
+.container-lg {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   HEADER SECTION
+   =============================== */
+.tasks-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--tasks-card-border);
+}
+
+.tasks-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--tasks-accent);
+    margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+    color: var(--tasks-text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ===============================
+   SHIFT SELECTOR
+   =============================== */
+.shift-selector {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-shift {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-gray));
+    border: 2px solid var(--tasks-accent);
+    color: var(--tasks-text);
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-shift:hover {
+    background: linear-gradient(135deg, var(--twv-gray), var(--twv-light-gray));
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-shift i {
+    font-size: 1.1rem;
+}
+
+.btn-admin-tasks {
+   background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-gray));
+    border: 2px solid var(--tasks-accent);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: 1rem;
+}
+
+.btn-admin-tasks:hover {
+    background: linear-gradient(135deg, var(--twv-gray), var(--twv-light-gray)) !important;
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.3) !important;
+    transform: translateY(-2px) !important;
+     border: 2px solid var(--tasks-accent) !important;
+}
+
+.shift-dropdown {
+    background-color: var(--twv-dark-gray) !important;
+    border: 1px solid var(--tasks-card-border) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+}
+
+.shift-dropdown .dropdown-item {
+    color: var(--tasks-text) !important;
+    padding: 0.75rem 1.25rem !important;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.shift-dropdown .dropdown-item i {
+    width: 1.25rem;
+    text-align: center;
+    color: var(--tasks-accent);
+}
+
+.shift-dropdown .dropdown-item:hover {
+    background-color: rgba(242, 195, 0, 0.1) !important;
+    color: var(--tasks-accent) !important;
+}
+
+.shift-dropdown .dropdown-item.active {
+    background-color: rgba(242, 195, 0, 0.15) !important;
+    color: var(--tasks-accent) !important;
+    border-left: 3px solid var(--tasks-accent);
+}
+
+/* ===============================
+   ALERTS
+   =============================== */
+.alert {
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.alert i {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.alert-success {
+    background-color: rgba(16, 185, 129, 0.15);
+    border-color: var(--status-success-color);
+    color: var(--status-success-color);
+}
+
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: var(--status-danger-color);
+    color: var(--status-danger-color);
+}
+
+.alert-warning {
+    background-color: rgba(242, 195, 0, 0.15);
+    border-color: var(--tasks-accent);
+    color: var(--tasks-accent);
+}
+
+.alert-info {
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: var(--status-info-color);
+    color: var(--status-info-color);
+}
+
+/* ===============================
+   TABLE CARD CONTAINER
+   =============================== */
+.tasks-table-card {
+    background: linear-gradient(135deg, var(--tasks-card-bg), var(--twv-gray));
+    border: 1px solid var(--tasks-card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+}
+
+.tasks-table-card:hover {
+    border-color: var(--tasks-accent);
+    box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+}
+
+/* ===============================
+   TABLE RESPONSIVE WRAPPER
+   =============================== */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ===============================
+   TABLE STYLES
+   =============================== */
+.tasks-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background-color: var(--tasks-card-bg);
+}
+
+/* Table Header */
+.tasks-table thead {
+    background-color: var(--table-header-bg);
+    border-bottom: 2px solid var(--table-border);
+}
+
+.tasks-table thead th {
+    color: var(--table-header-text);
+    padding: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-align: left;
+    display: table-cell;
+}
+
+.tasks-table thead th i {
+    margin-right: 0.5rem;
+    opacity: 0.8;
+}
+
+/* Column Widths */
+.col-scheduled {
+    width: 12%;
+    min-width: 120px;
+}
+
+.col-task {
+    width: 28%;
+    min-width: 200px;
+}
+
+.col-times {
+    width: 8%;
+    min-width: 90px;
+}
+
+.col-agent {
+    width: 12%;
+    min-width: 110px;
+}
+
+.col-summary {
+    width: 16%;
+    min-width: 150px;
+}
+
+.col-actions {
+    width: 24%;
+    min-width: 200px;
+}
+
+/* Table Body Rows */
+.tasks-table tbody tr {
+    border-bottom: 1px solid var(--table-border);
+    transition: all 0.2s ease;
+    background-color: transparent;
+}
+
+.tasks-table tbody tr:hover {
+    background-color: var(--table-row-hover);
+}
+
+.task-row.task-locked {
+    opacity: 0.7;
+    background-color: rgba(107, 114, 128, 0.05);
+}
+
+.task-row.task-active {
+    background-color: rgba(16, 185, 129, 0.08);
+}
+
+.tasks-table tbody td {
+    padding: 1.25rem;
+    color: var(--tasks-text);
+    vertical-align: middle;
+    display: table-cell;
+}
+
+/* ===============================
+   TABLE CELLS – SCHEDULED TIME
+   =============================== */
+.cell-scheduled {
+    width: 12%;
+}
+
+.time-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.date-value {
+    font-size: 0.85rem;
+    color: var(--tasks-text-secondary);
+    font-weight: 500;
+}
+
+.time-wrapper .time-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--tasks-accent);
+    font-family: 'Courier New', monospace;
+}
+
+/* ===============================
+   TABLE CELLS – TASK
+   =============================== */
+.cell-task {
+    width: 28%;
+}
+
+.task-title {
+    font-weight: 600;
+    color: var(--tasks-text);
+    display: block;
+    word-break: break-word;
+}
+
+/* ===============================
+   TABLE CELLS – TIMES
+   =============================== */
+.cell-times {
+    width: 8%;
+    text-align: center;
+}
+
+.time-badge {
+    display: inline-block;
+    background-color: var(--table-header-bg);
+    color: var(--tasks-accent);
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    font-family: 'Courier New', monospace;
+}
+
+.empty-time {
+    color: var(--tasks-text-secondary);
+    font-style: italic;
+    font-weight: 500;
+}
+
+/* ===============================
+   TABLE CELLS – AGENT
+   =============================== */
+.cell-agent {
+    width: 12%;
+    text-align: center;
+}
+
+.agent-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--tasks-accent), #e0b000);
+    color: var(--text-inverse);
+    padding: 0.6rem 1rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: 0 2px 8px rgba(242, 195, 0, 0.3);
+}
+
+.empty-agent {
+    color: var(--tasks-text-secondary);
+    font-style: italic;
+}
+
+/* ===============================
+   TABLE CELLS – SUMMARY
+   =============================== */
+.cell-summary {
+    width: 16%;
+    text-align: center;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.status-danger {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: var(--status-danger-color);
+    border: 1px solid var(--status-danger-color);
+}
+
+.status-warning {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: var(--status-warning-color);
+    border: 1px solid var(--status-warning-color);
+}
+
+.status-success {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--status-success-color);
+    border: 1px solid var(--status-success-color);
+}
+
+.status-badge i {
+    font-size: 0.95rem;
+}
+
+/* ===============================
+   TABLE CELLS – ACTIONS
+   =============================== */
+.cell-actions {
+    width: 24%;
+    padding: 1rem;
+}
+
+.action-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+/* ===============================
+   BUTTON ICONS ACTIONS
+   =============================== */
+
+.action-buttons-group {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.btn-icon i {
+    font-size: 1rem;
+}
+
+/* Icon button - Info (Agents) */
+.btn-icon {
+    background-color: var(--status-info-color);
+    color: white;
+}
+
+.btn-icon:hover:not(:disabled) {
+    background-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Icon button - Success (Play) */
+.btn-icon.btn-success {
+    background-color: var(--status-success-color);
+    color: white;
+}
+
+.btn-icon.btn-success:hover {
+    background-color: #059669;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Icon button - Danger (Stop) */
+.btn-icon.btn-danger {
+    background-color: var(--status-danger-color);
+    color: white;
+}
+
+.btn-icon.btn-danger:hover {
+    background-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Icon button - Locked */
+.btn-icon.btn-locked {
+    background-color: var(--table-header-bg);
+    color: var(--tasks-text-secondary);
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+/* Icon button - Disabled */
+.btn-icon:disabled,
+.btn-icon.disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+    background-color: var(--table-header-bg);
+    color: var(--tasks-text-secondary);
+}
+
+/* ===============================
+   EMPTY STATE
+   =============================== */
+.empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--tasks-text-secondary);
+    opacity: 0.4;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    color: var(--tasks-text);
+    margin: 0;
+    font-weight: 700;
+}
+
+.empty-state p {
+    color: var(--tasks-text-secondary);
+    margin: 0;
+    font-size: 1rem;
+}
+
+/* ===============================
+   PAGINATION
+   =============================== */
+.pagination {
+    margin-top: 2rem;
+}
+
+.page-item {
+    margin: 0 0.25rem;
+}
+
+.page-link {
+    color: var(--tasks-text);
+    border: 1px solid var(--tasks-card-border);
+    background-color: transparent;
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.page-link:hover {
+    color: var(--tasks-accent);
+    border-color: var(--tasks-accent);
+    background-color: rgba(242, 195, 0, 0.1);
+}
+
+.page-item.active .page-link {
+    background-color: var(--tasks-accent);
+    color: var(--text-inverse);
+    border-color: var(--tasks-accent);
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+   =============================== */
+@media (max-width: 1200px) {
+    .container-lg {
+        padding: 0 1.5rem;
+    }
+
+    .tasks-header {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .shift-selector {
+        width: 100%;
+    }
+
+    .btn-shift {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .tasks-table thead th,
+    .tasks-table tbody td {
+        padding: 1rem;
+    }
+
+    .col-scheduled {
+        width: 12%;
+    }
+
+    .col-task {
+        width: 25%;
+    }
+
+    .col-actions {
+        width: 26%;
+    }
+}
+
+@media (max-width: 992px) {
+    .tasks-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .col-task {
+        width: 22%;
+    }
+
+    .col-summary {
+        width: 18%;
+    }
+
+    .col-actions {
+        width: 28%;
+    }
+
+    .action-group {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .dropdown-container {
+        width: 100%;
+    }
+
+    .btn-actions-menu {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .actions-dropdown {
+        min-width: 180px;
+    }
+
+    .dropdown-item {
+        padding: 0.65rem 1rem;
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .tasks-container {
+        padding: 1.5rem 0;
+    }
+
+    .container-lg {
+        padding: 0 1rem;
+    }
+
+    .tasks-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .tasks-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .btn-shift {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .tasks-table {
+        font-size: 0.85rem;
+    }
+
+    .tasks-table thead th {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.7rem;
+    }
+
+    .tasks-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .col-scheduled {
+        width: 11%;
+        min-width: 100px;
+    }
+
+    .col-task {
+        width: 20%;
+        min-width: 140px;
+    }
+
+    .col-times {
+        width: 8%;
+        min-width: 70px;
+    }
+
+    .col-agent {
+        width: 11%;
+        min-width: 90px;
+    }
+
+    .col-summary {
+        width: 18%;
+        min-width: 130px;
+    }
+
+    .col-actions {
+        width: 32%;
+        min-width: 160px;
+    }
+
+    .time-wrapper .time-value {
+        font-size: 0.95rem;
+    }
+
+    .task-title {
+        font-size: 0.9rem;
+    }
+
+    .status-badge {
+        font-size: 0.7rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .agent-badge {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.75rem;
+    }
+
+    .time-badge {
+        font-size: 0.8rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .dropdown-container {
+        width: 100%;
+    }
+
+    .btn-actions-menu {
+        width: 100%;
+        padding: 0.45rem 0.6rem;
+        font-size: 0.65rem;
+    }
+
+    .actions-dropdown {
+        min-width: 170px;
+    }
+
+    .dropdown-item {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.8rem;
+        gap: 0.5rem;
+    }
+
+    .dropdown-item i {
+        width: 1.1rem;
+        font-size: 0.85rem;
+    }
+
+    .empty-state {
+        padding: 2.5rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+    }
+}

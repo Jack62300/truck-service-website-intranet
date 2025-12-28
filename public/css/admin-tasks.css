@@ -1,0 +1,861 @@
+/* =====================================================
+   ADMIN TASKS PAGE STYLES – admin-tasks.css
+   ===================================================== */
+
+:root {
+    /* ===============================
+       ADMIN TASKS VARIABLES
+       =============================== */
+    --admin-background: var(--bg-main);
+    --admin-card-bg: var(--bg-surface);
+    --admin-card-border: var(--border-color);
+    --admin-text: var(--text-primary);
+    --admin-text-secondary: var(--text-secondary);
+    --admin-accent: var(--twv-yellow);
+    
+    /* Table Colors */
+    --table-header-bg: var(--twv-gray);
+    --table-header-text: var(--twv-yellow);
+    --table-row-hover: rgba(242, 195, 0, 0.08);
+    --table-border: #444444;
+    
+    /* Shift Colors */
+    --shift-day-bg: rgba(34, 197, 94, 0.2);
+    --shift-day-text: #22c55e;
+    --shift-night-bg: rgba(59, 130, 246, 0.2);
+    --shift-night-text: #3b82f6;
+    
+    /* Button Colors */
+    --btn-add-bg: var(--twv-yellow);
+    --btn-add-text: var(--text-inverse);
+    --btn-add-hover: #e0b000;
+    
+    /* Filter Colors */
+    --filter-input-bg: var(--twv-gray);
+    --filter-input-border: #444444;
+    --filter-input-focus: var(--twv-yellow);
+}
+
+/* ===============================
+   CONTAINER & LAYOUT
+   =============================== */
+.admin-tasks-container {
+    min-height: calc(100vh - 100px);
+    padding: 2.5rem 0;
+    background-color: var(--admin-background);
+}
+
+.container-lg {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   HEADER SECTION
+   =============================== */
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--admin-card-border);
+    animation: slideInDown 0.5s ease;
+}
+
+.admin-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--admin-accent);
+    margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+    color: var(--admin-text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* Add Button */
+.btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 2rem;
+    background: linear-gradient(135deg, var(--btn-add-bg), #e0b000);
+    border: none;
+    border-radius: 8px;
+    color: var(--btn-add-text);
+    font-weight: 700;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+}
+
+.btn-add:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(242, 195, 0, 0.4);
+}
+
+.btn-add i {
+    font-size: 1.1rem;
+}
+
+/* ===============================
+   DATE FILTER
+   =============================== */
+.admin-filters {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    gap: 1.25rem;
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--admin-card-bg), var(--twv-gray));
+    border: 1px solid var(--admin-card-border);
+    border-radius: 8px;
+    animation: slideInUp 0.5s ease;
+}
+
+.filter-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+    flex: 1;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--admin-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.filter-group label i {
+    color: var(--admin-accent);
+    font-size: 1rem;
+}
+
+.filter-date {
+    background-color: var(--filter-input-bg);
+    border: 1px solid var(--filter-input-border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    color: var(--admin-text);
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: inherit;
+}
+
+.filter-date:hover {
+    border-color: rgba(242, 195, 0, 0.5);
+    background-color: var(--filter-input-bg);
+}
+
+.filter-date:focus {
+    outline: none;
+    border-color: var(--filter-input-focus);
+    background-color: var(--filter-input-bg);
+    color: var(--admin-text);
+    box-shadow: 0 0 0 0.2rem rgba(242, 195, 0, 0.25);
+}
+
+.filter-date::placeholder {
+    color: var(--admin-text-secondary);
+}
+
+/* Date Picker Icon Color */
+.filter-date::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(1) brightness(1.5);
+}
+
+.filter-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 6px;
+    background-color: #444444;
+    color: var(--admin-accent);
+    border: 1px solid var(--filter-input-border);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.filter-reset:hover {
+    background-color: var(--admin-accent);
+    color: var(--text-inverse);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+}
+
+.filter-reset i {
+    font-size: 0.9rem;
+}
+
+/* ===============================
+   ALERTS
+   =============================== */
+.alert {
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    animation: slideInUp 0.3s ease;
+}
+
+.alert i {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+}
+
+.alert-success {
+    background-color: rgba(34, 197, 94, 0.15);
+    border-color: #22c55e;
+    color: #22c55e;
+}
+
+.alert-danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.alert-warning {
+    background-color: rgba(242, 195, 0, 0.15);
+    border-color: var(--admin-accent);
+    color: var(--admin-accent);
+}
+
+.alert-info {
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: #3b82f6;
+    color: #3b82f6;
+}
+
+/* ===============================
+   TABLE CARD CONTAINER
+   =============================== */
+.tasks-table-card {
+    background: linear-gradient(135deg, var(--admin-card-bg), var(--twv-gray));
+    border: 1px solid var(--admin-card-border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+    animation: slideInUp 0.5s ease;
+}
+
+.tasks-table-card:hover {
+    border-color: var(--admin-accent);
+    box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+}
+
+/* ===============================
+   TABLE RESPONSIVE WRAPPER
+   =============================== */
+.table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ===============================
+   TABLE STYLES
+   =============================== */
+.admin-tasks-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background-color: var(--admin-card-bg);
+}
+
+/* Table Header */
+.admin-tasks-table thead {
+    background-color: var(--table-header-bg);
+    border-bottom: 2px solid var(--table-border);
+}
+
+.admin-tasks-table thead th {
+    color: var(--table-header-text);
+    padding: 1.25rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    text-align: left;
+    display: table-cell;
+}
+
+.admin-tasks-table thead th i {
+    margin-right: 0.5rem;
+    opacity: 0.8;
+}
+
+/* Column Widths */
+.col-date {
+    width: 16%;
+    min-width: 140px;
+}
+
+.col-title {
+    width: 24%;
+    min-width: 200px;
+}
+
+.col-shift {
+    width: 12%;
+    min-width: 110px;
+}
+
+.col-actions {
+    width: 24%;
+    min-width: 200px;
+}
+
+/* Table Body Rows */
+.admin-tasks-table tbody tr {
+    border-bottom: 1px solid var(--table-border);
+    transition: all 0.2s ease;
+    background-color: transparent;
+}
+
+.admin-tasks-table tbody tr:hover {
+    background-color: var(--table-row-hover);
+}
+
+.admin-tasks-table tbody td {
+    padding: 1.25rem;
+    color: var(--admin-text);
+    vertical-align: middle;
+    display: table-cell;
+}
+
+.task-row {
+    animation: slideInUp 0.5s ease;
+}
+
+/* ===============================
+   TABLE CELLS – DATE
+   =============================== */
+.cell-date {
+    width: 18%;
+}
+
+.date-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.date-value {
+    font-size: 0.85rem;
+    color: var(--admin-text-secondary);
+    font-weight: 500;
+}
+
+.date-wrapper .time-value {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--admin-accent);
+    font-family: 'Courier New', monospace;
+}
+
+/* ===============================
+   TABLE CELLS – TITLE
+   =============================== */
+.cell-title {
+    width: 35%;
+}
+
+.task-title {
+    font-weight: 600;
+    color: var(--admin-text);
+    display: block;
+    word-break: break-word;
+}
+
+/* ===============================
+   TABLE CELLS – SHIFT
+   =============================== */
+.cell-shift {
+    width: 12%;
+    text-align: center;
+}
+
+.shift-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid;
+}
+
+.shift-day {
+    background-color: var(--shift-day-bg);
+    color: var(--shift-day-text);
+    border-color: var(--shift-day-text);
+}
+
+.shift-night {
+    background-color: var(--shift-night-bg);
+    color: var(--shift-night-text);
+    border-color: var(--shift-night-text);
+}
+
+.shift-badge i {
+    font-size: 1rem;
+}
+
+/* ===============================
+   TABLE CELLS – NOTES
+   =============================== */
+.cell-notes {
+    width: 30%;
+    padding: 1rem;
+}
+
+.notes-content {
+    background-color: var(--table-header-bg);
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    border-left: 3px solid var(--admin-accent);
+    color: var(--admin-text);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    word-break: break-word;
+    max-height: 60px;
+    overflow-y: auto;
+}
+
+.notes-empty {
+    color: var(--admin-text-secondary);
+    font-style: italic;
+    font-weight: 500;
+}
+
+/* ===============================
+   TABLE CELLS – ACTIONS
+   =============================== */
+.cell-actions {
+    width: 32%;
+    padding: 1rem;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+.action-form {
+    display: inline;
+}
+
+/* Action Buttons */
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    white-space: nowrap;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-action i {
+    font-size: 0.9rem;
+}
+
+.btn-action span {
+    display: none;
+}
+
+/* Edit Button */
+.btn-edit {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.btn-edit:hover {
+    background-color: #2563eb;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Full Button */
+.btn-full {
+    background-color: var(--admin-accent);
+    color: var(--text-inverse);
+}
+
+.btn-full:hover {
+    background-color: #e0b000;
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.4);
+    transform: translateY(-1px);
+}
+
+/* Delete Button */
+.btn-delete {
+    background-color: #ef4444;
+    color: white;
+}
+
+.btn-delete:hover {
+    background-color: #dc2626;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    transform: translateY(-1px);
+}
+
+/* ===============================
+   TABLE FOOTER
+   =============================== */
+.table-footer {
+    background-color: var(--table-header-bg);
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--table-border);
+    text-align: right;
+}
+
+.stats-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--admin-text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.stats-item i {
+    color: var(--admin-accent);
+    font-size: 1.1rem;
+}
+
+.stats-item strong {
+    color: var(--admin-accent);
+    font-weight: 700;
+}
+
+/* ===============================
+   EMPTY STATE
+   =============================== */
+.empty-state {
+    padding: 4rem 2rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--admin-text-secondary);
+    opacity: 0.4;
+}
+
+.empty-state h3 {
+    font-size: 1.5rem;
+    color: var(--admin-text);
+    margin: 0;
+    font-weight: 700;
+}
+
+.empty-state p {
+    color: var(--admin-text-secondary);
+    margin: 0;
+    font-size: 1rem;
+    max-width: 400px;
+}
+
+.btn-add-empty {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 2rem;
+    background: linear-gradient(135deg, var(--btn-add-bg), #e0b000);
+    border: none;
+    border-radius: 8px;
+    color: var(--btn-add-text);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+    margin-top: 1rem;
+}
+
+.btn-add-empty:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(242, 195, 0, 0.4);
+}
+
+/* ===============================
+   ANIMATIONS
+   =============================== */
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+   =============================== */
+@media (max-width: 1200px) {
+    .container-lg {
+        padding: 0 1.5rem;
+    }
+
+    .admin-header {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .admin-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-form {
+        flex-direction: column;
+    }
+
+    .filter-reset {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .admin-tasks-table thead th,
+    .admin-tasks-table tbody td {
+        padding: 1rem;
+    }
+
+    .col-date {
+        width: 16%;
+    }
+
+    .col-title {
+        width: 33%;
+    }
+
+    .col-actions {
+        width: 35%;
+    }
+}
+
+@media (max-width: 992px) {
+    .admin-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .col-title {
+        width: 30%;
+    }
+
+    .col-actions {
+        width: 37%;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .btn-action {
+        width: 100%;
+        justify-content: center;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .btn-action span {
+        display: inline;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-tasks-container {
+        padding: 1.5rem 0;
+    }
+
+    .container-lg {
+        padding: 0 1rem;
+    }
+
+    .admin-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .admin-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .btn-add {
+        padding: 0.7rem 1.5rem;
+        font-size: 0.9rem;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .admin-filters {
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-form {
+        flex-direction: column;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .filter-date {
+        width: 100%;
+        padding: 0.7rem 0.75rem;
+    }
+
+    .filter-reset {
+        width: 100%;
+    }
+
+    .admin-tasks-table {
+        font-size: 0.85rem;
+    }
+
+    .admin-tasks-table thead th {
+        padding: 0.75rem 0.5rem;
+        font-size: 0.7rem;
+    }
+
+    .admin-tasks-table tbody td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .col-date {
+        width: 15%;
+        min-width: 130px;
+    }
+
+    .col-title {
+        width: 28%;
+        min-width: 180px;
+    }
+
+    .col-shift {
+        width: 15%;
+        min-width: 100px;
+    }
+
+    .col-actions {
+        width: 42%;
+        min-width: 200px;
+    }
+
+    .date-wrapper .time-value {
+        font-size: 0.95rem;
+    }
+
+    .task-title {
+        font-size: 0.9rem;
+    }
+
+    .shift-badge {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .btn-action {
+        padding: 0.45rem 0.6rem;
+        font-size: 0.65rem;
+    }
+
+    .table-footer {
+        padding: 0.75rem 1rem;
+    }
+
+    .stats-item {
+        font-size: 0.85rem;
+    }
+
+    .empty-state {
+        padding: 2.5rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+    }
+
+    .btn-add-empty {
+        padding: 0.75rem 1.5rem;
+        font-size: 0.85rem;
+        width: 100%;
+        justify-content: center;
+    }
+}

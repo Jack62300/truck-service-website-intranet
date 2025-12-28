@@ -1,0 +1,276 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Modifier Utilisateur{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-user-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-user-form-container">
+	<div class="container-lg">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div>
+				<h1>Modifier un Utilisateur</h1>
+				<p class="header-subtitle">{{ user.email }}</p>
+			</div>
+			<a href="{{ path('admin_users_index') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Info Alert -->
+		<div class="alert alert-info" role="alert">
+			<i class="fas fa-info-circle"></i>
+			<div class="alert-content">
+				<strong>Mot de passe :</strong> Laissez vide pour conserver le mot de passe actuel
+			</div>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'user-form' } }) }}
+
+				<!-- Email Field -->
+				<div class="form-group">
+					<label for="{{ form.email.vars.id }}" class="form-label">
+						<i class="fas fa-envelope"></i>
+						{{ form.email.vars.label }}
+					</label>
+					
+					{{ form_widget(form.email, { 
+						attr: { 
+							class: 'form-control',
+							placeholder: 'utilisateur@example.com',
+							type: 'email'
+						}
+					}) }}
+					
+					{% if form.email.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.email.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Two Column Layout -->
+				<div class="form-row">
+					<!-- Prenom Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.prenom.vars.id }}" class="form-label">
+							<i class="fas fa-user"></i>
+							{{ form.prenom.vars.label }}
+						</label>
+						
+						{{ form_widget(form.prenom, { 
+							attr: { 
+								class: 'form-control',
+								placeholder: 'Ex: Jean'
+							}
+						}) }}
+						
+						{% if form.prenom.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.prenom.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Nom Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.nom.vars.id }}" class="form-label">
+							<i class="fas fa-user"></i>
+							{{ form.nom.vars.label }}
+						</label>
+						
+						{{ form_widget(form.nom, { 
+							attr: { 
+								class: 'form-control',
+								placeholder: 'Ex: Dupont'
+							}
+						}) }}
+						
+						{% if form.nom.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.nom.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Two Column Layout -->
+				<div class="form-row">
+					<!-- Matricule Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.matricule.vars.id }}" class="form-label">
+							<i class="fas fa-id-card"></i>
+							{{ form.matricule.vars.label }}
+						</label>
+						
+						{{ form_widget(form.matricule, { 
+							attr: { 
+								class: 'form-control',
+								placeholder: 'Ex: MAT001'
+							}
+						}) }}
+						
+						{% if form.matricule.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.matricule.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+
+					<!-- Fonction Field -->
+					<div class="form-group form-col">
+						<label for="{{ form.fonction.vars.id }}" class="form-label">
+							<i class="fas fa-briefcase"></i>
+							{{ form.fonction.vars.label }}
+						</label>
+						
+						{{ form_widget(form.fonction, { 
+							attr: { 
+								class: 'form-control'
+							}
+						}) }}
+						
+						{% if form.fonction.vars.errors|length > 0 %}
+							<div class="form-error">
+								<i class="fas fa-exclamation-circle"></i>
+								{% for error in form.fonction.vars.errors %}
+									<span>{{ error.message }}</span>
+								{% endfor %}
+							</div>
+						{% endif %}
+					</div>
+				</div>
+
+				<!-- Roles Field -->
+				<div class="form-group">
+					<label for="{{ form.roles.vars.id }}" class="form-label">
+						<i class="fas fa-shield-alt"></i>
+						{{ form.roles.vars.label }}
+					</label>
+					
+					{{ form_widget(form.roles, { 
+						attr: { 
+							class: 'form-control'
+						}
+					}) }}
+					
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Attribuez un rôle à cet utilisateur
+					</p>
+					
+					{% if form.roles.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.roles.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- Password Field -->
+				<div class="form-group">
+					<label for="{{ form.password.vars.id }}" class="form-label">
+						<i class="fas fa-lock"></i>
+						{{ form.password.vars.label }}
+					</label>
+					
+					{{ form_widget(form.password, { 
+						attr: { 
+							class: 'form-control',
+							placeholder: '••••••••',
+							type: 'password'
+						}
+					}) }}
+					
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Laissez vide pour conserver le mot de passe actuel
+					</p>
+					
+					{% if form.password.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.password.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<!-- IsActive Field -->
+				<div class="form-group">
+					<label class="form-label">
+						<i class="fas fa-toggle-on"></i>
+						{{ form.isActive.vars.label }}
+					</label>
+					
+					<div class="form-toggle-wrapper">
+						{% for child in form.isActive %}
+							<input type="radio" 
+								name="{{ child.vars.full_name }}" 
+								value="{{ child.vars.value }}"
+								id="{{ child.vars.id }}"
+								class="form-toggle-input"
+								{% if child.vars.checked %}checked{% endif %}>
+							<label for="{{ child.vars.id }}" class="form-toggle-switch">
+								{% if child.vars.value == '1' or child.vars.value == 'true' %}
+									<span class="toggle-label toggle-on">
+										<i class="fas fa-check"></i>
+										Actif
+									</span>
+								{% else %}
+									<span class="toggle-label toggle-off">
+										<i class="fas fa-times"></i>
+										Inactif
+									</span>
+								{% endif %}
+							</label>
+						{% endfor %}
+					</div>
+					
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Activez pour permettre à cet utilisateur d'accéder au système
+					</p>
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-save"></i>
+						Enregistrer les modifications
+					</button>
+					<a class="btn-cancel" href="{{ path('admin_users_index') }}">
+						<i class="fas fa-times"></i>
+						Annuler
+					</a>
+				</div>
+
+		 {{ form_widget(form._token) }}
+			{{ form_end(form, { render_rest: false }) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

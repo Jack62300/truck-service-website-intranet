@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin – Modifier tâche{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+  <h1 class="h5 mb-3">Modifier la tâche</h1>
+
+  {{ include('admin/tasks/_form.html.twig', {
+    form: form,
+    button_label: 'Enregistrer'
+  }) }}
+</div>
+{% endblock %}

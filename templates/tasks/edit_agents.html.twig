@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier les agents{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/agents-form.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="agents-container">
+		<div class="container-lg">
+			<!-- Header -->
+			<div class="agents-header">
+				<div class="header-content">
+					<a href="{{ path('tasks_index', { shift: task.shift }) }}" class="header-back">
+						<i class="fas fa-arrow-left"></i>
+					</a>
+					<div>
+						<h1>Modifier les Agents</h1>
+						<p class="header-subtitle">
+							<i class="fas fa-tasks"></i>
+							{{ task.title }}
+						</p>
+					</div>
+				</div>
+			</div>
+
+			<!-- Form Card -->
+			<div class="form-card">
+				{{ form_start(form, { 'attr': { 'class': 'agents-form', 'novalidate': 'novalidate' } }) }}
+
+					<!-- Task Info Banner -->
+					<div class="task-banner">
+						<div class="banner-content">
+							<div class="banner-icon">
+								<i class="fas fa-calendar-alt"></i>
+							</div>
+							<div class="banner-info">
+								<span class="banner-label">Tâche programmée</span>
+								<span class="banner-value">{{ task.scheduledAt|date('d/m/Y à H:i') }}</span>
+							</div>
+						</div>
+					</div>
+
+					<!-- Agents Grid -->
+					<div class="agents-grid">
+						<!-- Agent 1 -->
+						<div class="agent-field">
+							<div class="field-header">
+								<i class="fas fa-user-circle"></i>
+								<span>Agent 1</span>
+								<span class="badge-primary">Principal</span>
+							</div>
+
+							<div class="form-group">
+								{{ form_label(form.agent1, 'Sélectionner un agent', { 'label_attr': { 'class': 'form-label' } }) }}
+								{{ form_widget(form.agent1, { 'attr': { 'class': 'form-control agent-select' } }) }}
+								{% if form_errors(form.agent1) %}
+									<div class="form-error">
+										{% for error in form.agent1.vars.errors %}
+											<i class="fas fa-exclamation-circle"></i>
+											{{ error.message }}
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						</div>
+
+						<!-- Agent 2 -->
+						<div class="agent-field">
+							<div class="field-header">
+								<i class="fas fa-user-circle"></i>
+								<span>Agent 2</span>
+								<span class="badge-secondary">Secondaire</span>
+							</div>
+
+							<div class="form-group">
+								{{ form_label(form.agent2, 'Sélectionner un agent', { 'label_attr': { 'class': 'form-label' } }) }}
+								{{ form_widget(form.agent2, { 'attr': { 'class': 'form-control agent-select' } }) }}
+								{% if form_errors(form.agent2) %}
+									<div class="form-error">
+										{% for error in form.agent2.vars.errors %}
+											<i class="fas fa-exclamation-circle"></i>
+											{{ error.message }}
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						</div>
+
+						<!-- Agent 3 -->
+						<div class="agent-field">
+							<div class="field-header">
+								<i class="fas fa-user-circle"></i>
+								<span>Agent 3</span>
+								<span class="badge-secondary">Optionnel</span>
+							</div>
+
+							<div class="form-group">
+								{{ form_label(form.agent3, 'Sélectionner un agent', { 'label_attr': { 'class': 'form-label' } }) }}
+								{{ form_widget(form.agent3, { 'attr': { 'class': 'form-control agent-select' } }) }}
+								{% if form_errors(form.agent3) %}
+									<div class="form-error">
+										{% for error in form.agent3.vars.errors %}
+											<i class="fas fa-exclamation-circle"></i>
+											{{ error.message }}
+										{% endfor %}
+									</div>
+								{% endif %}
+							</div>
+						</div>
+					</div>
+
+					<!-- Form Actions -->
+					<div class="form-actions">
+						<button type="submit" class="btn-submit">
+							<i class="fas fa-save"></i>
+							Enregistrer les modifications
+						</button>
+
+						<a href="{{ path('tasks_index', { shift: task.shift }) }}" class="btn-cancel">
+							<i class="fas fa-times"></i>
+							Annuler
+						</a>
+					</div>
+
+				{{ form_end(form) }}
+			</div>
+		</div>
+	</div>
+{% endblock %}

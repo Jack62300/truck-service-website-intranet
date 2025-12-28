@@ -1,0 +1,50 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accès refusé{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/errorlocked.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="error-container">
+		<div class="error-content">
+			<!-- Error Icon -->
+			<div class="error-icon">
+				<div class="icon-circle">
+					<i class="fas fa-lock"></i>
+				</div>
+			</div>
+
+			<!-- Error Message -->
+			<div class="error-message">
+				<h1 class="error-title">Accès Refusé</h1>
+				<p class="error-subtitle">
+					{{ exception.message ?: 'Vous ne disposez pas des droits nécessaires pour accéder à cette ressource.' }}
+				</p>
+			</div>
+
+			<!-- Error Details -->
+			<div class="error-details">
+				<div class="detail-item">
+					<i class="fas fa-info-circle"></i>
+					<span>Cette tâche est verrouillée et ne peut pas être modifiée.</span>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="error-actions">
+				
+
+				<a href="{{ app.request.headers.get('referer') ?? path('tasks_index') }}" 
+					class="btn-error btn-secondary">
+					<i class="fas fa-undo"></i>
+					Page précédente
+				</a>
+			</div>
+
+			<!-- Decorative Elements -->
+			<div class="error-decoration"></div>
+		</div>
+	</div>
+{% endblock %}

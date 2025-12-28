@@ -1,0 +1,204 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Tâches{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-tasks.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="admin-tasks-container">
+		<div class="container-lg">
+			<!-- Header Section -->
+			<div class="admin-header">
+				<div>
+					<h1>Administration des Tâches</h1>
+					<p class="header-subtitle">Gérez et modifiez toutes les tâches du système</p>
+					
+
+				</div>
+
+				<!-- Add Button -->
+				{# <a href="{{ path('admin_tasks_new') }}" class="btn-add">
+					<i class="fas fa-plus"></i>
+					Ajouter une tâche
+				</a> #}
+			</div>
+
+			<!-- Date Filter -->
+			<div class="admin-filters">
+				<form method="get" action="{{ path('admin_tasks_index') }}" class="filter-form">
+
+					<div class="filter-group">
+						<label for="date">
+							<i class="fas fa-calendar-day"></i>
+							Filtrer par date
+						</label>
+
+						<input
+							type="date"
+							id="date"
+							name="date"
+							value="{{ selectedDate }}"
+							class="filter-date"
+							onchange="this.form.submit()"
+						>
+					</div>
+
+					{% if selectedDate %}
+						<a href="{{ path('admin_tasks_index') }}" class="filter-reset">
+							<i class="fas fa-times"></i>
+							Réinitialiser
+						</a>
+					{% endif %}
+
+				</form>
+			</div>
+			
+			<!-- Alerts -->
+			{% for label, messages in app.flashes %}
+				{% for message in messages %}
+					<div class="alert alert-{{ label }}" role="alert">
+						<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+						{{ message }}
+					</div>
+				{% endfor %}
+			{% endfor %}
+
+			<!-- Tasks Table Card -->
+			<div class="tasks-table-card">
+				{% if tasks|length > 0 %}
+					<div class="table-responsive">
+						<table class="admin-tasks-table">
+							<thead>
+								<tr>
+									<th class="col-date">
+										<i class="fas fa-calendar-alt"></i>
+										Date programmée
+									</th>
+									<th class="col-title">
+										<i class="fas fa-tasks"></i>
+										Titre
+									</th>
+									<th class="col-shift">
+										<i class="fas fa-clock"></i>
+										Poste
+									</th>
+									<th class="col-notes">
+										<i class="fas fa-note-sticky"></i>
+										Note du responsable
+									</th>
+									<th>
+									<i class="fas fa-fingerprint"></i>
+									Pointage
+									</th>
+									<th class="col-actions">
+										<i class="fas fa-sliders-h"></i>
+										Actions
+									</th>
+								</tr>
+							</thead>
+							<tbody>
+								{% for t in tasks %}
+									<tr class="task-row">
+										<!-- Date -->
+										<td class="cell-date">
+											<div class="date-wrapper">
+												<span class="date-value">{{ t.scheduledAt|date('d/m/Y') }}</span>
+												<span class="time-value">{{ t.scheduledAt|date('H:i') }}</span>
+											</div>
+										</td>
+
+										<!-- Title -->
+										<td class="cell-title">
+											<span class="task-title">{{ t.title }}</span>
+										</td>
+
+										<!-- Shift Badge -->
+										<td class="cell-shift">
+											<span class="shift-badge {% if t.shift == 'DAY' %}shift-day{% else %}shift-night{% endif %}">
+												{% if t.shift == 'DAY' %}
+													<i class="fas fa-sun"></i>
+													Jour
+												{% else %}
+													<i class="fas fa-moon"></i>
+													Nuit
+												{% endif %}
+											</span>
+										</td>
+										<!-- Notes -->	
+										{% if t.notes is defined %}
+										<td>
+											{{t.notes}}
+										</td>
+										{% endif %}
+										<td>
+										{% if t.pointageStatus == 'NONE' %}
+											<span class="badge bg-secondary">Aucun</span>
+										{% elseif t.pointageStatus == 'IN_PROGRESS' %}
+											<span class="badge bg-warning">Pointage en cours</span>
+										{% elseif t.pointageStatus == 'TO_CONTROL' %}
+											<span class="badge bg-info">À contrôler</span>
+										{% elseif t.pointageStatus == 'OK' %}
+											<span class="badge bg-success">Conforme</span>
+										{% elseif t.pointageStatus == 'KO' %}
+											<span class="badge bg-danger">Non conforme</span>
+										{% endif %}
+										</td>
+										<!-- Actions -->
+										<td class="cell-actions">
+											<div class="action-buttons">
+												<a href="{{ path('admin_tasks_update', {id: t.id}) }}" 
+													class="btn-action btn-edit" 
+													title="Modifier les informations basiques">
+													<i class="fas fa-pencil-alt"></i>
+													<span>Modifier</span>
+												</a>
+
+												<a href="{{ path('admin_tasks_full', {id: t.id}) }}" 
+													class="btn-action btn-full" 
+													title="Accès complet à la tâche">
+													<i class="fas fa-cog"></i>
+													<span>Complet</span>
+												</a>
+
+												{# Uncomment to enable delete functionality
+												<form method="post" action="{{ path('admin_tasks_delete', {id: t.id}) }}" class="action-form" style="display: inline;">
+													<input type="hidden" name="_token" value="{{ csrf_token('delete_task_' ~ t.id) }}">
+													<button type="submit" class="btn-action btn-delete" title="Supprimer la tâche" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche ?')">
+														<i class="fas fa-trash-alt"></i>
+														<span>Supprimer</span>
+													</button>
+												</form>
+												#}
+											</div>
+										</td>
+									</tr>
+								{% endfor %}
+							</tbody>
+						</table>
+					</div>
+
+					<!-- Table Footer Stats -->
+					<div class="table-footer">
+						<span class="stats-item">
+							<i class="fas fa-list"></i>
+							<strong>{{ tasks|length }}</strong> tâche{{ tasks|length > 1 ? 's' : '' }}
+						</span>
+					</div>
+				{% else %}
+					<!-- Empty State -->
+					<div class="empty-state">
+						<i class="fas fa-tasks"></i>
+						<h3>Aucune tâche</h3>
+						<p>Il n'y a pas de tâche dans le système.</p>
+						<a href="{{ path('admin_tasks_new') }}" class="btn-add-empty">
+							<i class="fas fa-plus"></i>
+							Créer la première tâche
+						</a>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endblock %}

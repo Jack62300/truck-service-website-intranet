@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin – Nouvelle tâche{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/tasks.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/new-tasks.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div class="tasks-container">
+        <div class="container-lg">
+            <!-- Header Section -->
+            <div class="tasks-header">
+                <div>
+                    <h1>Créer une tâche</h1>
+                    <p class="header-subtitle">Ajoutez une nouvelle tâche au système</p>
+                </div>
+                <div class="shift-selector">
+                    <a href="{{ path('admin_tasks_index') }}" class="btn-admin-tasks">
+                        <i class="fa-solid fa-arrow-left me-2"></i> Retour
+                    </a>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            {% for label, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ label }}" role="alert">
+                        <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
+            <!-- Contenu principal -->
+            <div class="row justify-content-center">
+                <div class="col-lg-8 col-xl-7">
+                    <!-- Carte du formulaire -->
+                    <div class="tasks-table-card">
+                        <div class="card-body p-5">
+                            {{ form_start(form, {
+                                attr: {
+                                    novalidate: 'novalidate',
+                                    class: 'task-create-form needs-validation'
+                                }
+                            }) }}
+
+                            <div class="row g-4">
+                                <!-- Titre -->
+                                <div class="col-12">
+                                    <label for="{{ form.title.vars.id }}" class="form-label text-light fw-500">
+                                        Titre de la tâche
+                                        <span class="text-warning">*</span>
+                                    </label>
+                                    {{ form_widget(form.title, {
+                                        attr: {
+                                            class: 'form-control form-control-dark',
+                                            placeholder: 'Ex : Surveillance site, Rapport quotidien...',
+                                            autofocus: 'autofocus'
+                                        }
+                                    }) }}
+                                    {% if form.title.vars.errors|length > 0 %}
+                                        <div class="invalid-feedback d-block text-warning small mt-2">
+                                            {{ form_errors(form.title) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Poste -->
+                                <div class="col-md-6">
+                                    <label for="{{ form.shift.vars.id }}" class="form-label text-light fw-500">
+                                        Poste
+                                        <span class="text-warning">*</span>
+                                    </label>
+                                    {{ form_widget(form.shift, {
+                                        attr: { class: 'form-select form-select-dark' }
+                                    }) }}
+                                    {% if form.shift.vars.errors|length > 0 %}
+                                        <div class="invalid-feedback d-block text-warning small mt-2">
+                                            {{ form_errors(form.shift) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Heure prévue -->
+                                <div class="col-md-6">
+                                    <label for="{{ form.scheduledAt.vars.id }}" class="form-label text-light fw-500">
+                                        Heure prévue
+                                        <span class="text-warning">*</span>
+                                    </label>
+                                    {{ form_widget(form.scheduledAt, {
+                                        attr: { class: 'form-control form-control-dark' }
+                                    }) }}
+                                    {% if form.scheduledAt.vars.errors|length > 0 %}
+                                        <div class="invalid-feedback d-block text-warning small mt-2">
+                                            {{ form_errors(form.scheduledAt) }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="mt-5 d-flex gap-3 flex-wrap align-center">
+                                <button type="submit" class="btn btn-login btn-lg px-5">
+                                    <i class="fas fa-check me-2"></i>
+                                    Créer la tâche
+                                </button>
+                                <a href="{{ path('admin_tasks_index') }}" class="btn btn-outline-secondary btn-lg px-5">
+                                    <i class="fas fa-times me-2"></i>
+                                    Annuler
+                                </a>
+                            </div>
+
+                            {{ form_end(form) }}
+                        </div>
+                    </div>
+
+                    <!-- Aide/Info supplémentaires -->
+                    <div class="mt-4 alert alert-info alert-dismissible fade show bg-info bg-opacity-10 border-info border-opacity-25" role="alert">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Besoin d'aide ?</strong>
+                        Tous les champs marqués avec un
+                        <span class="text-warning">*</span>
+                        sont obligatoires.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

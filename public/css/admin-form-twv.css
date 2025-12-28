@@ -1,0 +1,529 @@
+/* =====================================================
+   ADMIN FORMS PAGE STYLES – admin-form-twv.css
+   ===================================================== */
+
+:root {
+    /* ===============================
+       ADMIN FORM PAGE VARIABLES
+       =============================== */
+    --form-background: var(--bg-main);
+    --form-card-bg: var(--bg-surface);
+    --form-card-border: var(--border-color);
+    --form-text: var(--text-primary);
+    --form-text-secondary: var(--text-secondary);
+    --form-accent: var(--twv-yellow);
+    
+    /* Form Colors */
+    --form-input-bg: transparent;
+    --form-input-border: var(--form-card-border);
+    --form-input-focus: var(--form-accent);
+    
+    /* Status Colors */
+    --status-success: #10b981;
+    --status-danger: #ef4444;
+    --status-warning: #f59e0b;
+    --status-info: #3b82f6;
+}
+
+/* ===============================
+   CONTAINER & LAYOUT
+   =============================== */
+.admin-form-container {
+    min-height: calc(100vh - 100px);
+    padding: 2.5rem 0;
+    background-color: var(--form-background);
+}
+
+.container-lg {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   FORM HEADER SECTION
+   =============================== */
+.form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--form-card-border);
+}
+
+.form-header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--form-accent);
+    margin-bottom: 0.5rem;
+}
+
+.header-subtitle {
+    color: var(--form-text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--form-accent);
+    background: transparent;
+    color: var(--form-accent);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.btn-back:hover {
+    background: var(--form-accent);
+    color: var(--text-inverse);
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-back i {
+    font-size: 1.1rem;
+}
+
+/* ===============================
+   FORM CARD
+   =============================== */
+.form-card {
+    background: linear-gradient(135deg, var(--form-card-bg), var(--twv-gray));
+    border: 1px solid var(--form-card-border);
+    border-radius: 12px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+}
+
+.form-card:hover {
+    border-color: var(--form-accent);
+    box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+}
+
+/* ===============================
+   FORM STYLES
+   =============================== */
+.admin-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-col {
+    margin: 0;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--form-text);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.form-label i {
+    font-size: 1.1rem;
+    color: var(--form-accent);
+}
+
+/* ===============================
+   FORM INPUTS
+   =============================== */
+.form-control {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background-color: var(--form-input-bg);
+    border: 1px solid var(--form-input-border);
+    border-radius: 8px;
+    color: var(--form-text);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.form-control::placeholder {
+    color: var(--form-text-secondary);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--form-input-focus);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.2);
+}
+
+.form-control:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Select Control */
+select.form-control {
+    padding: 0.85rem 1rem;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23f2c300' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+}
+
+select.form-control option {
+    background-color: var(--form-card-bg);
+    color: var(--form-text);
+}
+
+/* Textarea */
+textarea.form-control {
+    min-height: 120px;
+    resize: vertical;
+    font-family: inherit;
+    line-height: 1.5;
+}
+
+/* Time Input */
+input[type="time"].form-control {
+    padding: 0.85rem 1rem;
+}
+
+/* DateTime Input */
+input[type="datetime-local"].form-control {
+    padding: 0.85rem 1rem;
+}
+
+/* ===============================
+   FORM CHECKBOX
+   =============================== */
+.form-check-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background-color: rgba(242, 195, 0, 0.08);
+    border: 1px solid rgba(242, 195, 0, 0.2);
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.form-check:has(.form-check-input:checked) {
+    background-color: rgba(242, 195, 0, 0.15);
+    border-color: var(--form-accent);
+    box-shadow: 0 0 10px rgba(242, 195, 0, 0.2);
+}
+
+.form-check:hover {
+    border-color: var(--form-accent);
+}
+
+.form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    cursor: pointer;
+    appearance: none;
+    background-color: transparent;
+    border: 2px solid var(--form-card-border);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.form-check-input:checked {
+    background-color: var(--form-accent);
+    border-color: var(--form-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23000' d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 1rem;
+}
+
+.form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.2);
+}
+
+.form-check-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--form-text);
+    font-weight: 600;
+    cursor: pointer;
+    margin: 0;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.form-check-label i {
+    color: var(--form-accent);
+    font-size: 1.1rem;
+}
+
+/* ===============================
+   FORM HELP TEXT
+   =============================== */
+.form-help-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--form-text-secondary);
+    font-size: 0.85rem;
+    margin: 0;
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.form-help-text i {
+    font-size: 0.9rem;
+    color: var(--form-accent);
+}
+
+/* ===============================
+   FORM ERRORS
+   =============================== */
+.form-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background-color: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--status-danger);
+    border-radius: 8px;
+    color: var(--status-danger);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.form-error i {
+    font-size: 1rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.form-error span {
+    display: block;
+    line-height: 1.4;
+}
+
+/* ===============================
+   FORM ACTIONS
+   =============================== */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.btn-submit,
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.75rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-submit {
+    background: var(--form-accent);
+    color: var(--text-inverse);
+    flex: 1;
+}
+
+.btn-submit:hover {
+    background: #e0b000;
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
+
+.btn-submit i {
+    font-size: 1.1rem;
+}
+
+.btn-cancel {
+    background: transparent;
+    border: 2px solid var(--form-card-border);
+    color: var(--form-text);
+    flex: 1;
+}
+
+.btn-cancel:hover {
+    border-color: var(--form-accent);
+    color: var(--form-accent);
+    background: rgba(242, 195, 0, 0.1);
+}
+
+.btn-cancel i {
+    font-size: 1.1rem;
+}
+
+/* ===============================
+   RESPONSIVE DESIGN
+   =============================== */
+@media (max-width: 1200px) {
+    .container-lg {
+        padding: 0 1.5rem;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    .form-row {
+        gap: 1.25rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .form-header {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .btn-back {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .form-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .form-col {
+        margin: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-form-container {
+        padding: 1.5rem 0;
+    }
+
+    .container-lg {
+        padding: 0 1rem;
+    }
+
+    .form-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .form-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .header-subtitle {
+        font-size: 0.9rem;
+    }
+
+    .btn-back {
+        width: 100%;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+    }
+
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .admin-form {
+        gap: 1.5rem;
+    }
+
+    .form-label {
+        font-size: 0.9rem;
+    }
+
+    .form-control {
+        padding: 0.75rem 0.9rem;
+        font-size: 0.95rem;
+    }
+
+    .form-check {
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+
+    .form-check-input {
+        width: 1.1rem;
+        height: 1.1rem;
+    }
+
+    .form-check-label {
+        font-size: 0.9rem;
+    }
+
+    .form-help-text {
+        font-size: 0.8rem;
+    }
+
+    .form-error {
+        padding: 0.6rem 0.9rem;
+        font-size: 0.85rem;
+    }
+
+    .form-error i {
+        font-size: 0.9rem;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-submit,
+    .btn-cancel {
+        width: 100%;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}

@@ -1,0 +1,61 @@
+{% extends 'baselogin.html.twig' %}
+
+{% block title %}Double Authentification{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/2fa-login.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="auth-2fa-container">
+		<div class="auth-2fa-card">
+			<!-- Icon -->
+			<div class="auth-2fa-icon">
+				<div class="icon-circle"></div>
+			</div>
+
+			<!-- Description -->
+			<p class="auth-2fa-description">Ouvre Google Authenticator et saisis le code.</p>
+
+			<!-- Error Alert -->
+			{% if authenticationError %}
+				<div class="alert alert-danger">
+					Code invalide.
+				</div>
+			{% endif %}
+
+			<!-- Form -->
+			<form action="{{ path('2fa_login_check') }}" method="post" class="auth-2fa-form">
+				<!-- Code Label -->
+				<label class="code-label">Code d'authentification</label>
+
+				<!-- Code Input -->
+				<input
+					id="_auth_code"
+					type="text"
+					name="_auth_code"
+					inputmode="numeric"
+					autocomplete="one-time-code"
+					maxlength="6"
+					placeholder="0 0 0 0 0 0"
+					class="code-input"
+					required
+					autofocus
+				>
+
+				<!-- Code Hint -->
+				<p class="code-hint">Entrez les 6 chiffres de votre authentificateur</p>
+
+				<!-- Submit Button -->
+				<button type="submit" class="btn-submit">
+					VALIDER
+				</button>
+			</form>
+
+			<!-- Logout Link -->
+			<a href="{{ path('app_logout') }}" class="btn-logout">
+				SE DÉCONNECTER
+			</a>
+		</div>
+	</div>
+{% endblock %}

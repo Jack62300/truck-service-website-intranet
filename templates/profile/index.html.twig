@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+{% block title %}Profil
+{% endblock %}
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/profile.css') }}">
+{% endblock %}
+{% block body %}
+	<div class="profile-container">
+		<div class="container-lg">
+			<!-- Header -->
+			<div class="profile-header">
+				<h1>Profil</h1>
+				<p>Gérez vos paramètres et préférences personnelles</p>
+			</div>
+
+			<!-- Alerts -->
+			{% for label, messages in app.flashes %}
+				{% for msg in messages %}
+					<div class="alert alert-{{ label }}" role="alert">{{ msg }}</div>
+				{% endfor %}
+			{% endfor %}
+
+			<!-- Informations Card -->
+			<div class="profile-card">
+				<h2>Informations Personnelles</h2>
+				<div class="info-group">
+					<span class="info-label">Adresse Email</span>
+					<div class="info-value">{{ user.email }}</div>
+				</div>
+			</div>
+
+			<!-- Avatar Card -->
+			<div class="profile-card">
+				<h2>Avatar</h2>
+				<div class="avatar-section">
+					<div class="avatar-container">
+						{% if user.avatarName %}
+							<img src="{{ asset('uploads/avatars/' ~ user.avatarName) }}" alt="avatar" class="avatar-image">
+						{% else %}
+							<div class="avatar-placeholder">👤</div>
+						{% endif %}
+					</div>
+
+					{{ form_start(avatarForm, {'attr': {'novalidate': 'novalidate'}}) }}
+						<div class="form-group">
+							<label for="{{ avatarForm.avatarFile.vars.id }}" class="form-label">Changer votre avatar</label>
+							{{ form_widget(avatarForm.avatarFile, {'attr': {'class': 'form-control', 'accept': 'image/*'}}) }}
+							<small class="info-text">Formats acceptés : JPG, PNG (Max 5MB)</small>
+						</div>
+						<button type="submit" class="btn btn-primary">Mettre à jour l'avatar</button>
+					{{ form_end(avatarForm) }}
+				</div>
+			</div>
+
+			<!-- Password Card -->
+			<div class="profile-card">
+				<h2>Sécurité</h2>
+				{{ form_start(passwordForm, {'attr': {'novalidate': 'novalidate'}}) }}
+					<div class="form-group">
+						{{ form_label(passwordForm.currentPassword, 'Mot de passe actuel', {'label_attr': {'class': 'form-label'}}) }}
+						{{ form_widget(passwordForm.currentPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
+					</div>
+					<div class="form-group">
+						{{ form_label(passwordForm.newPassword, 'Nouveau mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+						{{ form_widget(passwordForm.newPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
+					</div>
+					<button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+				{{ form_end(passwordForm) }}
+			</div>
+
+			<!-- 2FA Card -->
+			<div class="profile-card">
+				<h2>Double Authentification</h2>
+				<p class="info-text">Google Authenticator</p>
+
+				{% if user.isGoogleAuthenticatorEnabled %}
+					<div class="info-group">
+						<span class="info-label">Statut</span>
+						<div>
+							<span class="status-badge status-enabled">Activée</span>
+						</div>
+					</div>
+
+					{% if user.isTwoFactorRequired %}
+						<div class="alert alert-danger" role="alert">
+							La double authentification est obligatoire et ne peut pas être désactivée.
+						</div>
+					{% else %}
+						<form method="post" action="{{ path('app_profile_2fa_disable') }}">
+							<button type="submit" class="btn btn-secondary">Désactiver</button>
+						</form>
+					{% endif %}
+				{% else %}
+					<div class="info-group">
+						<span class="info-label">Statut</span>
+						<div>
+							<span class="status-badge status-disabled">Désactivée</span>
+						</div>
+					</div>
+
+					<p class="info-text">Scanne ce QR code dans Google Authenticator, puis saisis un code pour valider l'activation.</p>
+
+					<div class="qr-code-container">
+						<img src="{{ qrDataUri }}" alt="QR Code Google Authenticator">
+					</div>
+
+					<form method="post" action="{{ path('app_profile_2fa_enable') }}">
+						<div class="form-group">
+							<label for="code" class="form-label">Code d'authentification</label>
+							<input type="text" class="form-control" id="code" name="code" inputmode="numeric" placeholder="000000" maxlength="6" required>
+							<small class="info-text">Entrez les 6 chiffres de votre authentificateur</small>
+						</div>
+						<button type="submit" class="btn btn-primary">Activer la 2FA</button>
+					</form>
+				{% endif %}
+			</div>
+		</div>
+	</div>
+{% endblock %}
