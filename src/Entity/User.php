@@ -62,12 +62,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column(options: ['default' => false])]
     private bool $twoFactorRequired = false;
 
-    /* =======================
-       STATUT DE CONTRÔLE
-       ======================= */
-
-    #[ORM\Column(length: 50, options: ['default' => 'PENDING'])]
-    private string $controlStatus = 'PENDING';
 
     /* =======================
        MÉTIER
@@ -96,10 +90,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
        IDENTITÉ
        ======================= */
 
-    public function __construct()
-    {
-        $this->controlStatus = 'PENDING';
-    }
+   
 
     public function getId(): ?int { return $this->id; }
 
@@ -200,12 +191,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     public function getFonction(): ?Fonction { return $this->fonction; }
     public function setFonction(?Fonction $fonction): self { $this->fonction = $fonction; return $this; }
 
-    /* =======================
-       CONTROL STATUS
-       ======================= */
 
-    public function getControlStatus(): string { return $this->controlStatus; }
-    public function setControlStatus(string $status): self { $this->controlStatus = $status; return $this; }
 
     /* =======================
        2FA INTERFACE
@@ -240,7 +226,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
             'isTwoFactorEnabled' => $this->isTwoFactorEnabled,
             'twoFactorRequired' => $this->twoFactorRequired,
             'googleAuthenticatorSecret' => $this->googleAuthenticatorSecret,
-            'controlStatus' => $this->controlStatus,
             'isActive' => $this->isActive,
         ];
     }
@@ -254,7 +239,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
         $this->isTwoFactorEnabled = $data['isTwoFactorEnabled'] ?? false;
         $this->twoFactorRequired = $data['twoFactorRequired'] ?? false;
         $this->googleAuthenticatorSecret = $data['googleAuthenticatorSecret'] ?? null;
-        $this->controlStatus = $data['controlStatus'] ?? 'PENDING';
         $this->isActive = $data['isActive'] ?? true;
     }
 }

@@ -2,13 +2,14 @@
 
 namespace App\Entity;
 
-use App\Repository\ShiftOverrideRepository;
 use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity(repositoryClass: ShiftOverrideRepository::class)]
-#[ORM\Table(name: 'shift_override', uniqueConstraints: [
-    new ORM\UniqueConstraint(name: 'uniq_date_shift', columns: ['date', 'shift'])
-])]
+#[ORM\Entity]
+#[ORM\Table(name: 'shift_override')]
+#[ORM\UniqueConstraint(
+    name: 'uniq_shift_override_date_shift',
+    columns: ['override_date', 'shift']
+)]
 class ShiftOverride
 {
     #[ORM\Id]
@@ -16,24 +17,50 @@ class ShiftOverride
     #[ORM\Column]
     private ?int $id = null;
 
-    // Date (jour) concernée
-    #[ORM\Column(type: 'date_immutable')]
-    private \DateTimeImmutable $date;
+    #[ORM\Column(name: 'override_date', type: 'date_immutable')]
+    private \DateTimeImmutable $overrideDate;
 
     #[ORM\Column(length: 10)]
-    private string $shift = Tasks::SHIFT_DAY;
+    private string $shift;
 
-    // Décalage en heures (ex: 1,2,3)
-    #[ORM\Column]
-    private int $delayHours = 0;
+    #[ORM\Column(type: 'boolean')]
+    private bool $enabled = true;
 
-    public function getId(): ?int { return $this->id; }
-    public function getDate(): \DateTimeImmutable { return $this->date; }
-    public function setDate(\DateTimeImmutable $d): self { $this->date = $d; return $this; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
-    public function getShift(): string { return $this->shift; }
-    public function setShift(string $s): self { $this->shift = $s; return $this; }
+    public function getOverrideDate(): \DateTimeImmutable
+    {
+        return $this->overrideDate;
+    }
 
-    public function getDelayHours(): int { return $this->delayHours; }
-    public function setDelayHours(int $h): self { $this->delayHours = $h; return $this; }
+    public function setOverrideDate(\DateTimeImmutable $date): self
+    {
+        $this->overrideDate = $date;
+        return $this;
+    }
+
+    public function getShift(): string
+    {
+        return $this->shift;
+    }
+
+    public function setShift(string $shift): self
+    {
+        $this->shift = $shift;
+        return $this;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->enabled;
+    }
+
+    public function setEnabled(bool $enabled): self
+    {
+        $this->enabled = $enabled;
+        return $this;
+    }
 }
