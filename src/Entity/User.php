@@ -96,6 +96,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
        IDENTITÉ
        ======================= */
 
+    public function __construct()
+    {
+        $this->controlStatus = 'PENDING';
+    }
+
     public function getId(): ?int { return $this->id; }
 
     public function getEmail(): ?string { return $this->email; }
