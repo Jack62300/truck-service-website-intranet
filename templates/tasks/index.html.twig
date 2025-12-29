@@ -43,23 +43,65 @@
 					</div>
 
 					{# ✅ Boutons Tableau #}
-					<form method="post" action="{{ path('tasks_board_export', {shift: shift}) }}" style="display:inline;">
-						<input type="hidden" name="_token" value="{{ csrf_token('board_export_' ~ shift) }}">
-						<button class="btn btn-primary" type="submit" title="Sauvegarder + PDF + Reset">
-							<i class="fas fa-file-pdf"></i> Sauvegarder (PDF)
-						</button>
-					</form>
+					<div class="dropdown d-inline-block">
 
-					<form method="post" action="{{ path('tasks_board_reset', {shift: shift}) }}" style="display:inline;">
-						<input type="hidden" name="_token" value="{{ csrf_token('board_reset_' ~ shift) }}">
-						<button class="btn btn-outline-secondary" type="submit" title="Reset depuis templates">
-							<i class="fas fa-rotate-left"></i> Reset
+						<button class="btn btn-danger dropdown-toggle btn-admin-tasks"
+								type="button"
+								data-bs-toggle="dropdown"
+								aria-expanded="false">
+							<i class="fas fa-gear"></i> Actions
 						</button>
-					</form>
 
-					<a class="btn btn-outline-info" href="{{ path('tasks_board_history', {shift: shift}) }}">
-						<i class="fas fa-clock-rotate-left"></i> Historique
-					</a>
+						<ul class="dropdown-menu dropdown-menu-dark">
+
+							<!-- Sauvegarde + PDF + Reset -->
+							<li>
+								<form method="post"
+									action="{{ path('tasks_board_export', { shift: shift }) }}"
+									class="px-3 py-1">
+									<input type="hidden"
+										name="_token"
+										value="{{ csrf_token('board_export_' ~ shift) }}">
+									<button class="dropdown-item text-danger"
+											type="submit">
+										<i class="fas fa-file-pdf"></i>
+										Sauvegarder (PDF) + Reset
+									</button>
+								</form>
+							</li>
+
+							<li><hr class="dropdown-divider"></li>
+
+							<!-- Reset depuis templates -->
+							<li>
+								<form method="post"
+									action="{{ path('tasks_board_reset', { shift: shift }) }}"
+									class="px-3 py-1">
+									<input type="hidden"
+										name="_token"
+										value="{{ csrf_token('board_reset_' ~ shift) }}">
+									<button class="dropdown-item text-warning"
+											type="submit">
+										<i class="fas fa-rotate-left"></i>
+										Restaurer le tableau
+									</button>
+								</form>
+							</li>
+
+							<li><hr class="dropdown-divider"></li>
+
+							<!-- Historique -->
+							{% if is_granted('ROLE_ADMIN') %}
+							<li>
+								<a class="dropdown-item"
+								href="{{ path('tasks_board_history', { shift: shift }) }}">
+									<i class="fas fa-clock-rotate-left"></i>
+									Historique
+								</a>
+							</li>
+							{% endif %}
+						</ul>
+					</div>
 
 					{% if is_granted('ROLE_ADMIN') %}
 						<a href="{{ path('admin_task_templates_index') }}" target="_blank">

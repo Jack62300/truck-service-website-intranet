@@ -122,6 +122,27 @@
     transform: translateY(-2px) !important;
      border: 2px solid var(--tasks-accent) !important;
 }
+.btn-admin-tasks2 {
+   background: #e0b000;
+    border: 2px solid var(#333);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: 1rem;
+}
+
+.btn-admin-tasks2:hover {
+    background: #f59e0b !important;
+    transform: translateY(-2px) !important;
+     border: 2px solid var(--tasks-accent) !important;
+}
 
 .shift-dropdown {
     background-color: var(--twv-dark-gray) !important;
@@ -393,10 +414,11 @@
     background: linear-gradient(135deg, var(--tasks-accent), #e0b000);
     color: var(--text-inverse);
     padding: 0.6rem 1rem;
-    border-radius: 20px;
+    border-radius: 10px;
     font-weight: 700;
     font-size: 0.9rem;
     box-shadow: 0 2px 8px rgba(242, 195, 0, 0.3);
+    min-width: 200px;
 }
 
 .empty-agent {

@@ -19,7 +19,10 @@ class TaskTemplateAdminController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        $items = $repo->findBy([], ['shift' => 'ASC', 'plannedTime' => 'ASC']);
+        $items = $repo->findBy([], [
+            'shift' => 'ASC',
+            'plannedTime' => 'ASC'
+        ]);
 
         return $this->render('admin/task_templates/index.html.twig', [
             'items' => $items,
@@ -49,11 +52,12 @@ class TaskTemplateAdminController extends AbstractController
         ]);
     }
 
-        #[Route('/{id<\d+>}/edit', name: 'admin_task_templates_edit', methods: ['GET','POST'])]
-        public function edit(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response {
+    #[Route('/{id<\d+>}/edit', name: 'admin_task_templates_edit', methods: ['GET','POST'])]
+    public function edit(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
+    {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
-        $form = $this->createForm(TaskTemplateType::class, $taskTemplate);
+        $form = $this->createForm(TaskTemplateType::class, $tpl);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -64,25 +68,26 @@ class TaskTemplateAdminController extends AbstractController
         }
 
         return $this->render('admin/task_templates/edit.html.twig', [
-            'tpl' => $taskTemplate,
+            'tpl'  => $tpl,
             'form' => $form->createView(),
         ]);
     }
 
     #[Route('/{id<\d+>}/delete', name: 'admin_task_templates_delete', methods: ['POST'])]
-    public function delete(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response {
+    public function delete(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
+    {
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         if (
             !$this->isCsrfTokenValid(
-                'delete_tpl_' . $taskTemplate->getId(),
+                'delete_tpl_' . $tpl->getId(),
                 (string) $request->request->get('_token')
             )
         ) {
             throw $this->createAccessDeniedException();
         }
 
-        $em->remove($taskTemplate);
+        $em->remove($tpl);
         $em->flush();
 
         $this->addFlash('success', 'Tâche récurrente supprimée.');

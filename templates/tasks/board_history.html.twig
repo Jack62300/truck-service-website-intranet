@@ -1,46 +1,114 @@
 {% extends 'base.html.twig' %}
-
-{% block title %}Historique des tableaux{% endblock %}
-
+{% block title %}Historique des Tableaux{% endblock %}
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/boards-history.css') }}">
+{% endblock %}
 {% block body %}
-<div class="container py-4">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-      <h1 class="h5 mb-0">Historique — Poste {{ shift == 'DAY' ? 'Jour' : 'Nuit' }}</h1>
-      <div class="text-muted">Tableaux archivés (PDF si disponible)</div>
-    </div>
-    <a class="btn btn-outline-secondary" href="{{ path('tasks_index', {shift: shift}) }}">Retour</a>
-  </div>
-
-  {% if boards|length == 0 %}
-    <div class="alert alert-info">Aucun tableau archivé pour ce poste.</div>
-  {% else %}
-    <div class="table-responsive">
-      <table class="table table-sm table-striped align-middle">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Sauvegardé le</th>
-            <th>PDF</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for b in boards %}
-            <tr>
-              <td>{{ b.boardDate|date('d/m/Y') }}</td>
-              <td>{{ b.savedAt ? b.savedAt|date('d/m/Y H:i') : '-' }}</td>
-              <td>
-                {% if b.pdfPath %}
-                  <a class="btn btn-sm btn-outline-primary" href="/{{ b.pdfPath }}" target="_blank">Ouvrir</a>
-                {% else %}
-                  -
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% endif %}
+<div class="boards-history-container">
+	<div class="container-lg">
+		<!-- Header Section -->
+		<div class="history-header">
+			<div>
+				<h1>Historique des Tableaux</h1>
+				<p class="header-subtitle">
+				Tache des postes NUIT ET JOUR - Tableaux archivés avec PDF
+				</p>
+			</div>
+			<a href="{{ path('tasks_index', {shift: shift}) }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+		<!-- History Table Card -->
+		<div class="history-table-card">
+			{% if boards|length > 0 %}
+				<div class="table-responsive">
+					<table class="history-table">
+						<thead>
+							<tr>
+								<th class="col-date">
+									<i class="fas fa-calendar-alt"></i>
+									Date du Tableau
+								</th>
+								<th class="col-shift">
+									<i class="fas fa-clock"></i>
+									Poste
+								</th>
+								<th class="col-saved">
+									<i class="fas fa-save"></i>
+									Sauvegardé le
+								</th>
+								<th class="col-pdf">
+									<i class="fas fa-file-pdf"></i>
+									PDF
+								</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for b in boards %}
+								<tr class="history-row">
+									<td class="cell-date">
+										<span class="date-value">{{ b.boardDate|date('d/m/Y') }}</span>
+									</td>
+									<td class="cell-shift">
+										<span class="shift-badge {% if b.shift == 'DAY' %}shift-day{% else %}shift-night{% endif %}">
+											{% if b.shift == 'DAY' %}
+												<i class="fas fa-sun"></i>
+												Poste Jour
+											{% else %}
+												<i class="fas fa-moon"></i>
+												Poste Nuit
+											{% endif %}
+										</span>
+									</td>
+									<td class="cell-saved">
+										{% if b.savedAt %}
+											<span class="saved-time">{{ b.savedAt|date('d/m/Y H:i') }}</span>
+										{% else %}
+											<span class="empty-value">-</span>
+										{% endif %}
+									</td>
+									<td class="cell-pdf">
+										{% if b.pdfPath %}
+											<a href="/{{ b.pdfPath }}" target="_blank" class="btn-pdf" title="Télécharger le PDF">
+												<i class="fas fa-download"></i>
+												Ouvrir
+											</a>
+										{% else %}
+											<span class="empty-value">-</span>
+										{% endif %}
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				<!-- Statistics Footer -->
+				<div class="table-footer">
+					<div class="stats">
+						<span class="stat-item">
+							<i class="fas fa-list"></i>
+							<strong>{{ boards|length }}</strong> tableau(x)
+						</span>
+						<span class="stat-item">
+							<i class="fas fa-file-pdf"></i>
+							<strong>{{ boards|filter(b => b.pdfPath)|length }}</strong> PDF(s)
+						</span>
+					</div>
+				</div>
+			{% else %}
+				<!-- Empty State -->
+				<div class="empty-state">
+					<i class="fas fa-inbox"></i>
+					<h3>Aucun Tableau Archivé</h3>
+					<p>Il n'y a pas de tableau archivé pour le poste {{ shift == 'DAY' ? 'Jour' : 'Nuit' }}.</p>
+					<a href="{{ path('tasks_index', {shift: shift}) }}" class="btn-back-empty">
+						<i class="fas fa-arrow-left"></i>
+						Retour aux tâches
+					</a>
+				</div>
+			{% endif %}
+		</div>
+	</div>
 </div>
 {% endblock %}

@@ -102,7 +102,15 @@ class TaskController extends AbstractController
         }
 
         if ($decision === TaskExecutionPolicy::TOO_LATE) {
+            $user = $this->getUser();
+
+            $agentName = $user
+                ? trim($user->getPrenom() . ' ' . $user->getNom())
+                : '';
+
+            $task->setAgent1($agentName);
             $task->markNotDone();
+
             $em->flush();
 
             $this->addFlash('danger', 'Tâche trop en retard, marquée NON FAIT.');
@@ -116,7 +124,13 @@ class TaskController extends AbstractController
         }
 
         // ✅ Démarrage direct
-        $task->markStarted($this->getUser()->getUserIdentifier());
+       $user = $this->getUser();
+
+        $agentName = $user
+            ? trim($user->getPrenom() . ' ' . $user->getNom())
+            : '';
+
+        $task->markStarted($agentName);
 
         if ($task->hasPointage()) {
             $task->setPointageStatus(Tasks::POINTAGE_IN_PROGRESS);
@@ -144,7 +158,13 @@ class TaskController extends AbstractController
             if ($reason === '') {
                 $this->addFlash('danger', 'La raison est obligatoire.');
             } else {
-                $task->markStarted($this->getUser()->getUserIdentifier(), $reason);
+                $user = $this->getUser();
+
+                $agentName = $user
+                    ? trim($user->getPrenom() . ' ' . $user->getNom())
+                    : '';
+
+                $task->markStarted($agentName, $reason);
 
                 if ($task->hasPointage()) {
                     $task->setPointageStatus(Tasks::POINTAGE_IN_PROGRESS);

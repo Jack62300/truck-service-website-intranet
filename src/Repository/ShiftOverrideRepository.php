@@ -15,6 +15,9 @@ class ShiftOverrideRepository extends ServiceEntityRepository
 
     public function findOneFor(\DateTimeImmutable $date, string $shift): ?ShiftOverride
     {
-        return $this->findOneBy(['date' => $date, 'shift' => $shift]);
+        return $this->findOneBy([
+            'overrideDate' => $date,
+            'shift'        => $shift,
+        ]);
     }
 }
