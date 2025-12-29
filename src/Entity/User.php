@@ -35,17 +35,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column]
     private string $password = '';
 
-    /* =====================================================
-       STATUT DE CONTRÔLE (FIX CRITIQUE)
-       ===================================================== */
-
-    #[ORM\Column(name: 'control_status', length: 50)]
-    private string $controlStatus = 'active';
-    // ⬆️ valeur par défaut OBLIGATOIRE
-
-    /* =====================================================
-       AVATAR (VichUploader)
-       ===================================================== */
+    /* =======================
+       AVATAR
+       ======================= */
 
     #[Vich\UploadableField(mapping: 'user_avatar', fileNameProperty: 'avatarName')]
     #[Ignore]
@@ -57,9 +49,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $avatarUpdatedAt = null;
 
-    /* =====================================================
-       2FA GOOGLE
-       ===================================================== */
+    /* =======================
+       2FA
+       ======================= */
 
     #[ORM\Column(nullable: true)]
     private ?string $googleAuthenticatorSecret = null;
@@ -69,6 +61,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
 
     #[ORM\Column(options: ['default' => false])]
     private bool $twoFactorRequired = false;
+
+    /* =======================
+       STATUT DE CONTRÔLE
+       ======================= */
+
+    #[ORM\Column(length: 50, options: ['default' => 'PENDING'])]
+    private string $controlStatus = 'PENDING';
+
+    /* =======================
+       MÉTIER
+       ======================= */
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
@@ -89,22 +92,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Fonction $fonction = null;
 
-    /* =====================================================
-       GETTERS / SETTERS ESSENTIELS
-       ===================================================== */
+    /* =======================
+       IDENTITÉ
+       ======================= */
 
     public function getId(): ?int { return $this->id; }
 
     public function getEmail(): ?string { return $this->email; }
-    public function setEmail(string $email): self { $this->email = $email; return $this; }
 
-    public function getUserIdentifier(): string { return (string) $this->email; }
+    public function setEmail(string $email): self
+    {
+        $this->email = $email;
+        return $this;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->email;
+    }
 
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        $roles[] = 'ROLE_USER';
-        return array_values(array_unique($roles));
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
     }
 
     public function setRoles(array|string $roles): self
@@ -114,24 +123,59 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     }
 
     public function getPassword(): string { return $this->password; }
-    public function setPassword(string $password): self { $this->password = $password; return $this; }
 
-    public function eraseCredentials(): void {}
-
-    /* ===== control_status ===== */
-
-    public function getControlStatus(): string
+    public function setPassword(string $password): self
     {
-        return $this->controlStatus;
-    }
-
-    public function setControlStatus(string $status): self
-    {
-        $this->controlStatus = $status;
+        $this->password = $password;
         return $this;
     }
 
-    /* ===== Métier ===== */
+    public function eraseCredentials(): void {}
+
+    /* =======================
+       AVATAR – GETTERS / SETTERS MANQUANTS
+       ======================= */
+
+    public function getAvatarFile(): ?File
+    {
+        return $this->avatarFile;
+    }
+
+    public function setAvatarFile(?File $file): self
+    {
+        $this->avatarFile = $file;
+
+        if ($file !== null) {
+            $this->avatarUpdatedAt = new \DateTimeImmutable();
+        }
+
+        return $this;
+    }
+
+    public function avatarFile(): ?File
+    {
+        return $this->avatarFile;
+    }
+
+    public function getAvatarName(): ?string
+    {
+        return $this->avatarName;
+    }
+
+    public function setAvatarName(?string $name): self
+    {
+        $this->avatarName = $name;
+        return $this;
+    }
+
+    public function getAvatarUpdatedAt(): ?\DateTimeImmutable
+    {
+        return $this->avatarUpdatedAt;
+    }
+
+    /* =======================
+       MÉTIER – GETTERS / SETTERS
+       ======================= */
 
     public function getPrenom(): ?string { return $this->prenom; }
     public function setPrenom(string $prenom): self { $this->prenom = $prenom; return $this; }
@@ -139,32 +183,73 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     public function getNom(): ?string { return $this->nom; }
     public function setNom(string $nom): self { $this->nom = $nom; return $this; }
 
+    public function isActive(): bool { return $this->isActive; }
+    public function setIsActive(bool $active): self { $this->isActive = $active; return $this; }
+
+    public function getLastLoginAt(): ?\DateTimeImmutable { return $this->lastLoginAt; }
+    public function setLastLoginAt(?\DateTimeImmutable $dt): self { $this->lastLoginAt = $dt; return $this; }
+
     public function getMatricule(): ?string { return $this->matricule; }
-    public function setMatricule(string $matricule): self { $this->matricule = $matricule; return $this; }
+    public function setMatricule(?string $matricule): self { $this->matricule = $matricule; return $this; }
 
     public function getFonction(): ?Fonction { return $this->fonction; }
     public function setFonction(?Fonction $fonction): self { $this->fonction = $fonction; return $this; }
 
-    public function isActive(): bool { return $this->isActive; }
-    public function setIsActive(bool $isActive): self { $this->isActive = $isActive; return $this; }
+    /* =======================
+       CONTROL STATUS
+       ======================= */
 
-    /* =====================================================
-   2FA – Google Authenticator (OBLIGATOIRE)
-   ===================================================== */
+    public function getControlStatus(): string { return $this->controlStatus; }
+    public function setControlStatus(string $status): self { $this->controlStatus = $status; return $this; }
+
+    /* =======================
+       2FA INTERFACE
+       ======================= */
 
     public function isGoogleAuthenticatorEnabled(): bool
     {
         return $this->isTwoFactorEnabled && !empty($this->googleAuthenticatorSecret);
     }
 
-    public function getGoogleAuthenticatorUsername(): string
+    public function getGoogleAuthenticatorUsername(): string { return (string) $this->email; }
+    public function getGoogleAuthenticatorSecret(): ?string { return $this->googleAuthenticatorSecret; }
+    public function setGoogleAuthenticatorSecret(?string $secret): self { $this->googleAuthenticatorSecret = $secret; return $this; }
+
+    public function isTwoFactorEnabled(): bool { return $this->isTwoFactorEnabled; }
+    public function setIsTwoFactorEnabled(bool $enabled): self { $this->isTwoFactorEnabled = $enabled; return $this; }
+
+    public function isTwoFactorRequired(): bool { return $this->twoFactorRequired; }
+    public function setTwoFactorRequired(bool $required): self { $this->twoFactorRequired = $required; return $this; }
+
+    /* =======================
+       SERIALISATION
+       ======================= */
+
+    public function __serialize(): array
     {
-        return (string) $this->email;
+        return [
+            'id' => $this->id,
+            'email' => $this->email,
+            'roles' => $this->roles,
+            'password' => $this->password,
+            'isTwoFactorEnabled' => $this->isTwoFactorEnabled,
+            'twoFactorRequired' => $this->twoFactorRequired,
+            'googleAuthenticatorSecret' => $this->googleAuthenticatorSecret,
+            'controlStatus' => $this->controlStatus,
+            'isActive' => $this->isActive,
+        ];
     }
 
-    public function getGoogleAuthenticatorSecret(): ?string
+    public function __unserialize(array $data): void
     {
-        return $this->googleAuthenticatorSecret;
+        $this->id = $data['id'] ?? null;
+        $this->email = $data['email'] ?? null;
+        $this->roles = $data['roles'] ?? [];
+        $this->password = $data['password'] ?? '';
+        $this->isTwoFactorEnabled = $data['isTwoFactorEnabled'] ?? false;
+        $this->twoFactorRequired = $data['twoFactorRequired'] ?? false;
+        $this->googleAuthenticatorSecret = $data['googleAuthenticatorSecret'] ?? null;
+        $this->controlStatus = $data['controlStatus'] ?? 'PENDING';
+        $this->isActive = $data['isActive'] ?? true;
     }
-
 }
