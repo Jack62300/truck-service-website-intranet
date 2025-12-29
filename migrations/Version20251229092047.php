@@ -17,15 +17,6 @@ final class Version20251229092047 extends AbstractMigration
         return '';
     }
 
-    public function up(Schema $schema): void
-    {
-        // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user CHANGE control_status control_status VARCHAR(50) DEFAULT \'PENDING\' NOT NULL');
-    }
-
-    public function down(Schema $schema): void
-    {
-        // this down() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE user CHANGE control_status control_status VARCHAR(50) NOT NULL');
-    }
+    public function up(Schema $schema): void {}
+    public function down(Schema $schema): void {}
 }
