@@ -1,0 +1,234 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport #{{ report.id }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/report-show.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="report-show-container">
+	<div class="report-container">
+
+		<!-- Header Section -->
+		<div class="show-header">
+			<div class="header-left">
+				<h1 class="report-number">
+					<i class="fas fa-file-alt"></i>
+					Rapport #{{ report.id }}
+				</h1>
+				<p class="header-meta">
+					Créé le {{ report.createdAt|date('d/m/Y H:i') }}
+				</p>
+			</div>
+			<div class="header-actions">
+				<a class="btn-pdf" href="{{ path('admin_incident_report_pdf', {id: report.id}) }}">
+					<i class="fas fa-file-pdf"></i>
+					Télécharger PDF
+				</a>
+			</div>
+		</div>
+
+		<!-- Severity Badge -->
+		<div class="severity-section">
+			<div class="severity-badge severity-{{ report.severity|lower|replace({' ': '-'}) }}">
+				<i class="fas fa-exclamation-triangle"></i>
+				{{ report.severity ?? 'Non défini' }}
+			</div>
+		</div>
+
+		<!-- Main Info Card -->
+		<div class="info-card">
+			<div class="card-header">
+				<h2 class="card-title">
+					<i class="fas fa-info-circle"></i>
+					Informations Principales
+				</h2>
+			</div>
+
+			<div class="card-body">
+				<div class="info-grid">
+					<!-- Type -->
+					<div class="info-block">
+						<span class="info-label">Type de Rapport</span>
+						<span class="info-value">{{ report.type }}</span>
+					</div>
+
+					<!-- Title -->
+					<div class="info-block info-block-full">
+						<span class="info-label">Titre</span>
+						<span class="info-value info-large">{{ report.title }}</span>
+					</div>
+
+					<!-- Date/Time -->
+					<div class="info-block">
+						<span class="info-label">Date/Heure de l'incident</span>
+						<span class="info-value">{{ report.occurredAt|date('d/m/Y H:i') }}</span>
+					</div>
+
+					<!-- Location -->
+					<div class="info-block">
+						<span class="info-label">Lieu</span>
+						<span class="info-value">{{ report.location ?? '—' }}</span>
+					</div>
+
+					<!-- Vehicle -->
+					<div class="info-block">
+						<span class="info-label">Véhicule</span>
+						<span class="info-value">{{ report.vehicleRef ?? '—' }}</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Author Info Card -->
+		<div class="info-card">
+			<div class="card-header">
+				<h2 class="card-title">
+					<i class="fas fa-user-check"></i>
+					Informations d'Auteur
+				</h2>
+			</div>
+
+			<div class="card-body">
+				<div class="author-info-block">
+					<div class="author-detail">
+						<span class="info-label">Signé par</span>
+						<span class="info-value">{{ report.authorFullName }}</span>
+					</div>
+					<div class="author-detail">
+						<span class="info-label">Email</span>
+						<span class="info-value">{{ report.author.email }}</span>
+					</div>
+				</div>
+
+				{% if report.agents|length > 0 %}
+					<div class="agents-section">
+						<span class="info-label">Agents Impliqués</span>
+						<div class="agents-list">
+							{% for agent in report.agents %}
+								<div class="agent-badge">
+									<i class="fas fa-user"></i>
+									{{ agent.prenom }} {{ agent.nom }}
+								</div>
+							{% endfor %}
+						</div>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<!-- Description Section -->
+		{% if report.description %}
+			<div class="info-card">
+				<div class="card-header">
+					<h2 class="card-title">
+						<i class="fas fa-align-left"></i>
+						Description
+					</h2>
+				</div>
+				<div class="card-body">
+					<div class="text-content">
+						{{ report.description }}
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Actions Taken Section -->
+		{% if report.actionsTaken %}
+			<div class="info-card">
+				<div class="card-header">
+					<h2 class="card-title">
+						<i class="fas fa-tasks"></i>
+						Actions Menées
+					</h2>
+				</div>
+				<div class="card-body">
+					<div class="text-content">
+						{{ report.actionsTaken }}
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Damages Section -->
+		{% if report.damages %}
+			<div class="info-card">
+				<div class="card-header">
+					<h2 class="card-title card-title-danger">
+						<i class="fas fa-tools"></i>
+						Dégâts Constatés
+					</h2>
+				</div>
+				<div class="card-body">
+					<div class="text-content">
+						{{ report.damages }}
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Injuries Section -->
+		{% if report.injuries %}
+			<div class="info-card">
+				<div class="card-header">
+					<h2 class="card-title card-title-danger">
+						<i class="fas fa-first-aid"></i>
+						Blessures ou Dommages Corporels
+					</h2>
+				</div>
+				<div class="card-body">
+					<div class="text-content">
+						{{ report.injuries }}
+					</div>
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Photos Section -->
+		<div class="info-card">
+			<div class="card-header">
+				<h2 class="card-title">
+					<i class="fas fa-images"></i>
+					Photos ({{ report.photos|length }})
+				</h2>
+			</div>
+
+			<div class="card-body">
+				{% if report.photos|length > 0 %}
+					<div class="photos-grid">
+						{% for photo in report.photos %}
+							<a href="{{ asset('uploads/incidents/' ~ photo.filename) }}" 
+							   class="photo-item" 
+							   target="_blank"
+							   title="Cliquez pour agrandir">
+								<img src="{{ asset('uploads/incidents/' ~ photo.filename) }}" 
+									 alt="Photo du rapport">
+								<div class="photo-overlay">
+									<i class="fas fa-eye"></i>
+								</div>
+							</a>
+						{% endfor %}
+					</div>
+				{% else %}
+					<div class="empty-state">
+						<i class="fas fa-image"></i>
+						<p>Aucune photo attachée à ce rapport.</p>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+
+		<!-- Actions Footer -->
+		<div class="show-footer">
+			<a class="btn-back" href="{{ path('admin_incident_report_index') }}">
+				<i class="fas fa-arrow-left"></i>
+				Retour à la Liste
+			</a>
+		</div>
+
+	</div>
+</div>
+{% endblock %}

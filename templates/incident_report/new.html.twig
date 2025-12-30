@@ -1,0 +1,231 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau rapport{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/report-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="report-form-container">
+	<div class="report-container">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div class="header-content">
+				<h1 class="form-title">
+					<i class="fas fa-file-alt"></i>
+					Nouveau Rapport
+				</h1>
+				<p class="form-subtitle">Incident / Intervention / Signalement</p>
+			</div>
+		</div>
+
+		<!-- Author Info -->
+		<div class="author-info">
+			<div class="info-item">
+				<i class="fas fa-user-check"></i>
+				<div class="info-content">
+					<span class="info-label">Signé par</span>
+					<span class="info-value">{{ authorFullName }}</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { enctype: 'multipart/form-data', class: 'report-form' } }) }}
+
+				<!-- First Row: Type & Severity -->
+				<div class="form-row">
+					<div class="form-group">
+						{{ form_row(form.type, { attr: { class: 'form-control' } }) }}
+					</div>
+					<div class="form-group">
+						{{ form_row(form.severity, { attr: { class: 'form-control severity-select' } }) }}
+					</div>
+				</div>
+
+				<!-- Second Row: Title & Date -->
+				<div class="form-row">
+					<div class="form-group form-col-2">
+						{{ form_row(form.title, { attr: { class: 'form-control', placeholder: 'Titre du rapport' } }) }}
+					</div>
+					<div class="form-group form-col-1">
+						{{ form_row(form.occurredAt, { attr: { class: 'form-control' } }) }}
+					</div>
+				</div>
+
+				<!-- Third Row: Location & Vehicle -->
+				<div class="form-row">
+					<div class="form-group">
+						{{ form_row(form.location, { attr: { class: 'form-control', placeholder: 'Lieu du sinistre' } }) }}
+					</div>
+					<div class="form-group">
+						{{ form_row(form.vehicleRef, { attr: { class: 'form-control', placeholder: 'Ex: VH-001' } }) }}
+					</div>
+				</div>
+
+				<!-- Full Width Fields -->
+				<div class="form-group">
+					{{ form_row(form.description, { attr: { class: 'form-control form-textarea', rows: 4, placeholder: 'Décrivez les faits et circonstances de l\'incident' } }) }}
+				</div>
+
+				<div class="form-group">
+					{{ form_row(form.actionsTaken, { attr: { class: 'form-control form-textarea', rows: 3, placeholder: 'Actions effectuées suite à l\'incident' } }) }}
+				</div>
+
+				<div class="form-group">
+					{{ form_row(form.damages, { attr: { class: 'form-control form-textarea', rows: 3, placeholder: 'Dégâts constatés' } }) }}
+				</div>
+
+				<div class="form-group">
+					{{ form_row(form.injuries, { attr: { class: 'form-control form-textarea', rows: 3, placeholder: 'Blessures ou dommages corporels' } }) }}
+				</div>
+
+				<div class="form-group">
+					{{ form_row(form.agents, { attr: { class: 'form-control' } }) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Sélectionnez les agents impliqués
+					</p>
+				</div>
+
+				<!-- Photos Section -->
+				<div class="form-divider"></div>
+
+				<div class="form-group">
+					<div class="photos-header">
+						<h3 class="photos-title">
+							<i class="fas fa-images"></i>
+							Photos et Pièces Jointes
+						</h3>
+						<p class="photos-subtitle">Maximum 20 photos (JPG, PNG)</p>
+					</div>
+					
+					<div class="file-upload-wrapper">
+						{{ form_widget(form.photos, { attr: { class: 'file-input', multiple: 'multiple', accept: 'image/*' } }) }}
+						<div class="file-upload-area">
+							<i class="fas fa-cloud-upload-alt"></i>
+							<p>Glissez-déposez vos photos ou <span class="file-link">cliquez pour sélectionner</span></p>
+							<small>JPG, PNG • 10 MB max par fichier</small>
+						</div>
+					</div>
+					{{ form_errors(form.photos) }}
+				</div>
+
+				<!-- Photo Preview -->
+				<div id="photo-preview" class="photo-preview"></div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-check-circle"></i>
+						Envoyer le rapport
+					</button>
+					
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+
+<script>
+	(function() {
+		const input = document.getElementById('{{ form.photos.vars.id }}');
+		const preview = document.getElementById('photo-preview');
+		const uploadWrapper = document.querySelector('.file-upload-wrapper');
+		const fileArea = document.querySelector('.file-upload-area');
+
+		if (!input || !uploadWrapper || !preview) return;
+
+		let dataTransfer = new DataTransfer();
+
+		// Synchronise l'input avec le DataTransfer
+		function syncInputFiles() {
+			input.files = dataTransfer.files;
+			renderPreview();
+		}
+
+		// Affichage des previews
+		function renderPreview() {
+			preview.innerHTML = '';
+
+			const files = Array.from(input.files);
+			if (files.length === 0) {
+				preview.style.display = 'none';
+				return;
+			}
+
+			preview.style.display = 'grid';
+
+			files.forEach((file, index) => {
+				const container = document.createElement('div');
+				container.className = 'photo-item';
+
+				const img = document.createElement('img');
+				img.src = URL.createObjectURL(file);
+				img.alt = `Photo ${index + 1}`;
+
+				const deleteBtn = document.createElement('button');
+				deleteBtn.type = 'button';
+				deleteBtn.className = 'photo-delete';
+				deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+
+				deleteBtn.addEventListener('click', (e) => {
+					e.preventDefault();
+					dataTransfer.items.remove(index);
+					syncInputFiles();
+				});
+
+				container.appendChild(img);
+				container.appendChild(deleteBtn);
+				preview.appendChild(container);
+			});
+		}
+
+		// Sélection classique (clic)
+		input.addEventListener('change', () => {
+			dataTransfer = new DataTransfer();
+			Array.from(input.files).forEach(file => dataTransfer.items.add(file));
+			syncInputFiles();
+		});
+
+		// Gestion du clic sur la zone d'upload
+		fileArea.addEventListener('click', () => {
+			input.click();
+		});
+
+		// Drag & Drop
+		['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+			uploadWrapper.addEventListener(eventName, e => {
+				e.preventDefault();
+				e.stopPropagation();
+			});
+		});
+
+		['dragenter', 'dragover'].forEach(eventName => {
+			uploadWrapper.addEventListener(eventName, () => {
+				uploadWrapper.classList.add('drag-over');
+			});
+		});
+
+		['dragleave', 'drop'].forEach(eventName => {
+			uploadWrapper.addEventListener(eventName, () => {
+				uploadWrapper.classList.remove('drag-over');
+			});
+		});
+
+		uploadWrapper.addEventListener('drop', (e) => {
+			const files = Array.from(e.dataTransfer.files);
+			dataTransfer = new DataTransfer();
+			files.forEach(file => dataTransfer.items.add(file));
+			syncInputFiles();
+		});
+
+	})();
+</script>
+{% endblock %}

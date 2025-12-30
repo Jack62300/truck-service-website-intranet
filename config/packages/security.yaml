@@ -43,3 +43,5 @@ security:
     - { path: ^/tasks, roles: ROLE_USER }
     - { path: ^/admin/planning, roles: ROLE_ADMIN }
     - { path: ^/planning, roles: ROLE_USER }
+    - { path: ^/admin, roles: ROLE_ADMIN }
+    - { path: ^/rapport/nouveau, roles: ROLE_USER }

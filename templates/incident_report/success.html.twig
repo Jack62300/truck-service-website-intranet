@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rapport envoyé{% endblock %}
+
+{% block body %}
+<div class="container" style="max-width:800px;margin:30px auto;">
+    <h1>Rapport envoyé</h1>
+
+    <p>Le rapport a bien été enregistré.</p>
+    <p><strong>Référence :</strong> #{{ report.id }}</p>
+
+    <p>Il est désormais consultable uniquement par l’administration.</p>
+
+    <a class="btn btn-secondary" href="{{ path('incident_report_new') }}">
+        Créer un autre rapport
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,563 @@
+/* =====================================================
+   REPORT FORM PAGE STYLES – report-form.css
+   ===================================================== */
+
+/* =====================================================
+   CONTAINER & LAYOUT
+   ===================================================== */
+.report-form-container {
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+.report-container {
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+/* =====================================================
+   FORM HEADER
+   ===================================================== */
+.form-header {
+    margin-bottom: 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 3px solid var(--twv-yellow);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.form-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: var(--twv-yellow);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.form-title i {
+    font-size: 2.2rem;
+}
+
+.form-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* =====================================================
+   AUTHOR INFO
+   ===================================================== */
+.author-info {
+    background-color: var(--bg-surface);
+    border-left: 4px solid var(--twv-yellow);
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    border-radius: var(--border-radius);
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.info-item i {
+    font-size: 1.5rem;
+    color: var(--twv-yellow);
+}
+
+.info-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.info-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+}
+
+.info-value {
+    font-size: 1rem;
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* =====================================================
+   FORM CARD
+   ===================================================== */
+.form-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 2rem;
+    box-shadow: var(--shadow-lg);
+}
+
+.report-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* =====================================================
+   FORM GROUPS
+   ===================================================== */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.form-col-2 {
+    grid-column: span 2;
+}
+
+.form-col-1 {
+    grid-column: span 1;
+}
+
+/* =====================================================
+   FORM LABELS
+   ===================================================== */
+.report-form label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.report-form label::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 3px;
+    background-color: var(--twv-yellow);
+    border-radius: 50%;
+    margin-right: 0.25rem;
+}
+
+/* =====================================================
+   FORM INPUTS
+   ===================================================== */
+.form-control {
+    padding: 0.875rem 1rem;
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: var(--transition-fast);
+    width: 100%;
+}
+
+.form-control::placeholder {
+    color: #666666;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
+}
+
+/* Textarea */
+.form-textarea {
+    resize: vertical;
+    font-family: 'DejaVu Sans', Arial, sans-serif;
+    line-height: 1.5;
+    min-height: 100px;
+}
+
+/* Select */
+select.form-control {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23f2c300' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    padding-right: 2.5rem;
+}
+
+select.form-control option {
+    background-color: var(--twv-gray);
+    color: var(--text-primary);
+}
+
+/* Severity Select */
+.severity-select {
+    appearance: none;
+    padding-right: 2.5rem;
+}
+
+/* =====================================================
+   FORM HELP TEXT
+   ===================================================== */
+.form-help-text {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.form-help-text i {
+    color: var(--twv-yellow);
+    font-size: 0.9rem;
+}
+
+/* =====================================================
+   FORM DIVIDER
+   ===================================================== */
+.form-divider {
+    height: 1px;
+    background-color: var(--border-color);
+    margin: 1rem 0;
+}
+
+/* =====================================================
+   PHOTOS SECTION
+   ===================================================== */
+.photos-header {
+    margin-bottom: 1.5rem;
+}
+
+.photos-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.photos-title i {
+    color: var(--twv-yellow);
+    font-size: 1.3rem;
+}
+
+.photos-subtitle {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* =====================================================
+   FILE UPLOAD
+   ===================================================== */
+.file-upload-wrapper {
+    position: relative;
+    margin-bottom: 1rem;
+}
+
+.file-input {
+    display: none;
+}
+
+.file-upload-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    border: 2px dashed var(--border-color);
+    border-radius: var(--border-radius);
+    background-color: rgba(242, 195, 0, 0.05);
+    transition: all var(--transition-fast);
+    cursor: pointer;
+}
+
+.file-upload-wrapper:hover .file-upload-area {
+    border-color: var(--twv-yellow);
+    background-color: rgba(242, 195, 0, 0.1);
+}
+
+.file-upload-area.drag-over {
+    border-color: var(--twv-yellow);
+    background-color: rgba(242, 195, 0, 0.15);
+    transform: scale(1.01);
+}
+
+.file-upload-area i {
+    font-size: 2.5rem;
+    color: var(--twv-yellow);
+    margin-bottom: 0.75rem;
+}
+
+.file-upload-area p {
+    margin: 0 0 0.5rem 0;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    text-align: center;
+}
+
+.file-link {
+    color: var(--twv-yellow);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.file-link:hover {
+    text-decoration: underline;
+}
+
+.file-upload-area small {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* =====================================================
+   PHOTO PREVIEW
+   ===================================================== */
+.photo-preview {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 0.75rem;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background-color: rgba(242, 195, 0, 0.05);
+    border-radius: var(--border-radius);
+    border: 1px solid var(--border-color);
+}
+
+.photo-item {
+    position: relative;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+}
+
+.photo-item img {
+    width: 100%;
+    height: 90px;
+    object-fit: cover;
+    display: block;
+}
+
+.photo-delete {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    border: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+    cursor: pointer;
+    color: #ef4444;
+    font-size: 1.2rem;
+}
+
+.photo-item:hover .photo-delete {
+    opacity: 1;
+}
+
+.photo-delete:hover {
+    background-color: rgba(239, 68, 68, 0.8);
+    color: #ffffff;
+}
+
+/* =====================================================
+   FORM ACTIONS
+   ===================================================== */
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-submit,
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 1.75rem;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    flex: 1;
+}
+
+.btn-submit {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: 1px solid var(--twv-yellow);
+}
+
+.btn-submit:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
+
+.btn-cancel {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-cancel:hover {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--twv-yellow);
+    text-decoration: none;
+}
+
+.btn-submit i,
+.btn-cancel i {
+    font-size: 1.1rem;
+}
+
+/* =====================================================
+   FORM ERRORS
+   ===================================================== */
+.form-errors {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid #ef4444;
+    border-radius: var(--border-radius);
+    color: #ef4444;
+    font-size: 0.85rem;
+}
+
+.form-errors li {
+    list-style: none;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 768px) {
+    .report-form-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .report-container {
+        max-width: 100%;
+    }
+
+    .form-header {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+    }
+
+    .form-title {
+        font-size: 1.5rem;
+    }
+
+    .form-card {
+        padding: 1.5rem;
+    }
+
+    .report-form {
+        gap: 1.25rem;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .form-col-2,
+    .form-col-1 {
+        grid-column: span 1;
+    }
+
+    .photo-preview {
+        grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+        gap: 0.5rem;
+    }
+
+    .photo-item img {
+        height: 70px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .btn-submit,
+    .btn-cancel {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .report-container {
+        padding: 0 0.5rem;
+    }
+
+    .form-title {
+        font-size: 1.25rem;
+    }
+
+    .form-card {
+        padding: 1rem;
+    }
+
+    .form-control {
+        font-size: 16px;
+        padding: 0.75rem;
+    }
+
+    .file-upload-area {
+        padding: 1.5rem 1rem;
+    }
+
+    .file-upload-area i {
+        font-size: 2rem;
+    }
+
+    .photo-preview {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.4rem;
+    }
+
+    .btn-submit,
+    .btn-cancel {
+        padding: 0.875rem 1.5rem;
+        font-size: 0.9rem;
+    }
+}

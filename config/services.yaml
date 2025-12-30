@@ -14,6 +14,9 @@ parameters:
     twv.task_early_start_minutes: '%env(int:TWV_TASK_EARLY_START_MINUTES)%'
     twv.task_late_start_minutes: '%env(int:TWV_TASK_LATE_START_MINUTES)%'
     kernel.default_timezone: Europe/Paris
+    incident_photos_dir: '%kernel.project_dir%/public/uploads/incidents'
+    incident_photos_public_path: '/uploads/incidents'
+    incident_retention_years: 3
 
 services:
     # default configuration for services in *this* file
@@ -52,6 +55,18 @@ services:
     App\EventSubscriber\PlanningCalendarSubscriber:
         tags:
             - { name: kernel.event_subscriber }
+    
+    App\Service\IncidentPhotoUploader:
+        arguments:
+            $targetDir: '%incident_photos_dir%'
+    
+    App\Service\IncidentRetentionManager:
+        arguments:
+            $photosDir: '%incident_photos_dir%'
+    
+    App\Command\IncidentRetentionPurgeCommand:
+        arguments:
+            $retentionYears: '%incident_retention_years%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
