@@ -1,0 +1,86 @@
+<h5>{{ shift.agent.prenom }} {{ shift.agent.nom }} — {{ shift.poste }}</h5>
+
+<div id="shiftCalendar" style="height: 400px;"></div>
+
+<hr>
+
+<form id="shiftEditForm">
+  <input type="hidden" name="poste" value="{{ shift.poste }}">
+
+  <div class="row">
+    <div class="col">
+      <label>Début</label>
+      <input type="datetime-local" class="form-control"
+             name="startAt"
+             value="{{ shift.startAt|date('Y-m-d\\TH:i') }}">
+    </div>
+    <div class="col">
+      <label>Fin</label>
+      <input type="datetime-local" class="form-control"
+             name="endAt"
+             value="{{ shift.endAt|date('Y-m-d\\TH:i') }}">
+    </div>
+  </div>
+
+  <div class="mt-3 text-end">
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </div>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+  const calendar = new FullCalendar.Calendar(
+    document.getElementById('shiftCalendar'),
+    {
+      initialView: 'timeGridDay',
+      locale: 'fr',
+      slotMinTime: '06:00:00',
+      slotMaxTime: '22:00:00',
+      allDaySlot: false,
+      editable: true,
+      timeZone: 'local',
+      events: [{
+        title: '{{ shift.poste }}',
+        start: '{{ shift.startAt|date("Y-m-d\\TH:i:sP") }}',
+        end: '{{ shift.endAt|date("Y-m-d\\TH:i:sP") }}'
+      }],
+      eventDrop(info) {
+        updateForm(info.event);
+      },
+      eventResize(info) {
+        updateForm(info.event);
+      }
+    }
+  );
+
+  calendar.render();
+
+  function updateForm(event) {
+    document.querySelector('[name="startAt"]').value =
+      event.start.toISOString().slice(0,16);
+    document.querySelector('[name="endAt"]').value =
+      event.end.toISOString().slice(0,16);
+  }
+
+  document.getElementById('shiftEditForm').addEventListener('submit', async e => {
+    e.preventDefault();
+
+    const data = Object.fromEntries(new FormData(e.target));
+
+    const res = await fetch(
+      '{{ path("planning_shift_update_ajax", {id: shift.id}) }}',
+      {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+      }
+    );
+
+    if (res.ok) {
+      location.reload(); // refresh timeline
+    } else {
+      alert('Erreur sauvegarde');
+    }
+  });
+</script>

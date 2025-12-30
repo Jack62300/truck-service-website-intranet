@@ -1,0 +1,238 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ asset('css/planning.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="planning-container">
+  <!-- Header Section -->
+  <div class="planning-header">
+    <div class="header-content">
+      <h1 class="header-title">
+        <i class="fas fa-calendar-alt"></i>
+        Planning
+      </h1>
+      <p class="header-subtitle">Gestion du calendrier et des planifications</p>
+    </div>
+  </div>
+
+  <!-- Alerts Section -->
+  {% if app.flashes %}
+    <div class="alerts-container">
+      {% for label, messages in app.flashes %}
+        {% for msg in messages %}
+          <div class="alert alert-{{ label == 'success' ? 'success' : 'warning' }}">
+            <i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+            <span>{{ msg }}</span>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <div class="planning-main">
+    <!-- Admin Actions Card -->
+    {% if is_granted('ROLE_ADMIN') %}
+      <div class="actions-card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <i class="fas fa-tools"></i>
+            Actions Administrateur
+          </h2>
+        </div>
+        <div class="card-body">
+          <form id="agent-actions-form" method="post">
+            <!-- Agent Selection Row -->
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">
+                  <i class="fas fa-user"></i>
+                  Sélectionner un Agent
+                </label>
+                <select class="form-select" id="agent-id" required>
+                  <option value="" selected disabled>— Sélectionner un agent —</option>
+                  {% for u in users %}
+                    <option value="{{ u.id }}">
+                      {{ u.prenom }} {{ u.nom }} ({{ u.email }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Action Buttons Row -->
+            <div class="buttons-row">
+              <button type="button" class="btn btn-primary" id="btn-agent-pdf">
+                <i class="fas fa-file-pdf"></i>
+                Exporter planning agent
+              </button>
+{# 
+              <button type="button" class="btn btn-primary" id="btn-send-email">
+                <i class="fas fa-envelope"></i>
+                Envoyer par email
+              </button> #}
+
+              {# <button type="button" class="btn btn-secondary" id="btn-gen-ics">
+                <i class="fas fa-link"></i>
+                Générer lien ICS
+              </button> #}
+
+              <button type="button" class="btn btn-danger" id="btn-export-pdf">
+                <i class="fas fa-download"></i>
+                Exporter PDF
+              </button>
+            </div>
+
+            <!-- Info Box -->
+            {# <div class="info-box">
+              <div class="info-icon">
+                <i class="fas fa-info-circle"></i>
+              </div>
+              <div class="info-content">
+                <strong>Synchronisation Google Calendar</strong>
+                <p>Google Calendar → Autres agendas → Ajouter par URL → coller le lien ICS généré.</p>
+              </div>
+            </div> #}
+
+            <input type="hidden" name="_token" value="{{ csrf_token('planning_actions') }}">
+          </form>
+        </div>
+      </div>
+    {% else %}
+      <!-- User Export Button -->
+      <div class="user-actions">
+        <button class="btn btn-danger" type="button" id="btn-export-pdf">
+          <i class="fas fa-download"></i>
+          Exporter PDF (vue calendrier)
+        </button>
+      </div>
+    {% endif %}
+
+    <!-- Calendar Section -->
+    <div class="calendar-card">
+      <div id="calendar-holder"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const calendarEl = document.getElementById('calendar-holder');
+
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        timeZone: 'local',
+        locale: 'fr',
+        initialView: 'timeGridWeek',
+        height: 'auto',
+
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek'
+        },
+
+        editable: {{ is_granted('ROLE_ADMIN') ? 'true' : 'false' }},
+        eventResizableFromStart: true,
+
+        eventSources: [
+          {
+            url: '{{ path("fc_load_events") }}',
+            method: 'POST',
+            failure: () => console.error('Erreur chargement événements')
+          }
+        ],
+
+        eventDrop: info => persistChange(info),
+        eventResize: info => persistChange(info)
+      });
+
+      calendar.render();
+
+      function persistChange(info) {
+        {% if not is_granted('ROLE_ADMIN') %}
+          info.revert();
+          return;
+        {% endif %}
+
+        fetch('{{ path("planning_calendar_update") }}', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({
+            id: info.event.id,
+            start: info.event.start.toISOString(),
+            end: info.event.end ? info.event.end.toISOString() : null
+          })
+        })
+        .then(r => { if (!r.ok) info.revert(); })
+        .catch(() => info.revert());
+      }
+
+      const agentSelect = document.getElementById('agent-id');
+
+      function requireAgent() {
+        if (!agentSelect || !agentSelect.value) {
+          alert('Veuillez sélectionner un agent');
+          return false;
+        }
+        return agentSelect.value;
+      }
+
+      const btnAgentPdf = document.getElementById('btn-agent-pdf');
+      if (btnAgentPdf) {
+        btnAgentPdf.addEventListener('click', () => {
+          const id = requireAgent();
+          if (!id) return;
+          window.open('/admin/planning/agent/' + id + '/pdf', '_blank');
+        });
+      }
+
+      const btnSendEmail = document.getElementById('btn-send-email');
+      if (btnSendEmail) {
+        btnSendEmail.addEventListener('click', () => {
+          const id = requireAgent();
+          if (!id) return;
+          const form = document.getElementById('agent-actions-form');
+          form.action = '/admin/planning/agent/' + id + '/send-email';
+          form.submit();
+        });
+      }
+
+      const btnGenIcs = document.getElementById('btn-gen-ics');
+      if (btnGenIcs) {
+        btnGenIcs.addEventListener('click', () => {
+          const id = requireAgent();
+          if (!id) return;
+          const form = document.getElementById('agent-actions-form');
+          form.action = '/admin/planning/agent/' + id + '/ics-token';
+          form.submit();
+        });
+      }
+
+      const btnExportPdf = document.getElementById('btn-export-pdf');
+      if (btnExportPdf) {
+        btnExportPdf.addEventListener('click', () => {
+          const view = calendar.view;
+          const params = new URLSearchParams({
+            start: view.activeStart.toISOString(),
+            end: view.activeEnd.toISOString()
+          });
+          window.open('{{ path("planning_calendar_pdf") }}?' + params.toString(), '_blank');
+        });
+      }
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon planning{% endblock %}
+{% block javascripts %}
+  {{ parent() }}
+  {{ encore_entry_script_tags('planning') }}
+{% endblock %}
+{% block body %}
+<div class="container my-4" data-controller="planning-filters">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Mon planning</h1>
+    <a class="btn btn-outline-secondary"
+       href="{{ path('planning_me_export_pdf', app.request.query.all) }}">Export PDF</a>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-body">
+      {{ form_start(filterForm, { attr: { class: 'row g-3', 'data-action': 'change->planning-filters#autoSubmit' } }) }}
+        {# agent est dans le form mais nous n’en tenons pas compte côté controller (agent forcé) #}
+        <div class="col-md-3 d-none">{{ form_row(filterForm.agent) }}</div>
+        <div class="col-md-3">{{ form_row(filterForm.from) }}</div>
+        <div class="col-md-3">{{ form_row(filterForm.to) }}</div>
+        <div class="col-md-3">{{ form_row(filterForm.site) }}</div>
+        <div class="col-md-3">{{ form_row(filterForm.poste) }}</div>
+        <div class="col-md-3">{{ form_row(filterForm.statut) }}</div>
+
+        <div class="col-12 d-flex gap-2">
+          <button class="btn btn-secondary" type="submit">Filtrer</button>
+          <a class="btn btn-link" href="{{ path('planning_me') }}">Réinitialiser</a>
+        </div>
+      {{ form_end(filterForm) }}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-striped mb-0">
+        <thead>
+          <tr>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Site</th>
+            <th>Poste</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in shifts %}
+          <tr>
+            <td>{{ s.startAt|date('d/m/Y H:i') }}</td>
+            <td>{{ s.endAt|date('d/m/Y H:i') }}</td>
+            <td>{{ s.site }}</td>
+            <td>{{ s.poste }}</td>
+            <td>{{ s.statut }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="text-center py-4">Aucun créneau.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

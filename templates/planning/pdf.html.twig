@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 40px;
+      color: #333;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .header h1 {
+      margin: 0;
+      color: #1f4788;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    
+    .header p {
+      margin: 5px 0 0 0;
+      color: #666;
+      font-size: 12px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    thead {
+      background-color: #1f4788;
+      color: white;
+    }
+    
+    th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid #1f4788;
+      letter-spacing: 0.5px;
+    }
+    
+    tbody tr {
+      border-bottom: 1px solid #e0e0e0;
+      transition: background-color 0.2s;
+    }
+    
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+    
+    tbody tr:hover {
+      background-color: #f0f5ff;
+    }
+    
+    td {
+      padding: 11px 12px;
+      font-size: 12px;
+      border: 1px solid #e0e0e0;
+    }
+    
+    .agent-name {
+      font-weight: 600;
+      color: #1f4788;
+    }
+    
+    .poste {
+      color: #555;
+    }
+    
+    .datetime {
+      color: #666;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+    }
+    
+    .footer {
+      margin-top: 30px;
+      text-align: right;
+      font-size: 11px;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>Planning des Agents</h1>
+    <p>Période : {{ start|date('d/m/Y') }} au {{ end|date('d/m/Y') }}</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 25%;">Agent</th>
+        <th style="width: 20%;">Poste</th>
+        <th style="width: 27.5%;">Début</th>
+        <th style="width: 27.5%;">Fin</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for shift in shifts %}
+        <tr>
+          <td class="agent-name">{{ shift.agent.prenom }} {{ shift.agent.nom }}</td>
+          <td class="poste">{{ shift.poste }}</td>
+          <td class="datetime">{{ shift.startAt|date('d/m/Y H:i') }}</td>
+          <td class="datetime">{{ shift.endAt|date('d/m/Y H:i') }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <p>Généré le {{ 'now'|date('d/m/Y à H:i') }}</p>
+  </div>
+</body>
+</html>

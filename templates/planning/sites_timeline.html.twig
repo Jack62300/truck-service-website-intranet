@@ -1,0 +1,316 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning Sites{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="https://unpkg.com/vis-timeline/styles/vis-timeline-graph2d.min.css">
+  <style>
+    .twv-timeline-wrap {
+      background: #0f0f10;
+      border: 1px solid #2c2c2f;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    #twvTimeline { height: 75vh; }
+
+    .vis-timeline { background: #141416; color: #e7e7e7; border: none; }
+
+    .vis-panel.vis-left {
+      background: #141416;
+      color: #e7e7e7;
+      border-right: 1px solid #2c2c2f;
+    }
+
+    .vis-group { border-bottom: 1px solid #2c2c2f; }
+
+    .vis-group-content { font-weight: 600; font-size: 13px; }
+
+    .vis-item {
+      min-height: 44px;
+      height: 44px;
+      line-height: 40px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 8px;
+      box-shadow: 0 3px 8px rgba(0,0,0,.4);
+    }
+
+    .vis-item .vis-item-content {
+      padding: 2px 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vis-current-time {
+      background-color: rgba(255, 80, 80, 0.8);
+      width: 2px;
+    }
+
+    .vis-time-axis .vis-text { color: #cfcfcf; font-size: 12px; }
+
+    /* Modal: améliorer le contraste si tu es en thème sombre */
+    .modal-content { background: #141416; color: #e7e7e7; border: 1px solid #2c2c2f; }
+    .modal-header { border-bottom: 1px solid #2c2c2f; }
+    .modal-footer { border-top: 1px solid #2c2c2f; }
+    .btn-close { filter: invert(1); }
+  </style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 m-0">Planning — Vue Sites</h1>
+
+    <div class="d-flex gap-2 flex-wrap justify-content-end">
+      <div class="btn-group" role="group" aria-label="Vues">
+        <a class="btn btn-outline-light"
+        href="{{ path('planning_sites_day', {'date': 'now'|date('Y-m-d')}) }}">
+        Vue Jour
+        </a>
+        <button class="btn btn-outline-light active" type="button" id="btnViewWeek">Semaine</button>
+        <button class="btn btn-outline-light" type="button" id="btnViewMonth">Mois</button>
+      </div>
+
+      <div class="btn-group" role="group" aria-label="Navigation">
+        <button class="btn btn-secondary" type="button" id="btnPrev">‹</button>
+        <button class="btn btn-secondary" type="button" id="btnToday">Aujourd’hui</button>
+        <button class="btn btn-secondary" type="button" id="btnNext">›</button>
+      </div>
+
+      <button class="btn btn-danger" type="button" id="btnReload">Recharger</button>
+    </div>
+  </div>
+
+  <div class="twv-timeline-wrap">
+    <div id="twvTimeline"></div>
+  </div>
+
+  {% if not isAdmin %}
+    <div class="alert alert-info mt-3">
+      Vue en lecture seule. Le drag & drop et l’édition sont réservés aux administrateurs.
+    </div>
+  {% endif %}
+</div>
+
+{# ===== MODAL ADMIN (clic sur un shift) ===== #}
+<div class="modal fade" id="planningModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Détail du poste</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+      </div>
+      <div class="modal-body" id="planning-modal-body">
+        <div class="text-muted">Chargement...</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="https://unpkg.com/vis-timeline/standalone/umd/vis-timeline-graph2d.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const container = document.getElementById('twvTimeline');
+
+      const groupsDS = new vis.DataSet([]);
+      const itemsDS  = new vis.DataSet([]);
+
+      // ==== ÉTAT VUE (jour/semaine/mois) ====
+      const VIEW = { DAY: 1, WEEK: 7, MONTH: 30 };
+      let currentViewDays = VIEW.WEEK;
+
+      const options = {
+        locale: 'fr',
+        stack: true,
+        orientation: 'top',
+        horizontalScroll: true,
+        verticalScroll: true,
+
+        // Axe basé sur les jours (affichage semaine/semaine)
+        timeAxis: { scale: 'day', step: 1 },
+
+        zoomKey: 'ctrlKey',
+        zoomMin: 1000 * 60 * 60 * 6,        // 6h
+        zoomMax: 1000 * 60 * 60 * 24 * 60,  // 2 mois max
+
+        editable: {
+          add: false,
+          remove: false,
+          updateTime: {{ isAdmin ? 'true' : 'false' }},
+          updateGroup: false
+        },
+
+        margin: { item: 14, axis: 20 }
+      };
+
+      const timeline = new vis.Timeline(container, itemsDS, groupsDS, options);
+
+      function setActiveViewButton(btnId) {
+        document.getElementById('btnViewDay').classList.remove('active');
+        document.getElementById('btnViewWeek').classList.remove('active');
+        document.getElementById('btnViewMonth').classList.remove('active');
+        document.getElementById(btnId).classList.add('active');
+      }
+
+      function setWindowCenteredOn(date, days) {
+        const center = date instanceof Date ? date : new Date(date);
+        const half = (days * 86400000) / 2;
+        timeline.setWindow(
+          new Date(center.getTime() - half),
+          new Date(center.getTime() + half),
+          { animation: false }
+        );
+      }
+
+      async function load(rangeStart, rangeEnd) {
+        const params = new URLSearchParams();
+        if (rangeStart) params.set('start', rangeStart.toISOString());
+        if (rangeEnd) params.set('end', rangeEnd.toISOString());
+
+        const r = await fetch('{{ path("planning_sites_timeline_data") }}?' + params.toString(), {
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        if (!r.ok) {
+          alert('Erreur chargement planning (timeline)');
+          return;
+        }
+
+        const data = await r.json();
+
+        groupsDS.clear();
+        itemsDS.clear();
+
+        groupsDS.add(data.groups || []);
+        itemsDS.add(data.items || []);
+
+        // Fenêtre par défaut = vue courante centrée sur aujourd'hui
+        setWindowCenteredOn(new Date(), currentViewDays);
+      }
+
+      await load();
+
+      // ==== VUES ====
+      document.getElementById('btnViewDay').addEventListener('click', () => {
+        currentViewDays = VIEW.DAY;
+        setActiveViewButton('btnViewDay');
+        setWindowCenteredOn(new Date(), currentViewDays);
+      });
+
+      document.getElementById('btnViewWeek').addEventListener('click', () => {
+        currentViewDays = VIEW.WEEK;
+        setActiveViewButton('btnViewWeek');
+        setWindowCenteredOn(new Date(), currentViewDays);
+      });
+
+      document.getElementById('btnViewMonth').addEventListener('click', () => {
+        currentViewDays = VIEW.MONTH;
+        setActiveViewButton('btnViewMonth');
+        setWindowCenteredOn(new Date(), currentViewDays);
+      });
+
+      // ==== NAVIGATION ====
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        const w = timeline.getWindow();
+        const shift = currentViewDays * 86400000;
+        timeline.setWindow(
+          new Date(w.start.getTime() - shift),
+          new Date(w.end.getTime() - shift),
+          { animation: false }
+        );
+      });
+
+      document.getElementById('btnNext').addEventListener('click', () => {
+        const w = timeline.getWindow();
+        const shift = currentViewDays * 86400000;
+        timeline.setWindow(
+          new Date(w.start.getTime() + shift),
+          new Date(w.end.getTime() + shift),
+          { animation: false }
+        );
+      });
+
+      document.getElementById('btnToday').addEventListener('click', () => {
+        setWindowCenteredOn(new Date(), currentViewDays);
+      });
+
+      document.getElementById('btnReload').addEventListener('click', async () => {
+        const w = timeline.getWindow();
+        await load(w.start, w.end);
+      });
+
+      // ==== DRAG & DROP (persist) ====
+      timeline.on('move', async function (item, callback) {
+        {% if not isAdmin %}
+          callback(null);
+          return;
+        {% endif %}
+
+        try {
+          const res = await fetch('{{ path("planning_sites_timeline_update") }}', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+              id: item.id,
+              start: new Date(item.start).toISOString(),
+              end: new Date(item.end).toISOString()
+            })
+          });
+
+          if (!res.ok) {
+            callback(null);
+            return;
+          }
+
+          const json = await res.json();
+          if (!json.ok) {
+            callback(null);
+            return;
+          }
+
+          callback(item);
+        } catch (e) {
+          callback(null);
+        }
+      });
+
+      // ==== CLIC ITEM -> MODAL ADMIN ====
+      timeline.on('select', function (props) {
+        if (!props.items || !props.items.length) return;
+
+        {% if isAdmin %}
+          const shiftId = props.items[0];
+
+          const modalBody = document.getElementById('planning-modal-body');
+          modalBody.innerHTML = '<div class="text-muted">Chargement...</div>';
+
+          fetch('/planning/shift/' + shiftId + '/modal', {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+          })
+          .then(r => r.text())
+          .then(html => {
+            modalBody.innerHTML = html;
+            new bootstrap.Modal(document.getElementById('planningModal')).show();
+          })
+          .catch(() => {
+            modalBody.innerHTML = '<div class="alert alert-danger">Impossible de charger le détail.</div>';
+            new bootstrap.Modal(document.getElementById('planningModal')).show();
+          });
+        {% endif %}
+      });
+    });
+  </script>
+{% endblock %}

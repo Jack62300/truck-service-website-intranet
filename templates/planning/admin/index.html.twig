@@ -1,0 +1,197 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Planning global{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/planning-global.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  {{ encore_entry_script_tags('planning') }}
+{% endblock %}
+
+{% block body %}
+<div class="planning-global-container"
+     data-controller="planning-filters">
+
+  <!-- Header Section -->
+  <div class="planning-global-header">
+    <div class="header-content">
+      <h1 class="header-title">
+        <i class="fas fa-calendar-check"></i>
+        Planning Global
+      </h1>
+      <p class="header-subtitle">Gestion centralisée des créneaux et planifications</p>
+    </div>
+    <div class="header-actions">
+      <a class="btn btn-primary" href="{{ path('planning_admin_new') }}">
+        <i class="fas fa-plus"></i>
+        Ajouter un créneau
+      </a>
+      <a class="btn btn-secondary" href="{{ path('planning_admin_export_pdf', app.request.query.all) }}">
+        <i class="fas fa-download"></i>
+        Export PDF
+      </a>
+    </div>
+  </div>
+
+  <!-- Alerts Section -->
+  {% if app.flashes %}
+    <div class="alerts-container">
+      {% for label, messages in app.flashes %}
+        {% for message in messages %}
+          <div class="alert alert-{{ label }}">
+            <i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <div class="planning-global-main">
+    <!-- Filters Card -->
+    <div class="filters-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <i class="fas fa-filter"></i>
+          Filtres
+        </h2>
+      </div>
+      <div class="card-body">
+        {{ form_start(filterForm, { attr: { class: 'filters-form', 'data-action': 'change->planning-filters#autoSubmit' } }) }}
+          <div class="filters-grid">
+            <div class="filter-group">{{ form_row(filterForm.agent) }}</div>
+            <div class="filter-group">{{ form_row(filterForm.from) }}</div>
+            <div class="filter-group">{{ form_row(filterForm.to) }}</div>
+            <div class="filter-group">{{ form_row(filterForm.site) }}</div>
+            <div class="filter-group">{{ form_row(filterForm.poste) }}</div>
+            <div class="filter-group">{{ form_row(filterForm.statut) }}</div>
+          </div>
+
+          <div class="filters-actions">
+            <button class="btn btn-primary" type="submit">
+              <i class="fas fa-search"></i>
+              Filtrer
+            </button>
+            <a class="btn btn-secondary" href="{{ path('planning_admin_index') }}">
+              <i class="fas fa-undo"></i>
+              Réinitialiser
+            </a>
+          </div>
+        {{ form_end(filterForm) }}
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div class="table-card">
+      <div class="table-responsive">
+        <table class="shifts-table">
+          <thead>
+            <tr>
+              <th class="col-agent">
+                <i class="fas fa-user"></i>
+                Agent
+              </th>
+              <th class="col-dates">
+                <i class="fas fa-clock"></i>
+                Début
+              </th>
+              <th class="col-dates">
+                <i class="fas fa-clock"></i>
+                Fin
+              </th>
+              <th class="col-site">
+                <i class="fas fa-map-marker-alt"></i>
+                Site
+              </th>
+              <th class="col-poste">
+                <i class="fas fa-briefcase"></i>
+                Poste
+              </th>
+              <th class="col-status">
+                <i class="fas fa-circle"></i>
+                Statut
+              </th>
+              <th class="col-actions">
+                <i class="fas fa-cogs"></i>
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in shifts %}
+              <tr class="shift-row">
+                <td class="cell-agent">
+                  <span class="agent-name">{{ s.agent.prenom }} {{ s.agent.nom }}</span>
+                </td>
+                <td class="cell-date">
+                  <span class="date-value">{{ s.startAt|date('d/m/Y H:i') }}</span>
+                </td>
+                <td class="cell-date">
+                  <span class="date-value">{{ s.endAt|date('d/m/Y H:i') }}</span>
+                </td>
+                <td class="cell-site">{{ s.site }}</td>
+                <td class="cell-poste">{{ s.poste }}</td>
+                <td class="cell-status">
+                  <span class="status-badge status-{{ s.statut|lower|replace({' ': '-'}) }}">
+                    {{ s.statut }}
+                  </span>
+                </td>
+                <td class="cell-actions">
+                  <div class="action-buttons">
+                    <a class="btn btn-sm btn-primary" 
+                       href="{{ path('planning_admin_edit', {id: s.id}) }}"
+                       title="Modifier ce créneau">
+                      <i class="fas fa-edit"></i>
+                      Modifier
+                    </a>
+
+                    <form method="post"
+                          action="{{ path('planning_admin_delete', {id: s.id}) }}"
+                          data-controller="confirm-delete"
+                          data-action="submit->confirm-delete#confirm"
+                          class="d-inline">
+                      <input type="hidden" name="_token" value="{{ csrf_token('planning_delete_' ~ s.id) }}">
+                      <button class="btn btn-sm btn-danger" 
+                              type="submit"
+                              title="Supprimer ce créneau">
+                        <i class="fas fa-trash-alt"></i>
+                        Supprimer
+                      </button>
+                    </form>
+
+                    <form method="post"
+                          action="{{ path('planning_admin_send_agent_pdf', {id: s.agent.id}) }}"
+                          class="d-inline">
+                      <input type="hidden" name="_token" value="{{ csrf_token('planning_send_' ~ s.agent.id) }}">
+                      <input type="hidden" name="from" value="{{ app.request.get('from') }}">
+                      <input type="hidden" name="to" value="{{ app.request.get('to') }}">
+                      <button class="btn btn-sm btn-secondary" 
+                              type="submit"
+                              title="Envoyer le PDF à l'agent">
+                        <i class="fas fa-envelope"></i>
+                        Envoyer
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% else %}
+              <tr class="empty-state">
+                <td colspan="7">
+                  <i class="fas fa-inbox"></i>
+                  <p>Aucun créneau trouvé.</p>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

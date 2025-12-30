@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+  {% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}
+{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+  <h1 class="h3">
+    {% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}
+  </h1>
+
+  {% for label, messages in app.flashes %}
+    {% for message in messages %}
+      <div class="alert alert-{{ label }} mb-2">{{ message }}</div>
+    {% endfor %}
+  {% endfor %}
+
+  <div class="card">
+    <div class="card-body">
+      {{ form_start(form) }}
+        <div class="row g-3">
+          <div class="col-md-6">{{ form_row(form.agent) }}</div>
+          <div class="col-md-3">{{ form_row(form.startAt) }}</div>
+          <div class="col-md-3">{{ form_row(form.endAt) }}</div>
+          <div class="col-md-4">{{ form_row(form.site) }}</div>
+          <div class="col-md-4">{{ form_row(form.poste) }}</div>
+          <div class="col-md-4">{{ form_row(form.statut) }}</div>
+          <div class="col-12">{{ form_row(form.commentaire) }}</div>
+        </div>
+
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Enregistrer</button>
+          <a class="btn btn-link" href="{{ path('planning_admin_index') }}">Retour</a>
+        </div>
+      {{ form_end(form) }}
+    </div>
+  </div>
+</div>
+{% endblock %}

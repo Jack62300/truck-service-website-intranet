@@ -1,0 +1,457 @@
+/* =====================================================
+   PLANNING PAGE – TWV DESIGN SYSTEM
+   ===================================================== */
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+.planning-container {
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+.planning-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    padding: 3rem 1rem;
+    border-bottom: 3px solid var(--twv-yellow);
+    margin-bottom: 2rem;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header-title i {
+    color: var(--twv-yellow);
+    font-size: 2.2rem;
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* =====================================================
+   ALERTS
+   ===================================================== */
+.alerts-container {
+    max-width: 1200px;
+    margin: 0 auto 1.5rem;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    border-left: 4px solid;
+    font-size: 0.95rem;
+}
+
+.alert.alert-success {
+    background-color: rgba(16, 185, 129, 0.1);
+    border-left-color: #10b981;
+    color: #10b981;
+}
+
+.alert.alert-warning {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-left-color: #ef4444;
+    color: #ef4444;
+}
+
+.alert i {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.planning-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+}
+
+/* =====================================================
+   CARDS
+   ===================================================== */
+.actions-card,
+.calendar-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    background-color: var(--bg-muted);
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+}
+
+.card-title i {
+    color: var(--twv-yellow);
+    font-size: 1.5rem;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+/* =====================================================
+   FORM ELEMENTS
+   ===================================================== */
+.form-row {
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.form-label i {
+    color: var(--twv-yellow);
+    font-size: 1rem;
+}
+
+.form-select {
+    padding: 0.75rem 1rem;
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: var(--transition-fast);
+}
+
+.form-select:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
+}
+
+.form-select option {
+    background-color: var(--twv-gray);
+    color: var(--text-primary);
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+.buttons-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-transform: none;
+    white-space: nowrap;
+}
+
+.btn i {
+    font-size: 1rem;
+}
+
+/* Primary Button */
+.btn-primary {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: 1px solid var(--twv-yellow);
+}
+
+.btn-primary:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.3);
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--twv-yellow);
+}
+
+/* Danger Button */
+.btn-danger {
+    background-color: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+}
+
+/* =====================================================
+   INFO BOX
+   ===================================================== */
+.info-box {
+    display: flex;
+    gap: 1rem;
+    padding: 1.25rem;
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--twv-yellow);
+    border-radius: var(--border-radius);
+    align-items: flex-start;
+}
+
+.info-icon {
+    flex-shrink: 0;
+    color: var(--twv-yellow);
+    font-size: 1.25rem;
+}
+
+.info-content {
+    flex: 1;
+}
+
+.info-content strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.info-content p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* =====================================================
+   USER ACTIONS (Non-Admin)
+   ===================================================== */
+.user-actions {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+}
+
+/* =====================================================
+   CALENDAR STYLES
+   ===================================================== */
+.calendar-card {
+    padding: 1.5rem;
+}
+
+#calendar-holder {
+    background-color: var(--bg-surface);
+}
+
+/* FullCalendar Override */
+.fc {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.fc-button-primary {
+    background-color: var(--twv-yellow) !important;
+    border-color: var(--twv-yellow) !important;
+    color: var(--text-inverse) !important;
+}
+
+.fc-button-primary:not(:disabled).fc-button-active {
+    background-color: #e0b000 !important;
+    border-color: #e0b000 !important;
+}
+
+.fc-button-primary:hover {
+    background-color: #e0b000 !important;
+    border-color: #e0b000 !important;
+}
+
+.fc-col-header-cell {
+    background-color: var(--bg-muted) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border-color) !important;
+}
+
+.fc-daygrid-day {
+    background-color: var(--bg-surface) !important;
+    border-color: var(--border-color) !important;
+}
+
+.fc-daygrid-day:hover {
+    background-color: var(--twv-gray) !important;
+}
+
+.fc-timegrid-slot {
+    height: 2em;
+}
+
+
+
+.fc-event:hover {
+    opacity: 0.85;
+}
+
+.fc-daygrid-day-number {
+    color: var(--text-primary) !important;
+    padding: 8px 8px 0 8px;
+}
+
+.fc-timegrid-slot {
+    color: var(--text-secondary) !important;
+}
+
+.fc-toolbar {
+    padding: 1rem 0;
+    gap: 1rem;
+}
+
+.fc-toolbar-title {
+    font-size: 1.5rem !important;
+    color: var(--text-primary) !important;
+    font-weight: 700;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 768px) {
+    .planning-header {
+        padding: 2rem 1rem;
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+    }
+
+    .header-title i {
+        font-size: 1.75rem;
+    }
+
+    .planning-main {
+        padding: 0 0.75rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .buttons-row {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    .btn {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+
+    .alerts-container {
+        padding: 0 0.75rem;
+    }
+
+    .info-box {
+        padding: 1rem;
+        gap: 0.75rem;
+    }
+
+    .info-icon {
+        font-size: 1rem;
+    }
+
+    .info-content strong {
+        font-size: 0.85rem;
+    }
+
+    .info-content p {
+        font-size: 0.8rem;
+    }
+
+    .fc-toolbar {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .fc-toolbar-title {
+        font-size: 1.25rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-title {
+        font-size: 1.25rem;
+    }
+
+    .header-title i {
+        font-size: 1.5rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    .form-select {
+        font-size: 16px;
+    }
+}

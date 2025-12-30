@@ -1,0 +1,99 @@
+{% extends 'base.html.twig' %}
+{% block title %}Planning — Vue Jour{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+  <style>
+    .site-block {
+      margin-bottom: 40px;
+    }
+    .site-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+    .day-calendar {
+      height: 0 auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 6px;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid my-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 m-0">Planning — Vue Jour (tous sites)</h1>
+    <a class="btn btn-secondary" href="{{ path('planning_sites_timeline') }}">
+      Retour vue sites
+    </a>
+  </div>
+
+  <div id="sitesContainer"></div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  const container = document.getElementById('sitesContainer');
+
+  const res = await fetch('{{ path("planning_sites_day_events") }}?date={{ date }}', {
+    headers: {'X-Requested-With': 'XMLHttpRequest'}
+  });
+
+  const data = await res.json();
+
+  Object.entries(data).forEach(([site, events]) => {
+    // Bloc site
+    const block = document.createElement('div');
+    block.className = 'site-block';
+
+    block.innerHTML = `
+      <div class="site-title">${site}</div>
+      <div class="day-calendar"></div>
+    `;
+
+    container.appendChild(block);
+
+    const calEl = block.querySelector('.day-calendar');
+
+    const calendar = new FullCalendar.Calendar(calEl, {
+      initialView: 'timeGridDay',
+      locale: 'fr',
+      timeZone: 'local',
+      allDaySlot: false,
+      nowIndicator: true,
+      expandRows: true,
+      initialDate: '{{ date }}',
+
+      slotMinTime: '06:00:00',
+      slotMaxTime: '22:00:00',
+
+      slotLabelInterval: '01:00',
+      slotLabelFormat: {
+        hour: 'numeric',
+        minute: '2-digit',
+        omitZeroMinute: true
+      },
+
+      headerToolbar: false,
+      events: events,
+
+      eventClick(info) {
+        {% if isAdmin %}
+          window.location.href = '/planning/shift/' + info.event.id + '/modal';
+        {% endif %}
+      }
+    });
+
+    calendar.render();
+  });
+});
+</script>
+{% endblock %}

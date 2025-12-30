@@ -54,7 +54,7 @@
 
 							<div class="form-group">
 								{{ form_label(form.agent1, 'Sélectionner un agent', { 'label_attr': { 'class': 'form-label' } }) }}
-								{{ form_widget(form.agent1, { 'attr': { 'class': 'form-control agent-select' } }) }}
+								{{ form_widget(form.agent1, { 'attr': { 'class': 'form-control agent-select agent1' } }) }}
 								{% if form_errors(form.agent1) %}
 									<div class="form-error">
 										{% for error in form.agent1.vars.errors %}

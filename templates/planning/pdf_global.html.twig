@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DejaVu Sans', Arial, sans-serif;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #111111;
+      background-color: #ffffff;
+    }
+
+    /* =====================================================
+       HEADER
+       ===================================================== */
+    .header {
+      background: linear-gradient(135deg, #1e1e1e, #111111);
+      color: #ffffff;
+      padding: 25px 20px;
+      margin-bottom: 25px;
+      border-bottom: 4px solid #f2c300;
+    }
+
+    .header-content {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: 1px;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: #b5b5b5;
+      font-weight: 400;
+    }
+
+    /* =====================================================
+       FILTERS SECTION
+       ===================================================== */
+    .filters-section {
+      max-width: 1000px;
+      margin: 0 auto 20px;
+      padding: 0 20px;
+    }
+
+    .filters-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #111111;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .filters-content {
+      background-color: #f9f9f9;
+      padding: 12px;
+      border-left: 3px solid #f2c300;
+      border-radius: 3px;
+      font-size: 10px;
+      color: #333333;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+
+    .filters-empty {
+      color: #999999;
+      font-style: italic;
+    }
+
+    /* =====================================================
+       TABLE CONTAINER
+       ===================================================== */
+    .table-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* =====================================================
+       TABLE
+       ===================================================== */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    thead {
+      background-color: #2b2b2b;
+      color: #f2c300;
+    }
+
+    th {
+      padding: 12px 10px;
+      text-align: left;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 2px solid #f2c300;
+    }
+
+    td {
+      padding: 11px 10px;
+      border-bottom: 1px solid #e5e5e5;
+      font-size: 10px;
+      color: #111111;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #f9f9f9;
+    }
+
+    tbody tr:hover {
+      background-color: #f2f2f2;
+    }
+
+    /* =====================================================
+       TABLE CELLS
+       ===================================================== */
+    .col-agent {
+      width: 20%;
+      font-weight: 600;
+      color: #f2c300;
+    }
+
+    .col-dates {
+      width: 17%;
+      text-align: center;
+    }
+
+    .col-site {
+      width: 15%;
+      text-align: center;
+    }
+
+    .col-poste {
+      width: 15%;
+      text-align: center;
+    }
+
+    .col-status {
+      width: 16%;
+      text-align: center;
+    }
+
+    /* =====================================================
+       STATUS BADGE
+       ===================================================== */
+    .status-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-size: 8px;
+      font-weight: 700;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      min-width: 70px;
+    }
+
+    .status-actif,
+    .status-confirmed,
+    .status-done {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .status-en-attente,
+    .status-pending {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-annulé,
+    .status-cancelled,
+    .status-rejected {
+      background-color: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-autre {
+      background-color: #e5e7eb;
+      color: #374151;
+    }
+
+    /* =====================================================
+       EMPTY STATE
+       ===================================================== */
+    .empty-state {
+      text-align: center;
+      padding: 30px 20px;
+      color: #888888;
+      font-size: 11px;
+    }
+
+    /* =====================================================
+       FOOTER
+       ===================================================== */
+    .footer {
+      max-width: 1000px;
+      margin: 25px auto 0;
+      padding: 15px 20px;
+      border-top: 1px solid #e5e5e5;
+      text-align: center;
+      font-size: 8px;
+      color: #999999;
+    }
+
+    .footer-divider {
+      margin: 2px 0;
+    }
+
+    /* =====================================================
+       PAGE BREAKS & PRINT
+       ===================================================== */
+    @media print {
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      .header {
+        page-break-after: avoid;
+      }
+
+      table {
+        page-break-inside: avoid;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-content">
+      <div class="header-title">📋 Planning Global</div>
+      <div class="header-subtitle">Récapitulatif centralisé des créneaux et planifications</div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  {% if filters.agent or filters.from or filters.to or filters.site or filters.poste or filters.statut %}
+    <div class="filters-section">
+      <div class="filters-title">🔍 Filtres appliqués</div>
+      <div class="filters-content">
+        {% set parts = [] %}
+        {% if filters.agent %}{% set parts = parts|merge(['<strong>Agent:</strong> ' ~ filters.agent.userIdentifier]) %}{% endif %}
+        {% if filters.from %}{% set parts = parts|merge(['<strong>Du:</strong> ' ~ filters.from|date('d/m/Y')]) %}{% endif %}
+        {% if filters.to %}{% set parts = parts|merge(['<strong>Au:</strong> ' ~ filters.to|date('d/m/Y')]) %}{% endif %}
+        {% if filters.site %}{% set parts = parts|merge(['<strong>Site:</strong> ' ~ filters.site]) %}{% endif %}
+        {% if filters.poste %}{% set parts = parts|merge(['<strong>Poste:</strong> ' ~ filters.poste]) %}{% endif %}
+        {% if filters.statut %}{% set parts = parts|merge(['<strong>Statut:</strong> ' ~ filters.statut]) %}{% endif %}
+        {{ parts|join(' • ')|raw }}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Table -->
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-agent">Agent</th>
+          <th class="col-dates">Début</th>
+          <th class="col-dates">Fin</th>
+          <th class="col-site">Site</th>
+          <th class="col-poste">Poste</th>
+          <th class="col-status">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in shifts %}
+          <tr>
+            <td class="col-agent">{{ s.agent.prenom }} {{ s.agent.nom }}</td>
+            <td class="col-dates">{{ s.startAt|date('d/m/Y H:i') }}</td>
+            <td class="col-dates">{{ s.endAt|date('d/m/Y H:i') }}</td>
+            <td class="col-site">{{ s.site }}</td>
+            <td class="col-poste">{{ s.poste }}</td>
+            <td class="col-status">
+              <span class="status-badge status-{{ s.statut|lower|replace({' ': '-'}) }}">
+                {{ s.statut }}
+              </span>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="empty-state">
+              Aucun créneau trouvé pour les filtres appliqués.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="footer-divider">📌 Document généré automatiquement</div>
+    <div class="footer-divider">{{ 'now'|date('d/m/Y H:i:s') }}</div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration – Flux ICS{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+  <h1 class="h3 mb-4">Administration – Synchronisation Outlook (ICS)</h1>
+
+  {% for label, messages in app.flashes %}
+    {% for msg in messages %}
+      <div class="alert alert-{{ label == 'success' ? 'success' : 'warning' }}">{{ msg }}</div>
+    {% endfor %}
+  {% endfor %}
+
+  <table class="table table-bordered align-middle">
+    <thead>
+      <tr>
+        <th>Agent</th>
+        <th>Email</th>
+        <th>Lien ICS</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+        <tr>
+          <td>{{ user.prenom }} {{ user.nom }}</td>
+          <td>{{ user.email }}</td>
+          <td style="max-width: 360px; word-break: break-all;">
+            {% if tokens[user.id] %}
+              <code>
+                {{ absolute_url(path('planning_ics_feed', { token: tokens[user.id].token })) }}
+              </code>
+            {% else %}
+              <span class="text-muted">Aucun lien</span>
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" action="{{ path('planning_ics_generate', { id: user.id }) }}" style="display:inline;">
+              <input type="hidden" name="_token" value="{{ csrf_token('ics_generate_' ~ user.id) }}">
+              <button class="btn btn-sm btn-primary">Générer / Régénérer</button>
+            </form>
+
+            {% if tokens[user.id] %}
+              <form method="post" action="{{ path('planning_ics_disable', { id: tokens[user.id].id }) }}" style="display:inline;">
+                <input type="hidden" name="_token" value="{{ csrf_token('ics_disable_' ~ tokens[user.id].id) }}">
+                <button class="btn btn-sm btn-danger">Désactiver</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="alert alert-info mt-4">
+    <strong>Outlook :</strong><br>
+    Calendrier → Ajouter → S’abonner à partir du web → coller le lien ICS.<br>
+    La synchronisation peut prendre du temps côté Outlook.
+  </div>
+</div>
+{% endblock %}

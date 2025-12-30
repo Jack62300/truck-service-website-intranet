@@ -1594,6 +1594,33 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         leeway?: int, // Default: 0
  *     },
  * }
+ * @psalm-type KnpSnappyConfig = array{
+ *     temporary_folder?: scalar|null,
+ *     process_timeout?: int, // Generator process timeout in seconds.
+ *     pdf?: array{
+ *         enabled?: bool, // Default: true
+ *         binary?: scalar|null, // Default: "wkhtmltopdf"
+ *         options?: array<string, scalar|null>,
+ *         env?: list<scalar|null>,
+ *     },
+ *     image?: array{
+ *         enabled?: bool, // Default: true
+ *         binary?: scalar|null, // Default: "wkhtmltoimage"
+ *         options?: array<string, scalar|null>,
+ *         env?: list<scalar|null>,
+ *     },
+ * }
+ * @psalm-type WebpackEncoreConfig = array{
+ *     output_path: scalar|null, // The path where Encore is building the assets - i.e. Encore.setOutputPath()
+ *     crossorigin?: false|"anonymous"|"use-credentials", // crossorigin value when Encore.enableIntegrityHashes() is used, can be false (default), anonymous or use-credentials // Default: false
+ *     preload?: bool, // preload all rendered script and link tags automatically via the http2 Link header. // Default: false
+ *     cache?: bool, // Enable caching of the entry point file(s) // Default: false
+ *     strict_mode?: bool, // Throw an exception if the entrypoints.json file is missing or an entry is missing from the data // Default: true
+ *     builds?: array<string, scalar|null>,
+ *     script_attributes?: array<string, scalar|null>,
+ *     link_attributes?: array<string, scalar|null>,
+ * }
+ * @psalm-type CalendarConfig = array<mixed>
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1610,6 +1637,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *     symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *     vich_uploader?: VichUploaderConfig,
  *     scheb_two_factor?: SchebTwoFactorConfig,
+ *     knp_snappy?: KnpSnappyConfig,
+ *     webpack_encore?: WebpackEncoreConfig,
+ *     calendar?: CalendarConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1629,6 +1659,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         knp_snappy?: KnpSnappyConfig,
+ *         webpack_encore?: WebpackEncoreConfig,
+ *         calendar?: CalendarConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -1646,6 +1679,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         knp_snappy?: KnpSnappyConfig,
+ *         webpack_encore?: WebpackEncoreConfig,
+ *         calendar?: CalendarConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -1664,6 +1700,9 @@ namespace Symfony\Component\DependencyInjection\Loader\Configurator;
  *         symfonycasts_verify_email?: SymfonycastsVerifyEmailConfig,
  *         vich_uploader?: VichUploaderConfig,
  *         scheb_two_factor?: SchebTwoFactorConfig,
+ *         knp_snappy?: KnpSnappyConfig,
+ *         webpack_encore?: WebpackEncoreConfig,
+ *         calendar?: CalendarConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,

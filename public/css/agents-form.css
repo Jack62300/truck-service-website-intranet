@@ -299,6 +299,9 @@
     background-color: var(--form-input-bg);
     color: var(--form-text);
 }
+.agent1 {
+    color: #000;
+}
 
 .agent-select option {
     background-color: var(--twv-dark-gray);

@@ -1,0 +1,611 @@
+/* =====================================================
+   PLANNING GLOBAL – TWV DESIGN SYSTEM
+   ===================================================== */
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+.planning-global-container {
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+}
+
+.planning-global-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    padding: 3rem 1rem;
+    border-bottom: 3px solid var(--twv-yellow);
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.header-content {
+    flex: 1;
+    min-width: 300px;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+}
+
+.header-title i {
+    color: var(--twv-yellow);
+    font-size: 2.2rem;
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+/* =====================================================
+   ALERTS
+   ===================================================== */
+.alerts-container {
+    max-width: 1200px;
+    margin: 0 auto 1.5rem;
+    padding: 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--border-radius);
+    border-left: 4px solid;
+    font-size: 0.95rem;
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.alert.alert-success {
+    background-color: rgba(16, 185, 129, 0.1);
+    border-left-color: #10b981;
+    color: #10b981;
+}
+
+.alert.alert-warning {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-left-color: #ef4444;
+    color: #ef4444;
+}
+
+.alert.alert-info {
+    background-color: rgba(59, 130, 246, 0.1);
+    border-left-color: #3b82f6;
+    color: #3b82f6;
+}
+
+.alert i {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+/* =====================================================
+   MAIN CONTENT
+   ===================================================== */
+.planning-global-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+}
+
+/* =====================================================
+   CARDS
+   ===================================================== */
+.filters-card,
+.table-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.card-header {
+    background-color: var(--bg-muted);
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+}
+
+.card-title i {
+    color: var(--twv-yellow);
+    font-size: 1.5rem;
+}
+
+.card-body {
+    padding: 2rem;
+}
+
+/* =====================================================
+   FILTERS
+   ===================================================== */
+.filters-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+    gap: 1rem;
+    align-items: flex-end;
+    margin-bottom: 1.5rem;
+    row-gap: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.filter-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.filter-group input,
+.filter-group select {
+    padding: 0.75rem 1rem;
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: var(--transition-fast);
+    width: 100%;
+}
+
+.filter-group input::placeholder {
+    color: #666666;
+}
+
+.filter-group input:focus,
+.filter-group select:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
+}
+
+.filter-group select option {
+    background-color: var(--twv-gray);
+    color: var(--text-primary);
+}
+
+.filters-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+/* =====================================================
+   BUTTONS
+   ===================================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn i {
+    font-size: 1rem;
+}
+
+.btn.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* Primary Button */
+.btn-primary {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: 1px solid var(--twv-yellow);
+}
+
+.btn-primary:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.3);
+    text-decoration: none;
+}
+
+.btn-primary:active {
+    transform: translateY(0);
+}
+
+/* Secondary Button */
+.btn-secondary {
+    background-color: transparent;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--twv-yellow);
+    text-decoration: none;
+}
+
+/* Danger Button */
+.btn-danger {
+    background-color: transparent;
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+    text-decoration: none;
+}
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+.table-responsive {
+    overflow-x: auto;
+}
+
+.shifts-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background-color: var(--bg-surface);
+}
+
+.shifts-table thead {
+    background-color: var(--bg-muted);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.shifts-table th {
+    padding: 1.25rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.shifts-table th i {
+    margin-right: 0.5rem;
+    color: var(--twv-yellow);
+}
+
+.shifts-table td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.shift-row:last-child td {
+    border-bottom: none;
+}
+
+.shift-row {
+    transition: var(--transition-fast);
+}
+
+.shift-row:hover {
+    background-color: var(--twv-gray);
+}
+
+/* =====================================================
+   TABLE COLUMNS
+   ===================================================== */
+.col-agent {
+    width: 18%;
+}
+
+.col-dates {
+    width: 15%;
+}
+
+.col-site {
+    width: 12%;
+}
+
+.col-poste {
+    width: 12%;
+}
+
+.col-status {
+    width: 10%;
+}
+
+.col-actions {
+    width: 22%;
+    text-align: center;
+}
+
+.cell-agent {
+    font-weight: 600;
+    color: var(--twv-yellow);
+}
+
+.agent-name {
+    display: block;
+}
+
+.date-value {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* =====================================================
+   STATUS BADGE
+   ===================================================== */
+.status-badge {
+    display: inline-block;
+    padding: 0.5rem 0.875rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.status-actif,
+.status-confirmed,
+.status-done {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.status-en-attente,
+.status-pending {
+    background-color: rgba(242, 195, 0, 0.15);
+    color: var(--twv-yellow);
+}
+
+.status-annulé,
+.status-cancelled,
+.status-rejected {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.status-autre {
+    background-color: rgba(107, 114, 128, 0.15);
+    color: #6b7280;
+}
+
+/* =====================================================
+   ACTION BUTTONS
+   ===================================================== */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.action-buttons form {
+    display: inline;
+}
+
+.action-buttons .btn-sm {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    border-radius: 3px;
+}
+
+/* =====================================================
+   EMPTY STATE
+   ===================================================== */
+.empty-state {
+    text-align: center;
+}
+
+.empty-state td {
+    padding: 3rem 1.25rem;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    opacity: 0.5;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 0;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 1024px) {
+    .col-agent {
+        width: 16%;
+    }
+
+    .col-actions {
+        width: 24%;
+    }
+}
+
+@media (max-width: 768px) {
+    .planning-global-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 2rem 1rem;
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+    }
+
+    .header-title i {
+        font-size: 1.75rem;
+    }
+
+    .header-actions {
+        width: 100%;
+        gap: 0.75rem;
+    }
+
+    .header-actions .btn {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .planning-global-main {
+        padding: 0 0.75rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .filters-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .filters-actions {
+        gap: 0.5rem;
+    }
+
+    .filters-actions .btn {
+        flex: 1;
+    }
+
+    .alerts-container {
+        padding: 0 0.75rem;
+    }
+
+    .shifts-table th,
+    .shifts-table td {
+        padding: 0.875rem 0.75rem;
+        font-size: 0.85rem;
+    }
+
+    .shifts-table th {
+        font-size: 0.75rem;
+    }
+
+    .col-agent,
+    .col-dates,
+    .col-site,
+    .col-poste,
+    .col-status,
+    .col-actions {
+        width: auto;
+    }
+
+    .action-buttons {
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+
+    .action-buttons .btn-sm {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .planning-global-header {
+        padding: 1.5rem 0.75rem;
+    }
+
+    .header-title {
+        font-size: 1.25rem;
+    }
+
+    .header-title i {
+        font-size: 1.5rem;
+    }
+
+    .filters-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .filters-actions .btn {
+        width: 100%;
+        padding: 0.75rem 1rem;
+    }
+
+    .shifts-table {
+        font-size: 0.8rem;
+    }
+
+    .shifts-table th,
+    .shifts-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .action-buttons .btn-sm {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.7rem;
+    }
+}

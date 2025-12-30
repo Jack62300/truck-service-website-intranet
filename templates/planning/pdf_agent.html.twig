@@ -1,0 +1,23 @@
+<h1>Planning – {{ agent.prenom }} {{ agent.nom }}</h1>
+<p>Période : {{ start|date('d/m/Y') }} → {{ end|date('d/m/Y') }}</p>
+
+<table width="100%" border="1" cellspacing="0" cellpadding="6">
+  <thead>
+    <tr>
+      <th>Poste</th>
+      <th>Début</th>
+      <th>Fin</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for shift in shifts %}
+      <tr>
+        <td>{{ shift.poste }}</td>
+        <td>{{ shift.startAt|date('d/m/Y H:i') }}</td>
+        <td>{{ shift.endAt|date('d/m/Y H:i') }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="3">Aucune planification sur la période.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
