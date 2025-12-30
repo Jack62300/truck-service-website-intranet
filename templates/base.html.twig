@@ -71,16 +71,15 @@
                                     Nouveau rapport
                                 </a>
                             </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('mainlog_current') }}">
+                                    <i class="fas fa-file-alt"></i>
+                                    Main Courante
+                                </a>
+                            </li>
                         </ul>
                     </li>
-                {% else %}
-                    {# Si tu veux garder l'accès public aux tâches, tu peux déplacer ce lien hors dropdown #}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('tasks_index') }}">
-                            <i class="fas fa-tasks"></i>
-                            Tâches Quotidiennes
-                        </a>
-                    </li>
+               
                 {% endif %}
 
                 <!-- ================= ADMIN ================= -->
@@ -122,6 +121,12 @@
                                 <a class="dropdown-item" href="{{ path('admin_incident_report_index') }}">
                                     <i class="fas fa-clipboard-list"></i>
                                     Liste des rapports
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_mainlog_index') }}">
+                                    <i class="fas fa-clipboard-list"></i>
+                                    Gestion main courante
                                 </a>
                             </li>
 

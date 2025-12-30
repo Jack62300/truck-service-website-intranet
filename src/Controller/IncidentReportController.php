@@ -6,6 +6,7 @@ use App\Entity\IncidentPhoto;
 use App\Entity\IncidentReport;
 use App\Form\IncidentReportType;
 use App\Service\IncidentPhotoUploader;
+use App\Service\MainLogManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,11 +21,16 @@ class IncidentReportController extends AbstractController
     public function new(
         Request $request,
         EntityManagerInterface $em,
-        IncidentPhotoUploader $uploader
+        IncidentPhotoUploader $uploader,
+        MainLogManager $mainLogManager
     ): Response {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
+        if (!$user) {
+            throw $this->createAccessDeniedException();
+        }
 
+        // Création du rapport
         $report = new IncidentReport();
         $report->setAuthor($user);
         $report->setIsFinalized(true);
@@ -37,7 +43,8 @@ class IncidentReportController extends AbstractController
             /** @var \Symfony\Component\HttpFoundation\File\UploadedFile[]|null $files */
             $files = $form->get('photos')->getData();
 
-            if ($files) {
+            // Upload photos (optionnel)
+            if (!empty($files)) {
                 foreach ($files as $file) {
                     $filename = $uploader->upload($file);
 
@@ -49,14 +56,37 @@ class IncidentReportController extends AbstractController
                 }
             }
 
+            // Persist du rapport
             $em->persist($report);
-            $em->flush();
+            $em->flush(); // ⬅️ le rapport existe réellement ici (ID OK)
 
+            // =========================
+            // AJOUT AUTOMATIQUE À LA MAIN COURANTE
+            // =========================
+            $mainLog = $mainLogManager->getOrCreateCurrentMainLog($user);
+
+            $description = sprintf(
+                "[RAPPORT #%d] %s\n%s",
+                $report->getId(),
+                $report->getTitle(),
+                trim($report->getDescription())
+            );
+
+            $mainLogManager->addEntry(
+                $mainLog,
+                $user,
+                $description,
+                true,        // entrée automatique
+                $report      // lien vers le rapport
+            );
+
+            // Page de succès
             return $this->render('incident_report/success.html.twig', [
                 'report' => $report,
             ]);
         }
 
+        // Affichage formulaire
         return $this->render('incident_report/new.html.twig', [
             'form' => $form->createView(),
             'authorFullName' => $user->getPrenom().' '.$user->getNom(),

@@ -1,0 +1,146 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Main Courante{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/mainlog-agent.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="mainlog-agent-container">
+    
+    {# En-tête #}
+    <div class="mainlog-agent-header">
+        <div class="mainlog-agent-title-wrapper">
+            <h1 class="mainlog-agent-title">Registre de Main Courante</h1>
+            <div class="mainlog-agent-ref">MC-{{ mainLog.id|str_pad(4, '0', 'left') }}</div>
+        </div>
+    </div>
+
+    {# Carte informations vacation #}
+    <div class="mainlog-info-card">
+        <div class="mainlog-info-row">
+            <div class="mainlog-info-section">
+                <div class="mainlog-info-label">Poste assigné</div>
+                <div class="mainlog-info-value">{{ mainLog.shiftName }}</div>
+            </div>
+            <div class="mainlog-info-section">
+                <div class="mainlog-info-label">Période de vacation</div>
+                <div class="mainlog-info-value">
+                    Du {{ mainLog.shiftStartAt|date('d/m/Y à H:i') }}<br>
+                    Au {{ mainLog.shiftEndAt|date('d/m/Y à H:i') }}
+                </div>
+            </div>
+            <div class="mainlog-info-section mainlog-info-status">
+                <div class="mainlog-info-label">État</div>
+                <div class="mainlog-info-value">
+                    {% if mainLog.isClosed %}
+                        <span class="mainlog-status-badge mainlog-status-closed">Clôturée</span>
+                    {% else %}
+                        <span class="mainlog-status-badge mainlog-status-open">En cours</span>
+                    {% endif %}
+                    {% if mainLog.isClosed and mainLog.closedAt %}
+                        <div class="mainlog-closed-date">Clôturée le {{ mainLog.closedAt|date('d/m/Y à H:i') }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Formulaire saisie (si ouverte) #}
+    {% if form %}
+        <div class="mainlog-entry-form-card">
+            <div class="mainlog-form-header">
+                <div class="mainlog-form-info">
+                    <div class="mainlog-form-info-item">
+                        <span class="mainlog-form-label">Horodatage :</span>
+                        <span class="mainlog-form-value">{{ now|date('d/m/Y à H:i') }}</span>
+                        <span class="mainlog-form-badge">automatique</span>
+                    </div>
+                    <div class="mainlog-form-info-item">
+                        <span class="mainlog-form-label">Agent :</span>
+                        <span class="mainlog-form-value">{{ app.user.prenom }} {{ app.user.nom }}</span>
+                        <span class="mainlog-form-badge">connecté</span>
+                    </div>
+                </div>
+                <form method="post" action="{{ path('mainlog_close') }}" class="mainlog-close-form">
+                    <input type="hidden" name="_token" value="{{ csrf_token('close_mainlog') }}">
+                    <button class="mainlog-btn-close" type="submit">
+                        Clôturer la vacation
+                    </button>
+                </form>
+            </div>
+
+            <div class="mainlog-form-divider"></div>
+
+            {{ form_start(form, {'attr': {'class': 'mainlog-entry-form'}}) }}
+                <div class="mainlog-form-group">
+                    {{ form_label(form.description, 'Description de l\'événement', {'label_attr': {'class': 'mainlog-form-label-main'}}) }}
+                    {{ form_widget(form.description, {'attr': {'class': 'mainlog-textarea', 'placeholder': 'Décrivez précisément l\'événement, l\'observation ou l\'action effectuée...'}}) }}
+                    {{ form_errors(form.description) }}
+                </div>
+                <div class="mainlog-form-footer">
+                    <button class="mainlog-btn-submit" type="submit">
+                        <span class="mainlog-btn-icon">✓</span>
+                        Enregistrer l'entrée
+                    </button>
+                    <div class="mainlog-form-notice">
+                        Les entrées sont définitives et horodatées par le serveur
+                    </div>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    {% else %}
+        <div class="mainlog-alert mainlog-alert-closed">
+            <div class="mainlog-alert-icon">🔒</div>
+            <div class="mainlog-alert-content">
+                <div class="mainlog-alert-title">Main courante clôturée</div>
+                <div class="mainlog-alert-text">Cette vacation est terminée. Aucune nouvelle entrée ne peut être ajoutée.</div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# Registre des entrées #}
+    <div class="mainlog-register-card">
+        <div class="mainlog-register-header">
+            <h2 class="mainlog-register-title">Registre des événements</h2>
+            <div class="mainlog-register-count">{{ mainLog.entries|length }} entrée(s)</div>
+        </div>
+
+        <div class="mainlog-register-table-wrapper">
+            <table class="mainlog-register-table">
+                <thead>
+                    <tr>
+                        <th class="mainlog-col-time">Heure</th>
+                        <th class="mainlog-col-event">Description de l'événement</th>
+                        <th class="mainlog-col-agent">Agent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in mainLog.entries %}
+                        <tr class="mainlog-register-row">
+                            <td class="mainlog-time">{{ e.createdAt|date('H:i') }}</td>
+                            <td class="mainlog-event">
+                                {% if e.isAutomatic %}
+                                    <span class="mainlog-auto-badge">AUTO</span>
+                                {% endif %}
+                                <div class="mainlog-event-text">{{ e.description }}</div>
+                            </td>
+                            <td class="mainlog-agent">{{ e.author.prenom }} {{ e.author.nom }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="mainlog-empty-register">
+                                <div class="mainlog-empty-icon">📝</div>
+                                <div class="mainlog-empty-text">Aucune entrée enregistrée pour le moment</div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

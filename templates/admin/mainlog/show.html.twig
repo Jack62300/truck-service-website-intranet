@@ -1,0 +1,143 @@
+{% extends 'base.html.twig' %}
+{% block title %}Main courante #{{ log.id }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/mainlog-admin-show.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="mainlog-admin-container">
+    
+    {# En-tête avec référence #}
+    <div class="mainlog-admin-header">
+        <div class="mainlog-admin-title-wrapper">
+            <div>
+                <h1 class="mainlog-admin-title">Consultation Main Courante</h1>
+                <div class="mainlog-admin-subtitle">Mode administration - Lecture seule</div>
+            </div>
+            <div class="mainlog-admin-ref">MC-{{ log.id|str_pad(4, '0', 'left') }}</div>
+        </div>
+    </div>
+
+    {# Carte récapitulatif #}
+    <div class="mainlog-summary-card">
+        <div class="mainlog-summary-header">
+            <div class="mainlog-summary-icon">📋</div>
+            <h2 class="mainlog-summary-title">Informations de la vacation</h2>
+        </div>
+
+        <div class="mainlog-summary-grid">
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Poste assigné</div>
+                <div class="mainlog-summary-value">{{ log.shiftName }}</div>
+            </div>
+
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Période</div>
+                <div class="mainlog-summary-value mainlog-summary-period">
+                    <div>Début : {{ log.shiftStartAt|date('d/m/Y à H:i') }}</div>
+                    <div>Fin : {{ log.shiftEndAt|date('d/m/Y à H:i') }}</div>
+                </div>
+            </div>
+
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Statut</div>
+                <div class="mainlog-summary-value">
+                    {% if log.isClosed %}
+                        <span class="mainlog-summary-badge mainlog-summary-badge-closed">Clôturée</span>
+                    {% else %}
+                        <span class="mainlog-summary-badge mainlog-summary-badge-open">En cours</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Agent ouverture</div>
+                <div class="mainlog-summary-value mainlog-summary-agent">
+                    <span class="mainlog-summary-agent-icon">👤</span>
+                    {{ log.createdBy.prenom }} {{ log.createdBy.nom }}
+                </div>
+            </div>
+
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Agent clôture</div>
+                <div class="mainlog-summary-value mainlog-summary-agent">
+                    {% if log.closedBy %}
+                        <span class="mainlog-summary-agent-icon">👤</span>
+                        {{ log.closedBy.prenom }} {{ log.closedBy.nom }}
+                    {% else %}
+                        <span class="mainlog-summary-empty">—</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mainlog-summary-item">
+                <div class="mainlog-summary-label">Nombre d'entrées</div>
+                <div class="mainlog-summary-value mainlog-summary-count">
+                    {{ log.entries|length }} événement(s)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# Registre des entrées #}
+    <div class="mainlog-entries-card">
+        <div class="mainlog-entries-header">
+            <h2 class="mainlog-entries-title">Registre chronologique des événements</h2>
+        </div>
+
+        <div class="mainlog-entries-table-wrapper">
+            <table class="mainlog-entries-table">
+                <thead>
+                    <tr>
+                        <th class="mainlog-col-datetime">Date & Heure</th>
+                        <th class="mainlog-col-description">Description de l'événement</th>
+                        <th class="mainlog-col-author">Agent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in log.entries %}
+                        <tr class="mainlog-entry-row">
+                            <td class="mainlog-entry-datetime">
+                                <div class="mainlog-entry-date">{{ e.createdAt|date('d/m/Y') }}</div>
+                                <div class="mainlog-entry-time">{{ e.createdAt|date('H:i:s') }}</div>
+                            </td>
+                            <td class="mainlog-entry-description">
+                                {% if e.isAutomatic %}
+                                    <span class="mainlog-entry-auto-badge">AUTOMATIQUE</span>
+                                {% endif %}
+                                <div class="mainlog-entry-text">{{ e.description }}</div>
+                            </td>
+                            <td class="mainlog-entry-author">
+                                <div class="mainlog-entry-author-icon">👤</div>
+                                <div class="mainlog-entry-author-name">
+                                    {{ e.author.prenom }}<br>{{ e.author.nom }}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="mainlog-entries-empty">
+                                <div class="mainlog-empty-state">
+                                    <div class="mainlog-empty-icon">📝</div>
+                                    <div class="mainlog-empty-text">Aucune entrée enregistrée</div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {# Actions #}
+    <div class="mainlog-actions">
+        <a class="mainlog-btn-back" href="{{ path('admin_mainlog_index') }}">
+            <span class="mainlog-btn-icon">←</span>
+            Retour à la liste
+        </a>
+    </div>
+
+</div>
+{% endblock %}

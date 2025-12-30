@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% block title %}Admin - Main Courantes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/mainlog.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="mainlog-container">
+    <div class="mainlog-header">
+        <h1 class="mainlog-title">Main Courante Électronique</h1>
+        <div class="mainlog-subtitle">Gestion des mains courantes</div>
+    </div>
+
+    <div class="mainlog-table-wrapper">
+        <table class="mainlog-table">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Poste</th>
+                    <th>Début de vacation</th>
+                    <th>Fin de vacation</th>
+                    <th>État</th>
+                    <th>Agent ouverture</th>
+                    <th>Agent clôture</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in logs %}
+                    <tr class="mainlog-row {% if l.isClosed %}mainlog-row-closed{% endif %}">
+                        <td class="mainlog-ref">#{{ l.id|str_pad(4, '0', 'left') }}</td>
+                        <td class="mainlog-poste">{{ l.shiftName }}</td>
+                        <td class="mainlog-date">{{ l.shiftStartAt|date('d/m/Y H:i') }}</td>
+                        <td class="mainlog-date">{{ l.shiftEndAt|date('d/m/Y H:i') }}</td>
+                        <td>
+                            {% if l.isClosed %}
+                                <span class="mainlog-badge mainlog-badge-closed">Clôturée</span>
+                            {% else %}
+                                <span class="mainlog-badge mainlog-badge-open">En cours</span>
+                            {% endif %}
+                        </td>
+                        <td class="mainlog-agent">{{ l.createdBy.prenom }} {{ l.createdBy.nom }}</td>
+                        <td class="mainlog-agent">
+                            {% if l.closedBy %}
+                                {{ l.closedBy.prenom }} {{ l.closedBy.nom }}
+                            {% else %}
+                                <span class="mainlog-empty">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a class="mainlog-btn" href="{{ path('admin_mainlog_show', {id: l.id}) }}">
+                                Consulter
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="mainlog-empty-state">
+                            <div class="mainlog-empty-icon">📋</div>
+                            <div>Aucune main courante enregistrée</div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

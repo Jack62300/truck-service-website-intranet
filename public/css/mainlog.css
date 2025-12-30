@@ -1,0 +1,231 @@
+/* =====================================================
+   MAIN COURANTE ÉLECTRONIQUE
+   Style adapté au design system TWV
+   ===================================================== */
+
+/* ===============================
+   CONTENEUR PRINCIPAL
+   =============================== */
+.mainlog-container {
+    max-width: 1400px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+/* ===============================
+   EN-TÊTE
+   =============================== */
+.mainlog-header {
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.mainlog-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.mainlog-subtitle {
+    font-size: 14px;
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+/* ===============================
+   TABLEAU
+   =============================== */
+.mainlog-table-wrapper {
+    background: var(--bg-surface);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.mainlog-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+/* En-tête du tableau */
+.mainlog-table thead {
+    background: var(--twv-gray);
+}
+
+.mainlog-table thead th {
+    padding: 16px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Lignes du tableau */
+.mainlog-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color var(--transition-fast);
+}
+
+.mainlog-table tbody tr:hover {
+    background: var(--twv-gray);
+}
+
+.mainlog-table tbody td {
+    padding: 14px 12px;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+/* Ligne clôturée avec style atténué */
+.mainlog-row-closed {
+    opacity: 0.7;
+}
+
+.mainlog-row-closed:hover {
+    opacity: 0.85;
+}
+
+/* ===============================
+   CELLULES SPÉCIFIQUES
+   =============================== */
+.mainlog-ref {
+    font-weight: 600;
+    color: var(--twv-yellow);
+    font-family: 'Courier New', monospace;
+}
+
+.mainlog-poste {
+    font-weight: 500;
+}
+
+.mainlog-date {
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.mainlog-agent {
+    font-size: 13px;
+}
+
+.mainlog-empty {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* ===============================
+   BADGES D'ÉTAT
+   =============================== */
+.mainlog-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.mainlog-badge-open {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.mainlog-badge-closed {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+/* ===============================
+   BOUTON D'ACTION
+   =============================== */
+.mainlog-btn {
+    display: inline-block;
+    padding: 8px 16px;
+    background: var(--twv-yellow);
+    color: var(--text-inverse);
+    border-radius: var(--border-radius);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    border: none;
+    cursor: pointer;
+}
+
+.mainlog-btn:hover {
+    background: #e0b000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+    text-decoration: none;
+}
+
+.mainlog-btn:active {
+    transform: translateY(0);
+}
+
+/* ===============================
+   ÉTAT VIDE
+   =============================== */
+.mainlog-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.mainlog-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.mainlog-empty-state div:last-child {
+    font-size: 16px;
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (max-width: 1024px) {
+    .mainlog-table {
+        font-size: 13px;
+    }
+
+    .mainlog-table thead th,
+    .mainlog-table tbody td {
+        padding: 12px 8px;
+    }
+
+    .mainlog-title {
+        font-size: 24px;
+    }
+}
+
+@media (max-width: 768px) {
+    .mainlog-container {
+        padding: 0 16px;
+        margin: 20px auto;
+    }
+
+    .mainlog-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .mainlog-table {
+        min-width: 900px;
+    }
+
+    .mainlog-title {
+        font-size: 20px;
+    }
+}

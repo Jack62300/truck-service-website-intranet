@@ -1,0 +1,410 @@
+/* =====================================================
+   MAIN COURANTE ADMIN - VUE CONSULTATION
+   Style adapté au design system TWV
+   ===================================================== */
+
+/* ===============================
+   CONTENEUR PRINCIPAL
+   =============================== */
+.mainlog-admin-container {
+    max-width: 1200px;
+    margin: 32px auto;
+    padding: 0 24px;
+}
+
+/* ===============================
+   EN-TÊTE
+   =============================== */
+.mainlog-admin-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.mainlog-admin-title-wrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.mainlog-admin-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 6px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.mainlog-admin-subtitle {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.mainlog-admin-ref {
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    padding: 10px 18px;
+    background: var(--twv-gray);
+    border-radius: var(--border-radius);
+    border: 2px solid var(--border-color);
+}
+
+/* ===============================
+   CARTE RÉCAPITULATIF
+   =============================== */
+.mainlog-summary-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-lg);
+}
+
+.mainlog-summary-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    background: var(--twv-gray);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.mainlog-summary-icon {
+    font-size: 24px;
+}
+
+.mainlog-summary-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.mainlog-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1px;
+    background: var(--border-color);
+}
+
+.mainlog-summary-item {
+    padding: 20px;
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mainlog-summary-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.mainlog-summary-value {
+    font-size: 15px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.mainlog-summary-period {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 14px;
+}
+
+.mainlog-summary-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.mainlog-summary-badge-open {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.mainlog-summary-badge-closed {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.mainlog-summary-agent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mainlog-summary-agent-icon {
+    font-size: 18px;
+    opacity: 0.7;
+}
+
+.mainlog-summary-empty {
+    color: var(--text-secondary);
+    font-style: italic;
+    opacity: 0.6;
+}
+
+.mainlog-summary-count {
+    color: var(--twv-yellow);
+    font-weight: 600;
+}
+
+/* ===============================
+   CARTE REGISTRE DES ENTRÉES
+   =============================== */
+.mainlog-entries-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-lg);
+}
+
+.mainlog-entries-header {
+    padding: 20px 24px;
+    background: var(--twv-gray);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.mainlog-entries-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.mainlog-entries-table-wrapper {
+    overflow-x: auto;
+}
+
+.mainlog-entries-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.mainlog-entries-table thead th {
+    padding: 16px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-muted);
+}
+
+.mainlog-col-datetime {
+    width: 140px;
+}
+
+.mainlog-col-author {
+    width: 180px;
+}
+
+.mainlog-entry-row {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color var(--transition-fast);
+}
+
+.mainlog-entry-row:hover {
+    background: var(--twv-gray);
+}
+
+.mainlog-entries-table td {
+    padding: 18px 16px;
+    vertical-align: top;
+}
+
+/* Colonne Date/Heure */
+.mainlog-entry-datetime {
+    font-family: 'Courier New', monospace;
+}
+
+.mainlog-entry-date {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.mainlog-entry-time {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--twv-yellow);
+}
+
+/* Colonne Description */
+.mainlog-entry-description {
+    color: var(--text-primary);
+}
+
+.mainlog-entry-auto-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(107, 114, 128, 0.2);
+    border: 1px solid rgba(107, 114, 128, 0.3);
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.mainlog-entry-text {
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Colonne Agent */
+.mainlog-entry-author {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mainlog-entry-author-icon {
+    font-size: 20px;
+    opacity: 0.6;
+}
+
+.mainlog-entry-author-name {
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* État vide */
+.mainlog-entries-empty {
+    padding: 0;
+}
+
+.mainlog-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.mainlog-empty-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.mainlog-empty-text {
+    font-size: 15px;
+    color: var(--text-secondary);
+}
+
+/* ===============================
+   ACTIONS
+   =============================== */
+.mainlog-actions {
+    display: flex;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.mainlog-btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.mainlog-btn-back:hover {
+    background: var(--twv-gray);
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+    transform: translateX(-2px);
+    text-decoration: none;
+}
+
+.mainlog-btn-icon {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (max-width: 768px) {
+    .mainlog-admin-container {
+        padding: 0 16px;
+        margin: 20px auto;
+    }
+
+    .mainlog-admin-title {
+        font-size: 22px;
+    }
+
+    .mainlog-admin-ref {
+        font-size: 18px;
+        padding: 8px 14px;
+    }
+
+    .mainlog-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mainlog-entries-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .mainlog-entries-table {
+        min-width: 700px;
+    }
+
+    .mainlog-entry-author {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mainlog-admin-title-wrapper {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .mainlog-admin-ref {
+        text-align: center;
+    }
+}

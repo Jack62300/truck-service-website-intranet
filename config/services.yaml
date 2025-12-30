@@ -4,8 +4,6 @@
 # Files in the packages/ subdirectory configure your dependencies.
 # See also https://symfony.com/doc/current/service_container/import.html
 
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
     task_alert_to: '%env(TASK_ALERT_TO)%'
     twv.timezone: '%env(TWV_TIMEZONE)%'
@@ -14,18 +12,24 @@ parameters:
     twv.task_early_start_minutes: '%env(int:TWV_TASK_EARLY_START_MINUTES)%'
     twv.task_late_start_minutes: '%env(int:TWV_TASK_LATE_START_MINUTES)%'
     kernel.default_timezone: Europe/Paris
+
     incident_photos_dir: '%kernel.project_dir%/public/uploads/incidents'
     incident_photos_public_path: '/uploads/incidents'
     incident_retention_years: 3
 
+    mainlog_shifts:
+        - { name: 'Jour', start: '05:00', end: '17:00' }
+        - { name: 'Nuit', start: '17:00', end: '05:00' }
+
+    mainlog_retention_years: 3
+
 services:
     # default configuration for services in *this* file
     _defaults:
-        autowire: true # Automatically injects dependencies in your services.
-        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        autowire: true
+        autoconfigure: true
 
     # makes classes in src/ available to be used as services
-    # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: "../src/"
 
@@ -36,7 +40,7 @@ services:
     App\Service\TaskNotifier:
         arguments:
             $taskAlertTo: '%task_alert_to%'
-    
+
     App\Service\WorkShiftSettings:
         arguments:
             $defaultTimezone: '%twv.timezone%'
@@ -44,7 +48,7 @@ services:
             $defaultNightStart: '%twv.shift_night_start%'
             $defaultEarlyStartMinutes: '%twv.task_early_start_minutes%'
             $defaultLateStartMinutes: '%twv.task_late_start_minutes%'
-    
+
     App\EventSubscriber\TaskShiftSyncSubscriber:
         tags: ['doctrine.event_subscriber']
 
@@ -55,18 +59,31 @@ services:
     App\EventSubscriber\PlanningCalendarSubscriber:
         tags:
             - { name: kernel.event_subscriber }
-    
+
     App\Service\IncidentPhotoUploader:
         arguments:
             $targetDir: '%incident_photos_dir%'
-    
+
     App\Service\IncidentRetentionManager:
         arguments:
             $photosDir: '%incident_photos_dir%'
-    
+
     App\Command\IncidentRetentionPurgeCommand:
         arguments:
             $retentionYears: '%incident_retention_years%'
+
+    App\Service\ShiftResolver:
+        arguments:
+            $shifts: '%mainlog_shifts%'
+
+    App\EventSubscriber\MainLogImmutabilitySubscriber: ~
+
+
+    App\Service\MainLogManager: ~
+
+    App\Command\MainLogRetentionPurgeCommand:
+        arguments:
+            $retentionYears: '%mainlog_retention_years%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
