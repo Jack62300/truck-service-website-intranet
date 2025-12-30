@@ -1,0 +1,522 @@
+/* =====================================================
+   ADMIN REPORTS LIST PAGE STYLES – admin-reports-list.css
+   ===================================================== */
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+.reports-container {
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    padding: 2rem 1rem;
+}
+
+.reports-main {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+.reports-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.header-content {
+    flex: 1;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: var(--twv-yellow);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header-title i {
+    font-size: 2.2rem;
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.header-stats {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.stat-badge i {
+    color: var(--twv-yellow);
+    font-size: 1.1rem;
+}
+
+/* =====================================================
+   TABLE CARD
+   ===================================================== */
+.table-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+.reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background-color: var(--bg-surface);
+}
+
+.reports-table thead {
+    background-color: var(--bg-muted);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.reports-table th {
+    padding: 1.25rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.reports-table th i {
+    margin-right: 0.5rem;
+    color: var(--twv-yellow);
+}
+
+.reports-table td {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.report-row:last-child td {
+    border-bottom: none;
+}
+
+.report-row {
+    transition: var(--transition-fast);
+}
+
+.report-row:hover {
+    background-color: var(--twv-gray);
+}
+
+/* =====================================================
+   TABLE COLUMNS
+   ===================================================== */
+.col-id {
+    width: 6%;
+}
+
+.col-date {
+    width: 14%;
+}
+
+.col-type {
+    width: 12%;
+}
+
+.col-title {
+    width: 22%;
+}
+
+.col-author {
+    width: 16%;
+}
+
+.col-severity {
+    width: 14%;
+}
+
+.col-actions {
+    width: 16%;
+    text-align: center;
+}
+
+.cell-id {
+    font-weight: 700;
+}
+
+.report-id {
+    color: var(--twv-yellow);
+    font-weight: 700;
+}
+
+.cell-date {
+    font-size: 0.9rem;
+}
+
+.date-value {
+    display: block;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.time-value {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.cell-type {
+    font-size: 0.9rem;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    background-color: rgba(242, 195, 0, 0.1);
+    border: 1px solid rgba(242, 195, 0, 0.3);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    text-transform: capitalize;
+}
+
+.cell-title {
+    font-weight: 500;
+}
+
+.title-value {
+    color: var(--text-primary);
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cell-author {
+    font-size: 0.9rem;
+}
+
+.author-value {
+    color: var(--text-primary);
+    display: block;
+}
+
+/* =====================================================
+   SEVERITY BADGE
+   ===================================================== */
+.severity-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.severity-badge i {
+    font-size: 0.7rem;
+}
+
+.severity-critique {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.severity-elevee,
+.severity-high {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+.severity-moyenne,
+.severity-medium {
+    background-color: rgba(242, 195, 0, 0.15);
+    color: var(--twv-yellow);
+}
+
+.severity-faible,
+.severity-low {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.severity-unknown {
+    background-color: rgba(107, 114, 128, 0.15);
+    color: #6b7280;
+}
+
+/* =====================================================
+   ACTION BUTTONS
+   ===================================================== */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    background: none;
+}
+
+.btn-action i {
+    font-size: 0.9rem;
+}
+
+.btn-label {
+    display: none;
+}
+
+.btn-view {
+    color: var(--twv-yellow);
+    border: 1px solid var(--twv-yellow);
+}
+
+.btn-view:hover {
+    background-color: rgba(242, 195, 0, 0.1);
+    border-color: var(--twv-yellow);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+.btn-pdf {
+    color: #ef4444;
+    border: 1px solid #ef4444;
+}
+
+.btn-pdf:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+    border-color: #ef4444;
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+/* =====================================================
+   EMPTY STATE
+   ===================================================== */
+.empty-state-row {
+    background-color: var(--bg-surface) !important;
+}
+
+.empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    opacity: 0.5;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.empty-state small {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+/* =====================================================
+   TABLE STATS
+   ===================================================== */
+.table-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--bg-muted);
+    border-top: 1px solid var(--border-color);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+.stat-item i {
+    color: var(--twv-yellow);
+    font-size: 1.2rem;
+}
+
+.stat-item strong {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 1024px) {
+    .col-title {
+        width: 18%;
+    }
+
+    .col-author {
+        width: 14%;
+    }
+
+    .title-value {
+        max-width: 150px;
+    }
+}
+
+@media (max-width: 768px) {
+    .reports-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .reports-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+    }
+
+    .header-stats {
+        width: 100%;
+    }
+
+    .stat-badge {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .reports-table th,
+    .reports-table td {
+        padding: 0.875rem;
+        font-size: 0.8rem;
+    }
+
+    .reports-table th {
+        font-size: 0.75rem;
+    }
+
+    .col-id,
+    .col-date,
+    .col-type,
+    .col-title,
+    .col-author,
+    .col-severity,
+    .col-actions {
+        width: auto;
+    }
+
+    .btn-label {
+        display: inline;
+    }
+
+    .btn-action {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .title-value {
+        max-width: 100px;
+    }
+
+    .table-stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-title {
+        font-size: 1.25rem;
+    }
+
+    .reports-table {
+        font-size: 0.75rem;
+    }
+
+    .reports-table th,
+    .reports-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .date-value,
+    .time-value {
+        font-size: 0.75rem;
+    }
+
+    .action-buttons {
+        gap: 0.25rem;
+    }
+
+    .btn-action {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.7rem;
+    }
+
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 2rem;
+    }
+}

@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des clés{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/key-management.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="key-management-container">
+
+    {# En-tête #}
+    <div class="key-management-header">
+        <div class="key-management-title-wrapper">
+            <h1 class="key-management-title">
+                <span class="key-management-icon">🔑</span>
+                Gestion des clés
+            </h1>
+            <div class="key-management-subtitle">Suivi des prêts et restitutions</div>
+        </div>
+    </div>
+
+    {# Tableau des clés #}
+    <div class="key-table-card">
+        <div class="key-table-wrapper">
+            <table class="key-table">
+                <thead>
+                    <tr>
+                        <th class="key-col-number">Clé</th>
+                        <th class="key-col-description">Description</th>
+                        <th class="key-col-borrower">Emprunteur</th>
+                        <th class="key-col-action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                {% for key in keys %}
+                    {# Récupération du prêt actif #}
+                    {% set activeLoan = null %}
+                    {% for loan in key.loans %}
+                        {% if loan.returnedAt is null %}
+                            {% set activeLoan = loan %}
+                        {% endif %}
+                    {% endfor %}
+
+                    <tr class="key-row {% if activeLoan %}key-row-loaned{% endif %}">
+                        <td class="key-number">
+                            <div class="key-number-badge">{{ key.number }}</div>
+                        </td>
+
+                        <td class="key-description">
+                            {{ key.description }}
+                        </td>
+
+                        <td class="key-borrower">
+                            {% if activeLoan %}
+                                <div class="key-borrower-info">
+                                    <div class="key-borrower-name">
+                                        <span class="key-borrower-icon">👤</span>
+                                        {{ activeLoan.borrowerName }}
+                                    </div>
+                                    <div class="key-borrower-service">
+                                        {{ activeLoan.plateOrService }}
+                                    </div>
+                                    <div class="key-borrower-since">
+                                        Emprunté le {{ activeLoan.loanedAt|date('d/m/Y à H:i') }}
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="key-available">
+                                    <span class="key-available-icon">✓</span>
+                                    Disponible
+                                </div>
+                            {% endif %}
+                        </td>
+
+                        <td class="key-action">
+                            {% if activeLoan %}
+                                <button
+                                    type="button"
+                                    class="key-btn key-btn-return js-return"
+                                    data-id="{{ key.id }}"
+                                >
+                                    <span class="key-btn-icon">↩</span>
+                                    Restituer
+                                </button>
+                            {% else %}
+                                <button
+                                    type="button"
+                                    class="key-btn key-btn-loan js-loan"
+                                    data-id="{{ key.id }}"
+                                >
+                                    <span class="key-btn-icon">→</span>
+                                    Prêter
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="key-empty-state">
+                            <div class="key-empty-icon">🔑</div>
+                            <div class="key-empty-text">Aucune clé enregistrée</div>
+                        </td>
+                    </tr>
+                {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{# Modal AJAX – Prêt de clé #}
+<div class="modal fade" id="loanModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content key-modal-content" id="modalContent">
+            {# contenu chargé en AJAX #}
+        </div>
+    </div>
+</div>
+
+{# JavaScript – Prêt / Restitution #}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const modalElement = document.getElementById('loanModal');
+    const modalContent = document.getElementById('modalContent');
+    const modal = new bootstrap.Modal(modalElement);
+
+    // ================= PRÊT =================
+    document.body.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.js-loan');
+        if (!btn) return;
+
+        e.preventDefault();
+
+        modalContent.innerHTML = '<div class="key-modal-loading"><div class="key-modal-spinner"></div><div>Chargement…</div></div>';
+        modal.show();
+
+        const response = await fetch(`/cles/modal/${btn.dataset.id}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        modalContent.innerHTML = await response.text();
+
+        const form = document.getElementById('loanForm');
+        if (!form) return;
+
+        form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+
+            const resp = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            const data = await resp.json();
+            if (!data.success) {
+                alert(data.message || 'Erreur lors du prêt');
+                return;
+            }
+
+            modal.hide();
+            window.location.reload();
+        });
+    });
+
+    // ================= RESTITUTION =================
+    document.body.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.js-return');
+        if (!btn) return;
+
+        e.preventDefault();
+
+        if (!confirm('Confirmer la restitution de la clé ?')) return;
+
+        const resp = await fetch(`/cles/${btn.dataset.id}/return`, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        });
+
+        const data = await resp.json();
+        if (!data.success) {
+            alert(data.message || 'Erreur lors de la restitution');
+            return;
+        }
+
+        window.location.reload();
+    });
+
+});
+</script>
+
+{% endblock %}

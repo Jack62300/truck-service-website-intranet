@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration des Clés{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-keys.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-key"></i>
+					Gestion des Clés
+				</h1>
+				<p class="header-subtitle">Inventaire et suivi des clés disponibles</p>
+			</div>
+			<a href="{{ path('admin_key_new') }}" class="btn-add-key">
+				<i class="fas fa-plus"></i>
+				Ajouter une Clé
+			</a>
+		</div>
+
+		<!-- Alerts Section -->
+		{% if app.flashes %}
+			<div class="alerts-container">
+				{% for label, messages in app.flashes %}
+					{% for msg in messages %}
+						<div class="alert alert-{{ label }}">
+							<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+							<span>{{ msg }}</span>
+						</div>
+					{% endfor %}
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		<!-- Keys Table Card -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="keys-table">
+					<thead>
+						<tr>
+							<th class="col-number">
+								<i class="fas fa-hashtag"></i>
+								Numéro
+							</th>
+							<th class="col-description">
+								<i class="fas fa-info-circle"></i>
+								Description
+							</th>
+							<th class="col-status">
+								<i class="fas fa-circle"></i>
+								Statut
+							</th>
+							<th class="col-actions">
+								<i class="fas fa-cogs"></i>
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for key in keys %}
+							<tr class="key-row">
+								<td class="cell-number">
+									<span class="key-number">{{ key.number }}</span>
+								</td>
+								<td class="cell-description">
+									<span class="key-description">{{ key.description }}</span>
+								</td>
+								<td class="cell-status">
+									{% if key.isAvailable %}
+										<span class="status-badge status-available">
+											<i class="fas fa-check-circle"></i>
+											Disponible
+										</span>
+									{% else %}
+										<span class="status-badge status-borrowed">
+											<i class="fas fa-lock"></i>
+											Prêtée
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-actions">
+									<div class="action-buttons">
+										<a href="{{ path('admin_key_edit', {id: key.id}) }}" 
+										   class="btn-action btn-edit" 
+										   title="Modifier cette clé">
+											<i class="fas fa-edit"></i>
+											<span class="btn-label">Modifier</span>
+										</a>
+
+										<form method="post"
+											  action="{{ path('admin_key_delete', {id: key.id}) }}"
+											  class="action-form"
+											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette clé ?');">
+											<input type="hidden" name="_token" value="{{ csrf_token('delete_key_' ~ key.id) }}">
+											<button type="submit" 
+													class="btn-action btn-delete" 
+													title="Supprimer cette clé">
+												<i class="fas fa-trash-alt"></i>
+												<span class="btn-label">Supprimer</span>
+											</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="4" class="empty-state">
+									<i class="fas fa-inbox"></i>
+									<p>Aucune clé enregistrée</p>
+									<a href="{{ path('admin_key_new') }}" class="btn-create">
+										<i class="fas fa-plus"></i>
+										Créer la première clé
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Table Stats -->
+			{% if keys|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-list"></i>
+						<strong>{{ keys|length }}</strong> clé(s) total
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-check-circle"></i>
+						<strong>{{ keys|filter(k => k.isAvailable)|length }}</strong> disponible(s)
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-lock"></i>
+						<strong>{{ keys|filter(k => not k.isAvailable)|length }}</strong> prêtée(s)
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

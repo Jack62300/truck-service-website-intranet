@@ -1,41 +1,150 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Admin - Rapports{% endblock %}
+{% block title %}Administration - Rapports{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-reports-list.css') }}">
+{% endblock %}
 
 {% block body %}
-<div class="container" style="max-width: 1200px; margin: 30px auto;">
-  <h1>Rapports (admin)</h1>
+<div class="reports-container">
+	<div class="reports-main">
 
-  <table class="table table-striped" style="width:100%; margin-top:16px;">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Date</th>
-        <th>Type</th>
-        <th>Titre</th>
-        <th>Auteur</th>
-        <th>Gravité</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for r in reports %}
-        <tr>
-          <td>{{ r.id }}</td>
-          <td>{{ r.occurredAt|date('d/m/Y H:i') }}</td>
-          <td>{{ r.type }}</td>
-          <td>{{ r.title }}</td>
-          <td>{{ r.authorFullName }}</td>
-          <td>{{ r.severity ?? '—' }}</td>
-          <td style="white-space:nowrap;">
-            <a class="btn btn-sm btn-primary" href="{{ path('admin_incident_report_show', {id: r.id}) }}">Voir</a>
-            <a class="btn btn-sm btn-outline-secondary" href="{{ path('admin_incident_report_pdf', {id: r.id}) }}">PDF</a>
-          </td>
-        </tr>
-      {% else %}
-        <tr><td colspan="7">Aucun rapport.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+		<!-- Header Section -->
+		<div class="reports-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-file-alt"></i>
+					Rapports d'Incidents
+				</h1>
+				<p class="header-subtitle">Tous les rapports créés et archivés</p>
+			</div>
+			<div class="header-stats">
+				<span class="stat-badge">
+					<i class="fas fa-files"></i>
+					{{ reports|length }} rapport(s)
+				</span>
+			</div>
+		</div>
+
+		<!-- Reports Table Card -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="reports-table">
+					<thead>
+						<tr>
+							<th class="col-id">
+								<i class="fas fa-hashtag"></i>
+								ID
+							</th>
+							<th class="col-date">
+								<i class="fas fa-calendar"></i>
+								Date
+							</th>
+							<th class="col-type">
+								<i class="fas fa-tag"></i>
+								Type
+							</th>
+							<th class="col-title">
+								<i class="fas fa-heading"></i>
+								Titre
+							</th>
+							<th class="col-author">
+								<i class="fas fa-user"></i>
+								Auteur
+							</th>
+							<th class="col-severity">
+								<i class="fas fa-exclamation"></i>
+								Gravité
+							</th>
+							<th class="col-actions">
+								<i class="fas fa-cogs"></i>
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for report in reports %}
+							<tr class="report-row">
+								<td class="cell-id">
+									<span class="report-id">#{{ report.id }}</span>
+								</td>
+								<td class="cell-date">
+									<span class="date-value">{{ report.occurredAt|date('d/m/Y') }}</span>
+									<span class="time-value">{{ report.occurredAt|date('H:i') }}</span>
+								</td>
+								<td class="cell-type">
+									<span class="type-badge">{{ report.type }}</span>
+								</td>
+								<td class="cell-title">
+									<span class="title-value">{{ report.title }}</span>
+								</td>
+								<td class="cell-author">
+									<span class="author-value">{{ report.authorFullName }}</span>
+								</td>
+								<td class="cell-severity">
+									{% if report.severity %}
+										<span class="severity-badge severity-{{ report.severity|lower|replace({' ': '-'}) }}">
+											<i class="fas fa-circle"></i>
+											{{ report.severity }} - {{ report.severity|lower|replace({' ': '-'}) }}
+										</span>
+									{% else %}
+										<span class="severity-badge severity-unknown">
+											<i class="fas fa-circle"></i>
+											Non défini
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-actions">
+									<div class="action-buttons">
+										<a class="btn-action btn-view" 
+										   href="{{ path('admin_incident_report_show', {id: report.id}) }}"
+										   title="Voir le rapport">
+											<i class="fas fa-eye"></i>
+											<span class="btn-label">Voir</span>
+										</a>
+										<a class="btn-action btn-pdf" 
+										   href="{{ path('admin_incident_report_pdf', {id: report.id}) }}"
+										   title="Télécharger en PDF">
+											<i class="fas fa-file-pdf"></i>
+											<span class="btn-label">PDF</span>
+										</a>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="7" class="empty-state">
+									<i class="fas fa-inbox"></i>
+									<p>Aucun rapport enregistré</p>
+									<small>Les rapports créés apparaîtront dans cette liste</small>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Table Stats -->
+			{% if reports|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-list"></i>
+						<strong>{{ reports|length }}</strong> rapport(s) total
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-exclamation-triangle"></i>
+						<strong>{{ reports|filter(r => r.severity == 'critique')|length }}</strong> critique(s)
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-exclamation-circle"></i>
+						<strong>{{ reports|filter(r => r.severity == 'elevee')|length }}</strong> élevée(s)
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
 </div>
 {% endblock %}
