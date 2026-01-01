@@ -28,7 +28,6 @@ class PhoneNumber
     #[ORM\ManyToOne(inversedBy: 'phoneNumbers')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Category $category = null;
-    
 
     public function getId(): ?int
     {

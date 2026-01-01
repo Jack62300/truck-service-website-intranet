@@ -18,8 +18,18 @@ class Category
     #[ORM\Column(length: 100)]
     private string $name;
 
-    #[ORM\OneToMany(mappedBy: 'category', targetEntity: PhoneNumber::class)]
+    #[ORM\OneToMany(
+        mappedBy: 'category',
+        targetEntity: PhoneNumber::class,
+        cascade: ['persist', 'remove'],
+        orphanRemoval: true
+    )]
     private Collection $phoneNumbers;
+
+    public function __construct()
+    {
+        $this->phoneNumbers = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -42,16 +52,32 @@ class Category
         return $this->name;
     }
 
-    public function __construct()
-    {
-        $this->phoneNumbers = new ArrayCollection();
-    }
-
     /**
      * @return Collection<int, PhoneNumber>
      */
     public function getPhoneNumbers(): Collection
     {
         return $this->phoneNumbers;
+    }
+
+    public function addPhoneNumber(PhoneNumber $phoneNumber): self
+    {
+        if (!$this->phoneNumbers->contains($phoneNumber)) {
+            $this->phoneNumbers->add($phoneNumber);
+            $phoneNumber->setCategory($this);
+        }
+
+        return $this;
+    }
+
+    public function removePhoneNumber(PhoneNumber $phoneNumber): self
+    {
+        if ($this->phoneNumbers->removeElement($phoneNumber)) {
+            if ($phoneNumber->getCategory() === $this) {
+                $phoneNumber->setCategory(null);
+            }
+        }
+
+        return $this;
     }
 }
