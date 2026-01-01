@@ -25,9 +25,10 @@ class PhoneNumber
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $logo = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'phoneNumbers')]
     #[ORM\JoinColumn(nullable: false)]
-    private Category $category;
+    private ?Category $category = null;
+    
 
     public function getId(): ?int
     {
@@ -78,12 +79,12 @@ class PhoneNumber
         return $this;
     }
 
-    public function getCategory(): Category
+    public function getCategory(): ?Category
     {
         return $this->category;
     }
 
-    public function setCategory(Category $category): self
+    public function setCategory(?Category $category): self
     {
         $this->category = $category;
         return $this;

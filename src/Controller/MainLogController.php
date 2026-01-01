@@ -18,12 +18,12 @@ class MainLogController extends AbstractController
     {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
-        if (!$user) {
-            throw $this->createAccessDeniedException();
+
+        if (!$user instanceof \App\Entity\User) {
+            throw $this->createAccessDeniedException('Utilisateur non authentifié.');
         }
 
-        // Récupère ou crée la main courante du poste courant (et clôture l’ancienne si besoin)
-        $mainLog = $manager->getOrCreateCurrentMainLog($user);
+        $mainLog = $mainLogManager->getOrCreateCurrentMainLog($user);
 
         // Formulaire nouvelle entrée (manuel)
         $entry = new \App\Entity\MainLogEntry();
@@ -66,12 +66,13 @@ class MainLogController extends AbstractController
     public function close(MainLogManager $manager): Response
     {
         /** @var \App\Entity\User $user */
-        $user = $this->getUser();
-        if (!$user) {
-            throw $this->createAccessDeniedException();
+       $user = $this->getUser();
+
+        if (!$user instanceof \App\Entity\User) {
+            throw $this->createAccessDeniedException('Utilisateur non authentifié.');
         }
 
-        $mainLog = $manager->getOrCreateCurrentMainLog($user);
+        $mainLog = $mainLogManager->getOrCreateCurrentMainLog($user);
         $manager->close($mainLog, $user);
 
         return $this->redirectToRoute('mainlog_current');
