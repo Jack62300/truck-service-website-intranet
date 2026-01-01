@@ -1,0 +1,604 @@
+/* =====================================================
+   GOLF CART SHOW – golf_cart_show.css
+   Design TWV - Page de visualisation des contrôles
+   ===================================================== */
+
+:root {
+    /* ===============================
+       BRAND COLORS (TWV DESIGN SYSTEM)
+       =============================== */
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    /* ===============================
+       TEXT (GLOBAL)
+       =============================== */
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --text-inverse: var(--twv-black);
+
+    /* ===============================
+       BACKGROUNDS (GLOBAL)
+       =============================== */
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+
+    /* ===============================
+       BORDERS & SHADOWS (GLOBAL)
+       =============================== */
+    --border-color: #333333;
+    --border-radius: 6px;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+
+    /* ===============================
+       STATUS COLORS
+       =============================== */
+    --status-ok: #10b981;
+    --status-problem: #ef4444;
+    --status-pending: #f59e0b;
+    --status-validated: #06b6d4;
+
+    /* ===============================
+       TRANSITIONS (GLOBAL)
+       =============================== */
+    --transition-smooth: 0.3s ease-in-out;
+}
+
+/* =====================================================
+   CONTAINER PRINCIPAL
+   ===================================================== */
+
+.golf-show-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background-color: var(--bg-main);
+    min-height: 100vh;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+
+.golf-show-header {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--bg-surface), var(--bg-muted));
+    border: 2px solid var(--twv-yellow);
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.golf-show-header-title {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex: 1;
+}
+
+.golf-show-title {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+/* ===== STATUS BADGE ===== */
+
+.golf-show-status {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.golf-show-status.status-valide {
+    background-color: var(--status-ok);
+    color: var(--text-inverse);
+}
+
+.golf-show-status.status-en-attente {
+    background-color: var(--status-pending);
+    color: var(--text-inverse);
+}
+
+/* ===== NAVIGATION ===== */
+
+.golf-show-nav {
+    display: flex;
+    gap: 12px;
+}
+
+.golf-nav-link {
+    padding: 10px 16px;
+    border: 2px solid var(--twv-yellow);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-weight: 600;
+    text-decoration: none;
+    transition: all var(--transition-smooth);
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.golf-nav-back {
+    background-color: transparent;
+}
+
+.golf-nav-back:hover {
+    background-color: rgba(242, 195, 0, 0.1);
+    color: var(--twv-yellow);
+}
+
+.golf-nav-edit {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border-color: var(--twv-yellow);
+}
+
+.golf-nav-edit:hover {
+    background-color: #e0b000;
+}
+
+/* =====================================================
+   SECTIONS
+   ===================================================== */
+
+.golf-show-section {
+    background-color: var(--bg-surface);
+    padding: 25px;
+    border: 2px solid var(--twv-yellow);
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-lg);
+}
+
+.golf-show-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 20px 0;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--twv-yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* =====================================================
+   INFO GRID (Agent, Date)
+   ===================================================== */
+
+.golf-show-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.golf-show-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 15px;
+    background-color: var(--bg-muted);
+    border-left: 4px solid var(--twv-yellow);
+    border-radius: 4px;
+}
+
+.golf-show-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.golf-show-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* =====================================================
+   TABLE D'AFFICHAGE
+   ===================================================== */
+
+.golf-show-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid var(--border-color);
+}
+
+.golf-show-table-header {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+}
+
+.golf-show-table-header th {
+    padding: 14px;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid var(--border-color);
+    color: var(--twv-yellow);
+}
+
+.golf-show-table-col-left {
+    text-align: left;
+}
+
+.golf-show-table-col-center {
+    text-align: center;
+    width: 20%;
+}
+
+.golf-show-table-col-right {
+    text-align: left;
+}
+
+.golf-show-table-row {
+    transition: background-color var(--transition-smooth);
+    border: 1px solid var(--border-color);
+}
+
+.golf-show-table-row:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.golf-show-table-row:hover {
+    background-color: rgba(242, 195, 0, 0.05);
+}
+
+.golf-show-table-row.row-ok {
+    border-left: 4px solid var(--status-ok);
+}
+
+.golf-show-table-row.row-probleme {
+    border-left: 4px solid var(--status-problem);
+}
+
+.golf-show-table-row td {
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.golf-show-table-label {
+    font-weight: 500;
+}
+
+.golf-show-table-status {
+    text-align: center;
+}
+
+.golf-show-table-comment {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* =====================================================
+   STATUS BADGES
+   ===================================================== */
+
+.golf-status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.golf-status-ok {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--status-ok);
+    border: 1px solid var(--status-ok);
+}
+
+.golf-status-problem {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: var(--status-problem);
+    border: 1px solid var(--status-problem);
+}
+
+/* =====================================================
+   OBSERVATIONS
+   ===================================================== */
+
+.golf-show-observations {
+    padding: 15px;
+    background-color: var(--bg-muted);
+    border-left: 4px solid var(--twv-yellow);
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    min-height: 80px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+.golf-show-observations em {
+    color: var(--text-secondary);
+}
+
+/* =====================================================
+   IMAGE DU VÉHICULE
+   ===================================================== */
+
+.golf-show-image-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    background-color: var(--bg-muted);
+    border-radius: 8px;
+}
+
+.golf-show-image {
+    max-width: 100%;
+    max-height: 500px;
+    border: 2px solid var(--twv-yellow);
+    border-radius: 4px;
+    box-shadow: var(--shadow-lg);
+}
+
+/* =====================================================
+   ACTIONS & VALIDATION
+   ===================================================== */
+
+.golf-show-actions {
+    background: linear-gradient(135deg, var(--bg-surface), var(--bg-muted));
+}
+
+.golf-validation-form {
+    width: 100%;
+}
+
+.golf-action-buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.golf-btn {
+    padding: 14px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.golf-btn-validate {
+    background-color: var(--status-ok);
+    color: var(--text-inverse);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    flex: 1;
+}
+
+.golf-btn-validate:hover {
+    background-color: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+}
+
+.golf-btn-validate:active {
+    transform: translateY(0);
+}
+
+.golf-btn-secondary {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.2);
+}
+
+.golf-btn-secondary:hover {
+    background-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(242, 195, 0, 0.3);
+}
+
+.golf-btn-secondary:active {
+    transform: translateY(0);
+}
+
+.golf-btn-secondary:focus {
+    outline: 2px solid var(--twv-yellow);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   VALIDATED STATE
+   ===================================================== */
+
+.golf-show-validated {
+    background: linear-gradient(135deg, var(--status-validated), #0891b2);
+    text-align: center;
+    border-color: var(--status-validated);
+}
+
+.golf-validated-badge {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-inverse);
+    padding: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+   ===================================================== */
+
+@media (max-width: 768px) {
+    .golf-show-container {
+        padding: 20px 15px;
+    }
+
+    .golf-show-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .golf-show-header-title {
+        width: 100%;
+    }
+
+    .golf-show-title {
+        font-size: 24px;
+    }
+
+    .golf-show-nav {
+        width: 100%;
+    }
+
+    .golf-nav-link {
+        flex: 1;
+        justify-content: center;
+    }
+
+    .golf-show-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .golf-show-image {
+        max-height: 400px;
+    }
+
+    .golf-show-table {
+        font-size: 13px;
+    }
+
+    .golf-show-table-header th,
+    .golf-show-table-row td {
+        padding: 10px;
+    }
+
+    .golf-action-buttons {
+        flex-direction: column;
+    }
+
+    .golf-btn {
+        width: 100%;
+    }
+
+    .golf-btn-validate {
+        flex: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .golf-show-container {
+        padding: 15px 10px;
+    }
+
+    .golf-show-title {
+        font-size: 20px;
+    }
+
+    .golf-show-header {
+        padding: 15px;
+    }
+
+    .golf-show-section {
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+
+    .golf-show-section-title {
+        font-size: 16px;
+    }
+
+    .golf-show-table {
+        font-size: 12px;
+    }
+
+    .golf-show-table-header th,
+    .golf-show-table-row td {
+        padding: 8px;
+    }
+
+    .golf-show-info-item {
+        padding: 12px;
+    }
+
+    .golf-show-value {
+        font-size: 14px;
+    }
+
+    .golf-btn {
+        padding: 12px 20px;
+        font-size: 13px;
+    }
+
+    .golf-show-image {
+        max-height: 300px;
+    }
+}
+
+/* =====================================================
+   IMPRESSION (Media Print)
+   ===================================================== */
+
+@media print {
+    .golf-show-container {
+        background-color: white;
+        padding: 0;
+    }
+
+    .golf-show-header,
+    .golf-show-actions,
+    .golf-show-nav,
+    .golf-nav-link {
+        display: none;
+    }
+
+    .golf-show-section {
+        box-shadow: none;
+        page-break-inside: avoid;
+        border-color: #333;
+    }
+
+    .golf-show-title {
+        color: var(--text-inverse);
+    }
+
+    .golf-show-section-title {
+        color: var(--text-inverse);
+    }
+
+    .golf-show-value,
+    .golf-show-observations,
+    .golf-show-table-row td {
+        color: var(--text-inverse);
+    }
+
+    .golf-show-image {
+        max-width: 100%;
+    }
+}

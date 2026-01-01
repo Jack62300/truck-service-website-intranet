@@ -1,5 +1,8 @@
 knp_snappy:
     pdf:
         enabled: true
-        binary: '%env(WKHTMLTOPDF_PATH2)%'
-        options: []
+        binary: '%env(WKHTMLTOPDF_PATH)%'
+        options:
+            enable-local-file-access: true
+            load-error-handling: ignore
+            load-media-error-handling: ignore

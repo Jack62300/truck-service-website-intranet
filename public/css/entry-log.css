@@ -1,0 +1,564 @@
+/* =====================================================
+   ENTRY LOG PAGE STYLES – entry-log.css
+   ===================================================== */
+
+/* =====================================================
+   LAYOUT
+   ===================================================== */
+.entry-log-container {
+    min-height: 100vh;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    padding: 2rem 1rem;
+}
+
+.entry-log-main {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =====================================================
+   HEADER
+   ===================================================== */
+.log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.header-content {
+    flex: 1;
+}
+
+.header-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: var(--twv-yellow);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.header-title i {
+    font-size: 2.2rem;
+}
+
+.header-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.btn-add-entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: 1px solid var(--twv-yellow);
+    border-radius: var(--border-radius);
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-add-entry:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+    text-decoration: none;
+}
+
+.btn-add-entry i {
+    font-size: 1rem;
+}
+
+/* =====================================================
+   TABLE CARD
+   ===================================================== */
+.table-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+/* =====================================================
+   TABLE
+   ===================================================== */
+.entry-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background-color: var(--bg-surface);
+}
+
+.entry-table thead {
+    background-color: var(--bg-muted);
+    border-bottom: 2px solid var(--border-color);
+}
+
+.entry-table th {
+    padding: 1.25rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.entry-table th i {
+    margin-right: 0.5rem;
+    color: var(--twv-yellow);
+}
+
+.entry-table td {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.entry-row:last-child td {
+    border-bottom: none;
+}
+
+.entry-row {
+    transition: var(--transition-fast);
+}
+
+.entry-row:hover {
+    background-color: var(--twv-gray);
+}
+
+/* =====================================================
+   TABLE COLUMNS
+   ===================================================== */
+.col-name {
+    width: 20%;
+}
+
+.col-type {
+    width: 15%;
+}
+
+.col-vehicle {
+    width: 18%;
+}
+
+.col-badge {
+    width: 12%;
+}
+
+.col-motif {
+    width: 15%;
+}
+
+.col-entry-time {
+    width: 15%;
+}
+
+.col-actions {
+    width: 20%;
+}
+
+/* =====================================================
+   CELL CONTENTS
+   ===================================================== */
+.person-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.person-info i {
+    font-size: 1.5rem;
+    color: var(--twv-yellow);
+    flex-shrink: 0;
+}
+
+.person-info span {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Type Badge */
+.type-badge {
+    display: inline-block;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    white-space: nowrap;
+}
+
+.type-badge.type-agent,
+.type-badge.type-employé {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.type-badge.type-visiteur,
+.type-badge.type-visitor {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #3b82f6;
+}
+
+.type-badge.type-prestataire,
+.type-badge.type-contractor {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
+/* Vehicle Info */
+.vehicle-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.vehicle-model {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: block;
+}
+
+.vehicle-plate {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    display: block;
+}
+
+/* Badge Status */
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-yes {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+}
+
+.badge-no {
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+}
+
+.badge-status i {
+    font-size: 0.9rem;
+}
+
+/* Motif Info */
+.motif-value {
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    display: block;
+    font-weight: 500;
+}
+
+/* Time Info */
+.time-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.date-value {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: block;
+}
+
+.time-value {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    display: block;
+}
+
+/* =====================================================
+   EXIT FORM & ACTIONS
+   ===================================================== */
+.exit-form {
+    width: 100%;
+}
+
+.form-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.badge-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.badge-checkbox input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: var(--twv-yellow);
+}
+
+.checkbox-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.btn-exit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1.2rem;
+    background-color: #ef4444;
+    color: #ffffff;
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    width: 100%;
+}
+
+.btn-exit:hover {
+    background-color: #dc2626;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
+}
+
+.btn-exit:active {
+    transform: translateY(0);
+}
+
+.btn-exit i {
+    font-size: 0.95rem;
+}
+
+.btn-exit span {
+    display: none;
+}
+
+/* =====================================================
+   EMPTY STATE
+   ===================================================== */
+.empty-state-row {
+    background-color: var(--bg-surface) !important;
+}
+
+.empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    opacity: 0.5;
+    display: block;
+}
+
+.empty-state p {
+    font-size: 1rem;
+    margin: 0 0 1.5rem 0;
+}
+
+.btn-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: none;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    text-decoration: none;
+}
+
+.btn-create:hover {
+    background-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.3);
+    text-decoration: none;
+}
+
+.btn-create i {
+    font-size: 1rem;
+}
+
+/* =====================================================
+   TABLE STATS
+   ===================================================== */
+.table-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    padding: 1.5rem;
+    background-color: var(--bg-muted);
+    border-top: 1px solid var(--border-color);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+}
+
+.stat-item i {
+    color: var(--twv-yellow);
+    font-size: 1.2rem;
+}
+
+.stat-item strong {
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 768px) {
+    .entry-log-container {
+        padding: 1rem 0.5rem;
+    }
+
+    .log-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .header-title {
+        font-size: 1.5rem;
+    }
+
+    .btn-add-entry {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .entry-table th,
+    .entry-table td {
+        padding: 0.875rem;
+        font-size: 0.8rem;
+    }
+
+    .entry-table th {
+        font-size: 0.75rem;
+    }
+
+    .col-name,
+    .col-type,
+    .col-vehicle,
+    .col-badge,
+    .col-motif,
+    .col-entry-time,
+    .col-actions {
+        width: auto;
+    }
+
+    .btn-exit span {
+        display: inline;
+    }
+
+    .btn-exit {
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+    }
+
+    .form-wrapper {
+        gap: 0.25rem;
+    }
+
+    .table-stats {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .header-title {
+        font-size: 1.25rem;
+    }
+
+    .entry-table {
+        font-size: 0.75rem;
+    }
+
+    .entry-table th,
+    .entry-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .person-info i {
+        font-size: 1.2rem;
+    }
+
+    .person-info span {
+        max-width: 80px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .vehicle-info {
+        gap: 0.1rem;
+    }
+
+    .vehicle-plate {
+        font-size: 0.75rem;
+    }
+
+    .btn-exit {
+        padding: 0.4rem 0.5rem;
+        font-size: 0.7rem;
+    }
+
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+
+    .btn-create {
+        width: 100%;
+        justify-content: center;
+    }
+}

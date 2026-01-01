@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Liste des numéros</h1>
+
+<a href="{{ path('admin_phone_new') }}">Ajouter un numéro</a>
+
+<table>
+    <tr>
+        <th>Nom</th>
+        <th>Numéro</th>
+        <th>Catégorie</th>
+        <th>Actions</th>
+    </tr>
+    {% for phone in phones %}
+        <tr>
+            <td>{{ phone.name }}</td>
+            <td>{{ phone.externalNumber }}</td>
+            <td>{{ phone.category.name }}</td>
+            <td>
+                <a href="{{ path('admin_phone_edit', {id: phone.id}) }}">Modifier</a>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

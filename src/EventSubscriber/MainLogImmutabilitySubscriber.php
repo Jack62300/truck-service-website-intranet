@@ -20,12 +20,10 @@ class MainLogImmutabilitySubscriber implements EventSubscriber
     {
         $entity = $args->getObject();
 
-        // Entrées : aucun update autorisé
         if ($entity instanceof MainLogEntry) {
             throw new \RuntimeException('Entrée de main courante immuable : modification interdite.');
         }
 
-        // MainLog : seulement autoriser clôture (3 champs)
         if ($entity instanceof MainLog) {
             $changes = array_keys($args->getEntityChangeSet());
             $allowed = ['isClosed', 'closedAt', 'closedBy'];
@@ -40,9 +38,6 @@ class MainLogImmutabilitySubscriber implements EventSubscriber
 
     public function onFlush(OnFlushEventArgs $args): void
     {
-        // Empêcher suppression d’entrées ou de main courante via Doctrine
-        // (la purge RGPD passera par suppression de MainLog entier : autorisée si tu lances la commande dédiée)
-        // Ici, on bloque uniquement les suppressions "normales" en runtime applicatif.
         $em = $args->getObjectManager();
         $uow = $em->getUnitOfWork();
 
@@ -51,8 +46,6 @@ class MainLogImmutabilitySubscriber implements EventSubscriber
                 throw new \RuntimeException('Entrée de main courante immuable : suppression interdite.');
             }
             if ($entity instanceof MainLog) {
-                // suppression main log interdite en runtime; la purge RGPD doit être un contexte batch/CLI dédié.
-                // Si tu veux autoriser la purge CLI, on passera un flag (voir commande).
                 throw new \RuntimeException('Main courante immuable : suppression interdite hors purge RGPD.');
             }
         }

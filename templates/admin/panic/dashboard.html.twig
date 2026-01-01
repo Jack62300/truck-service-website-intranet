@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+{% block title %}Supervision SOS{% endblock %}
+
+{% block body %}
+<div class="container mt-4" style="max-width: 1100px;">
+  <h1>
+    <i class="fas fa-triangle-exclamation text-danger"></i>
+    Supervision SOS
+  </h1>
+
+  <div id="panicAlert" class="alert alert-danger mt-4 d-none">
+    <h4 class="alert-heading">🚨 ALERTE SOS</h4>
+    <p>
+      <strong id="panicAgent"></strong><br>
+      Heure : <span id="panicTime"></span>
+    </p>
+    <p id="panicMessage"></p>
+  </div>
+
+  <audio id="panicSound" preload="auto">
+    <source src="{{ asset('sounds/sos.mp3') }}" type="audio/mpeg">
+  </audio>
+
+  <hr class="my-4">
+
+  <h3>Historique récent</h3>
+  {% for a in latestAlerts %}
+    <div class="border-bottom py-2">
+      <strong>#{{ a.id }}</strong> — {{ a.agentFullName }}
+      {% if a.isActive %}
+        <span class="badge bg-danger ms-2">ACTIVE</span>
+      {% else %}
+        <span class="badge bg-secondary ms-2">Clôturée</span>
+      {% endif %}
+      <div class="text-muted small">{{ a.createdAt|date('d/m/Y H:i:s') }}</div>
+    </div>
+  {% endfor %}
+</div>
+
+<script>
+let lastAlertId = null;
+
+async function pollSOS() {
+  try {
+    const res = await fetch('{{ path('admin_panic_poll') }}', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+
+    const data = await res.json();
+
+    if (!data.new) return;
+
+    if (data.id !== lastAlertId) {
+      lastAlertId = data.id;
+
+      document.getElementById('panicAgent').textContent = data.agent;
+      document.getElementById('panicTime').textContent = data.time;
+      document.getElementById('panicMessage').textContent = data.message || '';
+
+      const box = document.getElementById('panicAlert');
+      box.classList.remove('d-none');
+
+      const audio = document.getElementById('panicSound');
+      audio.currentTime = 0;
+      audio.play();
+    }
+  } catch (e) {
+    // silence volontaire
+  }
+}
+
+setInterval(pollSOS, 2000);
+</script>
+{% endblock %}

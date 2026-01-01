@@ -1,0 +1,163 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Présents sur site{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/entry-log.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="entry-log-container">
+	<div class="entry-log-main">
+
+		<!-- Header Section -->
+		<div class="log-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-sign-in-alt"></i>
+					Présents sur Site
+				</h1>
+				<p class="header-subtitle">Suivi des entrées et sorties</p>
+			</div>
+			<a href="{{ path('entry_log_new') }}" class="btn-add-entry">
+				<i class="fas fa-plus"></i>
+				Nouvelle Entrée
+			</a>
+		</div>
+
+		<!-- Entry Log Table Card -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="entry-table">
+					<thead>
+						<tr>
+							<th class="col-name">
+								<i class="fas fa-user"></i>
+								Nom
+							</th>
+							<th class="col-type">
+								<i class="fas fa-tag"></i>
+								Type
+							</th>
+							<th class="col-vehicle">
+								<i class="fas fa-car"></i>
+								Véhicule
+							</th>
+							<th class="col-badge">
+								<i class="fas fa-id-card"></i>
+								Badge
+							</th>
+							<th class="col-motif">
+								<i class="fas fa-align-left"></i>
+								Motif
+							</th>
+							<th class="col-entry-time">
+								<i class="fas fa-clock"></i>
+								Entrée
+							</th>
+							<th class="col-actions">
+								<i class="fas fa-cogs"></i>
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for entry in entries %}
+							<tr class="entry-row">
+								<td class="cell-name">
+									<div class="person-info">
+										<i class="fas fa-user-circle"></i>
+										<span>{{ entry.prenom }} {{ entry.nom }}</span>
+									</div>
+								</td>
+								<td class="cell-type">
+									<span class="type-badge type-{{ entry.typeEntree|lower|replace({' ': '-'}) }}">
+										{{ entry.typeEntree }}
+									</span>
+								</td>
+								<td class="cell-vehicle">
+									<div class="vehicle-info">
+										<span class="vehicle-model">{{ entry.modeleVehicule }}</span>
+										<span class="vehicle-plate">{{ entry.plaque }}</span>
+									</div>
+								</td>
+								<td class="cell-badge">
+									{% if entry.badgeVisiteur %}
+										<span class="badge-status badge-yes">
+											<i class="fas fa-check-circle"></i>
+											Oui
+										</span>
+									{% else %}
+										<span class="badge-status badge-no">
+											<i class="fas fa-times-circle"></i>
+											Non
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-motif">
+									<span class="motif-value">{{ entry.motif }}</span>
+								</td>
+								<td class="cell-entry-time">
+									<div class="time-info">
+										<span class="date-value">{{ entry.dateEntree|date('d/m/Y') }}</span>
+										<span class="time-value">{{ entry.dateEntree|date('H:i') }}</span>
+									</div>
+								</td>
+								<td class="cell-actions">
+									<form method="post" 
+										  action="{{ path('entry_log_exit', {id: entry.id}) }}"
+										  class="exit-form">
+										<div class="form-wrapper">
+											{% if entry.badgeVisiteur %}
+												<label class="badge-checkbox">
+													<input type="checkbox" name="badgeRestitue" value="1">
+													<span class="checkbox-label">Badge restitué</span>
+												</label>
+											{% endif %}
+											<button type="submit" class="btn-exit">
+												<i class="fas fa-sign-out-alt"></i>
+												<span>Sortie</span>
+											</button>
+										</div>
+									</form>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="6" class="empty-state">
+									<i class="fas fa-inbox"></i>
+									<p>Aucune personne présente sur le site</p>
+									<a href="{{ path('entry_log_new') }}" class="btn-create">
+										<i class="fas fa-plus"></i>
+										Enregistrer une entrée
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Table Stats -->
+			{% if entries|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-users"></i>
+						<strong>{{ entries|length }}</strong> présent(s)
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-id-card"></i>
+						<strong>{{ entries|filter(e => e.badgeVisiteur)|length }}</strong> avec badge
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-car"></i>
+						<strong>{{ entries|filter(e => e.modeleVehicule)|length }}</strong> véhicule(s)
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/veh_cart_form.css') }}">
+{% endblock %}
+
+{% block body %}
+  <div class="golf-form-container">
+    <h1 class="golf-form-title">Fiche de contrôle – Voiturette</h1>
+
+    {{ form_start(form, { 'attr': { 'class': 'golf-form', 'enctype': 'multipart/form-data' } }) }}
+
+    <!-- ===== SECTION: Info Agent et Date ===== -->
+    <div class="golf-form-header">
+      <div class="golf-form-row">
+        <div class="golf-form-group">
+          <label class="golf-form-label">Agent</label>
+          {{ form_widget(form.agent, { 'attr': { 'class': 'golf-form-input' } }) }}
+        </div>
+        <div class="golf-form-group">
+          <label class="golf-form-label">Date</label>
+          {{ form_widget(form.dateControle, { 'attr': { 'class': 'golf-form-input' } }) }}
+        </div>
+      </div>
+
+      <div class="golf-form-row">
+        <div class="golf-form-group">
+          <label class="golf-form-label">Heure prise</label>
+          {{ form_widget(form.heurePrise, { 'attr': { 'class': 'golf-form-input' } }) }}
+        </div>
+        <div class="golf-form-group">
+          <label class="golf-form-label">Heure fin</label>
+          {{ form_widget(form.heureFin, { 'attr': { 'class': 'golf-form-input' } }) }}
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SECTION: État général ===== -->
+    <div class="golf-form-section">
+      <h2 class="golf-form-section-title">État général</h2>
+
+      <table class="golf-form-table">
+        <thead>
+          <tr class="golf-table-header">
+            <th class="golf-table-col-left">Point</th>
+            <th class="golf-table-col-center">OK</th>
+            <th class="golf-table-col-center">Problème</th>
+            <th class="golf-table-col-right">Commentaire</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in form.resultats %}
+            <tr class="golf-table-row">
+              <td class="golf-table-label">
+                {{ r.vars.data.item.libelle }}
+              </td>
+              <td class="golf-table-checkbox">
+                {{ form_widget(r.ok[0], { 'attr': { 'class': 'golf-checkbox' } }) }}
+              </td>
+              <td class="golf-table-checkbox">
+                {{ form_widget(r.ok[1], { 'attr': { 'class': 'golf-checkbox' } }) }}
+              </td>
+              <td class="golf-table-comment">
+                {{ form_widget(r.commentaire, { 'attr': { 'class': 'golf-form-input golf-form-textarea' } }) }}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== SECTION: Observations ===== -->
+    <div class="golf-form-section">
+      <h2 class="golf-form-section-title">Observations</h2>
+
+      <div class="golf-observations-left">
+        <div class="golf-checkbox-group">
+          {{ form_widget(form.bruitSuspect, { 'attr': { 'class': 'golf-checkbox' } }) }}
+          <label class="golf-checkbox-label">Bruit suspect</label>
+        </div>
+        <div class="golf-checkbox-group">
+          {{ form_widget(form.problemeFreinage, { 'attr': { 'class': 'golf-checkbox' } }) }}
+          <label class="golf-checkbox-label">Problème freinage</label>
+        </div>
+        <div class="golf-checkbox-group">
+          {{ form_widget(form.directionDifficile, { 'attr': { 'class': 'golf-checkbox' } }) }}
+          <label class="golf-checkbox-label">Direction difficile</label>
+        </div>
+      </div>
+
+      <div class="golf-observations-textarea-wrapper">
+        {{ form_widget(form.observations, { 'attr': { 'class': 'golf-form-input golf-form-textarea golf-observations-textarea' } }) }}
+      </div>
+    </div>
+
+    <!-- ===== SECTION: Photo du véhicule ===== -->
+    <div class="golf-form-section">
+      <h2 class="golf-form-section-title">Photo du véhicule</h2>
+      
+      <div class="golf-form-group">
+        {{ form_row(form.image, { 'attr': { 'class': 'golf-form-file-input' } }) }}
+      </div>
+    </div>
+
+    <!-- ===== SUBMIT BUTTON ===== -->
+    <div class="golf-form-footer">
+      <button type="submit" class="golf-form-submit">Enregistrer</button>
+    </div>
+
+    {{ form_end(form) }}
+  </div>
+{% endblock %}

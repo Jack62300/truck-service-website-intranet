@@ -1,0 +1,156 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Entrée{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/entry-log-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="entry-form-container">
+	<div class="entry-form-main">
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div class="header-content">
+				<h1 class="form-title">
+					<i class="fas fa-sign-in-alt"></i>
+					Nouvelle Entrée
+				</h1>
+				<p class="form-subtitle">Enregistrement d'accès sur site</p>
+			</div>
+			<a href="{{ path('entry_log_index') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { class: 'entry-form', novalidate: 'novalidate' } }) }}
+
+				<!-- Personal Info Section -->
+				<div class="form-section">
+					<h2 class="section-title">
+						<i class="fas fa-user"></i>
+						Informations Personnelles
+					</h2>
+
+					<div class="form-row">
+						<div class="form-group">
+							{{ form_label(form.nom, null, { label_attr: { class: 'form-label' } }) }}
+							{{ form_widget(form.nom, { attr: { class: 'form-control', placeholder: 'Dupont' } }) }}
+							{{ form_errors(form.nom) }}
+						</div>
+
+						<div class="form-group">
+							{{ form_label(form.prenom, null, { label_attr: { class: 'form-label' } }) }}
+							{{ form_widget(form.prenom, { attr: { class: 'form-control', placeholder: 'Jean' } }) }}
+							{{ form_errors(form.prenom) }}
+						</div>
+					</div>
+
+					<div class="form-group">
+						{{ form_label(form.fonction, null, { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(form.fonction, { attr: { class: 'form-control', placeholder: 'Ex: Responsable maintenance' } }) }}
+						{{ form_errors(form.fonction) }}
+					</div>
+				</div>
+
+				<!-- Vehicle Info Section -->
+				<div class="form-section">
+					<h2 class="section-title">
+						<i class="fas fa-car"></i>
+						Véhicule
+					</h2>
+
+					<div class="form-row">
+						<div class="form-group">
+							{{ form_label(form.modeleVehicule, null, { label_attr: { class: 'form-label' } }) }}
+							{{ form_widget(form.modeleVehicule, { attr: { class: 'form-control', placeholder: 'Peugeot 308' } }) }}
+							{{ form_errors(form.modeleVehicule) }}
+						</div>
+
+						<div class="form-group">
+							{{ form_label(form.plaque, null, { label_attr: { class: 'form-label' } }) }}
+							{{ form_widget(form.plaque, { attr: { class: 'form-control', placeholder: 'AB-123-CD' } }) }}
+							{{ form_errors(form.plaque) }}
+						</div>
+					</div>
+
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Laissez vides si pas de véhicule
+					</p>
+				</div>
+
+				<!-- Entry Parameters Section -->
+				<div class="form-section">
+					<h2 class="section-title">
+						<i class="fas fa-cogs"></i>
+						Paramètres d'Accès
+					</h2>
+
+					<div class="form-group">
+						{{ form_label(form.typeEntree, null, { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(form.typeEntree, { attr: { class: 'form-control form-select' } }) }}
+						{{ form_errors(form.typeEntree) }}
+					</div>
+
+					<div class="form-group">
+						{{ form_label(form.motif, null, { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(form.motif, { attr: { class: 'form-control form-textarea', rows: 3, placeholder: 'Motif de la visite ou de l\'intervention' } }) }}
+						{{ form_errors(form.motif) }}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Raison ou motif de la présence sur site
+						</p>
+					</div>
+
+					<div class="form-check-wrapper">
+						<div class="form-check">
+							{{ form_widget(form.badgeVisiteur, { attr: { class: 'form-check-input' } }) }}
+							{{ form_label(form.badgeVisiteur, null, { label_attr: { class: 'form-check-label' } }) }}
+						</div>
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							À cocher si un badge a été remis à cette personne
+						</p>
+					</div>
+				</div>
+
+				<!-- Date/Time Info -->
+				<div class="form-section info-section">
+					<h2 class="section-title">
+						<i class="fas fa-clock"></i>
+						Date et Heure d'Entrée
+					</h2>
+					
+					<div class="datetime-info">
+						<div class="datetime-value">
+							<i class="fas fa-calendar-alt"></i>
+							<span>{{ "now"|date('d/m/Y H:i') }}</span>
+						</div>
+						<p class="datetime-note">Enregistrée automatiquement</p>
+					</div>
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button type="submit" class="btn-submit">
+						<i class="fas fa-check-circle"></i>
+						Enregistrer l'Entrée
+					</button>
+					<a href="{{ path('entry_log_index') }}" class="btn-cancel">
+						<i class="fas fa-times-circle"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

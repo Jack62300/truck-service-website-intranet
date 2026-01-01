@@ -1,0 +1,72 @@
+{# templates/admin_controle/_fiche.html.twig #}
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/fiche_controle.css') }}">
+{% endblock %}
+<!-- ===== SECTION: Info Agent et Date ===== -->
+<div class="container">
+<div class="fiche-info-section">
+  <div class="fiche-info-grid">
+    <div class="fiche-info-item">
+      <span class="fiche-info-label">Agent</span>
+      <span class="fiche-info-value">{{ controle.agent }}</span>
+    </div>
+    <div class="fiche-info-item">
+      <span class="fiche-info-label">Date</span>
+      <span class="fiche-info-value">{{ controle.dateControle|date('d/m/Y H:i') }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION: État général ===== -->
+<div class="fiche-section">
+  <h3 class="fiche-section-title">État général</h3>
+
+  <table class="fiche-table">
+    <thead>
+      <tr class="fiche-table-header">
+        <th class="fiche-col-point">Point de contrôle</th>
+        <th class="fiche-col-status">Statut</th>
+        <th class="fiche-col-comment">Commentaire</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in controle.resultats %}
+        <tr class="fiche-table-row {% if r.ok %}row-ok{% else %}row-problem{% endif %}">
+          <td class="fiche-col-point">{{ r.item.libelle }}</td>
+          <td class="fiche-col-status">
+            {% if r.ok %}
+              <span class="fiche-status-badge fiche-status-ok">✓ OK</span>
+            {% else %}
+              <span class="fiche-status-badge fiche-status-problem">✗ Problème</span>
+            {% endif %}
+          </td>
+          <td class="fiche-col-comment">{{ r.commentaire ?? '—' }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== SECTION: Photo du véhicule ===== -->
+{% if controle.imageName %}
+  <div class="fiche-section">
+    <h3 class="fiche-section-title">Photo du véhicule</h3>
+
+    <div class="fiche-image-container">
+     {% if mode == 'pdf' %}
+    {# PDF → URL ABSOLUE #}
+    <img
+        src="{{ baseUrl }}/uploads/controle/{{ controle.imageName }}"
+        style="max-width:250px;border:1px solid #ccc;"
+        >
+    {% else %}
+        {# WEB → asset() #}
+        <img
+            src="{{ asset('uploads/controle/' ~ controle.imageName) }}"
+            style="max-width:250px;border:1px solid #ccc;"
+        >
+    {% endif %}
+    </div>
+  </div>
+  </div>
+{% endif %}

@@ -1,0 +1,6 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1>[ADMIN] Contrôle #{{ controle.id }}</h1>
+<a href="{{ path('admin_controle_pdf',{id:controle.id}) }}">Exporter PDF</a>
+{% include 'admin_controle/_fiche.html.twig' with {controle: controle} %}
+{% endblock %}

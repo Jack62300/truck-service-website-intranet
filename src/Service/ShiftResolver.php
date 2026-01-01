@@ -2,12 +2,31 @@
 
 namespace App\Service;
 
-use App\Entity\Tasks;
+use App\Entity\Task;
 
-class ShiftResolver
+/**
+ * Service central de résolution des postes (Jour / Nuit)
+ * Utilisé par :
+ *  - les tâches / planning (resolveShift)
+ *  - la main courante (resolveWindow)
+ */
+final class ShiftResolver
 {
-    public function __construct(private WorkShiftSettings $settings, private readonly array $shifts) {}
+    /**
+     * @param array<int, array{name:string,start:string,end:string}> $mainLogShifts
+     */
+    public function __construct(
+        private readonly WorkShiftSettings $settings,
+        private readonly array $mainLogShifts
+    ) {}
 
+    /* ==========================================================
+     *  PARTIE 1 — UTILISÉE PAR LES TÂCHES / PLANNING (EXISTANT)
+     * ========================================================== */
+
+    /**
+     * NE PAS MODIFIER : utilisée par le système de tâches
+     */
     public function resolveShift(\DateTimeImmutable $scheduledAt): string
     {
         $tz = new \DateTimeZone($this->settings->getTimezone());
@@ -22,54 +41,87 @@ class ShiftResolver
         // JOUR: [dayStart, nightStart)
         // NUIT: [nightStart, 24h) U [00h, dayStart)
         if ($nightStart > $dayStart) {
-            return ($local >= $dayStart && $local < $nightStart) ? Task::SHIFT_DAY : Task::SHIFT_NIGHT;
+            return ($local >= $dayStart && $local < $nightStart)
+                ? Task::SHIFT_DAY
+                : Task::SHIFT_NIGHT;
         }
 
-        // fallback (peu probable)
+        // fallback de sécurité
         return Task::SHIFT_DAY;
     }
 
+    /* ==========================================================
+     *  PARTIE 2 — UTILISÉE PAR LA MAIN COURANTE (NOUVEAU)
+     * ========================================================== */
+
     /**
-     * @return array{shiftName:string, shiftStart:\DateTimeImmutable, shiftEnd:\DateTimeImmutable}
+     * Résout la fenêtre exacte du poste courant
+     * (nom + bornes horaires figées)
+     *
+     * @return array{
+     *   name:string,
+     *   start:string,
+     *   end:string,
+     *   shiftStartAt:\DateTimeImmutable,
+     *   shiftEndAt:\DateTimeImmutable
+     * }
      */
-    public function resolve(\DateTimeImmutable $now): array
+    public function resolveWindow(\DateTimeImmutable $now): array
     {
-        foreach ($this->shifts as $shift) {
-            $start = $this->atTime($now, $shift['start']);
-            $end   = $this->atTime($now, $shift['end']);
+        $time = $now->format('H:i');
 
-            // poste de nuit (end < start) => end le lendemain
-            if ($end <= $start) {
-                // si on est après start => end demain
-                if ($now >= $start) {
-                    $end = $end->modify('+1 day');
-                } else {
-                    // si on est avant end => start hier
-                    $start = $start->modify('-1 day');
+        foreach ($this->mainLogShifts as $shift) {
+            $start = $shift['start'];
+            $end   = $shift['end'];
+
+            // Poste qui traverse minuit (ex: 17:00 -> 05:00)
+            if ($start > $end) {
+                if ($time >= $start || $time < $end) {
+                    return $this->computeWindow($now, $shift);
                 }
-            }
-
-            if ($now >= $start && $now < $end) {
-                return [
-                    'shiftName' => $shift['name'],
-                    'shiftStart' => $start,
-                    'shiftEnd' => $end,
-                ];
+            } else {
+                // Poste standard (ex: 05:00 -> 17:00)
+                if ($time >= $start && $time < $end) {
+                    return $this->computeWindow($now, $shift);
+                }
             }
         }
 
-        // fallback: premier poste
-        $first = $this->shifts[0];
-        $start = $this->atTime($now, $first['start']);
-        $end = $this->atTime($now, $first['end']);
-        if ($end <= $start) $end = $end->modify('+1 day');
-
-        return ['shiftName' => $first['name'], 'shiftStart' => $start, 'shiftEnd' => $end];
+        throw new \RuntimeException('Aucun poste de main courante trouvé pour '.$time);
     }
 
-    private function atTime(\DateTimeImmutable $base, string $hhmm): \DateTimeImmutable
+    /**
+     * @param array{name:string,start:string,end:string} $shift
+     */
+    private function computeWindow(\DateTimeImmutable $now, array $shift): array
     {
-        [$h, $m] = array_map('intval', explode(':', $hhmm));
-        return $base->setTime($h, $m, 0);
+        [$sh, $sm] = array_map('intval', explode(':', $shift['start']));
+        [$eh, $em] = array_map('intval', explode(':', $shift['end']));
+
+        $startToday = $now->setTime($sh, $sm, 0);
+        $endToday   = $now->setTime($eh, $em, 0);
+
+        // Cas nuit (traverse minuit)
+        if ($shift['start'] > $shift['end']) {
+            if ($now->format('H:i') < $shift['end']) {
+                $shiftStartAt = $startToday->modify('-1 day');
+                $shiftEndAt   = $endToday;
+            } else {
+                $shiftStartAt = $startToday;
+                $shiftEndAt   = $endToday->modify('+1 day');
+            }
+        } else {
+            // Cas jour
+            $shiftStartAt = $startToday;
+            $shiftEndAt   = $endToday;
+        }
+
+        return [
+            'name' => $shift['name'],
+            'start' => $shift['start'],
+            'end' => $shift['end'],
+            'shiftStartAt' => $shiftStartAt,
+            'shiftEndAt' => $shiftEndAt,
+        ];
     }
 }

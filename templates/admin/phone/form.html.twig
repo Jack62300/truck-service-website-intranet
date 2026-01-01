@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Gestion du numéro</h1>
+
+{{ form_start(form) }}
+
+<div class="form-group">
+    {{ form_label(form.name) }}
+    {{ form_widget(form.name, { attr: { class: 'form-control' } }) }}
+    {{ form_errors(form.name) }}
+</div>
+
+<div class="form-group">
+    {{ form_label(form.shortNumber) }}
+    {{ form_widget(form.shortNumber, { attr: { class: 'form-control' } }) }}
+    {{ form_errors(form.shortNumber) }}
+</div>
+
+<div class="form-group">
+    {{ form_label(form.externalNumber) }}
+    {{ form_widget(form.externalNumber, { attr: { class: 'form-control' } }) }}
+    {{ form_errors(form.externalNumber) }}
+</div>
+
+<div class="form-group">
+    {{ form_label(form.category) }}
+    {{ form_widget(form.category, { attr: { class: 'form-control' } }) }}
+    {{ form_errors(form.category) }}
+</div>
+
+<div class="form-group">
+    {{ form_label(form.logo) }}
+    {{ form_widget(form.logo, { attr: { class: 'form-control-file' } }) }}
+    {{ form_errors(form.logo) }}
+</div>
+
+<button type="submit" class="btn btn-primary">
+    Enregistrer
+</button>
+
+{{ form_end(form) }}
+
+{% endblock %}

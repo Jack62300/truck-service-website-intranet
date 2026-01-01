@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\IncidentReport;
 use App\Entity\MainLog;
 use App\Entity\MainLogEntry;
 use App\Entity\User;
@@ -11,50 +12,78 @@ use Doctrine\ORM\EntityManagerInterface;
 class MainLogManager
 {
     public function __construct(
-        private readonly ShiftResolver $shiftResolver,
-        private readonly MainLogRepository $mainLogRepository,
         private readonly EntityManagerInterface $em,
+        private readonly ShiftResolver $shiftResolver,
+        private readonly MainLogRepository $repo
     ) {}
 
-    public function getOrCreateCurrentMainLog(User $user, \DateTimeImmutable $now = new \DateTimeImmutable()): MainLog
+    public function getOrCreateCurrentMainLog(User $user): MainLog
     {
-        $shift = $this->shiftResolver->resolve($now);
+        $now = new \DateTimeImmutable();
+        $window = $this->shiftResolver->resolveWindow($now);
 
-        $existing = $this->mainLogRepository->findOpenForShift(
-            $shift['shiftStart'],
-            $shift['shiftEnd'],
-            $shift['shiftName']
-        );
+        $shiftName = $window['name'];
+        $shiftStartAt = $window['shiftStartAt'];
+        $shiftEndAt = $window['shiftEndAt'];
 
-        if ($existing) {
-            return $existing;
+        // 1) Clôturer toute main courante encore ouverte qui ne correspond pas à la fenêtre actuelle
+        // (couvre les cas: changement de poste, oubli de clôture, passage au lendemain, etc.)
+        $openLogs = $this->repo->findAllOpen();
+        foreach ($openLogs as $open) {
+            if (
+                $open->getShiftStartAt() != $shiftStartAt ||
+                $open->getShiftEndAt() != $shiftEndAt ||
+                $open->getShiftName() !== $shiftName
+            ) {
+                $open->close($user);
+            }
         }
 
-        $mainLog = new MainLog();
-        $mainLog->setShiftName($shift['shiftName']);
-        $mainLog->setShiftStartAt($shift['shiftStart']);
-        $mainLog->setShiftEndAt($shift['shiftEnd']);
-        $mainLog->setCreatedBy($user);
+        // 2) Chercher main courante ouverte correspondant EXACTEMENT à la fenêtre actuelle
+        $current = $this->repo->findOpenForShift($shiftStartAt, $shiftEndAt, $shiftName);
+        if ($current) {
+            return $current;
+        }
 
-        $this->em->persist($mainLog);
+        // 3) Créer nouvelle main courante du poste courant
+        $log = new MainLog();
+        $log->setShiftName($shiftName);
+        $log->setShiftStartAt($shiftStartAt);
+        $log->setShiftEndAt($shiftEndAt);
+        $log->setCreatedBy($user);
+
+        $this->em->persist($log);
         $this->em->flush();
 
-        return $mainLog;
+        return $log;
     }
 
-    public function addEntry(MainLog $mainLog, User $author, string $description, bool $isAutomatic = false, ?\App\Entity\IncidentReport $source = null): MainLogEntry
-    {
-        if ($mainLog->isClosed()) {
-            throw new \RuntimeException('Main courante clôturée : ajout impossible.');
+    public function addEntry(
+        MainLog $log,
+        User $author,
+        string $description,
+        bool $isAutomatic = false,
+        ?IncidentReport $sourceReport = null
+    ): MainLogEntry {
+        $now = new \DateTimeImmutable();
+
+        // Si log fourni est clôturé OU hors fenêtre => on bascule automatiquement sur le poste courant
+        if ($log->isClosed() || $now < $log->getShiftStartAt() || $now >= $log->getShiftEndAt()) {
+            // clôture si nécessaire
+            if (!$log->isClosed() && $now >= $log->getShiftEndAt()) {
+                $log->close($author);
+                $this->em->flush();
+            }
+            $log = $this->getOrCreateCurrentMainLog($author);
         }
 
         $entry = new MainLogEntry();
+        $entry->setMainLog($log);
         $entry->setAuthor($author);
         $entry->setDescription($description);
         $entry->setIsAutomatic($isAutomatic);
-        $entry->setSourceReport($source);
-
-        $mainLog->addEntry($entry);
+        $entry->setSourceReport($sourceReport);
+        $entry->setCreatedAt($now);
 
         $this->em->persist($entry);
         $this->em->flush();
@@ -62,16 +91,9 @@ class MainLogManager
         return $entry;
     }
 
-    public function close(MainLog $mainLog, User $closer): void
+    public function close(MainLog $log, User $by): void
     {
-        if ($mainLog->isClosed()) {
-            return;
-        }
-
-        $mainLog->setIsClosed(true);
-        $mainLog->setClosedAt(new \DateTimeImmutable());
-        $mainLog->setClosedBy($closer);
-
+        $log->close($by);
         $this->em->flush();
     }
 }

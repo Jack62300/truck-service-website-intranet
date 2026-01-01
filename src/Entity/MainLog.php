@@ -22,14 +22,14 @@ class MainLog
     #[ORM\Column(length: 50)]
     private string $shiftName = '';
 
-    #[ORM\Column(type: 'datetime_immutable')]
+    #[ORM\Column(type: 'datetime_immutable', name: 'shift_start_at')]
     private \DateTimeImmutable $shiftStartAt;
 
-    #[ORM\Column(type: 'datetime_immutable')]
+    #[ORM\Column(type: 'datetime_immutable', name: 'shift_end_at')]
     private \DateTimeImmutable $shiftEndAt;
 
     // Création
-    #[ORM\Column(type: 'datetime_immutable')]
+    #[ORM\Column(type: 'datetime_immutable', name: 'created_at')]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
@@ -37,10 +37,10 @@ class MainLog
     private ?User $createdBy = null;
 
     // Clôture
-    #[ORM\Column(type: 'boolean')]
+    #[ORM\Column(type: 'boolean', name: 'is_closed')]
     private bool $isClosed = false;
 
-    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    #[ORM\Column(type: 'datetime_immutable', nullable: true, name: 'closed_at')]
     private ?\DateTimeImmutable $closedAt = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
@@ -93,5 +93,15 @@ class MainLog
             $entry->setMainLog($this);
         }
         return $this;
+    }
+
+    public function close(User $by): void
+    {
+        if ($this->isClosed) {
+            return;
+        }
+        $this->isClosed = true;
+        $this->closedAt = new \DateTimeImmutable();
+        $this->closedBy = $by;
     }
 }

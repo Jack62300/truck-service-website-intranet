@@ -44,3 +44,4 @@ security:
     - { path: ^/planning, roles: ROLE_USER }
     - { path: ^/rapport/nouveau, roles: ROLE_USER }
     - { path: ^/main-courante, roles: ROLE_USER }
+    - { path: ^/controle-vehicule, roles: ROLE_USER }

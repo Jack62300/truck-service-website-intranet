@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin_controle_index.css') }}">
+{% endblock %}
+
+{% block body %}
+  <div class="admin-index-container">
+    
+    <!-- ===== HEADER ===== -->
+    <div class="admin-index-header">
+      <div class="admin-header-content">
+        <h1 class="admin-index-title">
+          <span class="admin-badge">Admin</span>
+          Gestion des contrôles
+        </h1>
+        <p class="admin-subtitle">{{ controles|length }} contrôle{{ controles|length > 1 ? 's' : '' }} enregistré{{ controles|length > 1 ? 's' : '' }}</p>
+      </div>
+    </div>
+
+    <!-- ===== TABLE DES CONTRÔLES ===== -->
+    <div class="admin-table-wrapper">
+      <table class="admin-table">
+        <thead>
+          <tr class="admin-table-header">
+            <th class="admin-col-id">PHOTO</th>
+            <th class="admin-col-date">Date</th>
+            <th class="admin-col-agent">Agent</th>
+            <th class="admin-col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in controles %}
+            <tr class="admin-table-row">
+             <td class="admin-col-id">
+                {% if c.imageName %}
+                    <a
+                        href="{{ asset('uploads/controle/' ~ c.imageName) }}"
+                        download="{{ c.imageName }}"
+                        target="_blank"
+                        title="Télécharger la photo"
+                    >
+                        <img
+                            src="{{ asset('uploads/controle/' ~ c.imageName) }}"
+                            alt="Photo du véhicule"
+                            style="max-width:80px; max-height:80px; border:1px solid #ccc; cursor:pointer;"
+                        >
+                    </a>
+                {% else %}
+                    <img
+                        src="https://t4.ftcdn.net/jpg/04/70/29/97/360_F_470299797_UD0eoVMMSUbHCcNJCdv2t8B2g1GVqYgs.jpg"
+                        alt="Aucune photo"
+                        style="max-width:80px; max-height:80px; border:1px solid #ccc; opacity:0.5;"
+                    >
+                {% endif %}
+            </td>
+              <td class="admin-col-date">{{ c.dateControle|date('d/m/Y H:i') }}</td>
+              <td class="admin-col-agent">{{ c.agent }}</td>
+              <td class="admin-col-actions">
+                <div class="admin-action-group">
+                  <a href="{{ path('admin_controle_show',{id:c.id}) }}" class="admin-link admin-link-primary" title="Voir le contrôle">
+                    <span class="admin-icon">👁️</span>Voir
+                  </a>
+                  <a href="{{ path('admin_controle_pdf',{id:c.id}) }}" class="admin-link admin-link-secondary" title="Télécharger en PDF">
+                    <span class="admin-icon">📄</span>PDF
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <!-- ===== MESSAGE VIDE ===== -->
+      {% if controles|length == 0 %}
+        <div class="admin-empty-state">
+          <p class="admin-empty-icon">📋</p>
+          <p class="admin-empty-message">Aucun contrôle à afficher</p>
+          <p class="admin-empty-text">Les contrôles véhicules apparaîtront ici une fois enregistrés.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+{% endblock %}

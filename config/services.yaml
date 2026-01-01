@@ -16,6 +16,9 @@ parameters:
     incident_photos_dir: '%kernel.project_dir%/public/uploads/incidents'
     incident_photos_public_path: '/uploads/incidents'
     incident_retention_years: 3
+    alert.inactivity.minutes: '%env(int:ALERT_INACTIVITY_MINUTES)%'
+    alert.recipients: '%env(ALERT_RECIPIENTS)%'
+    controle_images_directory: '%kernel.project_dir%/public/uploads/controle'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
@@ -75,7 +78,8 @@ services:
 
     App\Service\ShiftResolver:
         arguments:
-            $shifts: '%mainlog_shifts%'
+            $settings: '@App\Service\WorkShiftSettings'
+            $mainLogShifts: '%mainlog_shifts%'
 
     App\EventSubscriber\MainLogImmutabilitySubscriber: ~
 
@@ -91,6 +95,23 @@ services:
     App\Command\KeyOverdueNotifyCommand:
         arguments:
             $overdueMinutes: '%key_overdue_minutes%'
+
+    App\Service\EmailAlertNotifier:
+        arguments:
+            $recipients: '%alert.recipients%'
+        tags: ['alert.notifier']
+        public: false
+
+    App\Service\LocalAlertNotifier:
+        tags: ['alert.notifier']
+        public: false
+
+    App\Service\AlertNotifierInterface:
+        alias: App\Service\EmailAlertNotifier
+    
+    App\Command\CheckInactivityCommand:
+        arguments:
+            $inactivityMinutes: '%alert.inactivity.minutes%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

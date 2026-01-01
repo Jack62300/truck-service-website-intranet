@@ -2,79 +2,63 @@
 
 namespace App\Service;
 
-use App\Entity\Tasks;
 use App\Entity\TaskBoard;
-use App\Repository\TasksRepository;
+use App\Entity\Tasks;
 use App\Repository\TaskBoardRepository;
+use App\Repository\TasksRepository;
 use App\Repository\TaskTemplateRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 class TaskBoardManager
 {
     public function __construct(
+        private TaskTemplateRepository $templateRepo,
         private TasksRepository $tasksRepo,
         private TaskBoardRepository $boardRepo,
-        private TaskTemplateRepository $templateRepo,
         private EntityManagerInterface $em,
         private WorkShiftSettings $settings,
     ) {}
 
     /**
-     * Assure qu’un tableau courant existe (appelé à chaque affichage).
+     * Génère le tableau courant depuis les templates
+     * 👉 TOUJOURS basé sur la date métier calculée depuis $now
      */
-    public function ensureCurrentFromTemplates(string $shift, \DateTimeImmutable $now): void
+    public function generateCurrentFromTemplates(string $shift, \DateTimeImmutable $now): void
     {
         $runDate = $this->resolveRunDate($now, $shift);
 
-        if ($this->tasksRepo->countCurrentForShift($shift, $runDate) > 0) {
+        $templates = $this->templateRepo->findActiveByShift($shift);
+        if (!$templates) {
             return;
         }
 
-        $this->generateCurrentFromTemplates($shift, $runDate);
-    }
-
-    /**
-     * 🔴 RESET / GÉNÉRATION PROPRE
-     * 👉 La date est TOUJOURS la date du jour (runDate)
-     * 👉 Le template fournit UNIQUEMENT l’heure
-     */
-    public function generateCurrentFromTemplates(string $shift, \DateTimeImmutable $runDate): void
-    {
         $tz = new \DateTimeZone($this->settings->getTimezone());
 
-        $templates = $this->templateRepo->findBy(
-            ['shift' => $shift],
-            ['plannedTime' => 'ASC']
-        );
+        foreach ($templates as $tpl) {
+            $plannedTime = $tpl->getPlannedTime(); // heure uniquement
 
-        foreach ($templates as $template) {
-            // ⛔ NE JAMAIS réutiliser une date du template
-            // ✅ On prend la date DU JOUR + heure du template
-            $plannedTime = $template->getPlannedTime();
-
-            $scheduledAt = $runDate->setTime(
-                (int) $plannedTime->format('H'),
-                (int) $plannedTime->format('i'),
-                0
-            );
+            // ✅ Date = date du clic (runDate), heure = template
+            $scheduledAt = $runDate
+                ->setTimezone($tz)
+                ->setTime(
+                    (int) $plannedTime->format('H'),
+                    (int) $plannedTime->format('i'),
+                    0
+                );
 
             $task = new Tasks();
-            $task->setTitle($template->getTitle());
+            $task->setTitle($tpl->getTitle());
             $task->setShift($shift);
-            $task->setTemplate($template);
             $task->setRunDate($runDate);
             $task->setScheduledAt($scheduledAt);
+            $task->setTemplate($tpl);
+
+            // valeurs métier par défaut
             $task->setTechnicalSummary(Tasks::TECH_A_FAIRE);
+            $task->setPointageStatus(Tasks::POINTAGE_NONE);
             $task->setLocked(false);
-
-            // agents vides au reset
             $task->setAgent1('');
-            $task->setAgent2(null);
-            $task->setAgent3(null);
-
-            if ($template->hasPointage()) {
-                $task->setPointageStatus(Tasks::POINTAGE_NONE);
-            }
+            $task->setNotes($tpl->getNotes());
 
             $this->em->persist($task);
         }
@@ -83,12 +67,38 @@ class TaskBoardManager
     }
 
     /**
-     * Archive le tableau courant (PDF, historique, etc).
+     * Reset complet du tableau pour un shift :
+     * - archive le board courant
+     * - supprime les tasks courantes
+     * - recrée depuis templates AVEC LA DATE DU CLIC
+     */
+    public function resetShift(string $shift, \DateTimeImmutable $now): ?TaskBoard
+    {
+        $runDate = $this->resolveRunDate($now, $shift);
+
+        // Archivage
+        $board = $this->archiveCurrentBoard($shift, $now);
+
+        // Suppression des tâches courantes
+        foreach ($this->tasksRepo->findForUsersRunDate($shift, $runDate) as $task) {
+            $this->em->remove($task);
+        }
+
+        $this->em->flush();
+
+        // 🔥 Recréation AVEC LA DATE DU CLIC
+        $this->generateCurrentFromTemplates($shift, $now);
+
+        return $board;
+    }
+
+    /**
+     * Archive le tableau courant
      */
     public function archiveCurrentBoard(string $shift, \DateTimeImmutable $now): ?TaskBoard
     {
         $runDate = $this->resolveRunDate($now, $shift);
-        $tasks   = $this->tasksRepo->findForUsersRunDate($shift, $runDate);
+        $tasks = $this->tasksRepo->findForUsersRunDate($shift, $runDate);
 
         if (!$tasks) {
             return null;
@@ -98,45 +108,49 @@ class TaskBoardManager
 
         $board = $this->boardRepo->getOrCreateCurrentBoard($runDate, $shift);
         $board->setSavedAt(new \DateTimeImmutable('now', $tz));
+        $board->setLocked(true);
 
         foreach ($tasks as $task) {
             $task->setBoard($board);
+            $task->setLocked(true);
         }
 
         $this->em->flush();
+
         return $board;
     }
 
     /**
-     * Reset manuel depuis l’admin
-     */
-    public function resetShift(string $shift, \DateTimeImmutable $now): ?TaskBoard
-    {
-        $runDate = $this->resolveRunDate($now, $shift);
-
-        foreach ($this->tasksRepo->findForUsersRunDate($shift, $runDate) as $task) {
-            $this->em->remove($task);
-        }
-
-        $this->em->flush();
-
-        $this->generateCurrentFromTemplates($shift, $runDate);
-
-        return null;
-    }
-
-    /**
-     * 🔑 Résolution de la date métier
+     * Date métier en fonction du shift (logique existante conservée)
      */
     private function resolveRunDate(\DateTimeImmutable $now, string $shift): \DateTimeImmutable
     {
         $tz = new \DateTimeZone($this->settings->getTimezone());
         $local = $now->setTimezone($tz);
 
-        if ($shift === Tasks::SHIFT_NIGHT && (int) $local->format('H') < 6) {
-            return $local->sub(new \DateInterval('P1D'))->setTime(0, 0, 0);
+        $cutover = match ($shift) {
+            Tasks::SHIFT_DAY   => $local->setTime(5, 0, 0),
+            Tasks::SHIFT_NIGHT => $local->setTime(17, 0, 0),
+            default            => $local->setTime(0, 0, 0),
+        };
+
+        if ($local < $cutover) {
+            $local = $local->sub(new \DateInterval('P1D'));
         }
 
         return $local->setTime(0, 0, 0);
+    }
+
+    public function ensureCurrentFromTemplates(string $shift, \DateTimeImmutable $now): void
+    {
+        $runDate = $this->resolveRunDate($now, $shift);
+
+        // ✅ Si des tâches existent déjà pour ce shift/date → on ne recrée pas
+        if ($this->tasksRepo->countCurrentForShift($shift, $runDate) > 0) {
+            return;
+        }
+
+        // Sinon génération normale
+        $this->generateCurrentFromTemplates($shift, $now);
     }
 }

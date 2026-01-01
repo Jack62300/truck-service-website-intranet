@@ -32,12 +32,10 @@ class MainLogEntry
     #[Assert\Length(min: 3, max: 10000)]
     private string $description = '';
 
-    // Si l’entrée vient d’un IncidentReport (auto)
     #[ORM\ManyToOne(targetEntity: IncidentReport::class)]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?IncidentReport $sourceReport = null;
 
-    // Marqueur auto vs manuel
     #[ORM\Column(type: 'boolean')]
     private bool $isAutomatic = false;
 

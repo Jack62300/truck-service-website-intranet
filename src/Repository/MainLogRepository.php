@@ -27,6 +27,18 @@ class MainLogRepository extends ServiceEntityRepository
             ->getOneOrNullResult();
     }
 
+    /**
+     * @return MainLog[]
+     */
+    public function findAllOpen(): array
+    {
+        return $this->createQueryBuilder('m')
+            ->andWhere('m.isClosed = false')
+            ->orderBy('m.shiftStartAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
     public function findLatest(int $limit = 100): array
     {
         return $this->createQueryBuilder('m')

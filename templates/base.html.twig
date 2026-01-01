@@ -21,240 +21,249 @@
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark">
-    <div class="container-fluid navbar-container">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+    <div class="container-fluid">
 
-        <!-- Brand -->
-        <a class="navbar-brand" href="{{ path('app_home') }}">
-            <div class="brand-logo">
-                <div class="logo-icon">TWV</div>
-                <div class="brand-text">
-                    <span class="brand-name">TWV</span>
-                    <span class="brand-tagline">Platform</span>
-                </div>
-            </div>
+        {# ================= BRAND (LOGO) ================= #}
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ path('app_home') }}">
+            <span class="fw-bold">TWV</span>
+            <span class="opacity-75 small">Platform</span>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav ms-auto align-items-lg-center">
+        <div class="collapse navbar-collapse" id="navbarMain">
 
-                <!-- PUBLIC -->
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ path('app_home') }}">
-                        <i class="fas fa-home"></i>
-                        Accueil
-                    </a>
-                </li>
-
-                <!-- ================= USER MENU (TÂCHES + RAPPORT) ================= -->
+            {# ================= LEFT MENU ================= #}
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 {% if app.user %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
-                            <i class="fas fa-bars"></i>
-                            Menu
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('tasks_index') }}">
+                           <i class="fas fa-list-check"></i> Tâches
                         </a>
+                    </li>
 
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('mainlog_current') }}">
+                           <i class="fas fa-address-book"></i> Main courante
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ path('incident_report_new') }}">
+                           <i class="fas fa-flag"></i> Nouveau rapport
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            {# ================= RIGHT MENU ================= #}
+            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+
+                {% if app.user %}
+                    {# ========== MENU CONTRÔLE ========== #}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-message"></i> Contrôle
+                        </a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ path('tasks_index') }}">
-                                    <i class="fas fa-tasks"></i>
-                                    Tâches Quotidiennes
+                                <a class="dropdown-item" href="{{ path('controle_index') }}">
+                                    <i class="fas fa-car"></i> Contrôle Véhicule
                                 </a>
                             </li>
                             <li>
                                 <a class="dropdown-item" href="{{ path('key_index') }}">
-                                    <i class="fas fa-tasks"></i>
-                                    Gestion des clefs
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('incident_report_new') }}">
-                                    <i class="fas fa-file-alt"></i>
-                                    Nouveau rapport
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('mainlog_current') }}">
-                                    <i class="fas fa-file-alt"></i>
-                                    Main Courante
+                                   <i class="fas fa-bicycle"></i> Contrôle Vélo
                                 </a>
                             </li>
                         </ul>
                     </li>
-               
-                {% endif %}
 
-                <!-- ================= ADMIN ================= -->
-                {% if is_granted('ROLE_ADMIN') %}
+                    {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle nav-admin" href="#" data-bs-toggle="dropdown">
-                            <i class="fas fa-shield-alt"></i>
-                            Administration
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-phone"></i> Numéros
                         </a>
 
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
 
-                            <!-- UTILISATEURS -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-users"></i>
-                                Utilisateurs
-                            </li>
+                            {% for category in phoneMenuCategories %}
+                                <li class="dropdown-submenu">
+                                    <a class="dropdown-item dropdown-toggle" href="#" role="button" aria-expanded="false">
+                                        {{ category.name }}
+                                    </a>
+
+                                    <ul class="dropdown-menu dropdown-menu-dark">
+
+                                        {% for phone in category.phoneNumbers %}
+                                            <li>
+                                                <a class="dropdown-item" href="tel:{{ phone.externalNumber }}">
+                                                    <i class="fas fa-phone-volume"></i>
+                                                    {{ phone.name }}
+                                                    {% if phone.shortNumber %}
+                                                        <span class="opacity-75 small ms-auto">
+                                                            ({{ phone.shortNumber }})
+                                                        </span>
+                                                    {% endif %}
+                                                </a>
+                                            </li>
+                                        {% else %}
+                                            <li class="dropdown-item-text opacity-50">
+                                                <small>Aucun numéro disponible</small>
+                                            </li>
+                                        {% endfor %}
+
+                                    </ul>
+                                </li>
+                            {% else %}
+                                <li class="dropdown-item-text opacity-50 text-center py-3">
+                                    <small>Aucune catégorie disponible</small>
+                                </li>
+                            {% endfor %}
+
+                        </ul>
+                    </li>
+
+                    {# ========== MENU OUTILS ========== #}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-toolbox"></i> Outils
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ path('admin_users_index') }}">
-                                    <i class="fas fa-user-cog"></i>
-                                    Gestion des utilisateurs
+                                <a class="dropdown-item" href="{{ path('entry_log_index') }}">
+                                    <i class="fas fa-clipboard-list"></i> Entrées véhicules
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ path('admin_users_new') }}">
-                                    <i class="fas fa-user-plus"></i>
-                                    Créer un utilisateur
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- RAPPORTS (AJOUT) -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-file-alt"></i>
-                                Rapports
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_incident_report_index') }}">
-                                    <i class="fas fa-clipboard-list"></i>
-                                    Liste des rapports
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_mainlog_index') }}">
-                                    <i class="fas fa-clipboard-list"></i>
-                                    Gestion main courante
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- TÂCHES -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-tasks"></i>
-                                Tâches
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_tasks_index') }}">
-                                    <i class="fas fa-list"></i>
-                                    Historique des tâches
-                                </a>
-                            </li>
-
-							<li>
-								<a class="dropdown-item" href="{{ path('admin_key_index') }}">
-									<i class="fas fa-key"></i>
-									Gestion des clés
-								</a>
-							</li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- TEMPLATES -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-clone"></i>
-                                Modèles de tâches
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_task_templates_index') }}">
-                                    <i class="fas fa-layer-group"></i>
-                                    Tâches récurrentes
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_task_templates_new') }}">
-                                    <i class="fas fa-plus-circle"></i>
-                                    Ajouter un modèle
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- PARAMÈTRES -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-sliders-h"></i>
-                                Paramètres
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_settings_shifts') }}">
-                                    <i class="fas fa-clock"></i>
-                                    Règles horaires
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            <!-- RÉFÉRENTIELS -->
-                            <li class="dropdown-header">
-                                <i class="fas fa-database"></i>
-                                Référentiels
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_fonctions_index') }}">
-                                    <i class="fas fa-briefcase"></i>
-                                    Fonctions
+                                <a class="dropdown-item" href="{{ path('key_index') }}">
+                                   <i class="fas fa-key"></i> Gestion des clés
                                 </a>
                             </li>
                         </ul>
                     </li>
                 {% endif %}
 
-                <!-- ================= USER (AVATAR + NOM PRENOM + LOGOUT) ================= -->
-                {% if app.user %}
+                {# ========== MENU ADMIN ========== #}
+                {% if is_granted('ROLE_ADMIN') %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img
-                                src="{% if app.user.avatarName %}
-                                        {{ asset('uploads/avatars/' ~ app.user.avatarName) }}
-                                     {% else %}
-                                        {{ asset('images/avatar-default.png') }}
-                                     {% endif %}"
-                                alt="Avatar"
-                                style="width:36px;height:36px;border-radius:50%;object-fit:cover;"
-                            >
+                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-tie"></i> Admin
                         </a>
-
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end text-center px-3">
-                            <li class="dropdown-item-text">
-                                <div style="font-weight:600;">
-                                    {{ app.user.prenom }} {{ app.user.nom }}
-                                </div>
-                                <div style="font-size:12px; opacity:0.8;">
-                                    {{ app.user.email }}
-                                </div>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ path('app_profile') }}">
-                                    <i class="fas fa-id-card"></i>
-                                    Profil
+                                <a class="dropdown-item" href="{{ path('admin_users_index') }}">
+                                    <i class="fas fa-user"></i> Utilisateurs
                                 </a>
                             </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_controle_index') }}">
+                                    <i class="fas fa-message"></i> Contrôles
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_incident_report_index') }}">
+                                    <i class="fas fa-flag"></i> Rapports
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_mainlog_index') }}">
+                                    <i class="fas fa-address-book"></i> Main courante
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_tasks_index') }}">
+                                    <i class="fas fa-list-check"></i> Tâches
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_task_templates_index') }}">
+                                    <i class="fas fa-copy"></i> Modèles
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_key_index') }}">
+                                    <i class="fas fa-key"></i> Clés
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_settings_shifts') }}">
+                                    <i class="fas fa-gear"></i> Paramètres
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_fonctions_index') }}">
+                                    <i class="fas fa-users-rectangle"></i> Fonctions
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_category_index') }}">
+                                    <i class="fas fa-layer-group"></i> Catégories
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_phone_index') }}">
+                                    <i class="fas fa-phone"></i> Numéros
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% endif %}
 
+                {# ========== PROFILE UTILISATEUR ========== #}
+                {% if app.user %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img
+                                src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                alt="{{ app.user.prenom }}"
+                                style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #f2c300;"
+                                loading="lazy"
+                            >
+                            <span class="d-none d-lg-inline fw-600">
+                                {{ app.user.prenom }}
+                            </span>
+                        </a>
+
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end text-center">
+                            {# Avatar et infos utilisateur #}
+                            <li class="dropdown-item-text">
+                                <img
+                                    src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                    alt="{{ app.user.prenom }}"
+                                    style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #f2c300;margin-bottom:8px;"
+                                    loading="lazy"
+                                >
+                                <strong class="d-block">{{ app.user.prenom }} {{ app.user.nom }}</strong>
+                                <small class="opacity-75">{{ app.user.email }}</small>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            {# Lien Profil #}
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_profile') }}">
+                                    <i class="fas fa-user-circle"></i> Profil
+                                </a>
+                            </li>
+                            
+                            {# Lien Déconnexion #}
                             <li>
                                 <a class="dropdown-item text-danger" href="{{ path('app_logout') }}">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    Déconnexion
+                                    <i class="fas fa-sign-out-alt"></i> Déconnexion
                                 </a>
                             </li>
                         </ul>
                     </li>
                 {% else %}
+                    {# Lien Connexion pour les non-authentifiés #}
                     <li class="nav-item">
                         <a class="nav-link" href="{{ path('app_login') }}">
-                            <i class="fas fa-sign-in-alt"></i>
-                            Connexion
+                            <i class="fas fa-sign-in-alt"></i> Connexion
                         </a>
                     </li>
                 {% endif %}
@@ -265,11 +274,119 @@
 </nav>
 
 <main class="main-content">
-    {% block body %}{% endblock %}
+    {% block body %}
+        {# Affichage des notifications #}
+        {% for notification in notifications %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="fas fa-bell"></i>
+                <span class="ms-2">{{ notification.message }}</span>
+                <small class="opacity-75 ms-auto">({{ notification.createdAt|date('H:i') }})</small>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endblock %}
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-{% block javascripts %}{% endblock %}
+{% block javascripts %}
+    {# Script pour gérer les submenus multi-niveaux #}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des submenus multi-niveaux
+        const submenus = document.querySelectorAll('.dropdown-submenu');
+        
+        submenus.forEach(submenu => {
+            const link = submenu.querySelector('a.dropdown-toggle');
+            const menu = submenu.querySelector('.dropdown-menu');
+            
+            if (link && menu) {
+                // Empêcher le comportement par défaut du lien
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    // Basculer l'affichage du menu
+                    const isShown = menu.classList.contains('show');
+                    
+                    // Fermer les autres submenus au même niveau
+                    submenus.forEach(other => {
+                        if (other !== submenu) {
+                            const otherMenu = other.querySelector('.dropdown-menu');
+                            if (otherMenu) {
+                                otherMenu.classList.remove('show');
+                            }
+                        }
+                    });
+                    
+                    // Afficher/masquer le menu actuel
+                    if (isShown) {
+                        menu.classList.remove('show');
+                    } else {
+                        menu.classList.add('show');
+                    }
+                });
+                
+                // Garder le menu ouvert au survol
+                submenu.addEventListener('mouseenter', function() {
+                    menu.classList.add('show');
+                });
+                
+                submenu.addEventListener('mouseleave', function() {
+                    menu.classList.remove('show');
+                });
+            }
+        });
+        
+        // Fermer les menus au clic en dehors
+        document.addEventListener('click', function(e) {
+            const navbar = document.querySelector('.navbar');
+            if (!navbar.contains(e.target)) {
+                submenus.forEach(submenu => {
+                    const menu = submenu.querySelector('.dropdown-menu');
+                    if (menu) {
+                        menu.classList.remove('show');
+                    }
+                });
+            }
+        });
+    });
+
+    {# Script pour le bouton de panique (SOS) - si existe #}
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('panicBtn');
+        if (!btn) return;
+
+        btn.addEventListener('click', async () => {
+            if (!confirm('Déclencher une ALERTE SOS maintenant ?')) return;
+
+            btn.disabled = true;
+
+            try {
+                const response = await fetch('{{ path('panic_trigger') }}', {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    alert(data.message || 'Erreur lors du SOS');
+                    btn.disabled = false;
+                    return;
+                }
+
+                alert('Alerte SOS envoyée avec succès');
+            } catch (e) {
+                console.error(e);
+                alert('Erreur réseau SOS');
+                btn.disabled = false;
+            }
+        });
+    });
+    </script>
+{% endblock %}
 
 </body>
 </html>

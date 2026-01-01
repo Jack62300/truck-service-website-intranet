@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{% block title %}Supervision SOS{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+  <h1>
+    <i class="fas fa-triangle-exclamation text-danger"></i>
+    Supervision SOS
+  </h1>
+
+  <div id="panicAlert" class="alert alert-danger mt-4 d-none">
+    <h4 class="alert-heading">🚨 ALERTE SOS</h4>
+    <p>
+      <strong id="panicAgent"></strong><br>
+      Heure : <span id="panicTime"></span>
+    </p>
+    <p id="panicMessage"></p>
+  </div>
+
+  <audio id="panicSound" preload="auto">
+    <source src="{{ asset('sounds/sos.mp3') }}" type="audio/mpeg">
+  </audio>
+</div>
+
+<script>
+let lastAlertId = null;
+
+async function pollSOS() {
+  try {
+    const res = await fetch('{{ path('admin_panic_poll') }}', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    });
+    const data = await res.json();
+
+    if (data.new && data.id !== lastAlertId) {
+      lastAlertId = data.id;
+
+      document.getElementById('panicAgent').textContent = data.agent;
+      document.getElementById('panicTime').textContent = data.time;
+      document.getElementById('panicMessage').textContent = data.message || '';
+
+      const alertBox = document.getElementById('panicAlert');
+      alertBox.classList.remove('d-none');
+
+      const audio = document.getElementById('panicSound');
+      audio.currentTime = 0;
+      audio.play();
+    }
+  } catch (e) {
+    // silence (réseau temporaire)
+  }
+}
+
+setInterval(pollSOS, 2000);
+</script>
+{% endblock %}

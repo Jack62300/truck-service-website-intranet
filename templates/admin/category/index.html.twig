@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Catégories</h1>
+
+<a href="{{ path('admin_category_new') }}" class="btn btn-primary mb-3">
+    Ajouter une catégorie
+</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for category in categories %}
+        <tr>
+            <td>{{ category.name }}</td>
+            <td>
+                <a href="{{ path('admin_category_edit', {id: category.id}) }}"
+                   class="btn btn-sm btn-secondary">
+                    Modifier
+                </a>
+            </td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="2">Aucune catégorie</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,615 @@
+/* =====================================================
+   GOLF CART INDEX FULL – golf_cart_index_full.css
+   Design TWV - Page de liste complète des contrôles
+   ===================================================== */
+
+:root {
+    /* ===============================
+       BRAND COLORS (TWV DESIGN SYSTEM)
+       =============================== */
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    /* ===============================
+       TEXT (GLOBAL)
+       =============================== */
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --text-inverse: var(--twv-black);
+
+    /* ===============================
+       BACKGROUNDS (GLOBAL)
+       =============================== */
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+
+    /* ===============================
+       BORDERS & SHADOWS (GLOBAL)
+       =============================== */
+    --border-color: #333333;
+    --border-radius: 6px;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+
+    /* ===============================
+       STATUS COLORS
+       =============================== */
+    --status-ok: #10b981;
+    --status-problem: #ef4444;
+    --status-pending: #f59e0b;
+
+    /* ===============================
+       TRANSITIONS (GLOBAL)
+       =============================== */
+    --transition-smooth: 0.3s ease-in-out;
+}
+
+/* =====================================================
+   CONTAINER PRINCIPAL
+   ===================================================== */
+
+.golf-index-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background-color: var(--bg-main);
+    min-height: 100vh;
+}
+
+/* =====================================================
+   HEADER AVEC TITRE ET BOUTON
+   ===================================================== */
+
+.golf-index-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.golf-index-title {
+    font-size: 32px;
+    font-weight: bold;
+    color: var(--text-primary);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* =====================================================
+   BOUTON CRÉER
+   ===================================================== */
+
+.golf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-inverse);
+    background-color: var(--twv-yellow);
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all var(--transition-smooth);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.2);
+}
+
+.golf-btn:hover {
+    background-color: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(242, 195, 0, 0.3);
+}
+
+.golf-btn:active {
+    transform: translateY(0);
+}
+
+.golf-btn:focus {
+    outline: 2px solid var(--twv-yellow);
+    outline-offset: 2px;
+}
+
+.golf-btn-create {
+    white-space: nowrap;
+}
+
+.golf-btn-large {
+    padding: 16px 32px;
+    font-size: 16px;
+}
+
+/* =====================================================
+   WRAPPER TABLE
+   ===================================================== */
+
+.golf-index-table-wrapper {
+    border: 2px solid var(--twv-yellow);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+}
+
+/* =====================================================
+   TABLE PRINCIPALE
+   ===================================================== */
+
+.golf-index-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: var(--bg-surface);
+}
+
+/* ===== EN-TÊTES ===== */
+
+.golf-table-header {
+    background: linear-gradient(135deg, var(--bg-muted), var(--bg-surface));
+}
+
+.golf-table-header th {
+    padding: 16px 14px;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--border-color);
+    color: var(--twv-yellow);
+    text-align: left;
+}
+
+.golf-col-id {
+    width: 8%;
+}
+
+.golf-col-date {
+    width: 20%;
+}
+
+.golf-col-agent {
+    width: 20%;
+}
+
+.golf-col-valide {
+    width: 15%;
+}
+
+.golf-col-action {
+    width: 37%;
+}
+
+/* ===== LIGNES ===== */
+
+.golf-table-row {
+    transition: background-color var(--transition-smooth);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.golf-table-row:nth-child(even) {
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.golf-table-row:hover {
+    background-color: rgba(242, 195, 0, 0.05);
+}
+
+.golf-table-row.row-validated {
+    border-left: 4px solid var(--status-ok);
+}
+
+.golf-table-row.row-pending {
+    border-left: 4px solid var(--status-pending);
+}
+
+.golf-table-row td {
+    padding: 14px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+/* ===== CELLULE ID ===== */
+
+.golf-id-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+/* ===== STATUS BADGE ===== */
+
+.golf-status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: 1px solid;
+}
+
+.golf-status-ok {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: var(--status-ok);
+    border-color: var(--status-ok);
+}
+
+.golf-status-pending {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: var(--status-pending);
+    border-color: var(--status-pending);
+}
+
+/* ===== ACTIONS ===== */
+
+.golf-action-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.golf-link {
+    display: inline-block;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: all var(--transition-smooth);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: 1px solid;
+}
+
+.golf-link-primary {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border-color: var(--twv-yellow);
+}
+
+.golf-link-primary:hover {
+    background-color: #e0b000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.2);
+}
+
+.golf-link-secondary {
+    background-color: var(--bg-muted);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.golf-link-secondary:hover {
+    background-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    border-color: var(--twv-yellow);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.2);
+}
+
+.golf-link:active {
+    transform: translateY(0);
+}
+
+.golf-link:focus {
+    outline: 2px solid var(--twv-yellow);
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   ÉTAT VIDE
+   ===================================================== */
+
+.golf-empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    background-color: var(--bg-surface);
+}
+
+.golf-empty-message {
+    font-size: 18px;
+    color: var(--text-secondary);
+    margin: 0 0 30px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+   ===================================================== */
+
+@media (max-width: 1024px) {
+    .golf-col-id {
+        width: 10%;
+    }
+
+    .golf-col-date {
+        width: 22%;
+    }
+
+    .golf-col-agent {
+        width: 22%;
+    }
+
+    .golf-col-valide {
+        width: 16%;
+    }
+
+    .golf-col-action {
+        width: 30%;
+    }
+
+    .golf-table-header th,
+    .golf-table-row td {
+        padding: 12px 10px;
+        font-size: 13px;
+    }
+
+    .golf-link {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .golf-index-container {
+        padding: 20px 15px;
+    }
+
+    .golf-index-header {
+        flex-direction: column;
+        margin-bottom: 25px;
+        gap: 15px;
+    }
+
+    .golf-index-title {
+        font-size: 24px;
+        width: 100%;
+    }
+
+    .golf-btn-create {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .golf-index-table-wrapper {
+        border-radius: 0;
+    }
+
+    .golf-col-id {
+        width: 12%;
+    }
+
+    .golf-col-date {
+        width: 20%;
+    }
+
+    .golf-col-agent {
+        width: 20%;
+    }
+
+    .golf-col-valide {
+        width: 18%;
+    }
+
+    .golf-col-action {
+        width: 30%;
+    }
+
+    .golf-table-header th,
+    .golf-table-row td {
+        padding: 10px 8px;
+        font-size: 12px;
+    }
+
+    .golf-action-group {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .golf-link {
+        width: 100%;
+        text-align: center;
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .golf-id-badge {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .golf-status-badge {
+        padding: 4px 8px;
+        font-size: 10px;
+    }
+
+    .golf-empty-state {
+        padding: 40px 20px;
+    }
+
+    .golf-empty-message {
+        font-size: 16px;
+    }
+
+    .golf-btn-large {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .golf-index-container {
+        padding: 15px 10px;
+    }
+
+    .golf-index-header {
+        margin-bottom: 15px;
+    }
+
+    .golf-index-title {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    .golf-btn-create {
+        font-size: 13px;
+        padding: 12px 16px;
+    }
+
+    .golf-col-id {
+        width: 15%;
+    }
+
+    .golf-col-date {
+        width: 18%;
+    }
+
+    .golf-col-agent {
+        width: 18%;
+    }
+
+    .golf-col-valide {
+        width: 20%;
+    }
+
+    .golf-col-action {
+        width: 29%;
+    }
+
+    .golf-table-header th,
+    .golf-table-row td {
+        padding: 8px 6px;
+        font-size: 11px;
+    }
+
+    .golf-table-header th {
+        font-size: 10px;
+    }
+
+    .golf-link {
+        padding: 4px 6px;
+        font-size: 10px;
+    }
+
+    .golf-id-badge {
+        padding: 3px 6px;
+        font-size: 10px;
+    }
+
+    .golf-status-badge {
+        padding: 3px 6px;
+        font-size: 9px;
+    }
+
+    .golf-empty-state {
+        padding: 30px 15px;
+    }
+
+    .golf-empty-message {
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .golf-btn-large {
+        font-size: 12px;
+        padding: 10px 16px;
+    }
+}
+
+/* =====================================================
+   IMPRESSION (Media Print)
+   ===================================================== */
+
+@media print {
+    .golf-index-container {
+        background-color: white;
+        padding: 0;
+    }
+
+    .golf-index-header {
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+    }
+
+    .golf-index-title {
+        color: var(--text-inverse);
+        margin-bottom: 15px;
+    }
+
+    .golf-btn-create {
+        display: none;
+    }
+
+    .golf-index-table-wrapper {
+        box-shadow: none;
+        border-color: #333;
+    }
+
+    .golf-index-table {
+        background-color: white;
+    }
+
+    .golf-table-header {
+        background-color: #f0f0f0;
+    }
+
+    .golf-table-header th {
+        color: var(--text-inverse);
+        border-color: #333;
+    }
+
+    .golf-table-row {
+        page-break-inside: avoid;
+    }
+
+    .golf-table-row td {
+        color: var(--text-inverse);
+        border-color: #333;
+    }
+
+    .golf-id-badge {
+        background-color: #f0f0f0;
+        color: var(--text-inverse);
+    }
+
+    .golf-status-badge {
+        background-color: transparent;
+        border-color: #333;
+    }
+
+    .golf-link {
+        display: inline;
+        background-color: transparent;
+        color: var(--text-inverse);
+        text-decoration: underline;
+        border: none;
+        padding: 0;
+        font-size: 12px;
+    }
+
+    .golf-empty-state {
+        background-color: white;
+        color: var(--text-inverse);
+    }
+
+    .golf-empty-message {
+        color: var(--text-inverse);
+    }
+}
