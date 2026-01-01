@@ -1,0 +1,417 @@
+/* =====================================================
+   ADMIN DETAIL - ENTRÉE/SORTIE
+   Design TWV - entry-log-detail.css
+   ===================================================== */
+
+:root {
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+    --border-color: #333333;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* =====================================================
+   PAGE HEADER
+   ===================================================== */
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.detail-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.detail-header h1 i {
+    color: var(--twv-yellow);
+    font-size: 32px;
+}
+
+.detail-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* =====================================================
+   CONTAINER DETAIL
+   ===================================================== */
+
+.detail-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+}
+
+/* =====================================================
+   CARDS SECTION
+   ===================================================== */
+
+.detail-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: var(--shadow-lg);
+}
+
+.detail-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.detail-card-header i {
+    color: var(--twv-yellow);
+    font-size: 24px;
+}
+
+.detail-card-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+/* =====================================================
+   DETAIL FIELDS
+   ===================================================== */
+
+.detail-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detail-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-field-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.detail-field-label i {
+    color: var(--twv-yellow);
+    font-size: 14px;
+}
+
+.detail-field-value {
+    font-size: 16px;
+    color: var(--text-primary);
+    font-weight: 500;
+    padding: 10px 12px;
+    background-color: var(--bg-muted);
+    border-left: 3px solid var(--twv-yellow);
+    border-radius: 4px;
+}
+
+.detail-field-value.highlight {
+    color: var(--twv-yellow);
+}
+
+.detail-field-value.empty {
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+/* =====================================================
+   BADGES & STATUS
+   ===================================================== */
+
+.badge-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-status.yes {
+    background-color: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    border: 1px solid #10b981;
+}
+
+.badge-status.no {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #fca5a5;
+    border: 1px solid #ef4444;
+}
+
+.badge-type {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-type.vehicle {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid #3b82f6;
+}
+
+.badge-type.bike {
+    background-color: rgba(168, 85, 247, 0.2);
+    color: #d8b4fe;
+    border: 1px solid #a855f7;
+}
+
+.badge-type.other {
+    background-color: rgba(107, 114, 128, 0.2);
+    color: #d1d5db;
+    border: 1px solid #6b7280;
+}
+
+/* =====================================================
+   TIMELINE / DATES
+   ===================================================== */
+
+.timeline-section {
+    background-color: var(--bg-muted);
+    border-left: 4px solid var(--twv-yellow);
+    padding: 16px;
+    border-radius: 4px;
+    margin-top: 16px;
+}
+
+.timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.timeline-item:last-child {
+    margin-bottom: 0;
+}
+
+.timeline-item-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background-color: var(--bg-surface);
+    border: 2px solid var(--twv-yellow);
+    border-radius: 50%;
+    flex-shrink: 0;
+    color: var(--twv-yellow);
+}
+
+.timeline-item-content {
+    flex: 1;
+}
+
+.timeline-item-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.timeline-item-value {
+    font-size: 15px;
+    color: var(--text-primary);
+    font-weight: 600;
+    margin-top: 4px;
+}
+
+/* =====================================================
+   ACTIONS BUTTONS
+   ===================================================== */
+
+.detail-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.btn-detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    text-decoration: none;
+}
+
+.btn-detail i {
+    font-size: 14px;
+}
+
+.btn-edit {
+    background-color: rgba(242, 195, 0, 0.1);
+    color: var(--twv-yellow);
+    border: 1px solid var(--twv-yellow);
+}
+
+.btn-edit:hover {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+}
+
+.btn-back {
+    background-color: rgba(107, 114, 128, 0.1);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-back:hover {
+    background-color: rgba(107, 114, 128, 0.2);
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+}
+
+.btn-delete {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 1px solid #ef4444;
+}
+
+.btn-delete:hover {
+    background-color: #ef4444;
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+}
+
+/* =====================================================
+   PRINT STYLES
+   ===================================================== */
+
+.print-button {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #93c5fd;
+    border: 1px solid #3b82f6;
+}
+
+.print-button:hover {
+    background-color: #3b82f6;
+    color: var(--text-primary);
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN
+   ===================================================== */
+
+@media (max-width: 768px) {
+    .detail-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+
+    .detail-header h1 {
+        font-size: 22px;
+    }
+
+    .detail-actions {
+        width: 100%;
+    }
+
+    .detail-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-card {
+        padding: 16px;
+    }
+
+    .detail-buttons {
+        flex-direction: column;
+    }
+
+    .btn-detail {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .detail-header h1 {
+        font-size: 18px;
+    }
+
+    .detail-card {
+        padding: 12px;
+    }
+
+    .detail-field-value {
+        font-size: 14px;
+    }
+
+    .btn-detail {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
+}
+
+@media print {
+    .detail-header,
+    .detail-buttons {
+        display: none;
+    }
+
+    .detail-card {
+        box-shadow: none;
+        border: 1px solid #999;
+        page-break-inside: avoid;
+    }
+}

@@ -1,0 +1,184 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration — Entrées / Sorties{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/entry-log-cards.css') }}">
+{% endblock %}
+
+{% block body %}
+
+{# ================= PAGE HEADER ================= #}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-sign-in-alt"></i> Entrées / Sorties
+    </h1>
+</div>
+
+{# ================= FILTERS ================= #}
+<form method="get" class="filters-bar">
+    <div>
+        <label>Nom</label>
+        <input type="text" name="nom" value="{{ filters.nom ?? '' }}" placeholder="Nom">
+    </div>
+
+    <div>
+        <label>Prénom</label>
+        <input type="text" name="prenom" value="{{ filters.prenom ?? '' }}" placeholder="Prénom">
+    </div>
+
+    <div>
+        <label>Plaque</label>
+        <input type="text" name="plaque" value="{{ filters.plaque ?? '' }}" placeholder="Plaque">
+    </div>
+
+    <div>
+        <label>Date</label>
+        <input type="date" name="date" value="{{ filters.date ?? '' }}">
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-filter"></i> Filtrer
+        </button>
+        <a href="{{ path('admin_entry_log_index') }}" class="btn btn-secondary">
+            Réinitialiser
+        </a>
+    </div>
+</form>
+
+{# ================= STATS ================= #}
+{% if totalEntries > 0 %}
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-card-value">{{ totalEntries }}</div>
+            <div class="stat-card-label">Total (filtré)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-value">
+                {{ entries|reduce((carry, e) => e.present ? carry + 1 : carry, 0) }}
+            </div>
+            <div class="stat-card-label">Présents (page)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-card-value">
+                {{ entries|reduce((carry, e) => not e.present ? carry + 1 : carry, 0) }}
+            </div>
+            <div class="stat-card-label">Sortis (page)</div>
+        </div>
+    </div>
+{% endif %}
+
+{# ================= ENTRIES CARDS ================= #}
+{% if entries|length > 0 %}
+    <div class="entries-grid">
+    {% for e in entries %}
+        <div class="entry-card">
+            {# Header #}
+            <div class="entry-card-header">
+                <div class="entry-card-name">{{ e.nom|upper }} {{ e.prenom|capitalize }}</div>
+                {% if e.present %}
+                    <span class="entry-card-status present">
+                        <i class="fas fa-check-circle"></i> Présent
+                    </span>
+                {% else %}
+                    <span class="entry-card-status absent">
+                        <i class="fas fa-times-circle"></i> Sortie
+                    </span>
+                {% endif %}
+            </div>
+
+            {# Body #}
+            <div class="entry-card-body">
+                <div class="entry-field">
+                    <div class="entry-field-label"><i class="fas fa-tag"></i> Type</div>
+                    <div class="entry-field-value">{{ e.typeEntree }}</div>
+                </div>
+
+                <div class="entry-field">
+                    <div class="entry-field-label"><i class="fas fa-comment"></i> Motif</div>
+                    <div class="entry-field-value">{{ e.motif }}</div>
+                </div>
+
+                <div class="entry-field">
+                    <div class="entry-field-label"><i class="fas fa-hashtag"></i> Plaque</div>
+                    <div class="entry-field-value">{{ e.plaque }}</div>
+                </div>
+
+                <div class="entry-field">
+                    <div class="entry-field-label"><i class="fas fa-arrow-right"></i> Entrée</div>
+                    <div class="entry-field-value highlight">{{ e.dateEntree|date('d/m/Y H:i') }}</div>
+                </div>
+
+                <div class="entry-field">
+                    <div class="entry-field-label"><i class="fas fa-arrow-left"></i> Sortie</div>
+                    <div class="entry-field-value">
+                        {% if e.dateSortie %}
+                            <span class="highlight">{{ e.dateSortie|date('d/m/Y H:i') }}</span>
+                        {% else %}
+                            <span style="color: var(--text-secondary); font-style: italic;">En cours…</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Actions #}
+            <div class="entry-card-actions">
+                <a href="{{ path('admin_entry_log_show', {id: e.id}) }}" class="btn-card btn-view">
+                    <i class="fas fa-eye"></i> Voir
+                </a>
+                <a href="{{ path('admin_entry_log_edit', {id: e.id}) }}" class="btn-card btn-edit">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                {% if e.present %}
+                    <form method="post" action="{{ path('admin_entry_log_force_exit', {id: e.id}) }}" style="flex: 1;" onsubmit="return confirm('Forcer la sortie de {{ e.nom }} {{ e.prenom }} ?');">
+                        <button type="submit" class="btn-card btn-exit">
+                            <i class="fas fa-sign-out-alt"></i> Forcer sortie
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    </div>
+
+    {# ================= PAGINATION ================= #}
+    {% if totalPages > 1 %}
+        <nav class="pagination">
+            <ul class="pagination-list">
+                {% if currentPage > 1 %}
+                    <li>
+                        <a href="{{ path('admin_entry_log_index', filters|merge({page: currentPage - 1})) }}">
+                            ← Précédent
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for p in 1..totalPages %}
+                    <li class="{{ p == currentPage ? 'active' : '' }}">
+                        <a href="{{ path('admin_entry_log_index', filters|merge({page: p})) }}">
+                            {{ p }}
+                        </a>
+                    </li>
+                {% endfor %}
+
+                {% if currentPage < totalPages %}
+                    <li>
+                        <a href="{{ path('admin_entry_log_index', filters|merge({page: currentPage + 1})) }}">
+                            Suivant →
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    {# Empty State #}
+    <div class="empty-state">
+        <i class="fas fa-inbox"></i>
+        <h3>Aucun résultat</h3>
+        <p>Aucune entrée / sortie ne correspond aux filtres.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

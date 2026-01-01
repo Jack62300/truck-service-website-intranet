@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<h1>Modifier entrée</h1>
+
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+    <button class="btn btn-primary">Enregistrer</button>
+{{ form_end(form) }}
+
+<a href="{{ path('admin_entry_log_index') }}">Retour</a>
+{% endblock %}

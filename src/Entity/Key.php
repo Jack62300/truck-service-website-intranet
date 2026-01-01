@@ -2,13 +2,15 @@
 
 namespace App\Entity;
 
-use App\Repository\KeyRepository;
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\Common\Collections\ArrayCollection;
+use App\Repository\KeyRepository;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\Common\Collections\ArrayCollection;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity(repositoryClass: KeyRepository::class)]
 #[ORM\Table(name: '`key`')]
+#[UniqueEntity(fields: ['number'], message: 'Ce numéro de clé existe déjà.')]
 class Key
 {
     #[ORM\Id]

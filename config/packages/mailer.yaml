@@ -1,4 +1,5 @@
 framework:
    mailer:
+    dsn: '%env(resolve:MAILER_DSN)%'
     envelope:
       sender: '%env(MAILER_FROM)%'

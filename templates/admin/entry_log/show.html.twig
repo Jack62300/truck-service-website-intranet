@@ -1,0 +1,178 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail - Entrée/Sortie{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/entry-log-detail.css') }}">
+{% endblock %}
+
+{% block body %}
+
+{# ================= HEADER ================= #}
+<div class="detail-header">
+    <h1>
+        <i class="fas fa-info-circle"></i> Détail Entrée/Sortie
+    </h1>
+    <div class="detail-actions">
+        <a href="{{ path('admin_entry_log_index') }}" class="btn-detail btn-back">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+</div>
+
+<div class="container py-5">
+
+    {# ================= INFORMATIONS PERSONNELLES ================= #}
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <i class="fas fa-user"></i>
+            <h2>Informations Personnelles</h2>
+        </div>
+
+        <div class="detail-fields">
+            {# Nom #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-id-card"></i> Nom & Prénom
+                </div>
+                <div class="detail-field-value highlight">
+                    {{ entry.nom }} {{ entry.prenom }}
+                </div>
+            </div>
+
+            {# Fonction #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-briefcase"></i> Fonction
+                </div>
+                <div class="detail-field-value">
+                    {{ entry.fonction }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= ACCÈS & TYPE ================= #}
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <i class="fas fa-tag"></i>
+            <h2>Accès & Type</h2>
+        </div>
+
+        <div class="detail-fields">
+            {# Type Entrée #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-cube"></i> Type
+                </div>
+                <div class="detail-field-value">
+                    {{ entry.typeEntree }}
+                </div>
+            </div>
+
+            {# Motif #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-comment"></i> Motif
+                </div>
+                <div class="detail-field-value">
+                    {{ entry.motif }}
+                </div>
+            </div>
+
+            {# Badge Visiteur #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-id-badge"></i> Badge Visiteur
+                </div>
+                <div class="detail-field-value">
+                    {{ entry.badgeVisiteur ? 'Oui' : 'Non' }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= VÉHICULE ================= #}
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <i class="fas fa-car"></i>
+            <h2>Informations Véhicule</h2>
+        </div>
+
+        <div class="detail-fields">
+            {# Modèle #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-car"></i> Modèle
+                </div>
+                <div class="detail-field-value">
+                    {{ entry.modeleVehicule }}
+                </div>
+            </div>
+
+            {# Plaque #}
+            <div class="detail-field">
+                <div class="detail-field-label">
+                    <i class="fas fa-hashtag"></i> Plaque
+                </div>
+                <div class="detail-field-value highlight">
+                    {{ entry.plaque }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ================= CHRONOLOGIE ================= #}
+    <div class="detail-card">
+        <div class="detail-card-header">
+            <i class="fas fa-clock"></i>
+            <h2>Chronologie</h2>
+        </div>
+
+        <div class="timeline-section">
+            {# Entrée #}
+            <div class="timeline-item">
+                <div class="timeline-item-icon">
+                    <i class="fas fa-sign-in-alt"></i>
+                </div>
+                <div class="timeline-item-content">
+                    <div class="timeline-item-label">Date d'Entrée</div>
+                    <div class="timeline-item-value">
+                        {{ entry.dateEntree|date('d/m/Y H:i') }}
+                    </div>
+                </div>
+            </div>
+
+            {# Sortie #}
+            <div class="timeline-item">
+                <div class="timeline-item-icon">
+                    <i class="fas fa-sign-out-alt"></i>
+                </div>
+                <div class="timeline-item-content">
+                    <div class="timeline-item-label">Date de Sortie</div>
+                    <div class="timeline-item-value">
+                        {{ entry.dateSortie ? entry.dateSortie|date('d/m/Y H:i') : '—' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{# ================= ACTIONS ================= #}
+<div class="detail-card" style="margin-top: 20px;">
+    <div class="detail-buttons">
+        <a href="{{ path('admin_entry_log_edit', {id: entry.id}) }}" class="btn-detail btn-edit">
+            <i class="fas fa-edit"></i> Modifier
+        </a>
+        <a href="#" onclick="window.print(); return false;" class="btn-detail print-button">
+            <i class="fas fa-print"></i> Imprimer
+        </a>
+        <a href="{{ path('admin_entry_log_index') }}" class="btn-detail btn-back">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+</div>
+
+{% endblock %}

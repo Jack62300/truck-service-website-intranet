@@ -19,13 +19,16 @@ parameters:
     alert.inactivity.minutes: '%env(int:ALERT_INACTIVITY_MINUTES)%'
     alert.recipients: '%env(ALERT_RECIPIENTS)%'
     controle_images_directory: '%kernel.project_dir%/public/uploads/controle'
+    mailer_from: '%env(MAILER_FROM)%'
+    mailer_from_name: '%env(MAILER_FROM_NAME)%'
+    key_alert_recipients: '%env(csv:KEY_ALERT_RECIPIENTS)%'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
         - { name: 'Nuit', start: '17:00', end: '05:00' }
 
     mainlog_retention_years: 3
-    key_overdue_minutes: 60
+    key_overdue_minutes: '%env(int:KEY_OVERDUE_MINUTES)%'
 
 services:
     # default configuration for services in *this* file
@@ -112,6 +115,16 @@ services:
     App\Command\CheckInactivityCommand:
         arguments:
             $inactivityMinutes: '%alert.inactivity.minutes%'
+    
+    App\Service\KeyOverdueMailer:
+        arguments:
+            $from: '%mailer_from%'
+            $fromName: '%mailer_from_name%'
+            $recipients: '%key_alert_recipients%'
+
+    App\MessageHandler\CheckKeyOverdueHandler:
+        arguments:
+            $overdueMinutes: '%key_overdue_minutes%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

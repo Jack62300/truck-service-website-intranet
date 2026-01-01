@@ -31,6 +31,7 @@
         "symfony/http-client": "7.4.*",
         "symfony/intl": "7.4.*",
         "symfony/mailer": "7.4.*",
+        "symfony/mailer-send-mailer": "7.4.*",
         "symfony/mercure": "^0.7.2",
         "symfony/mime": "7.4.*",
         "symfony/monolog-bundle": "^3.0|^4.0.1",

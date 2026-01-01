@@ -30,12 +30,17 @@ class KeyAdminController extends AbstractController
         $form = $this->createForm(KeyType::class, $key);
 
         $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            $em->persist($key);
-            $em->flush();
+        if ($form->isSubmitted()) {
+            if ($form->isValid()) {
+                $em->persist($key);
+                $em->flush();
 
-            $this->addFlash('success', 'Clé créée avec succès.');
-            return $this->redirectToRoute('admin_key_index');
+                $this->addFlash('success', 'La clé a été ajoutée avec succès.');
+
+                return $this->redirectToRoute('admin_key_index');
+            } else {
+                $this->addFlash('error', 'Impossible d’enregistrer la clé : elle existe déjà.');
+            }
         }
 
         return $this->render('admin/key/form.html.twig', [

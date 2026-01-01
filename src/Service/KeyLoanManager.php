@@ -7,14 +7,29 @@ use App\Entity\KeyLoan;
 use App\Entity\User;
 use App\Repository\KeyLoanRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Stamp\DelayStamp;
+use App\Message\CheckKeyOverdueMessage;
 
 class KeyLoanManager
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly KeyLoanRepository $loanRepo,
-        private readonly MainLogManager $mainLogManager
+        private readonly MainLogManager $mainLogManager,
+        private MessageBusInterface $bus
     ) {}
+
+
+    public function borrow(Key $key, User $user): void
+    {
+        // logique existante …
+
+        $this->bus->dispatch(
+            new CheckKeyOverdueMessage($key->getId()),
+            [new DelayStamp(60 * 60 * 1000)] // 1 heure
+        );
+    }
 
     public function loan(Key $key, User $agent, string $borrowerName, string $plateOrService): KeyLoan
     {
