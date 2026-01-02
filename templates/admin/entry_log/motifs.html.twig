@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration — Motifs{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/motifs.css') }}">
+{% endblock %}
+
+{% block body %}
+
+{# ================= PAGE HEADER ================= #}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-comment"></i> Motifs
+    </h1>
+</div>
+
+{# ================= ADD FORM ================= #}
+<form method="post" class="add-form">
+    <input type="text" name="label" placeholder="Nouveau motif" required>
+    <button type="submit">
+        <i class="fas fa-plus"></i> Ajouter
+    </button>
+    <br/>
+</form>
+
+{# ================= MOTIFS LIST ================= #}
+{% if motifs|length > 0 %}
+    <div class="motifs-container">
+        <ul class="motifs-list">
+        {% for m in motifs %}
+            <li>
+                <div class="motif-label">
+                    <strong>{{ m.label }}</strong>
+                </div>
+                <div class="motif-actions">
+                    <form method="post"
+                          action="{{ path('admin_entry_motif_delete', {id: m.id}) }}"
+                          onsubmit="return confirm('Supprimer ce motif ?');"
+                          class="delete-form">
+                        <button class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+{% else %}
+    <div class="motifs-container">
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Aucun motif</h3>
+            <p>Il n'y a aucun motif pour le moment. Créez-en un ci-dessus.</p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

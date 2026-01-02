@@ -1,0 +1,59 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration — Types d'entrée{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/entry-types.css') }}">
+{% endblock %}
+
+{% block body %}
+
+{# ================= PAGE HEADER ================= #}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-cube"></i> Types d'entrée
+    </h1>
+</div>
+
+{# ================= ADD FORM ================= #}
+<form method="post" class="add-form">
+    <input type="text" name="name" placeholder="Nouveau type" required>
+    <button type="submit">
+        <i class="fas fa-plus"></i> Ajouter
+    </button>
+</form>
+
+{# ================= TYPES LIST ================= #}
+{% if types|length > 0 %}
+    <div class="types-container">
+        <ul class="types-list">
+        {% for t in types %}
+            <li>
+                <div class="type-label">
+                    <strong>{{ t.name }}</strong>
+                </div>
+                <div class="type-actions">
+                    <form method="post"
+                          action="{{ path('admin_entry_type_delete', {id: t.id}) }}"
+                          onsubmit="return confirm('Supprimer ce type ?');"
+                          class="delete-form">
+                        <button class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Supprimer
+                        </button>
+                    </form>
+                </div>
+            </li>
+        {% endfor %}
+        </ul>
+    </div>
+{% else %}
+    <div class="types-container">
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Aucun type d'entrée</h3>
+            <p>Il n'y a aucun type d'entrée pour le moment. Créez-en un ci-dessus.</p>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

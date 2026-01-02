@@ -1,0 +1,308 @@
+/* =====================================================
+   CATEGORY FORM - PROFESSIONAL DESIGN TWV
+   Design TWV - category-form.css
+   ===================================================== */
+
+:root {
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+    --border-color: #333333;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* PAGE HEADER */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.page-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.page-header h1 i {
+    color: var(--twv-yellow);
+    font-size: 32px;
+}
+
+/* FORM CONTAINER */
+.form-container {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    max-width: 600px;
+    margin: 0 auto 30px auto;
+}
+
+/* FORM GROUP */
+.form-group {
+    margin-bottom: 24px;
+}
+
+.form-group:last-of-type {
+    margin-bottom: 0;
+}
+
+/* FORM LABEL */
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: var(--twv-yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+}
+
+.form-group label.required::after {
+    content: ' *';
+    color: #ef4444;
+}
+
+/* FORM INPUT */
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"],
+.form-group input[type="number"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.3s ease-in-out;
+    box-sizing: border-box;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+    color: var(--text-secondary);
+}
+
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* FORM ERRORS */
+.form-group .form-error,
+.form-group .invalid-feedback,
+.form-group ul.errors {
+    color: #fca5a5;
+    font-size: 12px;
+    margin-top: 6px;
+    display: block;
+}
+
+.form-group ul.errors {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.form-group ul.errors li {
+    padding: 4px 0;
+}
+
+.form-group ul.errors li:before {
+    content: '✕ ';
+    margin-right: 6px;
+}
+
+.form-group input.is-invalid,
+.form-group textarea.is-invalid,
+.form-group select.is-invalid {
+    border-color: #ef4444;
+    background-color: rgba(239, 68, 68, 0.05);
+}
+
+.form-group input.is-invalid:focus,
+.form-group textarea.is-invalid:focus,
+.form-group select.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+}
+
+/* FORM ACTIONS */
+.form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-color);
+    margin-top: 30px;
+}
+
+/* BUTTONS */
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-primary,
+.btn-success {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    border: 2px solid var(--twv-yellow);
+}
+
+.btn-primary:hover,
+.btn-success:hover {
+    background-color: #e0b300;
+    border-color: #e0b300;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(242, 195, 0, 0.4);
+}
+
+.btn-secondary,
+.btn-link {
+    background-color: rgba(107, 114, 128, 0.15);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover,
+.btn-link:hover {
+    background-color: rgba(107, 114, 128, 0.25);
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+    transform: translateY(-2px);
+}
+
+.btn-link {
+    box-shadow: none;
+}
+
+.btn-link:hover {
+    box-shadow: none;
+}
+
+/* RESET BUTTON */
+.btn-reset {
+    background-color: rgba(107, 114, 128, 0.15);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-reset:hover {
+    background-color: rgba(107, 114, 128, 0.25);
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .form-container {
+        padding: 20px;
+        border-radius: 8px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .btn {
+        padding: 10px 16px;
+        font-size: 11px;
+        flex: 1;
+        justify-content: center;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-container {
+        padding: 16px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group label {
+        font-size: 11px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .form-group textarea {
+        min-height: 100px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 10px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 8px;
+    }
+}

@@ -127,15 +127,24 @@ class ControleVehiculeController extends AbstractController
     }
 
     #[Route('/{id}/valider', name: 'controle_valider', methods: ['POST'])]
-    public function valider(Request $request, ControleVehicule $controle, EntityManagerInterface $em): Response
-    {
+    public function valider(
+        Request $request,
+        ControleVehicule $controle,
+        EntityManagerInterface $em
+    ): Response {
         if (!$this->isCsrfTokenValid('valider_'.$controle->getId(), $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($controle->isValide()) {
             throw $this->createAccessDeniedException();
         }
 
         $controle->setValide(true);
         $em->flush();
 
-        return $this->redirectToRoute('controle_show', ['id' => $controle->getId()]);
+        return $this->redirectToRoute('controle_show', [
+            'id' => $controle->getId()
+        ]);
     }
 }

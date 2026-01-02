@@ -304,6 +304,20 @@
     box-shadow: 0 4px 8px rgba(242, 195, 0, 0.2);
 }
 
+.golf-link-success {
+    background-color: #2ecc71;       /* vert success */
+    color: #ffffff;
+    border-color: #27ae60;
+}
+
+.golf-link-success:hover {
+    background-color: #27ae60;
+    color: #ffffff;
+    border-color: #1e8449;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(46, 204, 113, 0.35);
+}
+
 .golf-link:active {
     transform: translateY(0);
 }

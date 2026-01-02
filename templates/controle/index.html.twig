@@ -1,66 +1,83 @@
 {% extends 'base.html.twig' %}
 
 {% block stylesheets %}
-    <link rel="stylesheet" href="{{ asset('css/golf_cart_index_full.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/golf_cart_index_full.css') }}">
 {% endblock %}
 
 {% block body %}
-  <div class="golf-index-container">
-    
-    <!-- ===== HEADER ===== -->
-    <div class="golf-index-header">
-      <h1 class="golf-index-title">Contrôles véhicule</h1>
-      <a href="{{ path('controle_new') }}" class="golf-btn golf-btn-create">+ Créer un contrôle</a>
-    </div>
+	<div
+		class="golf-index-container">
 
-    <!-- ===== TABLE DES CONTRÔLES ===== -->
-    <div class="golf-index-table-wrapper">
-      <table class="golf-index-table">
-        <thead>
-          <tr class="golf-table-header">
-            <th class="golf-col-id">ID</th>
-            <th class="golf-col-date">Date</th>
-            <th class="golf-col-agent">Agent</th>
-            <th class="golf-col-valide">Statut</th>
-            <th class="golf-col-action">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for c in controles %}
-            <tr class="golf-table-row {% if c.valide %}row-validated{% else %}row-pending{% endif %}">
-              <td class="golf-col-id">
-                <span class="golf-id-badge">#{{ c.id }}</span>
-              </td>
-              <td class="golf-col-date">{{ c.dateControle|date('d/m/Y H:i') }}</td>
-              <td class="golf-col-agent">{{ c.agent }}</td>
-              <td class="golf-col-valide">
-                {% if c.valide %}
-                  <span class="golf-status-badge golf-status-ok">✓ Validé</span>
-                {% else %}
-                  <span class="golf-status-badge golf-status-pending">⏳ En attente</span>
-                {% endif %}
-              </td>
-              <td class="golf-col-action">
-                <div class="golf-action-group">
-                  <a href="{{ path('controle_show',{id:c.id}) }}" class="golf-link golf-link-primary">Voir</a>
-                  {% if not c.valide %}
-                    <a href="{{ path('controle_edit',{id:c.id}) }}" class="golf-link golf-link-secondary">Modifier</a>
-                  {% endif %}
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+		<!-- ===== HEADER ===== -->
+		<div class="golf-index-header">
+			<h1 class="golf-index-title">Contrôles véhicule</h1>
+			<a href="{{ path('controle_new') }}" class="golf-btn golf-btn-create">+ Créer un contrôle</a>
+		</div>
 
-      <!-- ===== MESSAGE VIDE ===== -->
-      {% if controles|length == 0 %}
-        <div class="golf-empty-state">
-          <p class="golf-empty-message">Aucun contrôle enregistré</p>
-          <a href="{{ path('controle_new') }}" class="golf-btn golf-btn-create golf-btn-large">+ Créer le premier contrôle</a>
-        </div>
-      {% endif %}
-    </div>
+		<!-- ===== TABLE DES CONTRÔLES ===== -->
+		<div class="golf-index-table-wrapper">
+			<table class="golf-index-table">
+				<thead>
+					<tr class="golf-table-header">
+						<th class="golf-col-id">ID</th>
+						<th class="golf-col-date">Date</th>
+						<th class="golf-col-agent">Agent</th>
+						<th class="golf-col-valide">Statut</th>
+						<th class="golf-col-action">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for c in controles %}
+						<tr class="golf-table-row {% if c.valide %}row-validated{% else %}row-pending{% endif %}">
+							<td class="golf-col-id">
+								<span class="golf-id-badge">#{{ c.id }}</span>
+							</td>
+							<td class="golf-col-date">{{ c.dateControle|date('d/m/Y H:i') }}</td>
+							<td class="golf-col-agent">{{ c.agent }}</td>
+							<td class="golf-col-valide">
+								{% if c.valide %}
+									<span class="golf-status-badge golf-status-ok">✓ Validé</span>
+								{% else %}
+									<span class="golf-status-badge golf-status-pending">⏳ En attente</span>
+								{% endif %}
+							</td>
+							<td class="golf-col-action">
+								<div class="golf-action-group">
 
-  </div>
+									<a href="{{ path('controle_show',{id:c.id}) }}" class="golf-link golf-link-primary">
+										Voir
+									</a>
+
+									{% if not c.valide %}
+										<a href="{{ path('controle_edit',{id:c.id}) }}" class="golf-link golf-link-secondary">
+											Modifier
+										</a>
+
+										<form method="post" action="{{ path('controle_valider', {id: c.id}) }}" style="display:inline;" onsubmit="return confirm('Valider définitivement ce contrôle ? Cette action est irréversible.');">
+
+											<input type="hidden" name="_token" value="{{ csrf_token('valider_' ~ c.id) }}">
+
+											<button type="submit" class="golf-link golf-link-success">
+												Valider
+											</button>
+										</form>
+									{% endif %}
+
+								</div>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+
+			<!-- ===== MESSAGE VIDE ===== -->
+			{% if controles|length == 0 %}
+				<div class="golf-empty-state">
+					<p class="golf-empty-message">Aucun contrôle enregistré</p>
+					<a href="{{ path('controle_new') }}" class="golf-btn golf-btn-create golf-btn-large">+ Créer le premier contrôle</a>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
 {% endblock %}

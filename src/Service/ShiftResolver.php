@@ -68,7 +68,11 @@ final class ShiftResolver
      */
     public function resolveWindow(\DateTimeImmutable $now): array
     {
-        $time = $now->format('H:i');
+        // IMPORTANT : travailler dans le fuseau configuré
+        $tz = new \DateTimeZone($this->settings->getTimezone());
+        $nowLocal = $now->setTimezone($tz);
+
+        $time = $nowLocal->format('H:i');
 
         foreach ($this->mainLogShifts as $shift) {
             $start = $shift['start'];
@@ -77,12 +81,12 @@ final class ShiftResolver
             // Poste qui traverse minuit (ex: 17:00 -> 05:00)
             if ($start > $end) {
                 if ($time >= $start || $time < $end) {
-                    return $this->computeWindow($now, $shift);
+                    return $this->computeWindow($nowLocal, $shift);
                 }
             } else {
                 // Poste standard (ex: 05:00 -> 17:00)
                 if ($time >= $start && $time < $end) {
-                    return $this->computeWindow($now, $shift);
+                    return $this->computeWindow($nowLocal, $shift);
                 }
             }
         }
@@ -95,6 +99,7 @@ final class ShiftResolver
      */
     private function computeWindow(\DateTimeImmutable $now, array $shift): array
     {
+        // $now est déjà en timezone settings (voir resolveWindow)
         [$sh, $sm] = array_map('intval', explode(':', $shift['start']));
         [$eh, $em] = array_map('intval', explode(':', $shift['end']));
 

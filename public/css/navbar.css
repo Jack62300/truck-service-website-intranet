@@ -359,6 +359,15 @@
     background-color: rgba(239, 68, 68, 0.1);
     color: var(--admin-accent) !important;
 }
+.nav-link.text-info {
+    color: #e0b000 !important;
+    font-weight: 700 !important;
+}
+
+.nav-link.text-info:hover {
+    background-color: rgba(223, 201, 8, 0.1);
+    color: #e0b000 !important;
+}
 
 /* =====================================================
    USER PROFILE SECTION

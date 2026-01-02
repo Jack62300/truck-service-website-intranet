@@ -1,35 +1,57 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Administration — Catégories{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/categories.css') }}">
+{% endblock %}
+
 {% block body %}
-<h1>Catégories</h1>
 
-<a href="{{ path('admin_category_new') }}" class="btn btn-primary mb-3">
-    Ajouter une catégorie
-</a>
+{# ================= PAGE HEADER ================= #}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-folder"></i> Catégories
+    </h1>
+    <div class="page-header-actions">
+        <a href="{{ path('admin_category_new') }}" class="btn-action btn-primary">
+            <i class="fas fa-plus"></i> Ajouter une catégorie
+        </a>
+    </div>
+</div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Nom</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-    {% for category in categories %}
-        <tr>
-            <td>{{ category.name }}</td>
-            <td>
-                <a href="{{ path('admin_category_edit', {id: category.id}) }}"
-                   class="btn btn-sm btn-secondary">
-                    Modifier
-                </a>
-            </td>
-        </tr>
+{# ================= TABLE CATEGORIES ================= #}
+<div class="table-container">
+    {% if categories|length > 0 %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-tag"></i> Nom</th>
+                    <th><i class="fas fa-cogs"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for category in categories %}
+                <tr>
+                    <td>{{ category.name }}</td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ path('admin_category_edit', {id: category.id}) }}" class="btn-table btn-edit">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
     {% else %}
-        <tr>
-            <td colspan="2">Aucune catégorie</td>
-        </tr>
-    {% endfor %}
-    </tbody>
-</table>
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <h3>Aucune catégorie</h3>
+            <p>Il n'y a aucune catégorie pour le moment.</p>
+        </div>
+    {% endif %}
+</div>
+
 {% endblock %}

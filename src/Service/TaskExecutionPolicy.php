@@ -24,7 +24,14 @@ class TaskExecutionPolicy
     public function decide(Tasks|TaskRun $subject, \DateTimeImmutable $now): string
     {
         $tz = new \DateTimeZone($this->settings->getTimezone());
-        $nowLocal = $now->setTimezone($tz)->setTime((int)$now->format('H'), (int)$now->format('i'), 0);
+
+        // Maintenant on travaille proprement en timezone settings
+        $nowLocal = $now->setTimezone($tz);
+        $nowLocal = $nowLocal->setTime(
+            (int) $nowLocal->format('H'),
+            (int) $nowLocal->format('i'),
+            0
+        );
 
         // --- Récupération de l’heure prévue (effective) ---
         if ($subject instanceof Tasks) {
@@ -34,14 +41,17 @@ class TaskExecutionPolicy
             $effective = $subject->getScheduledAt();
         }
 
-        $scheduled = $effective->setTimezone($tz)->setTime(
-            (int)$effective->format('H'),
-            (int)$effective->format('i'),
+        $effectiveLocal = $effective->setTimezone($tz)->setTime(
+            (int) $effective->format('H'),
+            (int) $effective->format('i'),
             0
         );
 
-        $earlyLimit = $scheduled->sub(new \DateInterval('PT' . $this->settings->getEarlyStartMinutes() . 'M'));
-        $lateLimit  = $scheduled->add(new \DateInterval('PT' . $this->settings->getLateStartMinutes() . 'M'));
+        $earlyMinutes = (int) $this->settings->getEarlyStartMinutes();
+        $lateMinutes  = (int) $this->settings->getLateStartMinutes();
+
+        $earlyLimit = $effectiveLocal->sub(new \DateInterval('PT' . $earlyMinutes . 'M'));
+        $lateLimit  = $effectiveLocal->add(new \DateInterval('PT' . $lateMinutes . 'M'));
 
         if ($nowLocal < $earlyLimit) {
             return self::TOO_EARLY;
@@ -51,8 +61,8 @@ class TaskExecutionPolicy
             return self::TOO_LATE;
         }
 
-        // ✅ Dans la fenêtre mais pas à l’heure exacte => raison obligatoire (y compris 1h avant)
-        if ($nowLocal->getTimestamp() !== $scheduled->getTimestamp()) {
+        // ✅ Dans la fenêtre mais pas à l’heure exacte => raison obligatoire
+        if ($nowLocal->getTimestamp() !== $effectiveLocal->getTimestamp()) {
             return self::OK_REASON_REQUIRED;
         }
 

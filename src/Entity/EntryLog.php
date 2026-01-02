@@ -28,11 +28,13 @@ class EntryLog
     #[ORM\Column(length: 100)]
     private string $modeleVehicule;
 
-    #[ORM\Column(length: 10)]
-    private string $typeEntree;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?EntryType $typeEntree = null;
 
-    #[ORM\Column(length: 50)]
-    private string $motif;
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?EntryMotif $motif = null;
 
     #[ORM\Column]
     private bool $badgeVisiteur = false;
@@ -119,23 +121,23 @@ class EntryLog
         return $this;
     }
 
-    public function getTypeEntree(): string
+    public function getTypeEntree(): ?EntryType
     {
         return $this->typeEntree;
     }
 
-    public function setTypeEntree(string $typeEntree): self
+    public function setTypeEntree(?EntryType $typeEntree): self
     {
         $this->typeEntree = $typeEntree;
         return $this;
     }
 
-    public function getMotif(): string
+    public function getMotif(): ?EntryMotif
     {
         return $this->motif;
     }
 
-    public function setMotif(string $motif): self
+    public function setMotif(?EntryMotif $motif): self
     {
         $this->motif = $motif;
         return $this;

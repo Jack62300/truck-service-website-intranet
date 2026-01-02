@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau contrôle – TVV PARK{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/bike-control.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="bike-control-container">
+
+    {# ================= HEADER ================= #}
+    <div class="control-header">
+        <div class="control-header-icon">
+            <i class="fas fa-bicycle"></i>
+        </div>
+        <h1>Suivi des vélos TVV PARK</h1>
+    </div>
+
+    {# ================= FORM START ================= #}
+    {{ form_start(form) }}
+
+    {# ================= AGENT FIELD ================= #}
+    <div class="control-form-group">
+        {{ form_label(form.agent, "Agent") }}
+        {{ form_widget(form.agent) }}
+        {% if form.agent.vars.errors|length > 0 %}
+            <div class="form-error">
+                {{ form_errors(form.agent) }}
+            </div>
+        {% endif %}
+    </div>
+
+    {# ================= DATE/TIME DISPLAY ================= #}
+    <div class="control-datetime">
+        <div class="control-datetime-label">Date / Heure</div>
+        <div class="control-datetime-value">
+            {{ "now"|date("d/m/Y H:i") }}
+        </div>
+    </div>
+
+    {# ================= BIKES TABLE ================= #}
+    <div class="control-table-container">
+        <table class="control-table">
+            <thead>
+                <tr>
+                    <th>N° vélo</th>
+                    <th>Observation</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for veloForm in form.velos %}
+                    <tr>
+                        <td>
+                            {{ "%02d"|format(veloForm.numeroVelo.vars.value) }}
+                        </td>
+                        <td>
+                            {{ form_widget(veloForm.observation) }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# ================= SUBMIT BUTTON ================= #}
+    <div class="control-actions">
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-save"></i> Enregistrer le contrôle
+        </button>
+    </div>
+
+    {{ form_end(form) }}
+
+    {# ================= TARIFFS SECTION ================= #}
+    <div class="control-tariffs">
+        <div class="control-tariffs-title">
+            <i class="fas fa-euro-sign"></i> Tarifs
+        </div>
+        <ul class="control-tariffs-list">
+            <li>
+                <span><strong>Roue</strong></span>
+                <span>42 €</span>
+            </li>
+            <li>
+                <span><strong>Pneu</strong></span>
+                <span>15.60 €</span>
+            </li>
+            <li>
+                <span><strong>Dérailleur</strong></span>
+                <span>20.28 €</span>
+            </li>
+            <li>
+                <span><strong>Chambre à air</strong></span>
+                <span>3.84 €</span>
+            </li>
+        </ul>
+    </div>
+
+    {# ================= FOOTER TEXT ================= #}
+    <div class="control-footer-text">
+        À la demande de la direction
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,435 @@
+/* =====================================================
+   BIKE CONTROL - PROFESSIONAL DESIGN TWV
+   Design TWV - bike-control.css
+   ===================================================== */
+
+:root {
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --twv-gray: #2b2b2b;
+    --twv-light-gray: #b5b5b5;
+    --twv-white: #ffffff;
+
+    --text-primary: var(--twv-white);
+    --text-secondary: var(--twv-light-gray);
+    --bg-main: var(--twv-black);
+    --bg-surface: var(--twv-dark-gray);
+    --bg-muted: var(--twv-gray);
+    --border-color: #333333;
+    --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* RESET */
+.bike-control-container {
+    background-color: transparent;
+}
+
+.bike-control-container table,
+.bike-control-container table thead,
+.bike-control-container table tbody {
+    background-color: transparent !important;
+}
+
+.bike-control-container input,
+.bike-control-container select,
+.bike-control-container textarea {
+    background-color: transparent !important;
+    border: none !important;
+}
+
+/* PAGE HEADER */
+.control-header {
+    text-align: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 3px solid var(--twv-yellow);
+}
+
+.control-header-icon {
+    font-size: 48px;
+    color: var(--twv-yellow);
+    margin-bottom: 12px;
+    opacity: 0.9;
+}
+
+.control-header h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.5px;
+}
+
+/* FORM GROUP */
+.control-form-group {
+    margin-bottom: 24px;
+}
+
+.control-form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--twv-yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.control-form-group select,
+.control-form-group input[type="text"],
+.control-form-group input[type="email"],
+.control-form-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    background-color: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all 0.3s ease-in-out;
+}
+
+.control-form-group select:focus,
+.control-form-group input:focus,
+.control-form-group textarea:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+.control-form-group select::placeholder,
+.control-form-group input::placeholder {
+    color: var(--text-secondary);
+}
+
+/* DATE/TIME DISPLAY */
+.control-datetime {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    font-size: 13px;
+    color: var(--text-primary);
+}
+
+.control-datetime-label {
+    display: block;
+    color: var(--twv-yellow);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.control-datetime-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* TABLE */
+.control-table-container {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+    margin-bottom: 30px;
+}
+
+.control-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.control-table thead {
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.1) 0%, rgba(242, 195, 0, 0.05) 100%);
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.control-table thead th {
+    color: var(--twv-yellow);
+    font-weight: 700;
+    padding: 16px 16px;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-size: 12px;
+    border: none;
+    background-color: transparent;
+}
+
+.control-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: all 0.3s ease-in-out;
+    background-color: transparent;
+}
+
+.control-table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.2);
+    box-shadow: inset 0 0 10px rgba(242, 195, 0, 0.05);
+}
+
+.control-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.control-table tbody td {
+    color: var(--text-primary);
+    padding: 12px 16px;
+    font-size: 14px;
+    border: none;
+    background-color: transparent;
+}
+
+.control-table tbody td:first-child {
+    font-weight: 600;
+    color: var(--twv-yellow);
+    text-align: center;
+    width: 80px;
+    letter-spacing: 0.5px;
+}
+
+.control-table input {
+    width: 100%;
+    padding: 8px 10px;
+    background-color: rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid var(--border-color) !important;
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 13px;
+    transition: all 0.3s ease-in-out;
+}
+
+.control-table input:focus {
+    outline: none;
+    border-color: var(--twv-yellow) !important;
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.15);
+    background-color: rgba(0, 0, 0, 0.5) !important;
+}
+
+/* TARIFFS SECTION */
+.control-tariffs {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-muted) 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 30px 0;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.control-tariffs-title {
+    color: var(--twv-yellow);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+}
+
+.control-tariffs-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.8;
+}
+
+.control-tariffs-list li {
+    padding: 4px 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.control-tariffs-list li strong {
+    color: var(--twv-yellow);
+}
+
+/* FOOTER TEXT */
+.control-footer-text {
+    text-align: right;
+    font-style: italic;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+/* SUBMIT BUTTON */
+.control-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+.btn-submit {
+    padding: 12px 28px;
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    border: 2px solid var(--twv-yellow);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-submit:hover {
+    background-color: #e0b300;
+    border-color: #e0b300;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(242, 195, 0, 0.4);
+}
+
+.btn-submit:active {
+    transform: translateY(0);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .control-header h1 {
+        font-size: 22px;
+    }
+
+    .control-header-icon {
+        font-size: 40px;
+    }
+
+    .control-table thead th {
+        padding: 12px 12px;
+        font-size: 11px;
+    }
+
+    .control-table tbody td {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .control-table tbody td:first-child {
+        width: 70px;
+    }
+
+    .control-table input {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+
+    .control-tariffs {
+        padding: 16px;
+    }
+
+    .control-tariffs-list {
+        font-size: 12px;
+    }
+
+    .btn-submit {
+        width: 100%;
+        justify-content: center;
+        padding: 11px 20px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .control-header h1 {
+        font-size: 18px;
+    }
+
+    .control-header-icon {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    .control-form-group {
+        margin-bottom: 16px;
+    }
+
+    .control-form-group label {
+        font-size: 11px;
+    }
+
+    .control-form-group select,
+    .control-form-group input,
+    .control-form-group textarea {
+        padding: 10px 10px;
+        font-size: 12px;
+    }
+
+    .control-datetime {
+        padding: 10px 12px;
+        margin-bottom: 16px;
+    }
+
+    .control-table {
+        font-size: 12px;
+    }
+
+    .control-table thead th {
+        padding: 10px 8px;
+        font-size: 10px;
+    }
+
+    .control-table tbody td {
+        padding: 8px 8px;
+        font-size: 11px;
+    }
+
+    .control-table tbody td:first-child {
+        width: 60px;
+        padding: 8px 4px;
+    }
+
+    .control-table input {
+        padding: 5px 6px;
+        font-size: 11px;
+    }
+
+    .control-tariffs {
+        padding: 12px;
+        margin: 20px 0;
+    }
+
+    .control-tariffs-title {
+        font-size: 11px;
+        margin-bottom: 10px;
+    }
+
+    .control-tariffs-list {
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .control-tariffs-list li {
+        padding: 3px 0;
+    }
+
+    .control-footer-text {
+        font-size: 11px;
+        margin-top: 16px;
+        padding-top: 12px;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 10px 14px;
+        font-size: 10px;
+    }
+}

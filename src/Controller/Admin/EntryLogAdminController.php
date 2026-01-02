@@ -3,8 +3,12 @@
 namespace App\Controller\Admin;
 
 use App\Entity\EntryLog;
+use App\Entity\EntryType;
+use App\Entity\EntryMotif;
 use App\Form\EntryLogType;
 use App\Repository\EntryLogRepository;
+use App\Repository\EntryTypeRepository;
+use App\Repository\EntryMotifRepository;
 use App\Service\EntryLogService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -20,6 +24,10 @@ class EntryLogAdminController extends AbstractController
 {
     private const PER_PAGE = 20;
 
+    /* =======================================================
+     * LISTE ENTRÉES / SORTIES
+     * ======================================================= */
+
     #[Route('', name: 'admin_entry_log_index', methods: ['GET'])]
     public function index(Request $request, EntryLogRepository $repo): Response
     {
@@ -27,11 +35,10 @@ class EntryLogAdminController extends AbstractController
         $limit = self::PER_PAGE;
         $offset = ($page - 1) * $limit;
 
-        // ====== FILTRES (GET) ======
         $filterNom = trim((string) $request->query->get('nom', ''));
         $filterPrenom = trim((string) $request->query->get('prenom', ''));
         $filterPlaque = trim((string) $request->query->get('plaque', ''));
-        $filterDate = trim((string) $request->query->get('date', '')); // YYYY-MM-DD
+        $filterDate = trim((string) $request->query->get('date', ''));
 
         $qb = $repo->createQueryBuilder('e')
             ->orderBy('e.dateEntree', 'DESC');
@@ -59,26 +66,20 @@ class EntryLogAdminController extends AbstractController
                 $qb->andWhere('e.dateEntree BETWEEN :start AND :end')
                    ->setParameter('start', $start)
                    ->setParameter('end', $end);
-            } catch (\Exception $e) {
-                // Si date invalide, on ignore le filtre date (pas d'erreur 500)
-            }
+            } catch (\Exception) {}
         }
 
-        // ====== PAGINATION ======
         $qb->setFirstResult($offset)
            ->setMaxResults($limit);
 
         $paginator = new Paginator($qb, true);
         $total = count($paginator);
-        $totalPages = (int) max(1, ceil($total / $limit));
 
         return $this->render('admin/entry_log/index.html.twig', [
             'entries'      => $paginator,
             'currentPage'  => $page,
-            'totalPages'   => $totalPages,
+            'totalPages'   => (int) ceil($total / $limit),
             'totalEntries' => $total,
-
-            // valeurs pour réinjecter dans le formulaire + pagination
             'filters' => [
                 'nom'    => $filterNom,
                 'prenom' => $filterPrenom,
@@ -88,7 +89,109 @@ class EntryLogAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'admin_entry_log_show', methods: ['GET'])]
+    /* =======================================================
+     * GESTION DES TYPES
+     * ======================================================= */
+
+    #[Route('/types', name: 'admin_entry_type_index', methods: ['GET','POST'])]
+    public function manageTypes(
+        Request $request,
+        EntryTypeRepository $repo,
+        EntityManagerInterface $em
+    ): Response {
+        if ($request->isMethod('POST')) {
+            $name = trim((string) $request->request->get('name'));
+            if ($name !== '') {
+                $type = new EntryType();
+                $type->setName($name);
+                $em->persist($type);
+                $em->flush();
+            }
+            return $this->redirectToRoute('admin_entry_type_index');
+        }
+
+        return $this->render('admin/entry_log/types.html.twig', [
+            'types' => $repo->findAllOrdered(),
+        ]);
+    }
+
+    /* =======================================================
+     * GESTION DES MOTIFS
+     * ======================================================= */
+
+    #[Route('/motifs', name: 'admin_entry_motif_index', methods: ['GET','POST'])]
+    public function manageMotifs(
+        Request $request,
+        EntryMotifRepository $repo,
+        EntityManagerInterface $em
+    ): Response {
+        if ($request->isMethod('POST')) {
+            $label = trim((string) $request->request->get('label'));
+            if ($label !== '') {
+                $motif = new EntryMotif();
+                $motif->setLabel($label);
+                $em->persist($motif);
+                $em->flush();
+            }
+            return $this->redirectToRoute('admin_entry_motif_index');
+        }
+
+        return $this->render('admin/entry_log/motifs.html.twig', [
+            'motifs' => $repo->findAllOrdered(),
+        ]);
+    }
+
+    #[Route('/motifs/{id<\d+>}/delete', name: 'admin_entry_motif_delete', methods: ['POST'])]
+    public function deleteMotif(
+        EntryMotif $motif,
+        EntryLogRepository $entryLogRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $count = $entryLogRepository->count(['motif' => $motif]);
+
+        if ($count > 0) {
+            $this->addFlash(
+                'error',
+                'Impossible de supprimer ce motif : il est utilisé par des entrées.'
+            );
+            return $this->redirectToRoute('admin_entry_motif_index');
+        }
+
+        $em->remove($motif);
+        $em->flush();
+
+        $this->addFlash('success', 'Motif supprimé.');
+        return $this->redirectToRoute('admin_entry_motif_index');
+    }
+
+    #[Route('/types/{id<\d+>}/delete', name: 'admin_entry_type_delete', methods: ['POST'])]
+    public function deleteType(
+        EntryType $type,
+        EntryLogRepository $entryLogRepository,
+        EntityManagerInterface $em
+    ): Response {
+        $count = $entryLogRepository->count(['typeEntree' => $type]);
+
+        if ($count > 0) {
+            $this->addFlash(
+                'error',
+                'Impossible de supprimer ce type : il est utilisé par des entrées.'
+            );
+            return $this->redirectToRoute('admin_entry_type_index');
+        }
+
+        $em->remove($type);
+        $em->flush();
+
+        $this->addFlash('success', 'Type supprimé.');
+        return $this->redirectToRoute('admin_entry_type_index');
+    }
+
+    /* =======================================================
+     * ACTIONS SUR UNE ENTRÉE (ID NUMÉRIQUE UNIQUEMENT)
+     * ======================================================= */
+
+    #[Route('/{id<\d+>}', name: 'admin_entry_log_show', methods: ['GET'])]
     public function show(EntryLog $entry): Response
     {
         return $this->render('admin/entry_log/show.html.twig', [
@@ -96,7 +199,7 @@ class EntryLogAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'admin_entry_log_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id<\d+>}/edit', name: 'admin_entry_log_edit', methods: ['GET','POST'])]
     public function edit(
         EntryLog $entry,
         Request $request,
@@ -108,7 +211,6 @@ class EntryLogAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
             $this->addFlash('success', 'Entrée modifiée avec succès.');
-
             return $this->redirectToRoute('admin_entry_log_index');
         }
 
@@ -118,7 +220,7 @@ class EntryLogAdminController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/force-exit', name: 'admin_entry_log_force_exit', methods: ['POST'])]
+    #[Route('/{id<\d+>}/force-exit', name: 'admin_entry_log_force_exit', methods: ['POST'])]
     public function forceExit(EntryLog $entry, EntryLogService $service): Response
     {
         if ($entry->isPresent()) {

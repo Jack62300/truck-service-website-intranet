@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Administration – Contrôles vélos
+{% endblock %}
+
+{% block body %}
+<div class="container">
+
+    <h2>Historique des contrôles des vélos</h2>
+
+    {% if controles is empty %}
+        <p>Aucun contrôle enregistré.</p>
+    {% else %}
+        {% for controle in controles %}
+            <div style="margin-bottom: 30px;">
+
+                <h3>
+                    Contrôle du {{ controle.dateHeure|date('d/m/Y à H:i') }}
+                </h3>
+
+                <p>
+                    <strong>Agent :</strong> {{ controle.agent }}
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width: 100px;">N° vélo</th>
+                            <th>Observation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for velo in controle.velos %}
+                            <tr>
+                                <td>{{ "%02d"|format(velo.numeroVelo) }}</td>
+                                <td>
+                                    {{ velo.observation ?: 'RAS' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+            <hr>
+        {% endfor %}
+    {% endif %}
+
+</div>
+{% endblock %}

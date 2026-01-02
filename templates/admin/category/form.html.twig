@@ -1,23 +1,46 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Administration — Catégorie{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/category-form.css') }}">
+{% endblock %}
+
 {% block body %}
-<h1>Catégorie</h1>
 
-{{ form_start(form) }}
-
-<div class="form-group">
-    {{ form_label(form.name) }}
-    {{ form_widget(form.name, { attr: { class: 'form-control' } }) }}
-    {{ form_errors(form.name) }}
+{# ================= PAGE HEADER ================= #}
+<div class="page-header">
+    <h1>
+        <i class="fas fa-folder"></i> Catégorie
+    </h1>
 </div>
 
-<button class="btn btn-success mt-3">
-    Enregistrer
-</button>
+{# ================= FORM CONTAINER ================= #}
+<div class="form-container">
+    {{ form_start(form) }}
 
-{{ form_end(form) }}
+    {# ================= FORM FIELDS ================= #}
+    <div class="form-group">
+        {{ form_label(form.name, "Nom de la catégorie", { label_attr: { class: 'required' } }) }}
+        {{ form_widget(form.name, { attr: { class: 'form-control' } }) }}
+        {% if form.name.vars.errors|length > 0 %}
+            <div class="form-error">
+                {{ form_errors(form.name) }}
+            </div>
+        {% endif %}
+    </div>
 
-<a href="{{ path('admin_category_index') }}" class="btn btn-link mt-2">
-    Retour à la liste
-</a>
+    {# ================= FORM ACTIONS ================= #}
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <a href="{{ path('admin_category_index') }}" class="btn btn-link">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    {{ form_end(form) }}
+</div>
+
 {% endblock %}
