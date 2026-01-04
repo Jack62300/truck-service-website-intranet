@@ -13,4 +13,10 @@ final class HomeController extends AbstractController
     {
         return $this->render('home/index.html.twig');
     }
+
+    #[Route('/plan', name: 'parking_dashboard')]
+    public function dashboard(): Response
+    {
+        return $this->render('plan/index.html.twig');
+    }
 }

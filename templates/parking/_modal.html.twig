@@ -1,0 +1,92 @@
+{# PARKING MODAL CONTENT #}
+{# This file contains the modal content for parking spot management #}
+{# Include in your parking controller response #}
+
+{% set plate = spot.plate ? spot.plate|trim : '' %}
+
+{# ================= INFO BOX ================= #}
+<div class="parking-info-box">
+    <strong><i class="fas fa-map-marker"></i> {{ spot.parking }}</strong> — 
+    Emplacement <strong>{{ '%02d'|format(spot.number) }}</strong>
+    {% if spot.isFrigo %} 
+        — <strong><i class="fas fa-snowflake"></i> FRIGO</strong>
+    {% endif %}
+</div>
+
+{# ================= IF PLATE EXISTS ================= #}
+{% if plate %}
+    <div class="parking-info-box">
+        <i class="fas fa-car"></i> Cette place est déjà occupée par : 
+        <strong>{{ plate }}</strong>
+        {% if spot.company %} ({{ spot.company }}){% endif %}
+    </div>
+
+    <div class="parking-actions">
+        <button class="parking-btn-danger" type="button"
+                data-clear-url="{{ path('parking_spot_clear', {id: spot.id}) }}">
+            <i class="fas fa-trash"></i> Supprimer / Vider la place
+        </button>
+    </div>
+
+    <hr class="parking-divider">
+    <div class="parking-subtitle" style="margin-bottom: 16px;">
+        Ou bien conserver et modifier les informations :
+    </div>
+{% else %}
+    <div class="parking-subtitle" style="margin-bottom: 16px;">
+        <i class="fas fa-unlock"></i> Place libre — saisir la plaque et éventuellement la compagnie.
+    </div>
+{% endif %}
+
+{# ================= FORM ================= #}
+{{ form_start(form, { attr: { 'data-assign-form': '1', 'class': 'parking-form' } }) }}
+
+    <div class="parking-form-row full">
+        <div class="parking-form-group">
+            {{ form_label(form.plate, "Plaque d'immatriculation") }}
+            {{ form_widget(form.plate, { attr: { placeholder: 'Ex: AB-123-CD' } }) }}
+            {% if form.plate.vars.errors|length > 0 %}
+                <div class="parking-form-error">
+                    {{ form_errors(form.plate) }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="parking-form-row">
+        <div class="parking-form-group">
+            {{ form_label(form.company, "Compagnie") }}
+            {{ form_widget(form.company, { attr: { placeholder: 'Optionnel' } }) }}
+            {% if form.company.vars.errors|length > 0 %}
+                <div class="parking-form-error">
+                    {{ form_errors(form.company) }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="parking-form-group parking-checkbox-group">
+            {{ form_label(form.isCalle, "Calles présentes") }}
+            <div class="parking-checkbox-wrapper">
+                {{ form_widget(form.isCalle) }}
+                <span class="parking-checkbox-label">
+                    <i class="fas fa-check"></i> Oui
+                </span>
+            </div>
+            {% if form.isCalle.vars.errors|length > 0 %}
+                <div class="parking-form-error">
+                    {{ form_errors(form.isCalle) }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ================= ACTION BUTTONS ================= #}
+    <div class="parking-actions">
+        <button type="submit" class="parking-btn-submit">
+            <i class="fas fa-save"></i> Enregistrer
+        </button>
+        <button type="button" class="parking-btn-cancel" onclick="document.getElementById('modalClose').click()">
+            <i class="fas fa-times"></i> Annuler
+        </button>
+    </div>
+
+{{ form_end(form) }}
