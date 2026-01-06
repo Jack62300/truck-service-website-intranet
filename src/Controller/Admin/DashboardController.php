@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_CHEF_EQUIPE')]
 class DashboardController extends AbstractController
 {
     #[Route('/dashboard', name: 'admin_dashboard', methods: ['GET'])]

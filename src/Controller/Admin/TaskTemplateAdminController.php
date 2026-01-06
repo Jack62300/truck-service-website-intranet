@@ -19,8 +19,6 @@ class TaskTemplateAdminController extends AbstractController
     #[Route('', name: 'admin_task_templates_index', methods: ['GET'])]
     public function index(TaskTemplateRepository $repo): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $items = $repo->findBy([], [
             'shift' => 'ASC',
             'plannedTime' => 'ASC'
@@ -34,8 +32,6 @@ class TaskTemplateAdminController extends AbstractController
     #[Route('/new', name: 'admin_task_templates_new', methods: ['GET','POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $tpl = new TaskTemplate();
 
         $form = $this->createForm(TaskTemplateType::class, $tpl);
@@ -57,8 +53,6 @@ class TaskTemplateAdminController extends AbstractController
     #[Route('/{id<\d+>}/edit', name: 'admin_task_templates_edit', methods: ['GET','POST'])]
     public function edit(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $form = $this->createForm(TaskTemplateType::class, $tpl);
         $form->handleRequest($request);
 
@@ -78,8 +72,6 @@ class TaskTemplateAdminController extends AbstractController
     #[Route('/{id<\d+>}/delete', name: 'admin_task_templates_delete', methods: ['POST'])]
     public function delete(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         if (
             !$this->isCsrfTokenValid(
                 'delete_tpl_' . $tpl->getId(),

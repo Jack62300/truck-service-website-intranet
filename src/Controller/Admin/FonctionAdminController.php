@@ -19,8 +19,6 @@ class FonctionAdminController extends AbstractController
     #[Route('', name: 'admin_fonctions_index', methods: ['GET'])]
     public function index(FonctionRepository $repo): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         return $this->render('admin/fonctions/index.html.twig', [
             'fonctions' => $repo->findBy([], ['label' => 'ASC']),
         ]);
@@ -29,8 +27,6 @@ class FonctionAdminController extends AbstractController
     #[Route('/new', name: 'admin_fonctions_new', methods: ['GET','POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $fonction = new Fonction();
         $fonction->setActive(true);
 
@@ -53,8 +49,6 @@ class FonctionAdminController extends AbstractController
     #[Route('/{id}/edit', name: 'admin_fonctions_edit', methods: ['GET','POST'])]
     public function edit(Fonction $fonction, Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         $form = $this->createForm(FonctionType::class, $fonction);
         $form->handleRequest($request);
 
@@ -74,8 +68,6 @@ class FonctionAdminController extends AbstractController
     #[Route('/{id}/delete', name: 'admin_fonctions_delete', methods: ['POST'])]
     public function delete(Fonction $fonction, Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
-
         if (!$this->isCsrfTokenValid('delete_fonction_' . $fonction->getId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }

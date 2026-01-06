@@ -4,6 +4,7 @@ namespace App\Twig;
 
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 class AppTwigExtension extends AbstractExtension
 {
@@ -11,6 +12,13 @@ class AppTwigExtension extends AbstractExtension
     {
         return [
             new TwigFilter('str_pad', [$this, 'strPad']),
+        ];
+    }
+
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('user_grade', [$this, 'getUserGrade']),
         ];
     }
 
@@ -26,5 +34,29 @@ class AppTwigExtension extends AbstractExtension
         };
 
         return str_pad((string) $value, $length, $padString, $type);
+    }
+
+    /**
+     * Retourne le grade le plus élevé de l'utilisateur
+     */
+    public function getUserGrade(array $roles): string
+    {
+        // Ordre hiérarchique (du plus élevé au plus bas)
+        if (in_array('ROLE_DEV', $roles, true)) {
+            return 'Développeur';
+        }
+        if (in_array('ROLE_ADMIN', $roles, true)) {
+            return 'Administrateur';
+        }
+        if (in_array('ROLE_CHEF_EQUIPE', $roles, true)) {
+            return 'Chef d\'équipe';
+        }
+        if (in_array('ROLE_SUPPORT', $roles, true)) {
+            return 'Support';
+        }
+        if (in_array('ROLE_BUREAU', $roles, true)) {
+            return 'Bureau';
+        }
+        return 'Utilisateur';
     }
 }
