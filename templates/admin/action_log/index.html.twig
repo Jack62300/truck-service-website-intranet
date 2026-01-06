@@ -163,70 +163,75 @@
 
     {# === LISTE DES LOGS === #}
     <div class="logs-list">
-        <div class="logs-table-wrapper">
-            <table class="logs-table">
-                <thead>
-                    <tr>
-                        <th width="50">ID</th>
-                        <th width="150">Date</th>
-                        <th width="120">Type</th>
-                        <th width="180">Utilisateur</th>
-                        <th>Description</th>
-                        <th width="120">Entité</th>
-                        <th width="100">IP</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for log in logs %}
-                        <tr class="log-row action-{{ log.actionType }} {% if log.isAdmin %}user-admin{% else %}user-normal{% endif %}">
-                            <td class="log-id">{{ log.id }}</td>
-                            <td class="log-date">
-                                <div class="date-full">{{ log.createdAt.format('d/m/Y H:i:s') }}</div>
-                                <div class="date-relative">{{ log.createdAt|date('relative') }}</div>
-                            </td>
-                            <td class="log-type">
-                                <span class="type-badge action-{{ log.actionType }}">
-                                    {{ log.actionType|upper }}
-                                </span>
-                            </td>
-                            <td class="log-user">
-                                <div class="user-info">
-                                    <div class="user-name">{{ log.user.prenom }} {{ log.user.nom }}</div>
-                                    {% if log.isAdmin %}
-                                        <span class="user-badge admin-badge">ADMIN</span>
-                                    {% else %}
-                                        <span class="user-badge user-badge-normal">USER</span>
-                                    {% endif %}
-                                </div>
-                            </td>
-                            <td class="log-description">
-                                {{ log.description }}
-                                {% if log.details %}
-                                    <div class="log-details">{{ log.details }}</div>
+        {% for log in logs %}
+            <div class="log-item action-{{ log.actionType }}">
+                <div class="log-header" onclick="this.parentElement.classList.toggle('expanded')">
+                    <div class="log-main-info">
+                        <div class="log-method action-{{ log.actionType }}">
+                            {{ log.actionType|upper }}
+                        </div>
+                        <div class="log-title">
+                            {{ log.description }}
+                        </div>
+                    </div>
+                    <div class="log-meta">
+                        <span class="log-user-badge {% if log.isAdmin %}admin-badge{% else %}user-badge-normal{% endif %}">
+                            {{ log.user.prenom }} {{ log.user.nom }}
+                        </span>
+                        <span class="log-time">{{ log.createdAt.format('d/m/Y à H:i') }}</span>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                </div>
+                <div class="log-details-panel">
+                    <div class="details-grid">
+                        <div class="detail-row">
+                            <span class="detail-label">ID</span>
+                            <span class="detail-value">#{{ log.id }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Date et heure</span>
+                            <span class="detail-value">{{ log.createdAt.format('d/m/Y à H:i:s') }}</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-label">Utilisateur</span>
+                            <span class="detail-value">
+                                {{ log.user.prenom }} {{ log.user.nom }}
+                                {% if log.isAdmin %}
+                                    <span class="admin-badge-small">ADMIN</span>
                                 {% endif %}
-                            </td>
-                            <td class="log-entity">
-                                {% if log.entityType %}
-                                    <div class="entity-type">{{ log.entityType }}</div>
-                                    {% if log.entityId %}
-                                        <div class="entity-id">#{{ log.entityId }}</div>
-                                    {% endif %}
-                                {% else %}
-                                    <span class="text-muted">-</span>
-                                {% endif %}
-                            </td>
-                            <td class="log-ip">{{ log.ipAddress }}</td>
-                        </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="7" class="text-center text-muted">
-                                Aucun log trouvé
-                            </td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                            </span>
+                        </div>
+                        {% if log.entityType %}
+                            <div class="detail-row">
+                                <span class="detail-label">Type d'entité</span>
+                                <span class="detail-value">{{ log.entityType }}</span>
+                            </div>
+                        {% endif %}
+                        {% if log.entityId %}
+                            <div class="detail-row">
+                                <span class="detail-label">ID Entité</span>
+                                <span class="detail-value">#{{ log.entityId }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="detail-row">
+                            <span class="detail-label">Adresse IP</span>
+                            <span class="detail-value">{{ log.ipAddress }}</span>
+                        </div>
+                        {% if log.details %}
+                            <div class="detail-row full-width">
+                                <span class="detail-label">Détails des modifications</span>
+                                <span class="detail-value details-text">{{ log.details }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="no-logs">
+                <i class="fas fa-inbox"></i>
+                <p>Aucun log trouvé</p>
+            </div>
+        {% endfor %}
     </div>
 
     {# === PAGINATION === #}

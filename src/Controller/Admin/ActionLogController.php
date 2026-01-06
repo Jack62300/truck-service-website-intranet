@@ -23,7 +23,7 @@ class ActionLogController extends AbstractController
         $userType = $request->query->get('userType'); // 'admin', 'user', ou null
         $userId = $request->query->get('userId');
         $page = max(1, (int) $request->query->get('page', 1));
-        $perPage = 50;
+        $perPage = 20;
 
         // Convertir userType en isAdmin
         $isAdmin = match ($userType) {

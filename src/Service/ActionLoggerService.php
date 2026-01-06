@@ -97,7 +97,7 @@ class ActionLoggerService
         $log = new ActionLog();
         $log->setUser($user);
         $log->setActionType(self::ACTION_LOGIN);
-        $log->setDescription('Connexion au système');
+        $log->setDescription('Connexion');
         $log->setIpAddress($request?->getClientIp() ?? '0.0.0.0');
         $log->setUserAgent($request?->headers->get('User-Agent'));
         $log->setIsAdmin(in_array('ROLE_ADMIN', $user->getRoles(), true));
@@ -110,6 +110,6 @@ class ActionLoggerService
      */
     public function logLogout(): void
     {
-        $this->log(self::ACTION_LOGOUT, 'Déconnexion du système');
+        $this->log(self::ACTION_LOGOUT, 'Déconnexion');
     }
 }

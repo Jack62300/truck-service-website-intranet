@@ -60,7 +60,7 @@ class EntityLoggerSubscriber implements EventSubscriber
         // Créer un résumé des modifications
         $changes = [];
         foreach ($changeSet as $field => $values) {
-            if (in_array($field, ['updatedAt', 'updated_at', 'modifiedAt'])) {
+            if (in_array($field, ['updatedAt', 'updated_at', 'modifiedAt', 'createdAt', 'created_at'])) {
                 continue; // Ignorer les champs de timestamp automatiques
             }
 
@@ -68,7 +68,8 @@ class EntityLoggerSubscriber implements EventSubscriber
             $newValue = $this->formatValue($values[1]);
 
             if ($oldValue !== $newValue) {
-                $changes[] = "{$field}: {$oldValue} → {$newValue}";
+                $fieldLabel = $this->translateFieldName($field);
+                $changes[] = "{$fieldLabel}: {$oldValue} → {$newValue}";
             }
         }
 
@@ -139,7 +140,7 @@ class EntityLoggerSubscriber implements EventSubscriber
     private function generateDescription(string $actionType, string $entityName, object $entity): string
     {
         $action = match($actionType) {
-            'create' => 'Création',
+            'create' => 'Ajout',
             'update' => 'Modification',
             'delete' => 'Suppression',
             default => 'Action',
@@ -161,25 +162,90 @@ class EntityLoggerSubscriber implements EventSubscriber
     private function translateEntityName(string $entityName): string
     {
         return match($entityName) {
-            'IncidentReport' => "d'un rapport d'incident",
+            'IncidentReport' => "d'un incident",
             'MainLog' => 'de la main courante',
-            'MainLogEntry' => "d'une entrée main courante",
-            'EntryLog' => "d'une entrée/sortie véhicule",
+            'MainLogEntry' => "dans la main courante",
+            'EntryLog' => "d'une entrée/sortie de véhicule",
             'KeyLoan' => "d'un emprunt de clé",
             'Key' => "d'une clé",
-            'User' => "d'un utilisateur",
+            'User' => "d'un agent",
             'Task' => "d'une tâche",
-            'TaskTemplate' => "d'un template de tâche",
-            'ControleVehicule' => "d'un contrôle véhicule",
+            'TaskTemplate' => "d'un modèle de tâche",
+            'ControleVehicule' => "d'un contrôle de véhicule",
             'PhoneNumber' => "d'un numéro de téléphone",
             'Category' => "d'une catégorie",
-            'Fonction' => "d'une fonction",
+            'Fonction' => "d'un poste",
             'EntryType' => "d'un type d'entrée",
-            'EntryMotif' => "d'un motif",
+            'EntryMotif' => "d'un motif d'entrée",
             'ParkingSpot' => "d'une place de parking",
-            'PanicAlert' => "d'une alerte panic",
-            'PassageConsigne' => "d'un passage de consigne",
+            'ParkingCounter' => "du compteur de parking",
+            'PanicAlert' => "d'une alerte d'urgence",
+            'PassageConsigne' => "d'une transmission de consigne",
             default => "de {$entityName}",
+        };
+    }
+
+    private function translateFieldName(string $fieldName): string
+    {
+        return match($fieldName) {
+            // Champs communs
+            'title' => 'Titre',
+            'name' => 'Nom',
+            'description' => 'Description',
+            'status' => 'Statut',
+            'label' => 'Libellé',
+            'value' => 'Valeur',
+            'email' => 'Email',
+            'phone' => 'Téléphone',
+            'address' => 'Adresse',
+            'isActive' => 'Actif',
+            'isCompleted' => 'Terminé',
+            'isClosed' => 'Clôturé',
+
+            // Utilisateurs
+            'prenom' => 'Prénom',
+            'nom' => 'Nom',
+            'username' => "Nom d'utilisateur",
+            'password' => 'Mot de passe',
+            'roles' => 'Rôles',
+            'fonction' => 'Poste',
+            'avatarName' => 'Avatar',
+            'isConnected' => 'Connecté',
+
+            // Dates
+            'date' => 'Date',
+            'startDate' => 'Date de début',
+            'endDate' => 'Date de fin',
+            'dueDate' => "Date d'échéance",
+            'completedAt' => 'Terminé le',
+            'closedAt' => 'Clôturé le',
+
+            // Véhicules et parking
+            'vehicleRegistration' => 'Immatriculation',
+            'vehicleType' => 'Type de véhicule',
+            'driverName' => 'Nom du conducteur',
+            'entryTime' => "Heure d'entrée",
+            'exitTime' => 'Heure de sortie',
+            'spotNumber' => 'Numéro de place',
+            'isOccupied' => 'Occupé',
+
+            // Clés
+            'keyNumber' => 'Numéro de clé',
+            'location' => 'Emplacement',
+            'borrowedBy' => 'Emprunté par',
+            'returnedAt' => 'Rendu le',
+
+            // Tâches
+            'priority' => 'Priorité',
+            'assignedTo' => 'Assigné à',
+            'category' => 'Catégorie',
+
+            // Incidents
+            'severity' => 'Gravité',
+            'reportedBy' => 'Signalé par',
+            'resolvedAt' => 'Résolu le',
+
+            default => ucfirst($fieldName),
         };
     }
 
@@ -213,26 +279,27 @@ class EntityLoggerSubscriber implements EventSubscriber
     private function formatValue($value): string
     {
         if ($value === null) {
-            return 'null';
+            return 'vide';
         }
 
         if (is_bool($value)) {
-            return $value ? 'true' : 'false';
+            return $value ? 'Oui' : 'Non';
         }
 
         if ($value instanceof \DateTimeInterface) {
-            return $value->format('d/m/Y H:i');
+            return $value->format('d/m/Y à H:i');
         }
 
         if (is_object($value)) {
             if (method_exists($value, '__toString')) {
                 return (string) $value;
             }
-            return get_class($value);
+            // Ne pas afficher le nom de la classe technique
+            return 'modifié';
         }
 
         if (is_array($value)) {
-            return 'Array[' . count($value) . ']';
+            return count($value) . ' éléments';
         }
 
         $stringValue = (string) $value;

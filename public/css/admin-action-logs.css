@@ -6,7 +6,7 @@
     padding: 30px;
     background-color: var(--bg-main);
     min-height: calc(100vh - 60px);
-    max-width: 1800px;
+    max-width: 1400px;
     margin: 0 auto;
 }
 
@@ -121,70 +121,51 @@
     border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* Couleurs des actions */
-.legend-badge.action-login,
-.type-badge.action-login,
-.log-row.action-login,
-.log-row.action-logout {
-    background: rgba(16, 185, 129, 0.15);
-    border-left-color: #10b981;
+/* Couleurs des actions - Légende */
+.legend-badge.action-login {
+    background: rgba(73, 204, 144, 0.2);
+    border: 2px solid #49cc90;
 }
 
-.legend-badge.action-create,
-.type-badge.action-create,
-.log-row.action-create {
-    background: rgba(59, 130, 246, 0.15);
-    border-left-color: #3b82f6;
+.legend-badge.action-create {
+    background: rgba(97, 175, 254, 0.2);
+    border: 2px solid #61affe;
 }
 
-.legend-badge.action-update,
-.type-badge.action-update,
-.log-row.action-update {
-    background: rgba(242, 195, 0, 0.15);
-    border-left-color: var(--twv-yellow);
+.legend-badge.action-update {
+    background: rgba(242, 195, 0, 0.2);
+    border: 2px solid var(--twv-yellow);
 }
 
-.legend-badge.action-delete,
-.type-badge.action-delete,
-.log-row.action-delete {
-    background: rgba(239, 68, 68, 0.15);
-    border-left-color: #ef4444;
+.legend-badge.action-delete {
+    background: rgba(249, 62, 62, 0.2);
+    border: 2px solid #f93e3e;
 }
 
-.legend-badge.action-view,
-.type-badge.action-view,
-.log-row.action-view {
-    background: rgba(168, 85, 247, 0.15);
-    border-left-color: #a855f7;
+.legend-badge.action-view {
+    background: rgba(168, 85, 247, 0.2);
+    border: 2px solid #a855f7;
 }
 
-.legend-badge.action-export,
-.type-badge.action-export,
-.type-badge.action-download,
-.log-row.action-export,
-.log-row.action-download {
-    background: rgba(6, 182, 212, 0.15);
-    border-left-color: #06b6d4;
+.legend-badge.action-export {
+    background: rgba(80, 227, 194, 0.2);
+    border: 2px solid #50e3c2;
 }
 
-.legend-badge.action-upload,
-.type-badge.action-upload,
-.type-badge.action-import,
-.log-row.action-upload,
-.log-row.action-import {
-    background: rgba(251, 146, 60, 0.15);
-    border-left-color: #fb923c;
+.legend-badge.action-upload {
+    background: rgba(251, 146, 60, 0.2);
+    border: 2px solid #fb923c;
 }
 
 /* Couleurs des utilisateurs */
 .legend-badge.user-admin {
     background: rgba(220, 38, 38, 0.2);
-    border: 1px solid #dc2626;
+    border: 2px solid #dc2626;
 }
 
 .legend-badge.user-normal {
     background: rgba(59, 130, 246, 0.2);
-    border: 1px solid #3b82f6;
+    border: 2px solid #3b82f6;
 }
 
 /* =====================================================
@@ -325,6 +306,37 @@
     border-left-width: 4px;
 }
 
+.stat-card.action-login,
+.stat-card.action-logout {
+    border-left-color: #49cc90;
+}
+
+.stat-card.action-create {
+    border-left-color: #61affe;
+}
+
+.stat-card.action-update {
+    border-left-color: var(--twv-yellow);
+}
+
+.stat-card.action-delete {
+    border-left-color: #f93e3e;
+}
+
+.stat-card.action-view {
+    border-left-color: #a855f7;
+}
+
+.stat-card.action-export,
+.stat-card.action-download {
+    border-left-color: #50e3c2;
+}
+
+.stat-card.action-upload,
+.stat-card.action-import {
+    border-left-color: #fb923c;
+}
+
 .stat-value {
     font-size: 32px;
     font-weight: 700;
@@ -341,159 +353,237 @@
 }
 
 /* =====================================================
-   TABLE DES LOGS
+   LISTE DES LOGS - STYLE SWAGGER
    ===================================================== */
 
 .logs-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.log-item {
     background: var(--twv-dark-gray);
     border: 2px solid var(--border-color);
     border-radius: var(--border-radius);
     overflow: hidden;
+    transition: all var(--transition-fast);
 }
 
-.logs-table-wrapper {
-    overflow-x: auto;
+.log-item:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
 }
 
-.logs-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-
-.logs-table thead {
-    background: var(--twv-gray);
-    border-bottom: 2px solid var(--border-color);
-}
-
-.logs-table th {
-    padding: 15px;
-    text-align: left;
-    color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.log-row {
-    border-bottom: 1px solid var(--border-color);
-    border-left: 4px solid transparent;
+.log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    cursor: pointer;
     transition: background var(--transition-fast);
+    gap: 20px;
 }
 
-.log-row:hover {
-    background: var(--twv-gray);
+.log-header:hover {
+    background: rgba(255, 255, 255, 0.02);
 }
 
-.log-row td {
-    padding: 15px;
-    color: var(--text-primary);
-    font-size: 14px;
-    vertical-align: top;
-}
-
-/* Bordure gauche selon type utilisateur */
-.log-row.user-admin {
-    border-left-width: 6px;
-}
-
-.log-id {
-    color: var(--text-secondary);
-    font-family: monospace;
-}
-
-.log-date {
+.log-main-info {
     display: flex;
-    flex-direction: column;
-    gap: 3px;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+    min-width: 0;
 }
 
-.date-full {
-    font-size: 13px;
-    color: var(--text-primary);
-}
-
-.date-relative {
-    font-size: 11px;
-    color: var(--text-secondary);
-}
-
-.type-badge {
-    display: inline-block;
-    padding: 5px 12px;
+.log-method {
+    font-weight: 700;
+    font-size: 12px;
+    padding: 6px 12px;
     border-radius: 4px;
-    font-size: 11px;
-    font-weight: 700;
+    min-width: 90px;
+    text-align: center;
     letter-spacing: 0.5px;
+    flex-shrink: 0;
 }
 
-.log-user {
-    min-width: 150px;
+/* Couleurs des méthodes - Style Swagger */
+.log-method.action-login,
+.log-method.action-logout {
+    background: #49cc90;
+    color: #fff;
 }
 
-.user-info {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.log-method.action-create {
+    background: #61affe;
+    color: #fff;
 }
 
-.user-name {
-    font-weight: 600;
+.log-method.action-update {
+    background: var(--twv-yellow);
+    color: #1a1a1a;
+}
+
+.log-method.action-delete {
+    background: #f93e3e;
+    color: #fff;
+}
+
+.log-method.action-view {
+    background: #a855f7;
+    color: #fff;
+}
+
+.log-method.action-export,
+.log-method.action-download {
+    background: #50e3c2;
+    color: #1a1a1a;
+}
+
+.log-method.action-upload,
+.log-method.action-import {
+    background: #fb923c;
+    color: #fff;
+}
+
+.log-title {
+    font-size: 16px;
+    font-weight: 500;
     color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.user-badge {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 3px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    width: fit-content;
+.log-meta {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-shrink: 0;
 }
 
-.admin-badge {
+.log-user-badge {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.log-user-badge.admin-badge {
     background: rgba(220, 38, 38, 0.2);
     color: #fca5a5;
     border: 1px solid #dc2626;
 }
 
-.user-badge-normal {
+.log-user-badge.user-badge-normal {
     background: rgba(59, 130, 246, 0.2);
     color: #93c5fd;
     border: 1px solid #3b82f6;
 }
 
-.log-description {
-    max-width: 400px;
-}
-
-.log-details {
-    margin-top: 5px;
-    padding: 8px;
-    background: var(--twv-gray);
-    border-radius: 4px;
-    font-size: 12px;
-    color: var(--text-secondary);
-    font-family: monospace;
-}
-
-.entity-type {
-    font-weight: 600;
-    color: var(--text-primary);
+.log-time {
     font-size: 13px;
+    color: var(--text-secondary);
+    font-family: monospace;
+    white-space: nowrap;
 }
 
-.entity-id {
+.expand-icon {
     color: var(--text-secondary);
-    font-size: 12px;
-    font-family: monospace;
+    font-size: 14px;
+    transition: transform var(--transition-fast);
 }
 
-.log-ip {
-    font-family: monospace;
-    font-size: 12px;
+.log-item.expanded .expand-icon {
+    transform: rotate(180deg);
+}
+
+/* Panel de détails */
+.log-details-panel {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background: var(--twv-gray);
+    border-top: 1px solid var(--border-color);
+}
+
+.log-item.expanded .log-details-panel {
+    max-height: 1000px;
+}
+
+.details-grid {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.detail-row.full-width {
+    grid-column: 1 / -1;
+}
+
+.detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     color: var(--text-secondary);
+}
+
+.detail-value {
+    font-size: 14px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.detail-value.details-text {
+    background: var(--twv-dark-gray);
+    padding: 12px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 13px;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--twv-yellow);
+}
+
+.admin-badge-small {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(220, 38, 38, 0.2);
+    color: #fca5a5;
+    border: 1px solid #dc2626;
+    margin-left: 8px;
+}
+
+/* Message vide */
+.no-logs {
+    background: var(--twv-dark-gray);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.no-logs i {
+    font-size: 64px;
+    color: var(--border-color);
+    margin-bottom: 20px;
+}
+
+.no-logs p {
+    font-size: 18px;
+    margin: 0;
 }
 
 /* =====================================================
@@ -589,5 +679,24 @@
     .pagination-section {
         flex-direction: column;
         gap: 15px;
+    }
+
+    .log-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .log-main-info {
+        width: 100%;
+    }
+
+    .log-meta {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
     }
 }
