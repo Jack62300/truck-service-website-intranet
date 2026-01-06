@@ -164,7 +164,7 @@
                 {% endif %}
 
                 {# ========== MENU ADMIN DASHBOARD ========== #}
-                {% if is_granted('ROLE_ADMIN') %}
+                {% if is_granted('ROLE_CHEF_EQUIPE') %}
                     <li class="nav-item">
                         <a class="nav-link text-warning" href="{{ path('admin_dashboard') }}">
                             <i class="fas fa-chart-line"></i> Admin Dashboard

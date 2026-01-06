@@ -43,10 +43,14 @@ class UserType extends AbstractType
                ->add('roles', ChoiceType::class, [
                     'choices' => [
                         'Utilisateur' => 'ROLE_USER',
+                        'Bureau' => 'ROLE_BUREAU',
+                        'Chef d\'équipe' => 'ROLE_CHEF_EQUIPE',
                         'Administrateur' => 'ROLE_ADMIN',
+                        'Support' => 'ROLE_SUPPORT',
                     ],
                     'multiple' => false,
                     'expanded' => false,
+                    'label' => 'Rôle',
                 ])
 
                 ->add('isActive', ChoiceType::class, [

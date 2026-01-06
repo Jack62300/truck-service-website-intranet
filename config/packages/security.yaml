@@ -3,6 +3,14 @@ security:
     App\Entity\User:
       algorithm: auto
 
+  # Hiérarchie des rôles
+  role_hierarchy:
+    ROLE_BUREAU: ROLE_USER
+    ROLE_SUPPORT: ROLE_USER
+    ROLE_CHEF_EQUIPE: [ROLE_SUPPORT, ROLE_ADMIN, ROLE_CHEF_EQUIPE, ROLE_BUREAU, ROLE_USER]
+    ROLE_ADMIN: [ROLE_SUPPORT, ROLE_ADMIN, ROLE_CHEF_EQUIPE, ROLE_BUREAU, ROLE_USER]
+    ROLE_DEV: [ROLE_SUPPORT, ROLE_ADMIN, ROLE_CHEF_EQUIPE, ROLE_BUREAU, ROLE_USER]
+
   providers:
     app_user_provider:
       entity:
@@ -41,7 +49,7 @@ security:
     - { path: ^/logout, roles: PUBLIC_ACCESS }
     - { path: ^/, roles: ROLE_USER }
     - { path: ^/tasks, roles: ROLE_USER }
-    - { path: ^/planning, roles: ROLE_USER }
+    - { path: ^/planning, roles: ROLE_BUREAU }
     - { path: ^/rapport/nouveau, roles: ROLE_USER }
     - { path: ^/main-courante, roles: ROLE_USER }
     - { path: ^/controle-vehicule, roles: ROLE_USER }
