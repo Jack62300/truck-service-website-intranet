@@ -6,12 +6,14 @@ use App\Entity\Fonction;
 use App\Form\Admin\FonctionType;
 use App\Repository\FonctionRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/fonctions')]
+#[IsGranted('ROLE_SUPPORT')]
 class FonctionAdminController extends AbstractController
 {
     #[Route('', name: 'admin_fonctions_index', methods: ['GET'])]

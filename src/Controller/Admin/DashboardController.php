@@ -2,22 +2,24 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\IncidentReportRepository;
-use App\Repository\KeyLoanRepository;
-use App\Repository\EntryLogRepository;
-use App\Repository\MainLogRepository;
-use App\Repository\PhoneNumberRepository;
 use App\Repository\UserRepository;
 use App\Repository\TasksRepository;
-use App\Repository\ControleVehiculeRepository;
+use App\Repository\KeyLoanRepository;
+use App\Repository\MainLogRepository;
+use App\Repository\EntryLogRepository;
 use App\Repository\PanicAlertRepository;
 use App\Repository\ParkingSpotRepository;
+use App\Repository\PhoneNumberRepository;
+use App\Repository\IncidentReportRepository;
 use App\Repository\ParkingCounterRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\ControleVehiculeRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin')]
+#[IsGranted('ROLE_ADMIN')]
 class DashboardController extends AbstractController
 {
     #[Route('/dashboard', name: 'admin_dashboard', methods: ['GET'])]

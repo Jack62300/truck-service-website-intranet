@@ -4,14 +4,16 @@ namespace App\Controller\Admin;
 
 use App\Entity\TaskTemplate;
 use App\Form\Admin\TaskTemplateType;
-use App\Repository\TaskTemplateRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Repository\TaskTemplateRepository;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/task-templates')]
+#[IsGranted('ROLE_SUPPORT')]
 class TaskTemplateAdminController extends AbstractController
 {
     #[Route('', name: 'admin_task_templates_index', methods: ['GET'])]
