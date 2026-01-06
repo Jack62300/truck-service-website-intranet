@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ajouter une Consigne{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consignes.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="consignes-page">
+    <div class="consigne-form-container">
+        <div class="consigne-form-card">
+            <h1 class="consigne-form-title">
+                <i class="fas fa-plus-circle"></i> Ajouter une Consigne
+            </h1>
+
+            {{ form_start(form, { attr: { class: 'consigne-form' } }) }}
+
+                {# TITRE #}
+                <div class="consigne-form-group">
+                    {{ form_label(form.titre, "Titre") }}
+                    {{ form_widget(form.titre, { attr: { 
+                        placeholder: 'Ex: Procédure maintenance',
+                        class: 'consigne-input'
+                    }}) }}
+                    {% if form.titre.vars.errors %}
+                        <div class="consigne-form-errors">
+                            {{ form_errors(form.titre) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# DESCRIPTION #}
+                <div class="consigne-form-group">
+                    {{ form_label(form.description, "Description") }}
+                    {{ form_widget(form.description, { attr: { 
+                        placeholder: 'Décrivez votre consigne en détail...',
+                        class: 'consigne-textarea'
+                    }}) }}
+                    {% if form.description.vars.errors %}
+                        <div class="consigne-form-errors">
+                            {{ form_errors(form.description) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+               {# PHOTOS #}
+                <div class="consigne-form-group">
+                    {{ form_label(form.photos, "Photos") }}
+                    {{ form_widget(form.photos, {
+                        attr: {
+                            class: 'consigne-file-input'
+                        }
+                    }) }}
+                    {% if form.photos.vars.errors %}
+                        <div class="consigne-form-errors">
+                            {{ form_errors(form.photos) }}
+                        </div>
+                    {% endif %}
+                </div>
+                {# ACTIONS #}
+                <div class="consigne-form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                    <a href="{{ path('app_home') }}" class="btn-cancel">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

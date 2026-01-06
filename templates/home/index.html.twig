@@ -1,5 +1,88 @@
 {% extends 'base.html.twig' %}
-{% block title %}Accueil{% endblock %}
+
+{% block title %}Consignes{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consignes.css') }}">
+{% endblock %}
+
 {% block body %}
+
+<div class="consignes-page">
+    <div class="consignes-header">
+        <h1>
+            <i class="fas fa-clipboard-list"></i> Passage de consignes
+        </h1>
+        <a href="{{ path('passage_consigne_new') }}" class="btn-voir">
+            <i class="fas fa-plus"></i> Ajouter
+        </a>
+    </div>
+
+    <div class="consignes-grid">
+        {% for pc in consignes %}
+            <div class="consigne-card">
+                <div class="consigne-header">
+                    <h2 class="consigne-title">{{ pc.titre }}</h2>
+                    <time class="consigne-date">{{ pc.createdAt|date('d/m/Y') }}</time>
+                </div>
+
+                <p class="consigne-description">
+                    {{ pc.description|slice(0, 150)|raw }}
+                    {% if pc.description|length > 150 %}…{% endif %}
+                </p>
+
+                <div class="consigne-actions">
+                    <button
+                        type="button"
+                        class="btn-voir"
+                        onclick="openConsigneModal('{{ pc.id }}')">
+                        <i class="fas fa-eye"></i> Voir
+                    </button>
+                </div>
+            </div>
+
+            {# Modal rattaché à chaque consigne #}
+            {% include 'home/modal.html.twig' with { pc: pc } %}
+        {% endfor %}
+    </div>
+</div>
+
+{# Scripts #}
+<script>
+    function openConsigneModal(id) {
+        const modal = document.getElementById(`modal-backdrop-${id}`);
+        if (modal) {
+            modal.classList.add('active');
+        }
+    }
+
+    function closeConsigneModal(id) {
+        const modal = document.getElementById(`modal-backdrop-${id}`);
+        if (modal) {
+            modal.classList.remove('active');
+        }
+    }
+
+    // Fermer modal au clic sur le backdrop
+    document.querySelectorAll('.consigne-modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) {
+                const id = backdrop.id.replace('modal-backdrop-', '');
+                closeConsigneModal(id);
+            }
+        });
+    });
+
+    // Fermer modal au clic sur le bouton close
+    document.querySelectorAll('.consigne-modal-close').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const modal = btn.closest('.consigne-modal-backdrop');
+            if (modal) {
+                const id = modal.id.replace('modal-backdrop-', '');
+                closeConsigneModal(id);
+            }
+        });
+    });
+</script>
 
 {% endblock %}

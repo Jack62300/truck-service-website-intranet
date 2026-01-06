@@ -31,30 +31,27 @@ class ParkingSpotRepository extends ServiceEntityRepository
 
     public function getTotals(): array
     {
-        // totals occupés (on ne “compte” pas les camions déjà placés côté compteur manuel ;
-        // ici on fait un total réel basé sur les entrées DB/occupation)
-        $qb = $this->createQueryBuilder('s');
-
-        $occupied = (int) $qb
+        $occupied = (int) $this->createQueryBuilder('s')
             ->select('COUNT(s.id)')
             ->andWhere('s.plate IS NOT NULL')
             ->andWhere("TRIM(s.plate) <> ''")
-            ->getQuery()->getSingleScalarResult();
+            ->getQuery()
+            ->getSingleScalarResult();
 
-        $qb2 = $this->createQueryBuilder('s');
-        $frigoOccupied = (int) $qb2
+        $frigoOccupied = (int) $this->createQueryBuilder('s')
             ->select('COUNT(s.id)')
-            ->andWhere('s.isFrigo = :f')->setParameter('f', true)
+            ->andWhere('s.parking = :p2')
+            ->andWhere('s.isFrigo = true')
             ->andWhere('s.plate IS NOT NULL')
             ->andWhere("TRIM(s.plate) <> ''")
-            ->getQuery()->getSingleScalarResult();
-
-        $standardOccupied = $occupied - $frigoOccupied;
+            ->setParameter('p2', 'P2')
+            ->getQuery()
+            ->getSingleScalarResult();
 
         return [
-            'standardOccupied' => max(0, $standardOccupied),
-            'frigoOccupied' => max(0, $frigoOccupied),
-            'globalOccupied' => max(0, $occupied),
+            'standardOccupied' => max(0, $occupied - $frigoOccupied),
+            'frigoOccupied'    => $frigoOccupied,
+            'globalOccupied'   => $occupied,
         ];
     }
 

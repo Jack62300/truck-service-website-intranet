@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Parking - Dashboard{% endblock %}
+{% block title %}Dashboard Parking{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/parking-dashboard.css') }}">
@@ -8,226 +8,118 @@
 
 {% block body %}
 
-<div class="parking-wrap">
-
-    {# ================= HEADER ================= #}
+<div class="parking-page">
     <h1>
-        <i class="fas fa-parking"></i> Dashboard Parking
+        <i class="fas fa-parking"></i> Plan Parking
     </h1>
-    <div class="parking-subtitle">
-        Totaux calculés depuis la base (occupation actuelle). Compagnie vide = "Autre".
-    </div>
 
-    {# ================= STATS CARDS ================= #}
-    <div class="parking-stats">
-        <div class="parking-stat-card">
-            <h2><i class="fas fa-car"></i> Occupés NON FRIGO</h2>
-            <div class="parking-stat-value" id="tStandard">{{ totals.standardOccupied }}</div>
-        </div>
-        <div class="parking-stat-card">
-            <h2><i class="fas fa-snowflake"></i> Occupés FRIGO</h2>
-            <div class="parking-stat-value" id="tFrigo">{{ totals.frigoOccupied }}</div>
-        </div>
-        <div class="parking-stat-card">
-            <h2><i class="fas fa-chart-bar"></i> Occupés GLOBAL</h2>
-            <div class="parking-stat-value" id="tGlobal">{{ totals.globalOccupied }}</div>
-        </div>
-        <div class="parking-stat-card">
-            <h2><i class="fas fa-boxes"></i> Calages prêtés</h2>
-            <div class="parking-counter">
-                <button class="parking-btn" data-counter="calage" data-op="dec">−</button>
-                <div class="parking-stat-value" id="counter-calage">{{ calage }}</div>
-                <button class="parking-btn" data-counter="calage" data-op="inc">+</button>
+    {# ===== GESTION DES EMPLACEMENTS ===== #}
+    <div class="parking-counters-section">
+        <h2><i class="fas fa-cogs"></i> Gestion des emplacements</h2>
+
+        {# LES 3 COMPTEURS MANUELS #}
+        <div class="counters-grid">
+            {# PLACES GÉNÉRALES #}
+            <div class="counter-card">
+                <div class="counter-label">Places Générales</div>
+                <div class="counter-display">{{ placesGenerales }}</div>
+                <div class="counter-controls">
+                    <button class="counter-btn counter-minus" data-counter-key="places_generales" data-action="dec">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="counter-btn counter-plus" data-counter-key="places_generales" data-action="inc">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
             </div>
-            <div class="parking-stat-muted">Compteur stocké en base.</div>
-        </div>
-    </div>
 
-    {# ================= COMPANY CARD ================= #}
-    <div class="parking-company-card">
-        <h2><i class="fas fa-building"></i> Comptage par compagnie</h2>
-        <div class="parking-subtitle">
-            Basé sur les emplacements occupés (plaque non vide).
-        </div>
-        <div class="parking-pills">
-            {% for row in byCompany %}
-                <span class="parking-pill">
-                    {{ row.company }}
-                    <strong>{{ row.count }}</strong>
-                </span>
-            {% else %}
-                <span class="parking-subtitle">Aucune donnée.</span>
-            {% endfor %}
-        </div>
-    </div>
+            {# FRIGO RESTANTES #}
+            <div class="counter-card {% if frigoRestantes < 5 %}urgence{% endif %}">
+                <div class="counter-label">Frigo Restantes</div>
+                <div class="counter-display">{{ frigoRestantes }}</div>
+                <div class="counter-controls">
+                    <button class="counter-btn counter-minus" data-counter-key="frigo_restantes" data-action="dec">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="counter-btn counter-plus" data-counter-key="frigo_restantes" data-action="inc">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
 
-    {# ================= GRIDS ================= #}
-    <div class="parking-grids">
-        {# P1 GRID #}
-        <div class="parking-grid-card">
-            <h2>
-                <i class="fas fa-map-marker"></i> P1
-                <span class="parking-pill">{{ p1|length }} emplacements</span>
-            </h2>
-            <div class="parking-grid">
-                {% for s in p1 %}
-                    {% set plate = s.plate ? s.plate|trim : '' %}
-                    {% set isEmpty = plate == '' %}
-                    {% set isRemorque = plate matches '/^r/i' or (plate matches '/remorque/i') %}
-                    <div class="parking-spot 
-                         {% if isEmpty %}empty{% endif %} 
-                         {% if isRemorque %}remorque{% endif %}"
-                         data-spot-id="{{ s.id }}"
-                         title="{% if s.company %}{{ s.company }}{% endif %}">
-                        <div class="parking-spot-number">{{ '%02d'|format(s.number) }}</div>
-                        <div class="parking-spot-plate">{{ plate }}</div>
-                        {% if s.company %}
-                            <div class="parking-spot-company">{{ s.company }}</div>
-                        {% endif %}
-                        {% if s.isCalle %}
-                            <div class="parking-spot-calle" title="Calles présentes">
-                                <i class="fas fa-check" style="font-size: 9px;"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
+            {# PLACES D'URGENCE #}
+            <div class="counter-card urgence">
+                <div class="counter-label">Places d'Urgence</div>
+                <div class="counter-display">{{ placesUrgence }}</div>
+                <div class="counter-controls">
+                    <button class="counter-btn counter-minus" data-counter-key="places_urgence" data-action="dec">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <button class="counter-btn counter-plus" data-counter-key="places_urgence" data-action="inc">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="counter-info">
+                    <i class="fas fa-info-circle"></i>
+                    S'ajoute aux places générales
+                </div>
             </div>
         </div>
 
-        {# P2 GRID #}
-        <div class="parking-grid-card">
-            <h2>
-                <i class="fas fa-map-marker"></i> P2
-                <span class="parking-pill">{{ p2|length }} emplacements</span>
-            </h2>
-            <div class="parking-grid">
-                {% for s in p2 %}
-                    {% set plate = s.plate ? s.plate|trim : '' %}
-                    {% set isEmpty = plate == '' %}
-                    {% set isRemorque = plate matches '/^r/i' or (plate matches '/remorque/i') %}
-                    <div class="parking-spot 
-                         {% if s.isFrigo %}frigo{% endif %} 
-                         {% if isEmpty %}empty{% endif %} 
-                         {% if isRemorque %}remorque{% endif %}"
-                         data-spot-id="{{ s.id }}"
-                         title="{% if s.company %}{{ s.company }}{% endif %}">
-                        <div class="parking-spot-number">{{ '%02d'|format(s.number) }}</div>
-                        <div class="parking-spot-plate">{{ plate }}</div>
-                        {% if s.company %}
-                            <div class="parking-spot-company">{{ s.company }}</div>
-                        {% endif %}
-                        {% if s.isCalle %}
-                            <div class="parking-spot-calle" title="Calles présentes">
-                                <i class="fas fa-check" style="font-size: 9px;"></i>
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endfor %}
+        {# STATISTIQUES CALCULÉES AUTOMATIQUEMENT #}
+        <div class="parking-stats" style="margin-top: 24px;">
+            <div class="stat-item">
+                <div class="stat-label">Total Général</div>
+                <div class="stat-value">
+                    {{ totalGeneral }}
+                </div>
+                <div class="counter-sublabel">Calculé automatiquement</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Places Restantes</div>
+                <div class="stat-value {% if placesRestantes < 10 %}warning{% endif %}">
+                    {{ placesRestantes }}
+                </div>
+                <div class="counter-sublabel">Calculé automatiquement</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Places Occupées</div>
+                <div class="stat-value">
+                    {{ placesOccupees }}
+                </div>
+                <div class="counter-sublabel">Calculé automatiquement</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Frigo Occupées</div>
+                <div class="stat-value">
+                    {{ frigoOccupees }}
+                </div>
+                <div class="counter-sublabel">Calculé automatiquement</div>
             </div>
         </div>
     </div>
 
 </div>
 
-{# ================= MODAL CONTAINER ================= #}
-<div class="parking-modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
-    <div class="parking-modal">
-        <div class="parking-modal-header">
-            <div class="parking-modal-title" id="modalTitle">Emplacement</div>
-            <button class="parking-modal-close" id="modalClose" aria-label="Fermer">×</button>
-        </div>
-        <div class="parking-modal-body" id="modalBody">
-            Chargement…
-        </div>
-    </div>
-</div>
-
-{# ================= JAVASCRIPT ================= #}
+{# SCRIPT POUR COMPTEURS #}
 <script>
-    const backdrop = document.getElementById('modalBackdrop');
-    const modalBody = document.getElementById('modalBody');
-    const modalClose = document.getElementById('modalClose');
-
-    function openModal(html) {
-        modalBody.innerHTML = html;
-        backdrop.classList.add('active');
-        wireModalForms();
-    }
-
-    function closeModal() {
-        backdrop.classList.remove('active');
-        modalBody.innerHTML = 'Chargement…';
-    }
-
-    modalClose.addEventListener('click', closeModal);
-    backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) closeModal();
-    });
-
-    // Open modal by clicking on a spot
-    document.querySelectorAll('.parking-spot').forEach(el => {
-        el.addEventListener('click', async () => {
-            const id = el.dataset.spotId;
-            const res = await fetch(`/parking/spot/${id}/modal`, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-            openModal(await res.text());
-        });
-    });
-
-    // Counters (calage)
-    document.querySelectorAll('[data-counter]').forEach(btn => {
+    // GESTION DES COMPTEURS
+    document.querySelectorAll('[data-counter-key]').forEach(btn => {
         btn.addEventListener('click', async () => {
-            const key = btn.dataset.counter;
-            const op = btn.dataset.op;
-            const url = op === 'inc' 
-                ? `/parking/counter/${key}/inc` 
-                : `/parking/counter/${key}/dec`;
-            const res = await fetch(url, {
+            const key = btn.dataset.counterKey;
+            const action = btn.dataset.action;
+
+            const res = await fetch(`/parking/counter/${key}/${action}`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
+
             const data = await res.json();
             if (data.ok) {
-                document.getElementById(`counter-${key}`).innerText = data.value;
+                window.location.reload();
             }
         });
     });
-
-    function wireModalForms() {
-        // Assign form
-        const form = modalBody.querySelector('form[data-assign-form="1"]');
-        if (form) {
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const res = await fetch(form.action, {
-                    method: 'POST',
-                    body: new FormData(form),
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                });
-
-                if (res.ok) {
-                    window.location.reload();
-                    return;
-                }
-                openModal(await res.text());
-            });
-        }
-
-        // Clear action
-        const clearBtn = modalBody.querySelector('[data-clear-url]');
-        if (clearBtn) {
-            clearBtn.addEventListener('click', async () => {
-                const url = clearBtn.dataset.clearUrl;
-                const res = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
-                });
-                const data = await res.json();
-                if (data.ok) window.location.reload();
-            });
-        }
-    }
 </script>
 
 {% endblock %}

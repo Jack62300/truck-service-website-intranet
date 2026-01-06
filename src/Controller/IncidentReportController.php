@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\IncidentPhoto;
 use App\Entity\IncidentReport;
 use App\Form\IncidentReportType;
+use App\Service\ActionLoggerService;
 use App\Service\IncidentPhotoUploader;
 use App\Service\MainLogManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -22,7 +23,8 @@ class IncidentReportController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         IncidentPhotoUploader $uploader,
-        MainLogManager $mainLogManager
+        MainLogManager $mainLogManager,
+        ActionLoggerService $actionLogger
     ): Response {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
@@ -78,6 +80,13 @@ class IncidentReportController extends AbstractController
                 $description,
                 true,        // entrée automatique
                 $report      // lien vers le rapport
+            );
+
+            // Logger l'action
+            $actionLogger->logCreate(
+                'IncidentReport',
+                $report->getId(),
+                "Création d'un rapport d'incident : {$report->getTitle()}"
             );
 
             // Page de succès

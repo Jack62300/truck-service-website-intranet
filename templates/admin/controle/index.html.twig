@@ -7,6 +7,9 @@
 {% block body %}
 <div class="container">
 
+    {# === BOUTON RETOUR === #}
+    {% include '_partials/_back_button.html.twig' %}
+
     <h2>Historique des contrôles des vélos</h2>
 
     {% if controles is empty %}

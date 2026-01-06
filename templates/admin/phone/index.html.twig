@@ -1,6 +1,10 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
+
+{# === BOUTON RETOUR === #}
+{% include '_partials/_back_button.html.twig' %}
+
 <h1>Liste des numéros</h1>
 
 <a href="{{ path('admin_phone_new') }}">Ajouter un numéro</a>

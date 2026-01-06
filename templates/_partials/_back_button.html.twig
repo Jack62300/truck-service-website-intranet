@@ -1,0 +1,21 @@
+{# Bouton retour dynamique basé sur le referer #}
+{% set referer = app.request.headers.get('referer') %}
+{% set currentUrl = app.request.uri %}
+
+{# Vérifie si on a un referer et qu'il vient du même site #}
+{% if referer and referer != currentUrl and referer starts with app.request.schemeAndHttpHost %}
+    <div class="back-button-container">
+        <a href="{{ referer }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Retour</span>
+        </a>
+    </div>
+{% elseif customBackUrl is defined %}
+    {# URL de retour personnalisée si fournie #}
+    <div class="back-button-container">
+        <a href="{{ customBackUrl }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            <span>Retour</span>
+        </a>
+    </div>
+{% endif %}

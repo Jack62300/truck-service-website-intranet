@@ -17,34 +17,30 @@ class ParkingController extends AbstractController
 {
     #[Route('/parking', name: 'parking_dashboard', methods: ['GET'])]
     public function dashboard(
-        ParkingSpotRepository $spotRepo,
         ParkingCounterRepository $counterRepo,
         EntityManagerInterface $em
     ): Response {
-        // Emplacements groupés P1 / P2
-        $grouped = $spotRepo->findAllGroupedByParking();
-
-        // Totaux occupation (non frigo / frigo / global)
-        $totals = $spotRepo->getTotals();
-
-        // Comptage par compagnie
-        $byCompany = $spotRepo->countOccupiedByCompany();
-
-        // Compteur manuel : cales prêtées
-        $calageCounter = $counterRepo->getOrCreate('calage', 0);
-
-        // Comptage réel : cales utilisées sur les emplacements
-        $calesUsed = $spotRepo->countCales();
+        // LES 3 SEULS COMPTEURS MANUELS
+        $placesGenerales = $counterRepo->getOrCreate('places_generales', 190);
+        $frigoRestantes = $counterRepo->getOrCreate('frigo_restantes', 18);
+        $placesUrgence = $counterRepo->getOrCreate('places_urgence', 0);
 
         $em->flush();
 
+        // TOUT LE RESTE EST CALCULÉ AUTOMATIQUEMENT
+        $totalGeneral = $placesGenerales->getValue() + $placesUrgence->getValue();
+        $placesRestantes = $totalGeneral; // Pour l'instant égal au total
+        $placesOccupees = 0; // À calculer plus tard si besoin
+        $frigoOccupees = 0; // À calculer plus tard si besoin
+
         return $this->render('parking/dashboard.html.twig', [
-            'p1' => $grouped['P1'],
-            'p2' => $grouped['P2'],
-            'totals' => $totals,
-            'calage' => $calageCounter->getValue(),
-            'calesUsed' => $calesUsed,
-            'byCompany' => $byCompany,
+            'placesGenerales' => $placesGenerales->getValue(),
+            'frigoRestantes' => $frigoRestantes->getValue(),
+            'placesUrgence' => $placesUrgence->getValue(),
+            'totalGeneral' => $totalGeneral,
+            'placesRestantes' => $placesRestantes,
+            'placesOccupees' => $placesOccupees,
+            'frigoOccupees' => $frigoOccupees,
         ]);
     }
 
@@ -74,7 +70,6 @@ class ParkingController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $spot->touch();
             $em->flush();
-
             return new JsonResponse(['ok' => true]);
         }
 
@@ -85,15 +80,14 @@ class ParkingController extends AbstractController
     }
 
     #[Route('/parking/spot/{id}/clear', name: 'parking_spot_clear', methods: ['POST'])]
-    public function clear(
-        ParkingSpot $spot,
-        EntityManagerInterface $em
-    ): Response {
+    public function clear(ParkingSpot $spot, EntityManagerInterface $em): Response
+    {
         $spot->setPlate(null);
         $spot->setCompany(null);
         $spot->setIsCalle(false);
         $spot->touch();
 
+        $em->persist($spot);
         $em->flush();
 
         return new JsonResponse(['ok' => true]);
@@ -105,15 +99,10 @@ class ParkingController extends AbstractController
         ParkingCounterRepository $counterRepo,
         EntityManagerInterface $em
     ): Response {
-        $counter = $counterRepo->getOrCreate($key, 0);
-        $counter->inc();
-
+        $c = $counterRepo->getOrCreate($key, 0);
+        $c->inc();
         $em->flush();
-
-        return new JsonResponse([
-            'ok' => true,
-            'value' => $counter->getValue(),
-        ]);
+        return new JsonResponse(['ok' => true, 'value' => $c->getValue()]);
     }
 
     #[Route('/parking/counter/{key}/dec', name: 'parking_counter_dec', methods: ['POST'])]
@@ -122,14 +111,9 @@ class ParkingController extends AbstractController
         ParkingCounterRepository $counterRepo,
         EntityManagerInterface $em
     ): Response {
-        $counter = $counterRepo->getOrCreate($key, 0);
-        $counter->dec();
-
+        $c = $counterRepo->getOrCreate($key, 0);
+        $c->dec();
         $em->flush();
-
-        return new JsonResponse([
-            'ok' => true,
-            'value' => $counter->getValue(),
-        ]);
+        return new JsonResponse(['ok' => true, 'value' => $c->getValue()]);
     }
 }

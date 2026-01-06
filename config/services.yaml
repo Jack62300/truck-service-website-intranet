@@ -22,6 +22,7 @@ parameters:
     mailer_from: '%env(MAILER_FROM)%'
     mailer_from_name: '%env(MAILER_FROM_NAME)%'
     key_alert_recipients: '%env(csv:KEY_ALERT_RECIPIENTS)%'
+    consignes_photos_dir: '%kernel.project_dir%/public/uploads/consignes'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
@@ -42,6 +43,7 @@ services:
 
     App\EventSubscriber\:
         resource: "../src/EventSubscriber/"
+        exclude: "../src/EventSubscriber/{EntityLoggerSubscriber.php}"
         tags: ["kernel.event_subscriber"]
 
     App\Service\TaskNotifier:
@@ -57,6 +59,9 @@ services:
             $defaultLateStartMinutes: '%twv.task_late_start_minutes%'
 
     App\EventSubscriber\TaskShiftSyncSubscriber:
+        tags: ['doctrine.event_subscriber']
+
+    App\EventSubscriber\EntityLoggerSubscriber:
         tags: ['doctrine.event_subscriber']
 
     App\Service\TaskPdfGenerator:

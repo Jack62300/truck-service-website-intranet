@@ -1,0 +1,93 @@
+/* =====================================================
+   BOUTON RETOUR
+   ===================================================== */
+
+.back-button-container {
+    margin-bottom: 20px;
+    animation: slideInLeft 0.3s ease;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--twv-dark-gray);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-back::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: var(--twv-yellow);
+    transition: width 0.3s ease;
+    z-index: 0;
+}
+
+.btn-back:hover::before {
+    width: 100%;
+}
+
+.btn-back i,
+.btn-back span {
+    position: relative;
+    z-index: 1;
+    transition: color var(--transition-fast);
+}
+
+.btn-back:hover {
+    border-color: var(--twv-yellow);
+    color: var(--text-inverse);
+    text-decoration: none;
+    transform: translateX(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-back i {
+    font-size: 14px;
+    transition: transform var(--transition-fast);
+}
+
+.btn-back:hover i {
+    transform: translateX(-3px);
+}
+
+/* Animation d'entrée */
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .btn-back {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .btn-back span {
+        display: none;
+    }
+
+    .btn-back i {
+        font-size: 16px;
+    }
+}

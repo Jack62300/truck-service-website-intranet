@@ -1,0 +1,49 @@
+{# 
+  Partial : affichage d’un emplacement parking
+  Variables attendues :
+  - spot (ParkingSpot)
+#}
+
+{% set plate = spot.plate ? spot.plate|trim : '' %}
+{% set isEmpty = plate == '' %}
+{% set isRemorque = plate matches '/^r/i' or (plate matches '/remorque/i') %}
+
+<div
+    class="parking-spot
+        {% if isEmpty %}empty{% endif %}
+        {% if isRemorque %}remorque{% endif %}
+        {% if spot.isFrigo %}frigo{% endif %}
+        {% if spot.isEmergency %}emergency{% endif %}
+    "
+    data-spot-id="{{ spot.id }}"
+    title="
+        {{ spot.parking }} {{ '%02d'|format(spot.number) }}
+        {% if spot.company %} – {{ spot.company }}{% endif %}
+    "
+>
+
+    {# Numéro d’emplacement #}
+    <div class="parking-spot-number">
+        {{ '%02d'|format(spot.number) }}
+    </div>
+
+    {# Plaque #}
+    <div class="parking-spot-plate">
+        {{ plate }}
+    </div>
+
+    {# Compagnie #}
+    {% if spot.company %}
+        <div class="parking-spot-company">
+            {{ spot.company }}
+        </div>
+    {% endif %}
+
+    {# Icône CALLE #}
+    {% if spot.isCalle %}
+        <div class="parking-spot-calle" title="Calles présentes">
+            🧱
+        </div>
+    {% endif %}
+
+</div>

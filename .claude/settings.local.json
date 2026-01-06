@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /s /b \"c:\\\\twvwebsite\\\\public\\\\css\")",
+      "Bash(dir /s /b \"c:\\\\twvwebsite\\\\templates\\\\admin\\\\*.twig\")",
+      "Bash(findstr:*)",
+      "Bash(php bin/console make:migration:*)",
+      "Bash(php bin/console doctrine:migrations:migrate --no-interaction)"
+    ]
+  }
+}

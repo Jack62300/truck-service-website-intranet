@@ -1,0 +1,37 @@
+{# Modal Consigne - Design TWV #}
+
+<div class="consigne-modal-backdrop" id="modal-backdrop-{{ pc.id }}">
+    <div class="consigne-modal">
+        <div class="consigne-modal-header">
+            <h2 class="consigne-modal-title">{{ pc.titre }}</h2>
+            <button
+                type="button"
+                class="consigne-modal-close"
+                aria-label="Fermer"
+                onclick="closeConsigneModal('{{ pc.id }}')">
+                ×
+            </button>
+        </div>
+
+        <div class="consigne-modal-body">
+            <p>{{ pc.description|nl2br|raw }}</p>
+
+            {% if pc.photos is not empty %}
+                <div class="consigne-photos">
+                    {% for photo in pc.photos %}
+                        <div class="consigne-photo">
+                            <img
+                                src="{{ asset('uploads/consignes/' ~ photo) }}"
+                                alt="Photo consigne - {{ pc.titre }}"
+                                loading="lazy">
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="consigne-modal-footer">
+            <i class="fas fa-calendar"></i> Créé le {{ pc.createdAt|date('d/m/Y à H:i') }}
+        </div>
+    </div>
+</div>

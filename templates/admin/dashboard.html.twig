@@ -1,0 +1,240 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard Admin{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-dashboard">
+
+    {# === BOUTON RETOUR === #}
+    {% include '_partials/_back_button.html.twig' %}
+
+    {# === TITRE PRINCIPAL === #}
+    <div class="dashboard-header">
+        <h1 class="dashboard-main-title">
+            <i class="fas fa-chart-line"></i>
+            Tableau de bord administrateur
+        </h1>
+    </div>
+
+    {# === LAYOUT 2 COLONNES === #}
+    <div class="dashboard-layout">
+
+        {# === COLONNE GAUCHE (LARGE) === #}
+        <div class="dashboard-main-col">
+
+            {# STATISTIQUES #}
+            <section class="stats-section">
+                <h2 class="stats-title">Statistiques en temps réel</h2>
+                <div class="stats-grid">
+                    <div class="stat-card stat-primary">
+                        <i class="fas fa-file-alt stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.totalReports }}</div>
+                            <div class="stat-label">Rapports incidents</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-warning">
+                        <i class="fas fa-key stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.keysBorrowed }}</div>
+                            <div class="stat-label">Clés empruntées</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-success">
+                        <i class="fas fa-sign-in-alt stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.entries }}</div>
+                            <div class="stat-label">Entrées aujourd'hui</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-info">
+                        <i class="fas fa-sign-out-alt stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.exits }}</div>
+                            <div class="stat-label">Sorties aujourd'hui</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-primary">
+                        <i class="fas fa-users stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.activeUsers }}</div>
+                            <div class="stat-label">Utilisateurs actifs</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-warning">
+                        <i class="fas fa-tasks stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.activeTasks }}</div>
+                            <div class="stat-label">Tâches en cours</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-success">
+                        <i class="fas fa-car stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.controleThisMonth }}</div>
+                            <div class="stat-label">Contrôles ce mois</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-warning">
+                        <i class="fas fa-parking stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.totalGeneral }}</div>
+                            <div class="stat-label">Total Général Parking</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-success">
+                        <i class="fas fa-square-parking stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.placesRestantes }}</div>
+                            <div class="stat-label">Places Restantes</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-info">
+                        <i class="fas fa-car-side stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.placesOccupees }}</div>
+                            <div class="stat-label">Places Occupées</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-primary">
+                        <i class="fas fa-snowflake stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.frigoRestantes }}</div>
+                            <div class="stat-label">Frigo Restantes</div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card stat-info">
+                        <i class="fas fa-ice-cream stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.frigoOccupees }}</div>
+                            <div class="stat-label">Frigo Occupées</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {# MENU ADMINISTRATION #}
+            <section class="menu-section">
+                <h2 class="menu-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Administration
+                </h2>
+                <div class="admin-menu-grid">
+                    {% for item in menuAdmin %}
+                        <a href="{{ path(item.route) }}"
+                           class="admin-menu-btn admin-btn"
+                           title="{{ item.label }}">
+                            <i class="{{ item.icon }}"></i>
+                            <span>{{ item.label }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+            {# MENU GESTION #}
+            <section class="menu-section">
+                <h2 class="menu-title gestion-title">
+                    <i class="fas fa-cog"></i>
+                    Gestion & Configuration
+                </h2>
+                <div class="admin-menu-grid">
+                    {% for item in menuGestion %}
+                        <a href="{{ path(item.route) }}"
+                           class="admin-menu-btn gestion-btn"
+                           title="{{ item.label }}">
+                            <i class="{{ item.icon }}"></i>
+                            <span>{{ item.label }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+
+        </div>
+
+        {# === COLONNE DROITE (SIDEBAR) === #}
+        <aside class="dashboard-sidebar">
+
+            {# UTILISATEURS CONNECTÉS #}
+            <section class="users-section">
+                <h3 class="sidebar-title">
+                    <i class="fas fa-users-cog"></i>
+                    Utilisateurs en ligne
+                </h3>
+
+                <div class="users-container">
+                    {# Connectés #}
+                    <div class="users-group">
+                        <button class="users-group-header connected" type="button" data-bs-toggle="collapse" data-bs-target="#connectedUsers">
+                            <i class="fas fa-circle status-online"></i>
+                            <span class="users-group-title">Connectés ({{ connectedUsers|length }})</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </button>
+                        <div id="connectedUsers" class="collapse show users-list">
+                            {% for user in connectedUsers %}
+                                <div class="user-item">
+                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                         alt="{{ user.prenom }}"
+                                         class="user-avatar">
+                                    <div class="user-info">
+                                        <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                                        <span class="user-fonction">{{ user.fonction ? user.fonction.label : 'N/A' }}</span>
+                                    </div>
+                                    <span class="user-time">{{ user.lastLoginAt ? user.lastLoginAt.format('H:i') : '' }}</span>
+                                </div>
+                            {% else %}
+                                <div class="user-item-empty">Aucun utilisateur connecté</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    {# Non connectés #}
+                    <div class="users-group">
+                        <button class="users-group-header disconnected" type="button" data-bs-toggle="collapse" data-bs-target="#disconnectedUsers">
+                            <i class="fas fa-circle status-offline"></i>
+                            <span class="users-group-title">Hors ligne ({{ disconnectedUsers|length }})</span>
+                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        </button>
+                        <div id="disconnectedUsers" class="collapse users-list">
+                            {% for user in disconnectedUsers %}
+                                <div class="user-item">
+                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                         alt="{{ user.prenom }}"
+                                         class="user-avatar">
+                                    <div class="user-info">
+                                        <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                                        <span class="user-fonction">{{ user.fonction ? user.fonction.label : 'N/A' }}</span>
+                                    </div>
+                                    {% if user.lastLoginAt %}
+                                        <span class="user-time text-muted">{{ user.lastLoginAt.format('d/m H:i') }}</span>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <div class="user-item-empty">Tous connectés</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+{% endblock %}
