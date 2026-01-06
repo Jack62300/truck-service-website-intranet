@@ -163,6 +163,27 @@
                     </li>
                 {% endif %}
 
+                {# ========== MENU SUPPORT ========== #}
+                {% if is_granted('ROLE_SUPPORT') %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-info" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-headset"></i> Support
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_phone_index') }}">
+                                    <i class="fas fa-phone"></i> Numéros de téléphone
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('admin_category_index') }}">
+                                    <i class="fas fa-folder"></i> Catégories
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                {% endif %}
+
                 {# ========== MENU ADMIN DASHBOARD ========== #}
                 {% if is_granted('ROLE_CHEF_EQUIPE') %}
                     <li class="nav-item">
