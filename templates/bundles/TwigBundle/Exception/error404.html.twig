@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/errorlocked.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="error-container">
+		<div class="error-content">
+			<!-- Error Icon -->
+			<div class="error-icon">
+				<div class="icon-circle">
+					<i class="fas fa-exclamation-triangle"></i>
+				</div>
+			</div>
+
+			<!-- Error Message -->
+			<div class="error-message">
+				<h1 class="error-title">Page Introuvable</h1>
+				<p class="error-subtitle">
+					La page que vous recherchez n'existe pas ou a été déplacée.
+				</p>
+			</div>
+
+			<!-- Error Details -->
+			<div class="error-details">
+				<div class="detail-item">
+					<i class="fas fa-info-circle"></i>
+					<span>Erreur 404 : La ressource demandée est introuvable.</span>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="error-actions">
+				<a href="{{ path('app_home') }}"
+					class="btn-error btn-primary">
+					<i class="fas fa-home"></i>
+					Retour à l'accueil
+				</a>
+
+				<a href="{{ app.request.headers.get('referer') ?? path('app_home') }}"
+					class="btn-error btn-secondary">
+					<i class="fas fa-undo"></i>
+					Page précédente
+				</a>
+			</div>
+
+			<!-- Decorative Elements -->
+			<div class="error-decoration"></div>
+		</div>
+	</div>
+{% endblock %}

@@ -28,15 +28,19 @@
 			<div class="error-details">
 				<div class="detail-item">
 					<i class="fas fa-info-circle"></i>
-					<span>Cette tâche est verrouillée et ne peut pas être modifiée.</span>
+					<span>Vous n'avez pas les permissions nécessaires pour accéder à cette page.</span>
 				</div>
 			</div>
 
 			<!-- Action Buttons -->
 			<div class="error-actions">
-				
+				<a href="{{ path('app_home') }}"
+					class="btn-error btn-primary">
+					<i class="fas fa-home"></i>
+					Retour à l'accueil
+				</a>
 
-				<a href="{{ app.request.headers.get('referer') ?? path('tasks_index') }}" 
+				<a href="{{ app.request.headers.get('referer') ?? path('app_home') }}"
 					class="btn-error btn-secondary">
 					<i class="fas fa-undo"></i>
 					Page précédente

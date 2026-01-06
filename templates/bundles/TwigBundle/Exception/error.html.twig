@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Une erreur est survenue{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/errorlocked.css') }}">
+{% endblock %}
+
+{% block body %}
+	<div class="error-container">
+		<div class="error-content">
+			<!-- Error Icon -->
+			<div class="error-icon">
+				<div class="icon-circle">
+					<i class="fas fa-times-circle"></i>
+				</div>
+			</div>
+
+			<!-- Error Message -->
+			<div class="error-message">
+				<h1 class="error-title">Une Erreur est Survenue</h1>
+				<p class="error-subtitle">
+					{{ exception.message ?: 'Une erreur inattendue s\'est produite. Veuillez réessayer ultérieurement.' }}
+				</p>
+			</div>
+
+			<!-- Error Details -->
+			<div class="error-details">
+				<div class="detail-item">
+					<i class="fas fa-info-circle"></i>
+					<span>Si le problème persiste, veuillez contacter l'administrateur système.</span>
+				</div>
+			</div>
+
+			<!-- Action Buttons -->
+			<div class="error-actions">
+				<a href="{{ path('app_home') }}"
+					class="btn-error btn-primary">
+					<i class="fas fa-home"></i>
+					Retour à l'accueil
+				</a>
+
+				<a href="{{ app.request.headers.get('referer') ?? path('app_home') }}"
+					class="btn-error btn-secondary">
+					<i class="fas fa-undo"></i>
+					Page précédente
+				</a>
+			</div>
+
+			<!-- Decorative Elements -->
+			<div class="error-decoration"></div>
+		</div>
+	</div>
+{% endblock %}
