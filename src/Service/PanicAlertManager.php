@@ -6,16 +6,14 @@ use App\Entity\PanicAlert;
 use App\Entity\User;
 use App\Repository\SettingRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Email;
 
 class PanicAlertManager
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
-        private readonly MailerInterface $mailer,
         private readonly SettingRepository $settingRepo,
         private readonly MainLogManager $mainLogManager,
+        private readonly AlertNotificationService $alertNotificationService,
     ) {}
 
     public function trigger(User $user, ?string $message = null): PanicAlert
@@ -39,20 +37,15 @@ class PanicAlertManager
             )
         );
 
-        // 3) Email (si configuré)
-        $to = $this->settingRepo->getValue('panic_alert_email');
-        if ($to) {
-            $this->mailer->send(
-                (new Email())
-                    ->to($to)
-                    ->subject('ALERTE SOS')
-                    ->text(sprintf(
-                        "ALERTE SOS\n\nAgent: %s\nDate: %s\n",
-                        $alert->getAgentFullName(),
-                        $alert->getCreatedAt()->format('d/m/Y H:i:s')
-                    ))
-            );
-        }
+        // 3) Création d'une alerte interne (remplace l'email)
+        $alertMessage = $message ?? sprintf(
+            "ALERTE SOS déclenchée par %s %s\n\nDate: %s",
+            $user->getPrenom(),
+            $user->getNom(),
+            $alert->getCreatedAt()->format('d/m/Y H:i:s')
+        );
+
+        $this->alertNotificationService->createPanicAlert($user, $alertMessage);
 
         return $alert;
     }

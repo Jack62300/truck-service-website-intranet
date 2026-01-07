@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ alert.title }} - Alertes{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/alerts.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="alert-detail-container">
+	<div class="container-lg">
+
+		{# Bouton retour #}
+		<a href="{{ path('app_alerts_index') }}" class="btn-back">
+			<i class="fas fa-arrow-left"></i>
+			Retour aux alertes
+		</a>
+
+		{# Détail de l'alerte #}
+		<div class="alert-detail-card alert-{{ alert.priority }}">
+
+			{# Header #}
+			<div class="alert-detail-header">
+				<div class="alert-icon alert-icon-{{ alert.type }}">
+					<i class="fas {{ alert.typeIcon }}"></i>
+				</div>
+				<div class="alert-detail-title-section">
+					<div class="alert-badges">
+						<span class="alert-type-badge">{{ alert.typeLabel }}</span>
+						<span class="alert-priority-badge priority-{{ alert.priority }}">
+							<i class="fas {{ alert.priorityIcon }}"></i>
+							{{ alert.priorityLabel }}
+						</span>
+					</div>
+					<h1>{{ alert.title }}</h1>
+					<div class="alert-detail-meta">
+						<span><i class="far fa-clock"></i> {{ alert.createdAt|date('d/m/Y à H:i') }} ({{ alert.timeAgo }})</span>
+						{% if alert.isRead %}
+							<span class="read-badge"><i class="fas fa-check"></i> Lue le {{ alert.readAt|date('d/m/Y à H:i') }}</span>
+						{% endif %}
+					</div>
+				</div>
+			</div>
+
+			{# Message #}
+			<div class="alert-detail-message">
+				<h2><i class="fas fa-comment-alt"></i> Message</h2>
+				<div class="message-content">
+					{{ alert.message|nl2br }}
+				</div>
+			</div>
+
+			{# Métadonnées #}
+			{% if alert.metadata %}
+			<div class="alert-detail-metadata">
+				<h2><i class="fas fa-info-circle"></i> Détails</h2>
+				<div class="metadata-table">
+					{% for key, value in alert.metadata %}
+					<div class="metadata-row">
+						<div class="metadata-key">{{ key|replace({'_': ' '})|title }}</div>
+						<div class="metadata-value">{{ value }}</div>
+					</div>
+					{% endfor %}
+				</div>
+			</div>
+			{% endif %}
+
+			{# Informations de déclenchement #}
+			{% if alert.triggeredBy %}
+			<div class="alert-detail-triggered">
+				<h2><i class="fas fa-user"></i> Déclenchée par</h2>
+				<div class="triggered-info">
+					<strong>{{ alert.triggeredBy.prenom }} {{ alert.triggeredBy.nom }}</strong>
+					<span>({{ alert.triggeredBy.email }})</span>
+					{% if alert.triggeredBy.matricule %}
+						<span class="matricule-badge">{{ alert.triggeredBy.matricule }}</span>
+					{% endif %}
+				</div>
+			</div>
+			{% endif %}
+
+			{# Action #}
+			{% if alert.actionUrl %}
+			<div class="alert-detail-action">
+				<a href="{{ alert.actionUrl }}" class="btn-primary">
+					<i class="fas fa-external-link-alt"></i>
+					Voir les détails
+				</a>
+			</div>
+			{% endif %}
+
+		</div>
+
+	</div>
+</div>
+{% endblock %}

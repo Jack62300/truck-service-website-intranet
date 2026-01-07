@@ -1,0 +1,133 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Alertes - TWV Platform{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/alerts.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="alerts-container">
+	<div class="container-lg">
+
+		{# Bouton retour #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		{# Header #}
+		<div class="alerts-header">
+			<div>
+				<h1><i class="fas fa-bell"></i> Alertes & Notifications</h1>
+				<p class="header-subtitle">Consultez toutes les alertes du système</p>
+			</div>
+			<div class="header-stats">
+				<div class="stat-card stat-unread">
+					<i class="fas fa-envelope"></i>
+					<div>
+						<span class="stat-number">{{ unreadCount }}</span>
+						<span class="stat-label">Non lues</span>
+					</div>
+				</div>
+				<div class="stat-card stat-critical">
+					<i class="fas fa-exclamation-triangle"></i>
+					<div>
+						<span class="stat-number">{{ criticalAlerts|length }}</span>
+						<span class="stat-label">Critiques</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Actions rapides #}
+		{% if unreadCount > 0 %}
+		<div class="alerts-actions">
+			<button id="mark-all-read-btn" class="btn-mark-all-read">
+				<i class="fas fa-check-double"></i>
+				Tout marquer comme lu
+			</button>
+		</div>
+		{% endif %}
+
+		{# Alertes critiques #}
+		{% if criticalAlerts|length > 0 %}
+		<div class="critical-alerts-section">
+			<h2><i class="fas fa-exclamation-circle"></i> Alertes Critiques</h2>
+			<div class="alerts-list critical-list">
+				{% for alert in criticalAlerts %}
+					{% include 'alerts/_alert_card.html.twig' with {alert: alert} %}
+				{% endfor %}
+			</div>
+		</div>
+		{% endif %}
+
+		{# Toutes les alertes #}
+		<div class="all-alerts-section">
+			<h2><i class="fas fa-list"></i> Toutes les Alertes</h2>
+
+			{% if alerts|length > 0 %}
+			<div class="alerts-list">
+				{% for alert in alerts %}
+					{% include 'alerts/_alert_card.html.twig' with {alert: alert} %}
+				{% endfor %}
+			</div>
+			{% else %}
+			<div class="empty-state">
+				<i class="fas fa-inbox"></i>
+				<h3>Aucune alerte</h3>
+				<p>Vous n'avez aucune alerte pour le moment.</p>
+			</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+
+<script>
+// Marquer toutes les alertes comme lues
+document.getElementById('mark-all-read-btn')?.addEventListener('click', async function() {
+	if (!confirm('Marquer toutes les alertes comme lues ?')) {
+		return;
+	}
+
+	try {
+		const response = await fetch('{{ path('app_alerts_api_mark_all_read') }}', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			}
+		});
+
+		const data = await response.json();
+
+		if (data.success) {
+			location.reload();
+		}
+	} catch (error) {
+		console.error('Erreur:', error);
+		alert('Une erreur est survenue');
+	}
+});
+
+// Marquer une alerte comme lue au clic
+document.querySelectorAll('.alert-card:not(.alert-read)').forEach(card => {
+	card.addEventListener('click', async function() {
+		const alertId = this.dataset.alertId;
+
+		try {
+			await fetch(`/alerts/api/${alertId}/mark-read`, {
+				method: 'POST',
+			});
+
+			this.classList.add('alert-read');
+			this.classList.remove('alert-unread');
+
+			// Mettre à jour le compteur
+			const unreadCount = parseInt(document.querySelector('.stat-unread .stat-number').textContent);
+			document.querySelector('.stat-unread .stat-number').textContent = Math.max(0, unreadCount - 1);
+		} catch (error) {
+			console.error('Erreur:', error);
+		}
+	});
+});
+</script>
+
+{% endblock %}

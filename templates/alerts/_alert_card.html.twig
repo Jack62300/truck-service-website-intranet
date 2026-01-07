@@ -1,0 +1,100 @@
+{# Carte d'alerte individuelle #}
+<div class="alert-card alert-{{ alert.priority }} {{ alert.isRead ? 'alert-read' : 'alert-unread' }}"
+     data-alert-id="{{ alert.id }}"
+     {% if alert.actionUrl %}onclick="window.location.href='{{ alert.actionUrl }}'"{% endif %}>
+
+	{# Indicateur non lu #}
+	{% if not alert.isRead %}
+	<div class="unread-indicator"></div>
+	{% endif %}
+
+	{# Icône du type d'alerte #}
+	<div class="alert-icon alert-icon-{{ alert.type }}">
+		<i class="fas {{ alert.typeIcon }}"></i>
+	</div>
+
+	{# Contenu #}
+	<div class="alert-content">
+		<div class="alert-header-row">
+			<div class="alert-title-section">
+				<h3 class="alert-title">{{ alert.title }}</h3>
+				<span class="alert-type-badge">{{ alert.typeLabel }}</span>
+			</div>
+			<div class="alert-meta">
+				<span class="alert-time">
+					<i class="far fa-clock"></i> {{ alert.timeAgo }}
+				</span>
+				<span class="alert-priority-badge priority-{{ alert.priority }}">
+					<i class="fas {{ alert.priorityIcon }}"></i>
+					{{ alert.priorityLabel }}
+				</span>
+			</div>
+		</div>
+
+		<div class="alert-message">
+			{{ alert.message|nl2br }}
+		</div>
+
+		{# Métadonnées supplémentaires #}
+		{% if alert.metadata %}
+		<div class="alert-metadata">
+			{% if alert.type == 'key_loan' %}
+				<div class="metadata-grid">
+					{% if alert.metadata.key_number %}
+						<div class="metadata-item">
+							<i class="fas fa-key"></i>
+							<span>Clef #{{ alert.metadata.key_number }}</span>
+						</div>
+					{% endif %}
+					{% if alert.metadata.borrower %}
+						<div class="metadata-item">
+							<i class="fas fa-user"></i>
+							<span>{{ alert.metadata.borrower }}</span>
+						</div>
+					{% endif %}
+					{% if alert.metadata.duration_text %}
+						<div class="metadata-item">
+							<i class="fas fa-clock"></i>
+							<span>{{ alert.metadata.duration_text }}</span>
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if alert.type == 'panic' %}
+				<div class="metadata-grid panic-metadata">
+					{% if alert.metadata.agent_name %}
+						<div class="metadata-item">
+							<i class="fas fa-user-shield"></i>
+							<span><strong>{{ alert.metadata.agent_name }}</strong></span>
+						</div>
+					{% endif %}
+					{% if alert.metadata.agent_matricule %}
+						<div class="metadata-item">
+							<i class="fas fa-id-card"></i>
+							<span>{{ alert.metadata.agent_matricule }}</span>
+						</div>
+					{% endif %}
+				</div>
+			{% endif %}
+		</div>
+		{% endif %}
+
+		{# Informations de déclenchement #}
+		{% if alert.triggeredBy %}
+		<div class="alert-footer">
+			<span class="triggered-by">
+				<i class="fas fa-user"></i>
+				Déclenchée par {{ alert.triggeredBy.prenom }} {{ alert.triggeredBy.nom }}
+			</span>
+		</div>
+		{% endif %}
+	</div>
+
+	{# Action #}
+	{% if alert.actionUrl %}
+	<div class="alert-action">
+		<i class="fas fa-chevron-right"></i>
+	</div>
+	{% endif %}
+</div>
