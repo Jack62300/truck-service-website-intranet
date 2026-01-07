@@ -10,7 +10,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/main-courantes')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted('ROLE_USER')]
 class MainLogAdminController extends AbstractController
 {
     #[Route('', name: 'admin_mainlog_index', methods: ['GET'])]

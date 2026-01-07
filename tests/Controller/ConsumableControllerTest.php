@@ -2,28 +2,12 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\User;
+use App\Tests\BaseWebTestCase;
 use App\Entity\Consumable;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class ConsumableControllerTest extends WebTestCase
+class ConsumableControllerTest extends BaseWebTestCase
 {
-    private function createAuthenticatedClient(array $roles = ['ROLE_USER']): \Symfony\Bundle\FrameworkBundle\KernelBrowser
-    {
-        $client = static::createClient();
-
-        // Simuler un utilisateur authentifié
-        $user = new User();
-        $user->setEmail('test@twv.com');
-        $user->setRoles($roles);
-        $user->setPrenom('Test');
-        $user->setNom('User');
-
-        $client->loginUser($user);
-
-        return $client;
-    }
 
     public function testIndexRequiresAuthentication(): void
     {

@@ -15,6 +15,7 @@
         <div class="mainlog-agent-title-wrapper">
             <h1 class="mainlog-agent-title">Registre de Main Courante</h1>
             <div class="mainlog-agent-ref">MC-{{ mainLog.id|str_pad(4, '0', 'left') }}</div>
+            <a href="{{path('admin_mainlog_index')}}"><button class="btn btn-info">Historique</button></a>
         </div>
     </div>
 
