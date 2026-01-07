@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Export Consommables</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 10pt;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .pdf-header {
+            background: #f2c300;
+            color: #111111;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-bottom: 4px solid #111111;
+        }
+
+        .pdf-title {
+            font-size: 24pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .pdf-subtitle {
+            font-size: 12pt;
+            opacity: 0.8;
+        }
+
+        .pdf-meta {
+            text-align: right;
+            margin-top: -40px;
+            font-size: 9pt;
+        }
+
+        h2 {
+            font-size: 16pt;
+            color: #111111;
+            margin: 30px 0 15px 0;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f2c300;
+        }
+
+        .consumables-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .consumable-card {
+            display: inline-block;
+            width: 48%;
+            margin: 1%;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            vertical-align: top;
+        }
+
+        .consumable-card.low-stock {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .consumable-name {
+            font-size: 12pt;
+            font-weight: bold;
+            color: #111111;
+            margin-bottom: 10px;
+        }
+
+        .consumable-info {
+            margin: 5px 0;
+            font-size: 9pt;
+        }
+
+        .info-label {
+            color: #666;
+            display: inline-block;
+            width: 120px;
+        }
+
+        .info-value {
+            font-weight: bold;
+            color: #111111;
+        }
+
+        .stock-large {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #f2c300;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #28a745;
+            text-align: center;
+            line-height: 20px;
+            color: white;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+
+        .progress-fill.warning {
+            background: #ffc107;
+        }
+
+        .progress-fill.danger {
+            background: #dc3545;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 8pt;
+        }
+
+        .history-table th {
+            background: #111111;
+            color: #f2c300;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .history-table td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .history-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .action-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 7pt;
+            font-weight: bold;
+        }
+
+        .action-usage {
+            background: #dc3545;
+            color: white;
+        }
+
+        .action-restock {
+            background: #28a745;
+            color: white;
+        }
+
+        .action-adjustment {
+            background: #ffc107;
+            color: #111111;
+        }
+
+        .pdf-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 30px;
+            background: #f8f9fa;
+            border-top: 2px solid #f2c300;
+            padding: 8px 20px;
+            font-size: 8pt;
+            color: #666;
+            text-align: center;
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        .summary-box {
+            background: #f8f9fa;
+            border-left: 4px solid #f2c300;
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        .summary-title {
+            font-size: 12pt;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .summary-stats {
+            display: table;
+            width: 100%;
+        }
+
+        .stat-item {
+            display: table-cell;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .stat-value {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #f2c300;
+        }
+
+        .stat-label {
+            font-size: 8pt;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    {# Header #}
+    <div class="pdf-header">
+        <div class="pdf-title">📦 Gestion des Consommables</div>
+        <div class="pdf-subtitle">Rapport complet - Stocks et Historique</div>
+        <div class="pdf-meta">
+            Généré le {{ generatedAt|date('d/m/Y à H:i') }}
+        </div>
+    </div>
+
+    {# Summary #}
+    <div class="summary-box">
+        <div class="summary-title">Résumé</div>
+        <div class="summary-stats">
+            <div class="stat-item">
+                <div class="stat-value">{{ consumables|length }}</div>
+                <div class="stat-label">Consommables actifs</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ consumables|filter(c => c.isLowStock)|length }}</div>
+                <div class="stat-label">Alertes stock bas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">{{ logs|length }}</div>
+                <div class="stat-label">Opérations totales</div>
+            </div>
+        </div>
+    </div>
+
+    {# Consumables #}
+    <h2>📋 État des Stocks</h2>
+
+    <div class="consumables-grid">
+        {% for consumable in consumables %}
+            <div class="consumable-card {% if consumable.isLowStock %}low-stock{% endif %}">
+                <div class="consumable-name">
+                    {{ consumable.name }}
+                    {% if consumable.isLowStock %}⚠️{% endif %}
+                </div>
+
+                <div class="stock-large">
+                    {{ consumable.currentStock }} {{ consumable.unit }}
+                </div>
+
+                {% if consumable.stockPercentage is not null %}
+                    <div class="progress-bar">
+                        <div class="progress-fill {% if consumable.isLowStock %}danger{% elseif consumable.stockPercentage > 50 %}{% else %}warning{% endif %}"
+                             style="width: {{ consumable.stockPercentage }}%">
+                            {{ consumable.stockPercentage|number_format(1) }}%
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="consumable-info">
+                    <span class="info-label">Type:</span>
+                    <span class="info-value">{{ consumable.type == 'sac' ? 'Compteur' : 'Pourcentage' }}</span>
+                </div>
+
+                {% if consumable.location %}
+                    <div class="consumable-info">
+                        <span class="info-label">Lieu:</span>
+                        <span class="info-value">{{ consumable.location }}</span>
+                    </div>
+                {% endif %}
+
+                {% if consumable.initialStock %}
+                    <div class="consumable-info">
+                        <span class="info-label">Stock initial:</span>
+                        <span class="info-value">{{ consumable.initialStock }} {{ consumable.unit }}</span>
+                    </div>
+                {% endif %}
+
+                {% if consumable.alertThreshold %}
+                    <div class="consumable-info">
+                        <span class="info-label">Seuil d'alerte:</span>
+                        <span class="info-value">{{ consumable.alertThreshold }} {{ consumable.unit }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    {# Page break before history #}
+    <div class="page-break"></div>
+
+    {# History #}
+    <h2>📊 Historique Complet des Opérations</h2>
+
+    {% if logs|length > 0 %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th style="width: 15%">Date</th>
+                    <th style="width: 20%">Consommable</th>
+                    <th style="width: 12%">Opération</th>
+                    <th style="width: 10%">Quantité</th>
+                    <th style="width: 10%">Avant</th>
+                    <th style="width: 10%">Après</th>
+                    <th style="width: 13%">Agent</th>
+                    <th style="width: 10%">Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                    <tr>
+                        <td>{{ log.createdAt|date('d/m/Y H:i') }}</td>
+                        <td>{{ log.consumable.name }}</td>
+                        <td>
+                            <span class="action-badge action-{{ log.action }}">
+                                {{ log.actionLabel }}
+                            </span>
+                        </td>
+                        <td>{{ log.quantity }} {{ log.consumable.unit }}</td>
+                        <td>{{ log.stockBefore }}</td>
+                        <td>{{ log.stockAfter }}</td>
+                        <td>{{ log.authorFullName }}</td>
+                        <td>{{ log.note|default('—')|slice(0, 30) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p style="text-align: center; padding: 40px; color: #666;">
+            Aucune opération enregistrée
+        </p>
+    {% endif %}
+
+    {# Footer #}
+    <div class="pdf-footer">
+        Gestion des Consommables - TWV • Document généré automatiquement le {{ generatedAt|date('d/m/Y à H:i') }}
+    </div>
+
+</body>
+</html>

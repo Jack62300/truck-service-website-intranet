@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ consumable.name }} - Enregistrer une opération{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consumables.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="usage-container">
+
+    {# Header #}
+    <div class="usage-header">
+        <h1 class="usage-title">
+            <i class="fas fa-clipboard-check"></i>
+            Enregistrer une opération
+        </h1>
+        <a href="{{ path('consumable_show', {id: consumable.id}) }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Retour
+        </a>
+    </div>
+
+    {# Consumable Info Card #}
+    <div class="consumable-info-card">
+        <div class="info-header">
+            <h3 class="info-name">
+                <i class="fas fa-box"></i>
+                {{ consumable.name }}
+            </h3>
+            {% if consumable.isLowStock %}
+                <span class="info-badge info-badge-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Stock bas
+                </span>
+            {% endif %}
+        </div>
+        <div class="info-body">
+            <div class="info-item">
+                <span class="info-label">Stock actuel</span>
+                <span class="info-value">{{ consumable.currentStock }} {{ consumable.unit }}</span>
+            </div>
+            {% if consumable.location %}
+                <div class="info-item">
+                    <span class="info-label">Lieu</span>
+                    <span class="info-value">{{ consumable.location }}</span>
+                </div>
+            {% endif %}
+            {% if consumable.stockPercentage is not null %}
+                <div class="info-item">
+                    <span class="info-label">Pourcentage restant</span>
+                    <span class="info-value">{{ consumable.stockPercentage|number_format(1) }}%</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# Usage Form #}
+    <div class="usage-form-card">
+        {{ form_start(form) }}
+
+        <div class="form-section">
+            <h3 class="section-title">Type d'opération</h3>
+            <div class="form-group-radio">
+                {{ form_widget(form.action) }}
+                {{ form_errors(form.action) }}
+            </div>
+            <div class="operation-hints">
+                <div class="hint-item">
+                    <i class="fas fa-info-circle text-info"></i>
+                    <strong>Utilisation</strong> : Retirer du stock (ex: 1 sac utilisé)
+                </div>
+                <div class="hint-item">
+                    <i class="fas fa-info-circle text-success"></i>
+                    <strong>Réapprovisionnement</strong> : Ajouter au stock (ex: livraison de 10 sacs)
+                </div>
+                <div class="hint-item">
+                    <i class="fas fa-info-circle text-warning"></i>
+                    <strong>Ajustement</strong> : Définir le stock exact (ex: inventaire)
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">Quantité</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.quantity) }}
+                    {{ form_widget(form.quantity, {'attr': {'class': 'form-control form-control-lg'}}) }}
+                    {{ form_errors(form.quantity) }}
+                    {{ form_help(form.quantity) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">Note (optionnelle)</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_widget(form.note, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.note) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-footer">
+            <a href="{{ path('consumable_show', {id: consumable.id}) }}" class="btn-cancel">
+                <i class="fas fa-times"></i>
+                Annuler
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check"></i>
+                Enregistrer
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+</div>
+
+<script>
+// Script pour adapter le label de la quantité selon l'action
+document.addEventListener('DOMContentLoaded', function() {
+    const actionRadios = document.querySelectorAll('input[name*="[action]"]');
+    const quantityLabel = document.querySelector('label[for*="_quantity"]');
+    const originalLabel = quantityLabel ? quantityLabel.textContent : 'Quantité';
+
+    actionRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (!quantityLabel) return;
+
+            if (this.value === 'usage') {
+                quantityLabel.innerHTML = '<i class="fas fa-minus-circle text-danger"></i> Quantité à retirer';
+            } else if (this.value === 'restock') {
+                quantityLabel.innerHTML = '<i class="fas fa-plus-circle text-success"></i> Quantité à ajouter';
+            } else if (this.value === 'adjustment') {
+                quantityLabel.innerHTML = '<i class="fas fa-edit text-warning"></i> Nouveau stock total';
+            }
+        });
+    });
+
+    // Trigger initial state
+    const checkedRadio = document.querySelector('input[name*="[action]"]:checked');
+    if (checkedRadio) {
+        checkedRadio.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consumables.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="consumable-form-container">
+
+    {# Header #}
+    <div class="form-header">
+        <h1 class="form-title">
+            <i class="fas fa-{{ consumable ? 'edit' : 'plus-circle' }}"></i>
+            {{ title }}
+        </h1>
+        <a href="{{ path('consumable_index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Retour
+        </a>
+    </div>
+
+    {# Form Card #}
+    <div class="form-card">
+        {{ form_start(form) }}
+
+        <div class="form-section">
+            <h3 class="section-title">Informations générales</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.name) }}
+                    {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.name) }}
+                    <small class="form-help">Exemple : "Sacs de sel chaufferie" ou "Bidons de lessive P1"</small>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.type) }}
+                    {{ form_widget(form.type, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.type) }}
+                    <small class="form-help">Sacs/bidons utilise un compteur, Pourcentage pour le gaz</small>
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.unit) }}
+                    {{ form_widget(form.unit, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.unit) }}
+                    <small class="form-help">Exemple : "sacs", "bidons", "%"</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">Stock</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.currentStock) }}
+                    {{ form_widget(form.currentStock, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.currentStock) }}
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.initialStock) }}
+                    {{ form_widget(form.initialStock, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.initialStock) }}
+                    {{ form_help(form.initialStock) }}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.alertThreshold) }}
+                    {{ form_widget(form.alertThreshold, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.alertThreshold) }}
+                    {{ form_help(form.alertThreshold) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">Informations complémentaires</h3>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.location) }}
+                    {{ form_widget(form.location, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.location) }}
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.description) }}
+                    {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.description) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-footer">
+            <a href="{{ path('consumable_index') }}" class="btn-cancel">
+                <i class="fas fa-times"></i>
+                Annuler
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i>
+                {{ consumable ? 'Mettre à jour' : 'Créer' }}
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,232 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ consumable.name }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consumables.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="consumable-show-container">
+
+    {# Header #}
+    <div class="show-header">
+        <div class="header-left">
+            <h1 class="show-title">
+                <i class="fas fa-box"></i>
+                {{ consumable.name }}
+            </h1>
+            {% if consumable.isLowStock %}
+                <span class="show-badge show-badge-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Stock bas
+                </span>
+            {% endif %}
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('consumable_usage', {id: consumable.id}) }}" class="btn-primary">
+                <i class="fas fa-clipboard-check"></i>
+                Enregistrer une opération
+            </a>
+            {% if is_granted('ROLE_CHEF_EQUIPE') %}
+                <a href="{{ path('consumable_edit', {id: consumable.id}) }}" class="btn-secondary">
+                    <i class="fas fa-edit"></i>
+                    Modifier
+                </a>
+            {% endif %}
+            <a href="{{ path('consumable_index') }}" class="btn-back-alt">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+        </div>
+    </div>
+
+    {# Stats Cards #}
+    <div class="show-stats-grid">
+        <div class="show-stat-card">
+            <div class="stat-card-icon stat-card-icon-primary">
+                <i class="fas fa-cubes"></i>
+            </div>
+            <div class="stat-card-content">
+                <div class="stat-card-value">{{ consumable.currentStock }}</div>
+                <div class="stat-card-label">Stock actuel {{ consumable.unit }}</div>
+            </div>
+        </div>
+
+        {% if consumable.stockPercentage is not null %}
+            <div class="show-stat-card">
+                <div class="stat-card-icon stat-card-icon-{{ consumable.stockPercentage > 50 ? 'success' : 'warning' }}">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ consumable.stockPercentage|number_format(1) }}%</div>
+                    <div class="stat-card-label">Pourcentage restant</div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if stats.totalUsage %}
+            <div class="show-stat-card">
+                <div class="stat-card-icon stat-card-icon-info">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ stats.totalUsage|number_format(1) }}</div>
+                    <div class="stat-card-label">Total utilisé {{ consumable.unit }}</div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% if stats.usageCount > 0 %}
+            <div class="show-stat-card">
+                <div class="stat-card-icon stat-card-icon-secondary">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="stat-card-content">
+                    <div class="stat-card-value">{{ stats.usageCount }}</div>
+                    <div class="stat-card-label">Utilisations</div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Consumable Info #}
+    <div class="info-section">
+        <h3 class="section-title">
+            <i class="fas fa-info-circle"></i>
+            Informations
+        </h3>
+        <div class="info-grid">
+            <div class="info-box">
+                <span class="info-box-label">Type</span>
+                <span class="info-box-value">{{ consumable.type == 'sac' ? 'Compteur' : 'Pourcentage' }}</span>
+            </div>
+            <div class="info-box">
+                <span class="info-box-label">Unité</span>
+                <span class="info-box-value">{{ consumable.unit }}</span>
+            </div>
+            {% if consumable.initialStock %}
+                <div class="info-box">
+                    <span class="info-box-label">Stock initial</span>
+                    <span class="info-box-value">{{ consumable.initialStock }} {{ consumable.unit }}</span>
+                </div>
+            {% endif %}
+            {% if consumable.alertThreshold %}
+                <div class="info-box">
+                    <span class="info-box-label">Seuil d'alerte</span>
+                    <span class="info-box-value">{{ consumable.alertThreshold }} {{ consumable.unit }}</span>
+                </div>
+            {% endif %}
+            {% if consumable.location %}
+                <div class="info-box">
+                    <span class="info-box-label">Lieu</span>
+                    <span class="info-box-value">{{ consumable.location }}</span>
+                </div>
+            {% endif %}
+            <div class="info-box">
+                <span class="info-box-label">Créé le</span>
+                <span class="info-box-value">{{ consumable.createdAt|date('d/m/Y H:i') }}</span>
+            </div>
+        </div>
+
+        {% if consumable.description %}
+            <div class="description-box">
+                <h4 class="description-title">Description</h4>
+                <p class="description-text">{{ consumable.description }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Stock Progress Bar (if applicable) #}
+    {% if consumable.stockPercentage is not null %}
+        <div class="progress-section">
+            <h3 class="section-title">
+                <i class="fas fa-chart-bar"></i>
+                Niveau de stock
+            </h3>
+            <div class="large-progress-bar">
+                <div class="large-progress-fill {% if consumable.isLowStock %}large-progress-fill-danger{% elseif consumable.stockPercentage > 50 %}large-progress-fill-success{% else %}large-progress-fill-warning{% endif %}"
+                     style="width: {{ consumable.stockPercentage }}%">
+                    <span class="large-progress-label">{{ consumable.stockPercentage|number_format(1) }}%</span>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# Activity History #}
+    <div class="history-section">
+        <h3 class="section-title">
+            <i class="fas fa-history"></i>
+            Historique des opérations
+        </h3>
+
+        {% if logs|length > 0 %}
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Opération</th>
+                            <th>Quantité</th>
+                            <th>Stock avant</th>
+                            <th>Stock après</th>
+                            <th>Agent</th>
+                            <th>Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+                                <td class="history-date">{{ log.createdAt|date('d/m/Y H:i') }}</td>
+                                <td>
+                                    <span class="history-action history-action-{{ log.action }}">
+                                        <i class="fas fa-{{ log.action == 'usage' ? 'minus' : (log.action == 'restock' ? 'plus' : 'edit') }}"></i>
+                                        {{ log.actionLabel }}
+                                    </span>
+                                </td>
+                                <td class="history-quantity">
+                                    {{ log.quantity }} {{ consumable.unit }}
+                                </td>
+                                <td class="history-stock">{{ log.stockBefore }}</td>
+                                <td class="history-stock">{{ log.stockAfter }}</td>
+                                <td class="history-author">{{ log.authorFullName }}</td>
+                                <td class="history-note">{{ log.note|default('—') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-history">
+                <i class="fas fa-inbox"></i>
+                <p>Aucune opération enregistrée pour le moment</p>
+            </div>
+        {% endif %}
+    </div>
+
+    {# Delete Section (Admin only) #}
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="danger-section">
+            <h3 class="danger-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Zone de danger
+            </h3>
+            <p class="danger-description">
+                Désactiver ce consommable le rendra invisible dans la liste principale.
+                L'historique sera préservé.
+            </p>
+            <form method="post" action="{{ path('consumable_delete', {id: consumable.id}) }}"
+                  onsubmit="return confirm('Êtes-vous sûr de vouloir désactiver ce consommable ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_consumable_' ~ consumable.id) }}">
+                <button type="submit" class="btn-danger">
+                    <i class="fas fa-trash-alt"></i>
+                    Désactiver ce consommable
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
