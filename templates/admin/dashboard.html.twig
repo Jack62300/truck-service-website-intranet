@@ -240,6 +240,21 @@
                 </div>
             </section>
 
+            {# ALERTES #}
+            <section class="alerts-section">
+                <h3 class="sidebar-title">
+                    <i class="fas fa-bell"></i>
+                    Alertes
+                </h3>
+                <div class="quick-links">
+                    <a href="{{ path('app_alerts_index') }}" class="quick-link">
+                        <i class="fas fa-bell"></i>
+                        <span>Voir les alertes</span>
+                        <span id="sidebar-alert-badge" class="badge bg-danger" style="display: none;">0</span>
+                    </a>
+                </div>
+            </section>
+
         </aside>
 
     </div>

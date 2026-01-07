@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Clôture de caisse - {{ closure.closureDate|date('d/m/Y H:i') }}</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 11pt;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #F2C300;
+        }
+
+        .header h1 {
+            color: #1a1a1a;
+            font-size: 22pt;
+            margin: 0 0 10px 0;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 12pt;
+            margin: 5px 0;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #F2C300;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+
+        .section {
+            margin: 25px 0;
+        }
+
+        .section-title {
+            color: #F2C300;
+            font-size: 14pt;
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #F2C300;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        th {
+            background: #F2C300;
+            color: #1a1a1a;
+            font-weight: bold;
+            padding: 10px;
+            text-align: left;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .amount {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .amount-positive {
+            color: #28a745;
+        }
+
+        .amount-negative {
+            color: #dc3545;
+        }
+
+        .totals-box {
+            background: #f0f0f0;
+            padding: 20px;
+            margin: 25px 0;
+            border: 2px solid #F2C300;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            font-size: 13pt;
+        }
+
+        .total-row.main {
+            font-size: 16pt;
+            font-weight: bold;
+            padding-top: 10px;
+            border-top: 2px solid #F2C300;
+            margin-top: 15px;
+        }
+
+        .difference {
+            font-size: 18pt;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            margin: 20px 0;
+            border: 3px solid #F2C300;
+            background: #fffbea;
+        }
+
+        .notes {
+            background: #f9f9f9;
+            padding: 15px;
+            margin: 20px 0;
+            border-left: 4px solid #666;
+            font-style: italic;
+        }
+
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 9pt;
+            color: #888;
+        }
+
+        .signature-box {
+            margin-top: 50px;
+            padding: 20px 0;
+        }
+
+        .signature-line {
+            display: inline-block;
+            width: 45%;
+            margin: 0 2%;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📄 CLÔTURE DE CAISSE</h1>
+        <div class="subtitle">Snapshot de fin de poste</div>
+        <div class="subtitle">{{ closure.closureDate|date('d/m/Y à H:i') }}</div>
+    </div>
+
+    <div class="info-box">
+        <div class="info-row">
+            <span class="info-label">Numéro de clôture :</span>
+            <span>#{{ closure.id }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Clôturée par :</span>
+            <span>{{ closure.closedBy.prenom }} {{ closure.closedBy.nom }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Date et heure :</span>
+            <span>{{ closure.closureDate|date('d/m/Y à H:i:s') }}</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📊 TOTAUX</div>
+        <div class="totals-box">
+            <div class="total-row">
+                <span>Total espèces comptées :</span>
+                <span class="amount amount-positive">{{ closure.totalCash|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="total-row">
+                <span>Total cahier comptable :</span>
+                <span class="amount">{{ closure.totalBook|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="total-row main">
+                <span>ÉCART :</span>
+                <span class="amount {% if closure.difference < 0 %}amount-negative{% else %}amount-positive{% endif %}">
+                    {{ closure.difference|number_format(2, ',', ' ') }} €
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-title">💶 DÉTAIL DU COMPTAGE</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dénomination</th>
+                    <th style="text-align: center;">Quantité</th>
+                    <th style="text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set total_bills = 0 %}
+                {% if closure.bills500 > 0 %}
+                <tr>
+                    <td>Billets 500 €</td>
+                    <td style="text-align: center;">{{ closure.bills500 }}</td>
+                    <td class="amount">{{ (closure.bills500 * 500)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills500 * 500) %}
+                {% endif %}
+                {% if closure.bills200 > 0 %}
+                <tr>
+                    <td>Billets 200 €</td>
+                    <td style="text-align: center;">{{ closure.bills200 }}</td>
+                    <td class="amount">{{ (closure.bills200 * 200)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills200 * 200) %}
+                {% endif %}
+                {% if closure.bills100 > 0 %}
+                <tr>
+                    <td>Billets 100 €</td>
+                    <td style="text-align: center;">{{ closure.bills100 }}</td>
+                    <td class="amount">{{ (closure.bills100 * 100)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills100 * 100) %}
+                {% endif %}
+                {% if closure.bills050 > 0 %}
+                <tr>
+                    <td>Billets 50 €</td>
+                    <td style="text-align: center;">{{ closure.bills050 }}</td>
+                    <td class="amount">{{ (closure.bills050 * 50)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills050 * 50) %}
+                {% endif %}
+                {% if closure.bills020 > 0 %}
+                <tr>
+                    <td>Billets 20 €</td>
+                    <td style="text-align: center;">{{ closure.bills020 }}</td>
+                    <td class="amount">{{ (closure.bills020 * 20)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills020 * 20) %}
+                {% endif %}
+                {% if closure.bills010 > 0 %}
+                <tr>
+                    <td>Billets 10 €</td>
+                    <td style="text-align: center;">{{ closure.bills010 }}</td>
+                    <td class="amount">{{ (closure.bills010 * 10)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills010 * 10) %}
+                {% endif %}
+                {% if closure.bills005 > 0 %}
+                <tr>
+                    <td>Billets 5 €</td>
+                    <td style="text-align: center;">{{ closure.bills005 }}</td>
+                    <td class="amount">{{ (closure.bills005 * 5)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_bills = total_bills + (closure.bills005 * 5) %}
+                {% endif %}
+
+                {% set total_coins = 0 %}
+                {% if closure.coins200 > 0 %}
+                <tr>
+                    <td>Pièces 2 €</td>
+                    <td style="text-align: center;">{{ closure.coins200 }}</td>
+                    <td class="amount">{{ (closure.coins200 * 2)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins200 * 2) %}
+                {% endif %}
+                {% if closure.coins100 > 0 %}
+                <tr>
+                    <td>Pièces 1 €</td>
+                    <td style="text-align: center;">{{ closure.coins100 }}</td>
+                    <td class="amount">{{ (closure.coins100 * 1)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins100 * 1) %}
+                {% endif %}
+                {% if closure.coins050 > 0 %}
+                <tr>
+                    <td>Pièces 0,50 €</td>
+                    <td style="text-align: center;">{{ closure.coins050 }}</td>
+                    <td class="amount">{{ (closure.coins050 * 0.50)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins050 * 0.50) %}
+                {% endif %}
+                {% if closure.coins020 > 0 %}
+                <tr>
+                    <td>Pièces 0,20 €</td>
+                    <td style="text-align: center;">{{ closure.coins020 }}</td>
+                    <td class="amount">{{ (closure.coins020 * 0.20)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins020 * 0.20) %}
+                {% endif %}
+                {% if closure.coins010 > 0 %}
+                <tr>
+                    <td>Pièces 0,10 €</td>
+                    <td style="text-align: center;">{{ closure.coins010 }}</td>
+                    <td class="amount">{{ (closure.coins010 * 0.10)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins010 * 0.10) %}
+                {% endif %}
+                {% if closure.coins005 > 0 %}
+                <tr>
+                    <td>Pièces 0,05 €</td>
+                    <td style="text-align: center;">{{ closure.coins005 }}</td>
+                    <td class="amount">{{ (closure.coins005 * 0.05)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins005 * 0.05) %}
+                {% endif %}
+                {% if closure.coins002 > 0 %}
+                <tr>
+                    <td>Pièces 0,02 €</td>
+                    <td style="text-align: center;">{{ closure.coins002 }}</td>
+                    <td class="amount">{{ (closure.coins002 * 0.02)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins002 * 0.02) %}
+                {% endif %}
+                {% if closure.coins001 > 0 %}
+                <tr>
+                    <td>Pièces 0,01 €</td>
+                    <td style="text-align: center;">{{ closure.coins001 }}</td>
+                    <td class="amount">{{ (closure.coins001 * 0.01)|number_format(2, ',', ' ') }} €</td>
+                </tr>
+                {% set total_coins = total_coins + (closure.coins001 * 0.01) %}
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">📈 STATISTIQUES DU MOIS</div>
+        <div class="totals-box">
+            <div class="total-row">
+                <span>Total recettes :</span>
+                <span class="amount amount-positive">{{ closure.totalRecettes|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="total-row">
+                <span>Total dépenses :</span>
+                <span class="amount amount-negative">{{ closure.totalDepenses|number_format(2, ',', ' ') }} €</span>
+            </div>
+            <div class="total-row">
+                <span>Nombre d'écritures :</span>
+                <span>{{ closure.entriesCount }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if closure.notes %}
+    <div class="section">
+        <div class="section-title">📝 NOTES</div>
+        <div class="notes">
+            {{ closure.notes|nl2br }}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="signature-box">
+        <div class="signature-line">
+            Signature de l'agent<br>
+            {{ closure.closedBy.prenom }} {{ closure.closedBy.nom }}
+        </div>
+        <div class="signature-line">
+            Signature du contrôleur
+        </div>
+    </div>
+
+    <div class="footer">
+        Document généré automatiquement le {{ 'now'|date('d/m/Y à H:i:s') }}<br>
+        TWV Parking - Système de gestion de caisse
+    </div>
+</body>
+</html>

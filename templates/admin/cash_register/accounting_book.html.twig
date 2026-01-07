@@ -1,0 +1,231 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cahier de comptabilité - TWV{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/cash_register.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="accounting-book-container">
+	<div class="container-fluid">
+
+		{# Header #}
+		<div class="accounting-book-header">
+			<div>
+				<h1><i class="fas fa-book"></i> Cahier de comptabilité</h1>
+				<p>Registre complet de toutes les opérations comptables</p>
+			</div>
+			<div class="header-actions">
+				<a href="{{ path('app_admin_cash_register_index') }}" class="btn-secondary">
+					<i class="fas fa-cash-register"></i> Retour à la caisse
+				</a>
+			</div>
+		</div>
+
+		{# Filtres et période #}
+		<div class="filters-section">
+			<form method="get" class="filters-form">
+				<div class="form-row">
+					<div class="form-group">
+						<label>Du</label>
+						<input type="date" name="start" class="form-control" value="{{ start_date|date('Y-m-d') }}">
+					</div>
+					<div class="form-group">
+						<label>Au</label>
+						<input type="date" name="end" class="form-control" value="{{ end_date|date('Y-m-d') }}">
+					</div>
+					<div class="form-group">
+						<button type="submit" class="btn-primary">
+							<i class="fas fa-filter"></i> Filtrer
+						</button>
+					</div>
+				</div>
+			</form>
+
+			{# Raccourcis période #}
+			<div class="period-shortcuts">
+				<a href="{{ path('app_admin_accounting_book', {start: 'now'|date('Y-m-01'), end: 'now'|date('Y-m-t')}) }}" class="period-btn">
+					Mois en cours
+				</a>
+				<a href="{{ path('app_admin_accounting_book', {start: 'now'|date_modify('-1 month')|date('Y-m-01'), end: 'now'|date_modify('-1 month')|date('Y-m-t')}) }}" class="period-btn">
+					Mois dernier
+				</a>
+				<a href="{{ path('app_admin_accounting_book', {start: 'now'|date('Y-01-01'), end: 'now'|date('Y-12-31')}) }}" class="period-btn">
+					Année {{ 'now'|date('Y') }}
+				</a>
+			</div>
+
+			{# Export #}
+			<div class="export-section">
+				<h3><i class="fas fa-download"></i> Export</h3>
+				<a href="{{ path('app_admin_accounting_export_monthly', {year: start_date|date('Y'), month: start_date|date('m')}) }}" class="btn-export" target="_blank">
+					<i class="fas fa-file-pdf"></i> Export mensuel PDF
+				</a>
+				<a href="{{ path('app_admin_accounting_export_annual', {year: start_date|date('Y')}) }}" class="btn-export" target="_blank">
+					<i class="fas fa-file-pdf"></i> Export annuel PDF
+				</a>
+			</div>
+		</div>
+
+		{# Totaux #}
+		<div class="totals-summary">
+			<div class="total-card total-recettes-card">
+				<div class="total-icon"><i class="fas fa-plus-circle"></i></div>
+				<div class="total-content">
+					<div class="total-label">Recettes</div>
+					<div class="total-value">{{ total_recettes|number_format(2, '.', ' ') }}€</div>
+				</div>
+			</div>
+			<div class="total-card total-depenses-card">
+				<div class="total-icon"><i class="fas fa-minus-circle"></i></div>
+				<div class="total-content">
+					<div class="total-label">Dépenses</div>
+					<div class="total-value">{{ total_depenses|number_format(2, '.', ' ') }}€</div>
+				</div>
+			</div>
+			<div class="total-card total-balance-card">
+				<div class="total-icon"><i class="fas fa-equals"></i></div>
+				<div class="total-content">
+					<div class="total-label">Solde</div>
+					<div class="total-value {{ balance >= 0 ? 'positive' : 'negative' }}">
+						{{ balance|number_format(2, '.', ' ') }}€
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Tableau des écritures #}
+		<div class="entries-table-section">
+			<h2><i class="fas fa-list"></i> Écritures comptables ({{ entries|length }})</h2>
+			<div class="table-responsive">
+				<table class="entries-table">
+					<thead>
+						<tr>
+							<th>N°</th>
+							<th>Date</th>
+							<th>Libellé</th>
+							<th>Catégorie</th>
+							<th>Recette</th>
+							<th>Dépense</th>
+							<th>Mode</th>
+							<th>Créé par</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for entry in entries %}
+						<tr class="entry-row {{ entry.isCancelled ? 'entry-cancelled' : '' }}">
+							<td class="entry-number">{{ entry.entryNumber }}</td>
+							<td>{{ entry.entryDate|date('d/m/Y') }}</td>
+							<td class="entry-label-col">
+								<div class="entry-label-wrapper">
+									<strong>{{ entry.label }}</strong>
+									{% if entry.notes %}
+										<div class="entry-notes-inline">{{ entry.notes }}</div>
+									{% endif %}
+									{% if entry.isCancelled %}
+										<div class="cancellation-info">
+											<i class="fas fa-ban"></i>
+											Annulée le {{ entry.cancelledAt|date('d/m/Y H:i') }}
+											par {{ entry.cancelledBy.prenom }} {{ entry.cancelledBy.nom }}
+											<br>
+											<em>Raison: {{ entry.cancellationReason }}</em>
+										</div>
+									{% endif %}
+								</div>
+							</td>
+							<td>
+								{% if entry.category %}
+									<span class="category-badge">{{ entry.category }}</span>
+								{% else %}
+									<span class="text-muted">—</span>
+								{% endif %}
+							</td>
+							<td class="amount-cell recette-cell">
+								{% if entry.type == 'recette' %}
+									<span class="amount-recette">+{{ entry.amount }}€</span>
+								{% else %}
+									—
+								{% endif %}
+							</td>
+							<td class="amount-cell depense-cell">
+								{% if entry.type == 'depense' %}
+									<span class="amount-depense">-{{ entry.amount }}€</span>
+								{% else %}
+									—
+								{% endif %}
+							</td>
+							<td>
+								<span class="payment-badge payment-{{ entry.paymentMethod }}">
+									{{ entry.paymentMethodLabel }}
+								</span>
+							</td>
+							<td class="user-cell">
+								<div class="user-info">
+									<strong>{{ entry.createdBy.prenom }} {{ entry.createdBy.nom }}</strong>
+									<small>{{ entry.createdAt|date('H:i') }}</small>
+								</div>
+							</td>
+							<td class="actions-cell">
+								{% if not entry.isCancelled %}
+									<button class="btn-cancel-entry-small" data-entry-id="{{ entry.id }}" data-entry-label="{{ entry.label }}" title="Annuler">
+										<i class="fas fa-ban"></i>
+									</button>
+								{% else %}
+									<span class="cancelled-badge"><i class="fas fa-ban"></i></span>
+								{% endif %}
+							</td>
+						</tr>
+						{% else %}
+						<tr>
+							<td colspan="9" class="no-entries">
+								<i class="fas fa-inbox"></i>
+								Aucune écriture pour cette période
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+{# Modal annulation #}
+<div id="modal-cancel-entry" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3><i class="fas fa-ban"></i> Annuler une écriture</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p>Vous êtes sur le point d'annuler l'écriture :</p>
+			<p class="entry-to-cancel"><strong id="cancel-entry-label"></strong></p>
+			<div class="warning-box">
+				<i class="fas fa-exclamation-triangle"></i>
+				<div>
+					<strong>Important :</strong> L'écriture ne sera pas supprimée mais marquée comme annulée.
+					Elle restera visible dans le cahier avec la mention "ANNULÉE" et la traçabilité complète sera conservée.
+				</div>
+			</div>
+			<div class="form-group">
+				<label>Raison de l'annulation *</label>
+				<textarea id="cancel-reason" class="form-control" rows="3" placeholder="Expliquez pourquoi cette écriture est annulée (erreur de saisie, doublon, etc.)..." required></textarea>
+			</div>
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-cancel" class="btn-danger">
+					<i class="fas fa-ban"></i> Confirmer l'annulation
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('js/accounting_book.js') }}"></script>
+{% endblock %}

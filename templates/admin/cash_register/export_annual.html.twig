@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Export Comptable Annuel - {{ year }}</title>
+	<style>
+		@page {
+			margin: 2cm;
+		}
+
+		body {
+			font-family: 'Arial', sans-serif;
+			font-size: 11pt;
+			color: #111;
+			line-height: 1.4;
+		}
+
+		.header {
+			text-align: center;
+			margin-bottom: 2cm;
+			padding-bottom: 1cm;
+			border-bottom: 3px solid #f2c300;
+		}
+
+		.header h1 {
+			color: #111;
+			font-size: 24pt;
+			margin: 0 0 0.5cm 0;
+			text-transform: uppercase;
+		}
+
+		.header .period {
+			font-size: 16pt;
+			color: #666;
+			margin: 0;
+		}
+
+		.summary-box {
+			background: #f9f9f9;
+			border: 2px solid #f2c300;
+			padding: 1cm;
+			margin-bottom: 1.5cm;
+			border-radius: 8px;
+		}
+
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			padding: 0.3cm 0;
+			border-bottom: 1px solid #ddd;
+		}
+
+		.summary-row:last-child {
+			border-bottom: none;
+			font-weight: bold;
+			font-size: 14pt;
+			padding-top: 0.5cm;
+			border-top: 2px solid #f2c300;
+		}
+
+		.summary-label {
+			font-weight: 600;
+		}
+
+		.amount-recette {
+			color: #28a745;
+			font-weight: bold;
+		}
+
+		.amount-depense {
+			color: #dc3545;
+			font-weight: bold;
+		}
+
+		.amount-balance {
+			color: #f2c300;
+			font-weight: bold;
+		}
+
+		.monthly-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 1cm;
+		}
+
+		.monthly-table thead {
+			background: #111;
+			color: #f2c300;
+		}
+
+		.monthly-table th {
+			padding: 0.4cm;
+			text-align: left;
+			font-weight: bold;
+			border: 1px solid #ddd;
+		}
+
+		.monthly-table td {
+			padding: 0.3cm;
+			border: 1px solid #ddd;
+		}
+
+		.monthly-table tbody tr:nth-child(even) {
+			background: #f9f9f9;
+		}
+
+		.monthly-table th.amount-col,
+		.monthly-table td.amount-col {
+			text-align: right;
+		}
+
+		.footer {
+			position: fixed;
+			bottom: 1cm;
+			left: 2cm;
+			right: 2cm;
+			text-align: center;
+			font-size: 9pt;
+			color: #999;
+			border-top: 1px solid #ddd;
+			padding-top: 0.5cm;
+		}
+
+		h2 {
+			color: #111;
+			font-size: 16pt;
+			margin-top: 1cm;
+			margin-bottom: 0.5cm;
+			border-bottom: 2px solid #f2c300;
+			padding-bottom: 0.3cm;
+		}
+
+		.chart-placeholder {
+			background: #f9f9f9;
+			border: 2px dashed #ddd;
+			height: 200px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: #999;
+			margin: 1cm 0;
+		}
+	</style>
+</head>
+<body>
+
+	{# Header #}
+	<div class="header">
+		<h1>Cahier de Comptabilité</h1>
+		<p class="period">Année {{ year }}</p>
+		<p style="margin: 0.5cm 0 0 0; font-size: 10pt; color: #999;">
+			Généré le {{ 'now'|date('d/m/Y à H:i') }}
+		</p>
+	</div>
+
+	{# Résumé annuel #}
+	<div class="summary-box">
+		<h2 style="margin-top: 0;">Résumé annuel</h2>
+		<div class="summary-row">
+			<span class="summary-label">Total des recettes :</span>
+			<span class="amount-recette">+{{ report.total_recettes|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Total des dépenses :</span>
+			<span class="amount-depense">-{{ report.total_depenses|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Solde annuel :</span>
+			<span class="amount-balance">{{ report.balance|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Nombre total d'écritures :</span>
+			<span>{{ report.count }}</span>
+		</div>
+	</div>
+
+	{# Répartition mensuelle #}
+	<h2>Répartition mensuelle</h2>
+	<table class="monthly-table">
+		<thead>
+			<tr>
+				<th>Mois</th>
+				<th class="amount-col">Recettes</th>
+				<th class="amount-col">Dépenses</th>
+				<th class="amount-col">Solde</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for month, data in report.monthly_breakdown %}
+			<tr>
+				<td><strong>{{ data.month }}</strong></td>
+				<td class="amount-col amount-recette">+{{ data.recettes|number_format(2, '.', ' ') }}€</td>
+				<td class="amount-col amount-depense">-{{ data.depenses|number_format(2, '.', ' ') }}€</td>
+				<td class="amount-col">
+					<span class="{{ data.balance >= 0 ? 'amount-recette' : 'amount-depense' }}">
+						{{ data.balance|number_format(2, '.', ' ') }}€
+					</span>
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+		<tfoot style="background: #f2c300; font-weight: bold;">
+			<tr>
+				<td>TOTAL ANNÉE</td>
+				<td class="amount-col">+{{ report.total_recettes|number_format(2, '.', ' ') }}€</td>
+				<td class="amount-col">-{{ report.total_depenses|number_format(2, '.', ' ') }}€</td>
+				<td class="amount-col">{{ report.balance|number_format(2, '.', ' ') }}€</td>
+			</tr>
+		</tfoot>
+	</table>
+
+	{# Footer #}
+	<div class="footer">
+		<p>
+			Cahier de comptabilité - Année {{ year }} | Page <span class="page-number"></span>
+			<br>
+			Document généré automatiquement - TWV
+		</p>
+	</div>
+
+</body>
+</html>

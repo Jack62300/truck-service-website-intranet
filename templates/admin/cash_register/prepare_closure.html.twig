@@ -1,0 +1,460 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Clôture {{ closure.periodName }} - TWV{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/cash_register.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="accounting-book-container">
+	<div class="container-fluid">
+
+		{# Header #}
+		<div class="accounting-book-header">
+			<div>
+				<h1><i class="fas fa-lock"></i> Clôture de {{ closure.periodName }}</h1>
+				<p>Vérification et validation avant clôture définitive</p>
+			</div>
+			<div class="header-actions">
+				<a href="{{ path('app_admin_accounting_closures') }}" class="btn-secondary">
+					<i class="fas fa-arrow-left"></i> Retour aux clôtures
+				</a>
+			</div>
+		</div>
+
+		{# Résumé de la période #}
+		<div class="closure-summary-box">
+			<h2><i class="fas fa-calculator"></i> Résumé de {{ closure.periodName }}</h2>
+
+			<div class="totals-summary">
+				<div class="total-card total-recettes-card">
+					<div class="total-icon"><i class="fas fa-plus-circle"></i></div>
+					<div class="total-content">
+						<div class="total-label">Total Recettes</div>
+						<div class="total-value">{{ total_recettes|number_format(2, '.', ' ') }}€</div>
+					</div>
+				</div>
+				<div class="total-card total-depenses-card">
+					<div class="total-icon"><i class="fas fa-minus-circle"></i></div>
+					<div class="total-content">
+						<div class="total-label">Total Dépenses</div>
+						<div class="total-value">{{ total_depenses|number_format(2, '.', ' ') }}€</div>
+					</div>
+				</div>
+				<div class="total-card total-balance-card">
+					<div class="total-icon"><i class="fas fa-equals"></i></div>
+					<div class="total-content">
+						<div class="total-label">Solde du mois</div>
+						<div class="total-value {{ balance >= 0 ? 'positive' : 'negative' }}">
+							{{ balance|number_format(2, '.', ' ') }}€
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="summary-details">
+				<div class="detail-row">
+					<span><i class="fas fa-list"></i> Nombre d'écritures :</span>
+					<strong>{{ closure.entryCount }}</strong>
+				</div>
+				<div class="detail-row">
+					<span><i class="fas fa-ban"></i> Écritures annulées :</span>
+					<strong>{{ closure.cancelledEntryCount }}</strong>
+				</div>
+				<div class="detail-row">
+					<span><i class="fas fa-calendar"></i> Période :</span>
+					<strong>{{ closure.periodStart|date('d/m/Y') }} au {{ closure.periodEnd|date('d/m/Y') }}</strong>
+				</div>
+			</div>
+		</div>
+
+		{# Vérifications avant clôture #}
+		<div class="verification-section">
+			<h2><i class="fas fa-tasks"></i> Vérifications avant clôture</h2>
+			<div class="verification-list">
+				<div class="verification-item verification-ok">
+					<i class="fas fa-check-circle"></i>
+					<div>
+						<strong>Toutes les écritures sont enregistrées</strong>
+						<p>{{ closure.entryCount }} écritures trouvées pour ce mois</p>
+					</div>
+				</div>
+				<div class="verification-item verification-ok">
+					<i class="fas fa-check-circle"></i>
+					<div>
+						<strong>Les totaux ont été calculés</strong>
+						<p>Recettes: {{ total_recettes|number_format(2, '.', ' ') }}€ | Dépenses: {{ total_depenses|number_format(2, '.', ' ') }}€</p>
+					</div>
+				</div>
+				<div class="verification-item verification-warning">
+					<i class="fas fa-exclamation-triangle"></i>
+					<div>
+						<strong>Attention : Une fois clôturé, le mois ne pourra plus être modifié</strong>
+						<p>Vérifiez que toutes les écritures sont correctes avant de continuer</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		{# Liste des écritures #}
+		<div class="entries-preview-section">
+			<h2><i class="fas fa-list"></i> Aperçu des écritures ({{ entries|length }})</h2>
+			<p style="color: var(--twv-light-gray); margin-bottom: 1.5rem;">
+				Vérifiez que toutes les écritures de ce mois sont correctes
+			</p>
+
+			<div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+				<table class="entries-table">
+					<thead>
+						<tr>
+							<th>N°</th>
+							<th>Date</th>
+							<th>Libellé</th>
+							<th style="text-align: right;">Recette</th>
+							<th style="text-align: right;">Dépense</th>
+							<th>Mode</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for entry in entries %}
+						<tr class="{{ entry.isCancelled ? 'entry-cancelled' : '' }}">
+							<td class="entry-number">{{ entry.entryNumber }}</td>
+							<td>{{ entry.entryDate|date('d/m/Y') }}</td>
+							<td>
+								{{ entry.label }}
+								{% if entry.isCancelled %}
+									<span class="cancelled-marker">[ANNULÉE]</span>
+								{% endif %}
+							</td>
+							<td style="text-align: right;">
+								{% if entry.type == 'recette' %}
+									<span class="amount-recette">+{{ entry.amount }}€</span>
+								{% else %}
+									—
+								{% endif %}
+							</td>
+							<td style="text-align: right;">
+								{% if entry.type == 'depense' %}
+									<span class="amount-depense">-{{ entry.amount }}€</span>
+								{% else %}
+									—
+								{% endif %}
+							</td>
+							<td>
+								<span class="payment-badge">{{ entry.paymentMethodLabel }}</span>
+							</td>
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		</div>
+
+		{# Comptage de la caisse finale #}
+		<div class="cash-counting-closure-section">
+			<h2><i class="fas fa-coins"></i> Comptage de la caisse au moment de la clôture</h2>
+			<p style="color: var(--twv-light-gray); margin-bottom: 1.5rem;">
+				Saisissez le nombre de pièces et billets présents dans la caisse à la fin de ce mois
+			</p>
+
+			<div class="cash-counting-grid">
+				<div class="counting-column">
+					<h3><i class="fas fa-coins"></i> Pièces</h3>
+					<div class="denomination-list">
+						<div class="denomination-item">
+							<label>0.01€</label>
+							<input type="number" id="closure-coins001" class="form-control closure-cash-input" data-value="0.01" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>0.02€</label>
+							<input type="number" id="closure-coins002" class="form-control closure-cash-input" data-value="0.02" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>0.05€</label>
+							<input type="number" id="closure-coins005" class="form-control closure-cash-input" data-value="0.05" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>0.10€</label>
+							<input type="number" id="closure-coins010" class="form-control closure-cash-input" data-value="0.10" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>0.20€</label>
+							<input type="number" id="closure-coins020" class="form-control closure-cash-input" data-value="0.20" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>0.50€</label>
+							<input type="number" id="closure-coins050" class="form-control closure-cash-input" data-value="0.50" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>1.00€</label>
+							<input type="number" id="closure-coins100" class="form-control closure-cash-input" data-value="1.00" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>2.00€</label>
+							<input type="number" id="closure-coins200" class="form-control closure-cash-input" data-value="2.00" value="0" min="0">
+						</div>
+					</div>
+				</div>
+
+				<div class="counting-column">
+					<h3><i class="fas fa-money-bill-wave"></i> Billets</h3>
+					<div class="denomination-list">
+						<div class="denomination-item">
+							<label>5€</label>
+							<input type="number" id="closure-bills005" class="form-control closure-cash-input" data-value="5" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>10€</label>
+							<input type="number" id="closure-bills010" class="form-control closure-cash-input" data-value="10" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>20€</label>
+							<input type="number" id="closure-bills020" class="form-control closure-cash-input" data-value="20" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>50€</label>
+							<input type="number" id="closure-bills050" class="form-control closure-cash-input" data-value="50" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>100€</label>
+							<input type="number" id="closure-bills100" class="form-control closure-cash-input" data-value="100" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>200€</label>
+							<input type="number" id="closure-bills200" class="form-control closure-cash-input" data-value="200" value="0" min="0">
+						</div>
+						<div class="denomination-item">
+							<label>500€</label>
+							<input type="number" id="closure-bills500" class="form-control closure-cash-input" data-value="500" value="0" min="0">
+						</div>
+					</div>
+				</div>
+
+				<div class="counting-summary">
+					<h3><i class="fas fa-calculator"></i> Total caisse</h3>
+					<div class="total-display">
+						<div class="total-label">Total compté :</div>
+						<div class="total-value" id="closure-cash-total">0.00€</div>
+					</div>
+					<div class="total-comparison">
+						<div class="comparison-row">
+							<span>Solde comptable :</span>
+							<strong>{{ balance|number_format(2, '.', ' ') }}€</strong>
+						</div>
+						<div class="comparison-row">
+							<span>Différence :</span>
+							<strong id="closure-difference" class="neutral">0.00€</strong>
+						</div>
+					</div>
+					<p style="color: var(--twv-light-gray); margin-top: 1rem; font-size: 0.9rem;">
+						<i class="fas fa-info-circle"></i> Cette information sera enregistrée avec la clôture
+					</p>
+				</div>
+			</div>
+		</div>
+
+		{# Actions finales #}
+		<div class="closure-actions-section">
+			<h2><i class="fas fa-file-signature"></i> Clôturer le mois</h2>
+			<p style="color: var(--twv-light-gray); margin-bottom: 1.5rem;">
+				Une fois clôturé, ce mois sera verrouillé et plus aucune modification ne sera possible.
+			</p>
+
+			<div class="closure-form">
+				<div class="form-group">
+					<label>Notes de clôture (optionnel)</label>
+					<textarea id="closure-notes" class="form-control" rows="4"
+							  placeholder="Ajoutez des notes ou observations sur ce mois (ex: remarques particulières, événements spéciaux, etc.)"></textarea>
+				</div>
+
+				<div class="warning-box">
+					<i class="fas fa-exclamation-triangle"></i>
+					<div>
+						<strong>Rappel important :</strong> La clôture d'un mois est une action définitive.
+						Assurez-vous que toutes les écritures sont correctes et complètes avant de continuer.
+						Seul un super administrateur pourra rouvrir ce mois en cas d'erreur.
+					</div>
+				</div>
+
+				<div class="action-buttons-final">
+					<a href="{{ path('app_admin_accounting_closures') }}" class="btn-secondary btn-large">
+						<i class="fas fa-times"></i> Annuler
+					</a>
+					<button id="btn-confirm-closure" class="btn-primary btn-large">
+						<i class="fas fa-lock"></i> Clôturer définitivement
+					</button>
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+
+{# Modal confirmation #}
+<div id="modal-confirm-closure" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3><i class="fas fa-lock"></i> Confirmation de clôture</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p style="font-size: 1.1rem; font-weight: 600; color: var(--twv-yellow);">
+				Êtes-vous absolument certain de vouloir clôturer {{ closure.periodName }} ?
+			</p>
+
+			<div class="confirmation-summary">
+				<div class="conf-row">
+					<span>Période :</span>
+					<strong>{{ closure.periodName }}</strong>
+				</div>
+				<div class="conf-row">
+					<span>Écritures :</span>
+					<strong>{{ closure.entryCount }}</strong>
+				</div>
+				<div class="conf-row">
+					<span>Solde :</span>
+					<strong class="{{ balance >= 0 ? 'amount-recette' : 'amount-depense' }}">
+						{{ balance|number_format(2, '.', ' ') }}€
+					</strong>
+				</div>
+			</div>
+
+			<div class="warning-box">
+				<i class="fas fa-exclamation-circle"></i>
+				<div>
+					<strong>Dernière vérification :</strong> Une fois cette action confirmée,
+					le mois sera définitivement verrouillé. Plus aucune écriture ne pourra être ajoutée ou modifiée.
+				</div>
+			</div>
+
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-final-confirm" class="btn-danger btn-large">
+					<i class="fas fa-lock"></i> OUI, Clôturer maintenant
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const closureId = {{ closure.id }};
+
+document.addEventListener('DOMContentLoaded', function() {
+	// Calcul automatique du total caisse
+	const cashInputs = document.querySelectorAll('.closure-cash-input');
+	cashInputs.forEach(input => {
+		input.addEventListener('input', calculateClosureCashTotal);
+	});
+
+	// Bouton clôture
+	const btnConfirm = document.getElementById('btn-confirm-closure');
+	btnConfirm.addEventListener('click', function() {
+		document.getElementById('modal-confirm-closure').classList.add('active');
+	});
+
+	// Fermeture modale
+	const closeButtons = document.querySelectorAll('.modal-close');
+	closeButtons.forEach(btn => {
+		btn.addEventListener('click', function() {
+			this.closest('.modal').classList.remove('active');
+		});
+	});
+
+	// Confirmation finale
+	const btnFinalConfirm = document.getElementById('btn-final-confirm');
+	btnFinalConfirm.addEventListener('click', async function() {
+		const notes = document.getElementById('closure-notes').value.trim();
+
+		// Récupère les données du comptage de caisse
+		const cashData = {};
+		cashInputs.forEach(input => {
+			const field = input.id.replace('closure-', '');
+			cashData[field] = parseInt(input.value) || 0;
+		});
+
+		try {
+			const response = await fetch(`/admin/caisse/closures/close/${closureId}`, {
+				method: 'POST',
+				headers: {'Content-Type': 'application/json'},
+				body: JSON.stringify({
+					notes: notes || null,
+					cashCounting: cashData
+				})
+			});
+
+			const result = await response.json();
+
+			if (result.success) {
+				showNotification('Mois clôturé avec succès !', 'success');
+				setTimeout(() => {
+					window.location.href = '{{ path('app_admin_accounting_closures') }}';
+				}, 1500);
+			} else {
+				showNotification('Erreur: ' + result.error, 'error');
+			}
+		} catch (error) {
+			console.error('Erreur:', error);
+			showNotification('Erreur lors de la clôture', 'error');
+		}
+	});
+});
+
+function calculateClosureCashTotal() {
+	const inputs = document.querySelectorAll('.closure-cash-input');
+	let total = 0;
+
+	inputs.forEach(input => {
+		const count = parseInt(input.value) || 0;
+		const value = parseFloat(input.dataset.value);
+		total += count * value;
+	});
+
+	document.getElementById('closure-cash-total').textContent = total.toFixed(2) + '€';
+
+	// Calcule la différence avec le solde comptable
+	const balance = {{ balance }};
+	const difference = total - balance;
+	const diffElement = document.getElementById('closure-difference');
+
+	diffElement.textContent = difference.toFixed(2) + '€';
+	diffElement.className = difference >= 0 ? 'positive' : 'negative';
+}
+
+function showNotification(message, type = 'info') {
+	const notification = document.createElement('div');
+	notification.className = `notification notification-${type}`;
+	notification.innerHTML = `
+		<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+		<span>${message}</span>
+	`;
+
+	Object.assign(notification.style, {
+		position: 'fixed',
+		top: '20px',
+		right: '20px',
+		background: type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8',
+		color: 'white',
+		padding: '1rem 1.5rem',
+		borderRadius: '8px',
+		boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+		zIndex: '99999',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '0.75rem',
+		animation: 'slideIn 0.3s ease'
+	});
+
+	document.body.appendChild(notification);
+
+	setTimeout(() => {
+		notification.style.animation = 'slideOut 0.3s ease';
+		setTimeout(() => notification.remove(), 300);
+	}, 4000);
+}
+</script>
+{% endblock %}

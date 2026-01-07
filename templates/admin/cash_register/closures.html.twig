@@ -1,0 +1,274 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Clôtures Mensuelles - TWV{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/cash_register.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="accounting-book-container">
+	<div class="container-fluid">
+
+		{# Header #}
+		<div class="accounting-book-header">
+			<div>
+				<h1><i class="fas fa-lock"></i> Clôtures Mensuelles</h1>
+				<p>Gestion des clôtures du cahier de comptabilité</p>
+			</div>
+			<div class="header-actions">
+				<a href="{{ path('app_admin_cash_register_index') }}" class="btn-secondary">
+					<i class="fas fa-cash-register"></i> Retour à la caisse
+				</a>
+				<a href="{{ path('app_admin_accounting_book') }}" class="btn-secondary">
+					<i class="fas fa-book"></i> Cahier comptable
+				</a>
+			</div>
+		</div>
+
+		{# Mois en cours #}
+		{% if not current_month.isClosed %}
+		<div class="current-month-card">
+			<div class="current-month-header">
+				<h2><i class="fas fa-calendar-day"></i> Mois en cours: {{ current_month.periodName }}</h2>
+				<a href="{{ path('app_admin_accounting_prepare_closure', {year: current_month.year, month: current_month.month}) }}" class="btn-primary">
+					<i class="fas fa-file-invoice"></i> Préparer la clôture
+				</a>
+			</div>
+			<p style="color: var(--twv-light-gray); margin: 1rem 0 0 0;">
+				<i class="fas fa-info-circle"></i> Ce mois est actuellement ouvert. Vous pouvez ajouter des écritures librement.
+			</p>
+		</div>
+		{% endif %}
+
+		{# Liste des clôtures #}
+		<div class="closures-section">
+			<h2><i class="fas fa-history"></i> Historique des clôtures</h2>
+
+			{% if closures %}
+				<div class="closures-table-wrapper">
+					<table class="entries-table">
+						<thead>
+							<tr>
+								<th>Période</th>
+								<th style="text-align: right;">Recettes</th>
+								<th style="text-align: right;">Dépenses</th>
+								<th style="text-align: right;">Solde</th>
+								<th style="text-align: center;">Écritures</th>
+								<th style="text-align: center;">Statut</th>
+								<th>Clôturé par</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for closure in closures %}
+							<tr class="{{ closure.isClosed ? 'closure-closed' : 'closure-open' }}">
+								<td>
+									<strong style="color: var(--twv-yellow);">{{ closure.periodName }}</strong>
+									<br>
+									<small style="color: var(--twv-light-gray);">
+										{{ closure.periodStart|date('d/m/Y') }} au {{ closure.periodEnd|date('d/m/Y') }}
+									</small>
+								</td>
+								<td style="text-align: right;">
+									<span class="amount-recette">+{{ closure.totalRecettes|number_format(2, '.', ' ') }}€</span>
+								</td>
+								<td style="text-align: right;">
+									<span class="amount-depense">-{{ closure.totalDepenses|number_format(2, '.', ' ') }}€</span>
+								</td>
+								<td style="text-align: right;">
+									<span class="{{ closure.balance >= 0 ? 'amount-recette' : 'amount-depense' }}">
+										{{ closure.balance|number_format(2, '.', ' ') }}€
+									</span>
+								</td>
+								<td style="text-align: center;">
+									<strong>{{ closure.entryCount }}</strong>
+									{% if closure.cancelledEntryCount > 0 %}
+										<br><small style="color: var(--danger-red);">({{ closure.cancelledEntryCount }} annulées)</small>
+									{% endif %}
+								</td>
+								<td style="text-align: center;">
+									{% if closure.isClosed %}
+										<span class="status-badge status-closed">
+											<i class="fas fa-lock"></i> Clôturé
+										</span>
+									{% else %}
+										<span class="status-badge status-open">
+											<i class="fas fa-lock-open"></i> Ouvert
+										</span>
+									{% endif %}
+								</td>
+								<td>
+									{% if closure.closedBy %}
+										<div class="user-info">
+											<strong>{{ closure.closedBy.prenom }} {{ closure.closedBy.nom }}</strong>
+											<small>{{ closure.closedAt|date('d/m/Y H:i') }}</small>
+										</div>
+									{% else %}
+										<span style="color: var(--twv-light-gray);">—</span>
+									{% endif %}
+								</td>
+								<td>
+									<div class="action-buttons">
+										{% if closure.isClosed %}
+											<a href="{{ path('app_admin_accounting_export_monthly', {year: closure.year, month: closure.month}) }}"
+											   class="btn-action btn-export-sm" target="_blank" title="Export PDF">
+												<i class="fas fa-file-pdf"></i>
+											</a>
+											{% if is_granted('ROLE_SUPER_ADMIN') %}
+												<button class="btn-action btn-reopen"
+														data-closure-id="{{ closure.id }}"
+														data-period="{{ closure.periodName }}"
+														title="Rouvrir">
+													<i class="fas fa-unlock"></i>
+												</button>
+											{% endif %}
+										{% else %}
+											<a href="{{ path('app_admin_accounting_prepare_closure', {year: closure.year, month: closure.month}) }}"
+											   class="btn-action btn-close-sm" title="Clôturer">
+												<i class="fas fa-lock"></i> Clôturer
+											</a>
+										{% endif %}
+									</div>
+								</td>
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			{% else %}
+				<p class="no-entries">
+					<i class="fas fa-inbox"></i>
+					Aucune clôture enregistrée
+				</p>
+			{% endif %}
+		</div>
+
+		{# Info box #}
+		<div class="info-box">
+			<h3><i class="fas fa-info-circle"></i> À propos des clôtures mensuelles</h3>
+			<ul>
+				<li><strong>Chaque mois doit être clôturé manuellement</strong> pour valider les écritures comptables.</li>
+				<li>Une fois clôturé, un mois <strong>ne peut plus être modifié</strong> (pas d'ajout ni de modification d'écritures).</li>
+				<li>La clôture calcule et enregistre les totaux du mois (recettes, dépenses, solde).</li>
+				<li>Vous pouvez exporter un PDF du cahier comptable pour chaque mois clôturé.</li>
+				<li>Seuls les <strong>super administrateurs</strong> peuvent rouvrir un mois clôturé (en cas d'erreur).</li>
+			</ul>
+		</div>
+
+	</div>
+</div>
+
+{# Modal réouverture #}
+<div id="modal-reopen-closure" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3><i class="fas fa-unlock"></i> Rouvrir un mois clôturé</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p>Vous êtes sur le point de rouvrir le mois clôturé : <strong id="reopen-period"></strong></p>
+			<div class="warning-box">
+				<i class="fas fa-exclamation-triangle"></i>
+				<div>
+					<strong>Attention :</strong> La réouverture d'un mois clôturé est une action sensible réservée aux super administrateurs.
+					Cela permettra à nouveau d'ajouter, modifier ou annuler des écritures pour ce mois.
+					<br><br>
+					Assurez-vous qu'il s'agit bien d'une action nécessaire (correction d'erreur, etc.).
+				</div>
+			</div>
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-reopen" class="btn-danger">
+					<i class="fas fa-unlock"></i> Confirmer la réouverture
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+let currentClosureId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+	// Boutons réouverture
+	const reopenButtons = document.querySelectorAll('.btn-reopen');
+	reopenButtons.forEach(btn => {
+		btn.addEventListener('click', function() {
+			currentClosureId = this.dataset.closureId;
+			const period = this.dataset.period;
+
+			document.getElementById('reopen-period').textContent = period;
+			document.getElementById('modal-reopen-closure').classList.add('active');
+		});
+	});
+
+	// Fermeture modales
+	const closeButtons = document.querySelectorAll('.modal-close');
+	closeButtons.forEach(btn => {
+		btn.addEventListener('click', function() {
+			this.closest('.modal').classList.remove('active');
+		});
+	});
+
+	// Confirmation réouverture
+	const btnConfirm = document.getElementById('btn-confirm-reopen');
+	if (btnConfirm) {
+		btnConfirm.addEventListener('click', async function() {
+			try {
+				const response = await fetch(`/admin/caisse/closures/reopen/${currentClosureId}`, {
+					method: 'POST',
+					headers: {'Content-Type': 'application/json'}
+				});
+
+				const result = await response.json();
+
+				if (result.success) {
+					showNotification('Mois réouvert avec succès', 'success');
+					setTimeout(() => window.location.reload(), 1000);
+				} else {
+					showNotification('Erreur: ' + result.error, 'error');
+				}
+			} catch (error) {
+				showNotification('Erreur lors de la réouverture', 'error');
+			}
+		});
+	}
+});
+
+function showNotification(message, type = 'info') {
+	const notification = document.createElement('div');
+	notification.className = `notification notification-${type}`;
+	notification.innerHTML = `
+		<i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'times-circle' : 'info-circle'}"></i>
+		<span>${message}</span>
+	`;
+
+	Object.assign(notification.style, {
+		position: 'fixed',
+		top: '20px',
+		right: '20px',
+		background: type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#17a2b8',
+		color: 'white',
+		padding: '1rem 1.5rem',
+		borderRadius: '8px',
+		boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+		zIndex: '99999',
+		display: 'flex',
+		alignItems: 'center',
+		gap: '0.75rem',
+		animation: 'slideIn 0.3s ease'
+	});
+
+	document.body.appendChild(notification);
+
+	setTimeout(() => {
+		notification.style.animation = 'slideOut 0.3s ease';
+		setTimeout(() => notification.remove(), 300);
+	}, 4000);
+}
+</script>
+{% endblock %}

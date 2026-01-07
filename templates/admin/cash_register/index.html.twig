@@ -1,0 +1,714 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Caisse du jour - TWV{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/cash_register.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="cash-register-container">
+	<div class="container-fluid">
+
+		{# Header #}
+		<div class="cash-register-header">
+			<div>
+				<h1><i class="fas fa-cash-register"></i> Caisse du {{ 'now'|date('d/m/Y') }}</h1>
+				<p>Gestion de la caisse quotidienne et du cahier comptable</p>
+			</div>
+			<div class="header-actions">
+				<button id="btn-close-cash" class="btn-warning" style="margin-right: 0.5rem;">
+					<i class="fas fa-file-pdf"></i> Clôturer
+				</button>
+				<a href="{{ path('app_admin_cash_closures_history') }}" class="btn-secondary" style="margin-right: 0.5rem;">
+					<i class="fas fa-history"></i> Historique
+				</a>
+				<button id="btn-init-cash" class="btn-primary">
+					<i class="fas fa-plus-circle"></i> Initialiser la caisse
+				</button>
+				<a href="{{ path('app_admin_accounting_book') }}" class="btn-secondary">
+					<i class="fas fa-book"></i> Cahier comptable
+				</a>
+			</div>
+		</div>
+
+		{# Info initialisation si elle existe #}
+		<div id="init-info" class="init-info-box" style="display: none;">
+			<div class="init-info-content">
+				<i class="fas fa-info-circle"></i>
+				<div>
+					<strong>Caisse initialisée</strong>
+					<p id="init-details"></p>
+				</div>
+			</div>
+		</div>
+
+		<div class="row">
+			{# Colonne gauche: Saisie rapide #}
+			<div class="col-lg-8">
+
+				{# Boutons de saisie rapide #}
+				<div class="quick-entry-section">
+					<h2><i class="fas fa-bolt"></i> Saisie rapide - Tarifs Parking</h2>
+					<p class="section-desc">Cliquez sur un tarif pour ajouter une recette</p>
+
+					<div class="quick-buttons-grid">
+						{# Tarifs parking #}
+						<button class="quick-btn" data-amount="1.25" data-label="Stationnement 1h">
+							<span class="btn-duration">1h</span>
+							<span class="btn-price">1,25€</span>
+						</button>
+						<button class="quick-btn" data-amount="7.50" data-label="Stationnement 2h">
+							<span class="btn-duration">2h</span>
+							<span class="btn-price">7,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="12.50" data-label="Stationnement 4h">
+							<span class="btn-duration">4h</span>
+							<span class="btn-price">12,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="22.50" data-label="Stationnement 9h">
+							<span class="btn-duration">9h</span>
+							<span class="btn-price">22,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="32.50" data-label="Stationnement 16h">
+							<span class="btn-duration">16h</span>
+							<span class="btn-price">32,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="37.50" data-label="Parking 24h">
+							<span class="btn-duration">24h</span>
+							<span class="btn-price">37,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="55.00" data-label="Stationnement 48h">
+							<span class="btn-duration">48h</span>
+							<span class="btn-price">55,00€</span>
+						</button>
+						<button class="quick-btn" data-amount="92.50" data-label="Stationnement 72h">
+							<span class="btn-duration">72h</span>
+							<span class="btn-price">92,50€</span>
+						</button>
+						<button class="quick-btn" data-amount="110.00" data-label="Stationnement 96h">
+							<span class="btn-duration">96h</span>
+							<span class="btn-price">110,00€</span>
+						</button>
+					</div>
+
+					{# Saisie manuelle - Bouton #}
+					<div class="manual-entry-button">
+						<button id="btn-open-manual-entry" class="btn-primary btn-block" style="padding: 1.5rem; font-size: 1.1rem;">
+							<i class="fas fa-edit"></i> Saisie manuelle
+						</button>
+					</div>
+				</div>
+
+				{# Écritures du mois #}
+				<div class="today-entries-section">
+					<h2><i class="fas fa-list"></i> Journal du mois ({{ current_month }})</h2>
+					<div id="today-entries-list" class="entries-list">
+						{% for entry in month_entries %}
+							<div class="entry-card entry-{{ entry.type }} {{ entry.isCancelled ? 'entry-cancelled' : '' }}">
+								<div class="entry-number">#{{ entry.entryNumber }}</div>
+								<div class="entry-content">
+									<div class="entry-header">
+										<strong class="entry-label">{{ entry.formattedLabel }}</strong>
+										<span class="entry-amount">
+											{{ entry.type == 'recette' ? '+' : '-' }}{{ entry.amount }}€
+										</span>
+									</div>
+									<div class="entry-meta">
+										<span><i class="far fa-calendar"></i> {{ entry.entryDate|date('d/m/Y') }}</span>
+										<span><i class="far fa-clock"></i> {{ entry.createdAt|date('H:i') }}</span>
+										<span><i class="fas fa-wallet"></i> {{ entry.paymentMethodLabel }}</span>
+										{% if entry.category %}
+											<span><i class="fas fa-tag"></i> {{ entry.category }}</span>
+										{% endif %}
+									</div>
+									{% if entry.notes %}
+										<div class="entry-notes">{{ entry.notes }}</div>
+									{% endif %}
+								</div>
+								{# {% if not entry.isCancelled %}
+									<button class="btn-cancel-entry" data-entry-id="{{ entry.id }}" title="Annuler cette écriture">
+										<i class="fas fa-times"></i>
+									</button>
+								{% endif %} #}
+							</div>
+						{% else %}
+							<p class="no-entries">Aucune écriture ce mois-ci</p>
+						{% endfor %}
+					</div>
+				</div>
+
+			</div>
+
+			{# Colonne droite: Comptage caisse et totaux #}
+			<div class="col-lg-4">
+
+				{# Totaux du mois #}
+				<div class="totals-card">
+					<h2><i class="fas fa-calculator"></i> Totaux du mois ({{ current_month }})</h2>
+					<div class="total-row total-recettes">
+						<span>Recettes</span>
+						<strong id="total-recettes">+{{ month_recettes|number_format(2, ',', ' ') }}€</strong>
+					</div>
+					<div class="total-row total-depenses">
+						<span>Dépenses</span>
+						<strong id="total-depenses">-{{ month_depenses|number_format(2, ',', ' ') }}€</strong>
+					</div>
+					<div class="total-row total-balance">
+						<span>Solde cahier</span>
+						<strong id="total-balance">{{ month_balance|number_format(2, ',', ' ') }}€</strong>
+					</div>
+				</div>
+
+				{# Comptage caisse #}
+				<div class="cash-counting-card">
+					<h2><i class="fas fa-coins"></i> Comptage caisse</h2>
+					<p class="section-desc">Comptez les espèces présentes en caisse</p>
+
+					{# Billets #}
+					<div class="denomination-section">
+						<h3>Billets</h3>
+						<div class="denomination-grid">
+							<div class="denomination-item">
+								<label>500€</label>
+								<input type="number" class="cash-input" data-field="bills500" value="{{ register.bills500 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>200€</label>
+								<input type="number" class="cash-input" data-field="bills200" value="{{ register.bills200 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>100€</label>
+								<input type="number" class="cash-input" data-field="bills100" value="{{ register.bills100 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>50€</label>
+								<input type="number" class="cash-input" data-field="bills050" value="{{ register.bills050 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>20€</label>
+								<input type="number" class="cash-input" data-field="bills020" value="{{ register.bills020 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>10€</label>
+								<input type="number" class="cash-input" data-field="bills010" value="{{ register.bills010 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>5€</label>
+								<input type="number" class="cash-input" data-field="bills005" value="{{ register.bills005 }}" min="0">
+							</div>
+						</div>
+					</div>
+
+					{# Pièces #}
+					<div class="denomination-section">
+						<h3>Pièces</h3>
+						<div class="denomination-grid">
+							<div class="denomination-item">
+								<label>2€</label>
+								<input type="number" class="cash-input" data-field="coins200" value="{{ register.coins200 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>1€</label>
+								<input type="number" class="cash-input" data-field="coins100" value="{{ register.coins100 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.50€</label>
+								<input type="number" class="cash-input" data-field="coins050" value="{{ register.coins050 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.20€</label>
+								<input type="number" class="cash-input" data-field="coins020" value="{{ register.coins020 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.10€</label>
+								<input type="number" class="cash-input" data-field="coins010" value="{{ register.coins010 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.05€</label>
+								<input type="number" class="cash-input" data-field="coins005" value="{{ register.coins005 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.02€</label>
+								<input type="number" class="cash-input" data-field="coins002" value="{{ register.coins002 }}" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.01€</label>
+								<input type="number" class="cash-input" data-field="coins001" value="{{ register.coins001 }}" min="0">
+							</div>
+						</div>
+					</div>
+
+					<button id="btn-save-counting" class="btn-primary btn-block">
+						<i class="fas fa-save"></i> Enregistrer le comptage
+					</button>
+				</div>
+
+				{# Résultat final #}
+				<div class="result-card {{ register.isBalanced ? 'balanced' : 'not-balanced' }}">
+					<h2><i class="fas fa-balance-scale"></i> Résultat</h2>
+					<div class="result-row">
+						<span>Total caisse (espèces comptées)</span>
+						<strong id="result-cash">{{ register.totalCash|number_format(2, '.', ' ') }}€</strong>
+					</div>
+					<div class="result-row">
+						<span>Total cahier (recettes - dépenses)</span>
+						<strong id="result-book">{{ register.totalBook|number_format(2, '.', ' ') }}€</strong>
+					</div>
+					<div class="result-row result-difference">
+						<span>Écart (caisse - cahier)</span>
+						<strong id="result-difference" class="{{ register.difference >= 0 ? 'positive' : 'negative' }}">
+							{{ register.difference|number_format(2, '.', ' ') }}€
+						</strong>
+					</div>
+					<div class="result-status">
+						<i class="fas {{ register.isBalanced ? 'fa-check-circle' : 'fa-exclamation-triangle' }}"></i>
+						<span id="result-status">{{ register.isBalanced ? 'Caisse équilibrée' : 'Écart constaté' }}</span>
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+	</div>
+</div>
+
+{# Modal validation espèces #}
+{# Modal saisie manuelle #}
+<div id="modal-manual-entry" class="modal">
+	<div class="modal-content" style="max-width: 700px;">
+		<div class="modal-header">
+			<h3><i class="fas fa-edit"></i> Saisie manuelle</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+				<div class="form-group">
+					<label>Type *</label>
+					<select id="manual-entry-type" class="form-control">
+						<option value="recette">Recette</option>
+						<option value="depense">Dépense</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label>Mode de paiement *</label>
+					<select id="manual-entry-payment" class="form-control">
+						<option value="especes">Espèces</option>
+						<option value="carte">Carte bancaire</option>
+						<option value="cheque">Chèque</option>
+						<option value="virement">Virement</option>
+						<option value="autre">Autre</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label>Montant (€) *</label>
+				<input type="number" id="manual-entry-amount" class="form-control" step="0.01" min="0" placeholder="0.00" style="font-size: 1.2rem; font-weight: 600;">
+			</div>
+
+			<div class="form-group">
+				<label>Libellé *</label>
+				<input type="text" id="manual-entry-label" class="form-control" placeholder="Description de l'opération">
+			</div>
+
+			<div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+				<div class="form-group">
+					<label>Catégorie (optionnel)</label>
+					<input type="text" id="manual-entry-category" class="form-control" placeholder="Ex: Vente, Fournitures...">
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label>Notes (optionnel)</label>
+				<textarea id="manual-entry-notes" class="form-control" rows="2" placeholder="Notes complémentaires..."></textarea>
+			</div>
+
+			{# Section espèces - affichée seulement si mode espèces #}
+			<div id="manual-cash-section" style="display: none; margin-top: 1.5rem; padding: 1rem; background: rgba(242, 195, 0, 0.1); border: 2px solid var(--twv-yellow); border-radius: 8px;">
+				<h4 style="color: var(--twv-yellow); margin-bottom: 1rem;">
+					<i class="fas fa-money-bill-wave"></i> <span id="manual-cash-title">Espèces reçues</span>
+				</h4>
+				<p style="color: var(--twv-light-gray); font-size: 0.9rem; margin-bottom: 1rem;">
+					Suggestion basée sur le montant saisi (modifiable) :
+				</p>
+
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+					{# Billets #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Billets</h5>
+						<div class="denomination-list">
+							<div class="cash-input-row">
+								<label>500€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills500" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>200€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills200" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>100€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills100" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>50€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills050" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>20€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills020" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>10€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills010" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>5€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="bills005" min="0" step="1" value="0">
+							</div>
+						</div>
+					</div>
+
+					{# Pièces #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Pièces</h5>
+						<div class="denomination-list">
+							<div class="cash-input-row">
+								<label>2€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins200" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>1€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins100" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.50€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins050" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.20€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins020" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.10€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins010" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.05€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins005" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.02€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins002" min="0" step="1" value="0">
+							</div>
+							<div class="cash-input-row">
+								<label>0.01€</label>
+								<input type="number" class="form-control cash-validation-input" data-field="coins001" min="0" step="1" value="0">
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 6px;">
+					<div style="display: flex; justify-content: space-between; align-items: center;">
+						<span style="color: var(--twv-light-gray);">Total calculé :</span>
+						<strong style="font-size: 1.3rem; color: var(--twv-yellow);" id="manual-cash-total">0.00€</strong>
+					</div>
+				</div>
+			</div>
+
+			<div class="modal-actions" style="margin-top: 1.5rem;">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-manual-entry" class="btn-primary">
+					<i class="fas fa-check"></i> Enregistrer
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div id="modal-cash-validation" class="modal">
+	<div class="modal-content" style="max-width: 600px;">
+		<div class="modal-header">
+			<h3><i class="fas fa-money-bill-wave"></i> Paiement en espèces</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div style="background: rgba(242, 195, 0, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border: 2px solid var(--twv-yellow);">
+				<div style="display: flex; justify-content: space-between; align-items: center;">
+					<span style="color: var(--twv-light-gray);">Montant à payer :</span>
+					<strong style="font-size: 1.5rem; color: var(--twv-yellow);" id="cash-amount-display">0.00€</strong>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label style="color: var(--twv-yellow); font-weight: 600;">
+					<i class="fas fa-hand-holding-usd"></i> Montant reçu du client *
+				</label>
+				<input type="number" id="cash-received-amount" class="form-control"
+					   step="0.01" min="0" placeholder="Ex: 50.00"
+					   style="font-size: 1.2rem; text-align: right; font-weight: 600;">
+			</div>
+
+			<div id="change-display" style="display: none; margin-top: 1.5rem; padding: 1rem; background: rgba(40, 167, 69, 0.1); border: 2px solid #28a745; border-radius: 8px;">
+				<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+					<span style="color: #28a745; font-weight: 600;">
+						<i class="fas fa-exchange-alt"></i> Monnaie à rendre :
+					</span>
+					<strong style="font-size: 1.5rem; color: #28a745;" id="change-amount">0.00€</strong>
+				</div>
+
+				<div id="change-breakdown" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(40, 167, 69, 0.3);">
+					<p style="color: var(--twv-light-gray); font-size: 0.9rem; margin-bottom: 0.75rem;">
+						<i class="fas fa-info-circle"></i> Détail de la monnaie suggérée :
+					</p>
+					<div id="change-bills-list" class="change-suggestions"></div>
+				</div>
+			</div>
+
+			<div class="modal-actions" style="margin-top: 1.5rem;">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-cash" class="btn-primary" disabled>
+					<i class="fas fa-check"></i> Valider le paiement
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{# Modal annulation #}
+<div id="modal-cancel-entry" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3><i class="fas fa-ban"></i> Annuler une écriture</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p>Vous êtes sur le point d'annuler l'écriture <strong id="cancel-entry-label"></strong>.</p>
+			<p class="warning-text">L'écriture ne sera pas supprimée mais marquée comme annulée avec traçabilité complète.</p>
+			<div class="form-group">
+				<label>Raison de l'annulation *</label>
+				<textarea id="cancel-reason" class="form-control" rows="3" placeholder="Expliquez pourquoi cette écriture est annulée..." required></textarea>
+			</div>
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-cancel" class="btn-danger">
+					<i class="fas fa-ban"></i> Confirmer l'annulation
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{# Modal initialisation caisse #}
+<div id="modal-init-cash" class="modal">
+	<div class="modal-content" style="max-width: 800px;">
+		<div class="modal-header">
+			<h3><i class="fas fa-plus-circle"></i> Initialiser la caisse</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<p>Comptez les espèces présentes dans la caisse et indiquez le montant du cahier comptable.</p>
+
+			{# Date d'initialisation #}
+			<div class="form-group">
+				<label>Date d'initialisation *</label>
+				<input type="date" id="init-date" class="form-control" value="{{ 'now'|date('Y-m-d') }}" required>
+			</div>
+
+			{# Comptage des espèces #}
+			<div class="cash-counting-section" style="margin-top: 1.5rem;">
+				<h4 style="color: var(--twv-yellow); margin-bottom: 1rem;">
+					<i class="fas fa-coins"></i> Comptage des espèces
+				</h4>
+
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+					{# Billets #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Billets</h5>
+						<div class="denomination-list">
+							<div class="denomination-item">
+								<label>500€</label>
+								<input type="number" class="init-cash-input" data-field="bills500" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>200€</label>
+								<input type="number" class="init-cash-input" data-field="bills200" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>100€</label>
+								<input type="number" class="init-cash-input" data-field="bills100" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>50€</label>
+								<input type="number" class="init-cash-input" data-field="bills050" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>20€</label>
+								<input type="number" class="init-cash-input" data-field="bills020" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>10€</label>
+								<input type="number" class="init-cash-input" data-field="bills010" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>5€</label>
+								<input type="number" class="init-cash-input" data-field="bills005" value="0" min="0">
+							</div>
+						</div>
+					</div>
+
+					{# Pièces #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Pièces</h5>
+						<div class="denomination-list">
+							<div class="denomination-item">
+								<label>2€</label>
+								<input type="number" class="init-cash-input" data-field="coins200" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>1€</label>
+								<input type="number" class="init-cash-input" data-field="coins100" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.50€</label>
+								<input type="number" class="init-cash-input" data-field="coins050" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.20€</label>
+								<input type="number" class="init-cash-input" data-field="coins020" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.10€</label>
+								<input type="number" class="init-cash-input" data-field="coins010" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.05€</label>
+								<input type="number" class="init-cash-input" data-field="coins005" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.02€</label>
+								<input type="number" class="init-cash-input" data-field="coins002" value="0" min="0">
+							</div>
+							<div class="denomination-item">
+								<label>0.01€</label>
+								<input type="number" class="init-cash-input" data-field="coins001" value="0" min="0">
+							</div>
+						</div>
+					</div>
+				</div>
+
+				{# Total espèces calculé #}
+				<div style="margin-top: 1rem; padding: 1rem; background: rgba(242, 195, 0, 0.1); border: 2px solid var(--twv-yellow); border-radius: 8px;">
+					<div style="display: flex; justify-content: space-between; align-items: center;">
+						<strong style="color: var(--twv-yellow);">Total espèces comptées :</strong>
+						<strong id="init-total-cash" style="font-size: 1.3rem; color: var(--twv-yellow);">0.00 €</strong>
+					</div>
+				</div>
+			</div>
+
+			{# Montant cahier comptable #}
+			<div class="form-group" style="margin-top: 1.5rem;">
+				<label><i class="fas fa-book"></i> Montant cahier comptable *</label>
+				<input type="number" id="init-book-amount" class="form-control" min="0" step="0.01" placeholder="0.00" required>
+				<small style="color: #888; margin-top: 0.25rem; display: block;">
+					Solde actuel selon le cahier comptable
+				</small>
+			</div>
+
+			{# Notes #}
+			<div class="form-group">
+				<label>Notes (optionnel)</label>
+				<textarea id="init-notes" class="form-control" rows="2" placeholder="Notes complémentaires..."></textarea>
+			</div>
+
+			<div class="info-box" style="margin-top: 1rem;">
+				<i class="fas fa-info-circle"></i>
+				Cette initialisation servira de base pour tous les calculs de la caisse.
+			</div>
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-init" class="btn-primary">
+					<i class="fas fa-check"></i> Valider l'initialisation
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{# Modal de clôture de caisse #}
+<div id="modal-close-cash" class="modal">
+	<div class="modal-content" style="max-width: 600px;">
+		<div class="modal-header">
+			<h3><i class="fas fa-file-pdf"></i> Clôture de caisse</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div class="warning-box" style="margin-bottom: 1.5rem;">
+				<i class="fas fa-info-circle"></i>
+				<div>
+					<strong>Snapshot de fin de poste</strong>
+					<p>Cette clôture sauvegarde l'état actuel de la caisse sans la réinitialiser. Un PDF sera généré et archivé.</p>
+				</div>
+			</div>
+
+			{# Résumé de l'état actuel #}
+			<div class="closure-summary" style="background: rgba(242, 195, 0, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+				<h4 style="margin-bottom: 1rem; color: var(--twv-yellow);">
+					<i class="fas fa-chart-line"></i> État actuel de la caisse
+				</h4>
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+					<div>
+						<div style="font-size: 0.85rem; color: #888; margin-bottom: 0.25rem;">Total espèces</div>
+						<div style="font-size: 1.2rem; font-weight: 600; color: var(--color-success);">
+							{{ register.totalCash|number_format(2, ',', ' ') }} €
+						</div>
+					</div>
+					<div>
+						<div style="font-size: 0.85rem; color: #888; margin-bottom: 0.25rem;">Total cahier</div>
+						<div style="font-size: 1.2rem; font-weight: 600; color: var(--color-info);">
+							{{ register.totalBook|number_format(2, ',', ' ') }} €
+						</div>
+					</div>
+					<div>
+						<div style="font-size: 0.85rem; color: #888; margin-bottom: 0.25rem;">Recettes du mois</div>
+						<div style="font-size: 1.1rem; font-weight: 600; color: var(--color-success);">
+							{{ month_recettes|number_format(2, ',', ' ') }} €
+						</div>
+					</div>
+					<div>
+						<div style="font-size: 0.85rem; color: #888; margin-bottom: 0.25rem;">Dépenses du mois</div>
+						<div style="font-size: 1.1rem; font-weight: 600; color: var(--color-danger);">
+							{{ month_depenses|number_format(2, ',', ' ') }} €
+						</div>
+					</div>
+					<div style="grid-column: span 2;">
+						<div style="font-size: 0.85rem; color: #888; margin-bottom: 0.25rem;">Écart</div>
+						<div style="font-size: 1.3rem; font-weight: 700; color: {% if register.isBalanced %}var(--color-success){% else %}var(--color-danger){% endif %};">
+							{{ register.difference|number_format(2, ',', ' ') }} €
+						</div>
+					</div>
+				</div>
+			</div>
+
+			{# Notes #}
+			<div class="form-group">
+				<label>Notes de clôture (optionnel)</label>
+				<textarea id="closure-notes" class="form-control" rows="3" placeholder="Notes sur cette clôture (anomalies, observations...)"></textarea>
+			</div>
+
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-closure" class="btn-warning">
+					<i class="fas fa-file-pdf"></i> Créer la clôture
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script src="{{ asset('js/cash_register.js') }}"></script>
+{% endblock %}

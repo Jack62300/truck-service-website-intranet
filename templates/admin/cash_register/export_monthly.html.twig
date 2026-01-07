@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Export Comptable Mensuel - {{ report.period }}</title>
+	<style>
+		@page {
+			margin: 2cm;
+		}
+
+		body {
+			font-family: 'Arial', sans-serif;
+			font-size: 11pt;
+			color: #111;
+			line-height: 1.4;
+		}
+
+		.header {
+			text-align: center;
+			margin-bottom: 2cm;
+			padding-bottom: 1cm;
+			border-bottom: 3px solid #f2c300;
+		}
+
+		.header h1 {
+			color: #111;
+			font-size: 24pt;
+			margin: 0 0 0.5cm 0;
+			text-transform: uppercase;
+		}
+
+		.header .period {
+			font-size: 16pt;
+			color: #666;
+			margin: 0;
+		}
+
+		.summary-box {
+			background: #f9f9f9;
+			border: 2px solid #f2c300;
+			padding: 1cm;
+			margin-bottom: 1.5cm;
+			border-radius: 8px;
+		}
+
+		.summary-row {
+			display: flex;
+			justify-content: space-between;
+			padding: 0.3cm 0;
+			border-bottom: 1px solid #ddd;
+		}
+
+		.summary-row:last-child {
+			border-bottom: none;
+			font-weight: bold;
+			font-size: 14pt;
+			padding-top: 0.5cm;
+			border-top: 2px solid #f2c300;
+		}
+
+		.summary-label {
+			font-weight: 600;
+		}
+
+		.amount-recette {
+			color: #28a745;
+			font-weight: bold;
+		}
+
+		.amount-depense {
+			color: #dc3545;
+			font-weight: bold;
+		}
+
+		.amount-balance {
+			color: #f2c300;
+			font-weight: bold;
+		}
+
+		.entries-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 1cm;
+		}
+
+		.entries-table thead {
+			background: #111;
+			color: #f2c300;
+		}
+
+		.entries-table th {
+			padding: 0.4cm;
+			text-align: left;
+			font-weight: bold;
+			border: 1px solid #ddd;
+		}
+
+		.entries-table td {
+			padding: 0.3cm;
+			border: 1px solid #ddd;
+		}
+
+		.entries-table tbody tr:nth-child(even) {
+			background: #f9f9f9;
+		}
+
+		.entries-table tbody tr.cancelled {
+			opacity: 0.5;
+			text-decoration: line-through;
+		}
+
+		.entry-number {
+			font-weight: bold;
+			color: #f2c300;
+		}
+
+		.category-badge {
+			background: #f2c300;
+			color: #111;
+			padding: 2px 8px;
+			border-radius: 4px;
+			font-size: 9pt;
+			font-weight: 600;
+		}
+
+		.payment-badge {
+			font-size: 9pt;
+			color: #666;
+		}
+
+		.cancelled-marker {
+			color: #dc3545;
+			font-weight: bold;
+			font-size: 9pt;
+		}
+
+		.footer {
+			position: fixed;
+			bottom: 1cm;
+			left: 2cm;
+			right: 2cm;
+			text-align: center;
+			font-size: 9pt;
+			color: #999;
+			border-top: 1px solid #ddd;
+			padding-top: 0.5cm;
+		}
+
+		.page-number:after {
+			content: counter(page);
+		}
+
+		h2 {
+			color: #111;
+			font-size: 16pt;
+			margin-top: 1cm;
+			margin-bottom: 0.5cm;
+			border-bottom: 2px solid #f2c300;
+			padding-bottom: 0.3cm;
+		}
+	</style>
+</head>
+<body>
+
+	{# Header #}
+	<div class="header">
+		<h1>Cahier de Comptabilité</h1>
+		<p class="period">{{ report.period }}</p>
+		<p style="margin: 0.5cm 0 0 0; font-size: 10pt; color: #999;">
+			Généré le {{ 'now'|date('d/m/Y à H:i') }}
+		</p>
+	</div>
+
+	{# Résumé #}
+	<div class="summary-box">
+		<h2 style="margin-top: 0;">Résumé du mois</h2>
+		<div class="summary-row">
+			<span class="summary-label">Total des recettes :</span>
+			<span class="amount-recette">+{{ report.total_recettes|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Total des dépenses :</span>
+			<span class="amount-depense">-{{ report.total_depenses|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Solde :</span>
+			<span class="amount-balance">{{ report.balance|number_format(2, '.', ' ') }}€</span>
+		</div>
+		<div class="summary-row">
+			<span class="summary-label">Nombre d'écritures :</span>
+			<span>{{ report.count }}</span>
+		</div>
+	</div>
+
+	{# Répartition par mode de paiement #}
+	{% if report.by_payment_method %}
+	<h2>Répartition par mode de paiement</h2>
+	<table class="entries-table" style="width: 60%; margin-bottom: 1cm;">
+		<thead>
+			<tr>
+				<th>Mode de paiement</th>
+				<th style="text-align: right;">Nombre</th>
+				<th style="text-align: right;">Montant total</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in report.by_payment_method %}
+			<tr>
+				<td>
+					{% if row.paymentMethod == 'especes' %}Espèces
+					{% elseif row.paymentMethod == 'carte' %}Carte bancaire
+					{% elseif row.paymentMethod == 'cheque' %}Chèque
+					{% elseif row.paymentMethod == 'virement' %}Virement
+					{% else %}{{ row.paymentMethod }}
+					{% endif %}
+				</td>
+				<td style="text-align: right;">{{ row.count }}</td>
+				<td style="text-align: right; font-weight: bold;">{{ row.total|number_format(2, '.', ' ') }}€</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% endif %}
+
+	{# Détail des écritures #}
+	<h2>Détail des écritures comptables</h2>
+	<table class="entries-table">
+		<thead>
+			<tr>
+				<th style="width: 8%;">N°</th>
+				<th style="width: 10%;">Date</th>
+				<th style="width: 32%;">Libellé</th>
+				<th style="width: 12%;">Catégorie</th>
+				<th style="width: 12%; text-align: right;">Recette</th>
+				<th style="width: 12%; text-align: right;">Dépense</th>
+				<th style="width: 14%;">Mode</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for entry in report.entries %}
+			<tr class="{{ entry.isCancelled ? 'cancelled' : '' }}">
+				<td class="entry-number">{{ entry.entryNumber }}</td>
+				<td>{{ entry.entryDate|date('d/m/Y') }}</td>
+				<td>
+					{{ entry.label }}
+					{% if entry.isCancelled %}
+						<br><span class="cancelled-marker">[ANNULÉE]</span>
+					{% endif %}
+				</td>
+				<td>
+					{% if entry.category %}
+						<span class="category-badge">{{ entry.category }}</span>
+					{% else %}
+						—
+					{% endif %}
+				</td>
+				<td style="text-align: right;">
+					{% if entry.type == 'recette' %}
+						<span class="amount-recette">+{{ entry.amount }}€</span>
+					{% else %}
+						—
+					{% endif %}
+				</td>
+				<td style="text-align: right;">
+					{% if entry.type == 'depense' %}
+						<span class="amount-depense">-{{ entry.amount }}€</span>
+					{% else %}
+						—
+					{% endif %}
+				</td>
+				<td class="payment-badge">
+					{% if entry.paymentMethod == 'especes' %}Espèces
+					{% elseif entry.paymentMethod == 'carte' %}CB
+					{% elseif entry.paymentMethod == 'cheque' %}Chèque
+					{% elseif entry.paymentMethod == 'virement' %}Virement
+					{% else %}{{ entry.paymentMethod }}
+					{% endif %}
+				</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+
+	{# Footer #}
+	<div class="footer">
+		<p>
+			Cahier de comptabilité - {{ report.period }} | Page <span class="page-number"></span>
+			<br>
+			Document généré automatiquement - TWV
+		</p>
+	</div>
+
+</body>
+</html>
