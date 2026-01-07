@@ -12,7 +12,9 @@
       "Bash(git commit:*)",
       "Bash(dir /s /b \"c:\\\\twvwebsite\\\\templates\")",
       "Bash(cat:*)",
-      "Bash(grep:*)"
+      "Bash(grep:*)",
+      "Bash(composer require:*)",
+      "Bash(php bin/phpunit:*)"
     ]
   }
 }
