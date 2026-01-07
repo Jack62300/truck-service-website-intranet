@@ -1,0 +1,349 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail Tableau #{{ board.id }} - {{ board.boardDate|date('d/m/Y') }}{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-tasks.css') }}">
+	<style>
+		.board-detail-container {
+			padding: 2rem 0;
+		}
+
+		.board-detail-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			margin-bottom: 2rem;
+			padding-bottom: 1rem;
+			border-bottom: 3px solid var(--twv-yellow);
+		}
+
+		.board-detail-header h1 {
+			margin: 0;
+			color: var(--text-primary);
+		}
+
+		.board-detail-header .header-subtitle {
+			margin: 0.5rem 0 0 0;
+			color: var(--text-secondary);
+		}
+
+		.board-meta {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+		}
+
+		.board-badge {
+			padding: 0.5rem 1rem;
+			border-radius: 6px;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.board-badge.locked {
+			background: var(--color-danger);
+			color: white;
+		}
+
+		.board-badge.unlocked {
+			background: var(--color-success);
+			color: white;
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 1.5rem;
+			margin-bottom: 2rem;
+		}
+
+		.stat-card {
+			background: var(--twv-dark-gray);
+			border: 2px solid var(--border-color);
+			border-radius: 12px;
+			padding: 1.5rem;
+			text-align: center;
+		}
+
+		.stat-card.primary {
+			border-color: var(--twv-yellow);
+			background: linear-gradient(135deg, var(--twv-dark-gray) 0%, rgba(242, 195, 0, 0.1) 100%);
+		}
+
+		.stat-card.success {
+			border-color: var(--color-success);
+		}
+
+		.stat-card.danger {
+			border-color: var(--color-danger);
+		}
+
+		.stat-card.warning {
+			border-color: var(--color-warning);
+		}
+
+		.stat-icon {
+			font-size: 2rem;
+			margin-bottom: 0.5rem;
+		}
+
+		.stat-value {
+			font-size: 2.5rem;
+			font-weight: 700;
+			margin-bottom: 0.25rem;
+		}
+
+		.stat-label {
+			font-size: 0.9rem;
+			color: var(--text-secondary);
+		}
+
+		.tasks-table-card {
+			background: var(--twv-dark-gray);
+			border: 2px solid var(--border-color);
+			border-radius: 12px;
+			overflow: hidden;
+			margin-bottom: 2rem;
+		}
+
+		.table-responsive {
+			overflow-x: auto;
+		}
+
+		.board-tasks-table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		.board-tasks-table thead {
+			background: var(--twv-yellow);
+		}
+
+		.board-tasks-table th {
+			padding: 1rem;
+			text-align: left;
+			font-weight: 600;
+			color: var(--twv-dark);
+		}
+
+		.board-tasks-table td {
+			padding: 1rem;
+			border-bottom: 1px solid var(--border-color);
+			color: var(--text-primary);
+		}
+
+		.board-tasks-table tbody tr {
+			background: var(--twv-gray);
+		}
+
+		.board-tasks-table tbody tr:hover {
+			background: var(--twv-dark-gray);
+		}
+
+		.status-badge {
+			padding: 0.25rem 0.75rem;
+			border-radius: 4px;
+			font-size: 0.875rem;
+			font-weight: 600;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.status-badge.terminee {
+			background: var(--color-success);
+			color: white;
+		}
+
+		.status-badge.non-fait {
+			background: var(--color-danger);
+			color: white;
+		}
+
+		.status-badge.en-cours {
+			background: var(--color-warning);
+			color: var(--twv-dark);
+		}
+
+		.status-badge.a-faire {
+			background: var(--twv-gray);
+			color: var(--text-primary);
+			border: 1px solid var(--border-color);
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 4rem 2rem;
+			color: var(--text-secondary);
+		}
+
+		.empty-state i {
+			font-size: 4rem;
+			margin-bottom: 1rem;
+			color: var(--twv-yellow);
+			opacity: 0.3;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="board-detail-container">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		<a href="{{ path('admin_tasks_history', {shift: board.shift}) }}" class="btn-back">
+			<i class="fas fa-arrow-left"></i>
+			Retour à l'historique
+		</a>
+
+		<!-- Header Section -->
+		<div class="board-detail-header">
+			<div>
+				<h1>
+					<i class="fas fa-clipboard-list"></i>
+					Tableau du {{ board.boardDate|date('d/m/Y') }}
+				</h1>
+				<p class="header-subtitle">
+					Shift:
+					{% if board.shift == 'DAY' %}
+						<i class="fas fa-sun"></i> Jour
+					{% else %}
+						<i class="fas fa-moon"></i> Nuit
+					{% endif %}
+					{% if board.savedAt %}
+						- Sauvegardé le {{ board.savedAt|date('d/m/Y à H:i') }}
+					{% endif %}
+				</p>
+			</div>
+			<div class="board-meta">
+				{% if board.locked %}
+					<span class="board-badge locked">
+						<i class="fas fa-lock"></i> Verrouillé
+					</span>
+				{% else %}
+					<span class="board-badge unlocked">
+						<i class="fas fa-lock-open"></i> Ouvert
+					</span>
+				{% endif %}
+			</div>
+		</div>
+
+		<!-- Statistics Grid -->
+		<div class="stats-grid">
+			<div class="stat-card primary">
+				<div class="stat-icon" style="color: var(--twv-yellow);">
+					<i class="fas fa-tasks"></i>
+				</div>
+				<div class="stat-value" style="color: var(--twv-yellow);">{{ stats.total }}</div>
+				<div class="stat-label">Total tâches</div>
+			</div>
+
+			<div class="stat-card success">
+				<div class="stat-icon" style="color: var(--color-success);">
+					<i class="fas fa-check-circle"></i>
+				</div>
+				<div class="stat-value" style="color: var(--color-success);">{{ stats.terminee }}</div>
+				<div class="stat-label">Terminées</div>
+			</div>
+
+			<div class="stat-card danger">
+				<div class="stat-icon" style="color: var(--color-danger);">
+					<i class="fas fa-times-circle"></i>
+				</div>
+				<div class="stat-value" style="color: var(--color-danger);">{{ stats.non_fait }}</div>
+				<div class="stat-label">Non faites</div>
+			</div>
+
+			<div class="stat-card warning">
+				<div class="stat-icon" style="color: var(--color-warning);">
+					<i class="fas fa-clock"></i>
+				</div>
+				<div class="stat-value" style="color: var(--color-warning);">{{ stats.en_cours }}</div>
+				<div class="stat-label">En cours</div>
+			</div>
+		</div>
+
+		<!-- Tasks Table -->
+		{% if tasks|length > 0 %}
+			<div class="tasks-table-card">
+				<div class="table-responsive">
+					<table class="board-tasks-table">
+						<thead>
+							<tr>
+								<th><i class="fas fa-hashtag"></i> ID</th>
+								<th><i class="fas fa-heading"></i> Titre</th>
+								<th><i class="fas fa-clock"></i> Heure prévue</th>
+								<th><i class="fas fa-info-circle"></i> Statut</th>
+								<th><i class="fas fa-user"></i> Agent(s)</th>
+								<th><i class="fas fa-stopwatch"></i> Durée</th>
+								<th><i class="fas fa-comment"></i> Remarques</th>
+							</tr>
+						</thead>
+						<tbody>
+							{% for task in tasks %}
+								<tr>
+									<td><strong>#{{ task.id }}</strong></td>
+									<td>{{ task.title }}</td>
+									<td>{{ task.scheduledAt|date('H:i') }}</td>
+									<td>
+										{% if task.technicalSummary == 'TERMINEE' %}
+											<span class="status-badge terminee">
+												<i class="fas fa-check-circle"></i> Terminée
+											</span>
+										{% elseif task.technicalSummary == 'NON_FAIT' %}
+											<span class="status-badge non-fait">
+												<i class="fas fa-times-circle"></i> Non fait
+											</span>
+										{% elseif task.technicalSummary == 'EN_COURS' %}
+											<span class="status-badge en-cours">
+												<i class="fas fa-spinner"></i> En cours
+											</span>
+										{% else %}
+											<span class="status-badge a-faire">
+												<i class="fas fa-circle"></i> À faire
+											</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if task.agent1 %}
+											{{ task.agent1 }}
+											{% if task.agent2 %}, {{ task.agent2 }}{% endif %}
+											{% if task.agent3 %}, {{ task.agent3 }}{% endif %}
+										{% else %}
+											<span style="color: var(--text-muted);">Non assigné</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if task.startedAt and task.finishedAt %}
+											{% set duration = task.finishedAt.diff(task.startedAt) %}
+											{{ duration.format('%H:%I:%S') }}
+										{% else %}
+											<span style="color: var(--text-muted);">—</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if task.remarks %}
+											<span title="{{ task.remarks }}">{{ task.remarks|length > 50 ? task.remarks|slice(0, 50) ~ '...' : task.remarks }}</span>
+										{% else %}
+											<span style="color: var(--text-muted);">—</span>
+										{% endif %}
+									</td>
+								</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		{% else %}
+			<div class="empty-state">
+				<i class="fas fa-inbox"></i>
+				<h3>Aucune tâche dans ce tableau</h3>
+			</div>
+		{% endif %}
+
+	</div>
+</div>
+{% endblock %}

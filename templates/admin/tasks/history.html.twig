@@ -1,0 +1,294 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Administration - Historique des Tâches{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-tasks.css') }}">
+	<style>
+		.history-container {
+			padding: 2rem 0;
+		}
+
+		.history-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 2rem;
+			padding-bottom: 1rem;
+			border-bottom: 3px solid var(--twv-yellow);
+		}
+
+		.history-header h1 {
+			margin: 0;
+			color: var(--text-primary);
+		}
+
+		.history-header .header-subtitle {
+			margin: 0.5rem 0 0 0;
+			color: var(--text-secondary);
+		}
+
+		.shift-tabs {
+			display: flex;
+			gap: 1rem;
+			margin-bottom: 2rem;
+		}
+
+		.shift-tab {
+			padding: 0.75rem 1.5rem;
+			background: var(--twv-dark-gray);
+			border: 2px solid var(--border-color);
+			border-radius: 8px;
+			color: var(--text-primary);
+			text-decoration: none;
+			transition: all 0.2s;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.shift-tab:hover {
+			background: var(--twv-gray);
+			border-color: var(--twv-yellow);
+		}
+
+		.shift-tab.active {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			border-color: var(--twv-yellow);
+			font-weight: 600;
+		}
+
+		.boards-grid {
+			display: grid;
+			gap: 1.5rem;
+		}
+
+		.board-card {
+			background: var(--twv-dark-gray);
+			border: 2px solid var(--border-color);
+			border-radius: 12px;
+			padding: 1.5rem;
+			transition: all 0.2s;
+		}
+
+		.board-card:hover {
+			border-color: var(--twv-yellow);
+			box-shadow: 0 4px 12px rgba(242, 195, 0, 0.1);
+		}
+
+		.board-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1rem;
+			padding-bottom: 1rem;
+			border-bottom: 1px solid var(--border-color);
+		}
+
+		.board-title {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+		}
+
+		.board-title h3 {
+			margin: 0;
+			color: var(--twv-yellow);
+		}
+
+		.board-badge {
+			padding: 0.25rem 0.75rem;
+			border-radius: 4px;
+			font-size: 0.875rem;
+			font-weight: 600;
+		}
+
+		.board-badge.locked {
+			background: var(--color-danger);
+			color: white;
+		}
+
+		.board-badge.unlocked {
+			background: var(--color-success);
+			color: white;
+		}
+
+		.board-info {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 1rem;
+			margin-bottom: 1rem;
+		}
+
+		.info-item {
+			display: flex;
+			flex-direction: column;
+			gap: 0.25rem;
+		}
+
+		.info-label {
+			font-size: 0.875rem;
+			color: var(--text-secondary);
+		}
+
+		.info-value {
+			font-weight: 600;
+			color: var(--text-primary);
+		}
+
+		.board-actions {
+			display: flex;
+			gap: 1rem;
+			justify-content: flex-end;
+		}
+
+		.btn-view {
+			padding: 0.5rem 1rem;
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			border: none;
+			border-radius: 6px;
+			text-decoration: none;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+			transition: all 0.2s;
+			font-weight: 600;
+		}
+
+		.btn-view:hover {
+			background: var(--twv-yellow-hover);
+			transform: translateY(-1px);
+			box-shadow: 0 4px 8px rgba(242, 195, 0, 0.3);
+			color: var(--twv-dark);
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 4rem 2rem;
+			color: var(--text-secondary);
+		}
+
+		.empty-state i {
+			font-size: 4rem;
+			margin-bottom: 1rem;
+			color: var(--twv-yellow);
+			opacity: 0.3;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="history-container">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="history-header">
+			<div>
+				<h1><i class="fas fa-history"></i> Historique des Tâches</h1>
+				<p class="header-subtitle">Consultez tous les tableaux de tâches archivés</p>
+			</div>
+		</div>
+
+		<!-- Shift Tabs -->
+		<div class="shift-tabs">
+			<a href="{{ path('admin_tasks_history', {shift: SHIFT_DAY}) }}"
+			   class="shift-tab {{ shift == SHIFT_DAY ? 'active' : '' }}">
+				<i class="fas fa-sun"></i>
+				Jour
+			</a>
+			<a href="{{ path('admin_tasks_history', {shift: SHIFT_NIGHT}) }}"
+			   class="shift-tab {{ shift == SHIFT_NIGHT ? 'active' : '' }}">
+				<i class="fas fa-moon"></i>
+				Nuit
+			</a>
+		</div>
+
+		<!-- Alerts -->
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}" role="alert">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}warning{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Boards Grid -->
+		{% if boards|length > 0 %}
+			<div class="boards-grid">
+				{% for board in boards %}
+					<div class="board-card">
+						<div class="board-header">
+							<div class="board-title">
+								<h3>
+									<i class="fas fa-calendar-day"></i>
+									{{ board.boardDate|date('d/m/Y') }}
+								</h3>
+								{% if board.locked %}
+									<span class="board-badge locked">
+										<i class="fas fa-lock"></i> Verrouillé
+									</span>
+								{% else %}
+									<span class="board-badge unlocked">
+										<i class="fas fa-lock-open"></i> Ouvert
+									</span>
+								{% endif %}
+							</div>
+						</div>
+
+						<div class="board-info">
+							<div class="info-item">
+								<span class="info-label">
+									<i class="fas fa-tasks"></i> Tâches totales
+								</span>
+								<span class="info-value">{{ board.tasks|length }}</span>
+							</div>
+
+							{% if board.savedAt %}
+								<div class="info-item">
+									<span class="info-label">
+										<i class="fas fa-save"></i> Sauvegardé le
+									</span>
+									<span class="info-value">{{ board.savedAt|date('d/m/Y à H:i') }}</span>
+								</div>
+							{% endif %}
+
+							<div class="info-item">
+								<span class="info-label">
+									<i class="fas fa-clipboard-check"></i> Shift
+								</span>
+								<span class="info-value">
+									{% if board.shift == 'DAY' %}
+										<i class="fas fa-sun"></i> Jour
+									{% else %}
+										<i class="fas fa-moon"></i> Nuit
+									{% endif %}
+								</span>
+							</div>
+						</div>
+
+						<div class="board-actions">
+							<a href="{{ path('admin_tasks_board_detail', {id: board.id}) }}" class="btn-view">
+								<i class="fas fa-eye"></i>
+								Voir les détails
+							</a>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="empty-state">
+				<i class="fas fa-inbox"></i>
+				<h3>Aucun historique disponible</h3>
+				<p>Les tableaux archivés apparaîtront ici.</p>
+			</div>
+		{% endif %}
+
+	</div>
+</div>
+{% endblock %}
