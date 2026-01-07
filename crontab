@@ -1,0 +1,158 @@
+# ========================================
+# TWV Platform - Tâches CRON
+# ========================================
+# Installation: crontab crontab
+# Vérification: crontab -l
+# ========================================
+
+# Variables d'environnement
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+MAILTO=devunity62400@gmail.com
+PROJECT_DIR=/chemin/vers/twvwebsite
+
+# ========================================
+# 🔑 GESTION DES CLEFS
+# ========================================
+
+# Vérification des prêts de clefs > 1 heure
+# Envoie un email d'alerte si une clef n'est pas retournée après 1h
+# Fréquence: Toutes les 15 minutes
+*/15 * * * * cd $PROJECT_DIR && php bin/console app:check-key-loans >> /var/log/twv-key-loans.log 2>&1
+
+# Notification clefs en retard (LEGACY - Doublon avec ci-dessus?)
+# TODO: Vérifier si cette commande est redondante avec app:check-key-loans
+# Fréquence: Toutes les 30 minutes
+*/30 * * * * cd $PROJECT_DIR && php bin/console app:key:notify-overdue >> /var/log/twv-key-overdue.log 2>&1
+
+# ========================================
+# 📋 GESTION DES TÂCHES
+# ========================================
+
+# Surveillance des tâches: notifications + marquage "NON FAIT" si dépassées
+# Vérifie les tâches planifiées et envoie des alertes
+# Fréquence: Toutes les 5 minutes (haute fréquence pour réactivité)
+*/5 * * * * cd $PROJECT_DIR && php bin/console app:tasks:watch >> /var/log/twv-tasks-watch.log 2>&1
+
+# Génération des TaskRuns pour l'équipe de JOUR (DAY shift)
+# À exécuter au début de la journée pour préparer les tâches
+# Fréquence: Tous les jours à 06:00
+0 5 * * * cd $PROJECT_DIR && php bin/console app:generate-task-runs DAY >> /var/log/twv-tasks-generate-day.log 2>&1
+
+# Génération des TaskRuns pour l'équipe de NUIT (NIGHT shift)
+# À exécuter en début de soirée pour l'équipe de nuit
+# Fréquence: Tous les jours à 18:00
+0 17 * * * cd $PROJECT_DIR && php bin/console app:generate-task-runs NIGHT >> /var/log/twv-tasks-generate-night.log 2>&1
+
+# ========================================
+# 📅 PLANNING HEBDOMADAIRE
+# ========================================
+
+# Envoi du planning PDF individuel à chaque agent
+# Email avec le planning de la semaine en cours
+# Fréquence: Tous les lundis à 07:00
+; 0 7 * * 1 cd $PROJECT_DIR && php bin/console planning:send:weekly >> /var/log/twv-planning-weekly.log 2>&1
+
+# ========================================
+# 🗑️ PURGE RGPD (RETENTION)
+# ========================================
+
+# Suppression des incidents RGPD arrivés à échéance
+# Conservation par défaut: X années (voir config)
+# Fréquence: Tous les jours à 02:00 (nuit, faible charge)
+0 2 * * * cd $PROJECT_DIR && php bin/console app:incident:retention:purge >> /var/log/twv-incident-purge.log 2>&1
+
+# Suppression des mains courantes RGPD arrivées à échéance
+# Conservation par défaut: X années (voir config)
+# Fréquence: Tous les jours à 03:00 (nuit, faible charge)
+0 3 * * * cd $PROJECT_DIR && php bin/console app:mainlog:retention:purge >> /var/log/twv-mainlog-purge.log 2>&1
+
+# ========================================
+# 🔍 SURVEILLANCE INACTIVITÉ
+# ========================================
+
+# Vérification de l'inactivité du site
+# Alerte si aucune activité détectée depuis X minutes
+# Fréquence: Toutes les 10 minutes
+*/10 * * * * cd $PROJECT_DIR && php bin/console app:check-inactivity >> /var/log/twv-inactivity.log 2>&1
+
+# ========================================
+# 🧹 MAINTENANCE LOGS
+# ========================================
+
+# Rotation et compression des logs applicatifs
+# Garde 30 jours, compresse les anciens
+# Fréquence: Tous les jours à 01:00
+0 1 * * * cd $PROJECT_DIR && find var/log -name "*.log" -type f -mtime +30 -exec gzip {} \; 2>&1
+
+# Nettoyage des logs compressés > 90 jours
+# Suppression définitive après 3 mois
+# Fréquence: Tous les dimanches à 04:00
+0 4 * * 0 cd $PROJECT_DIR && find var/log -name "*.log.gz" -type f -mtime +90 -delete 2>&1
+
+# ========================================
+# 🔄 CACHE & OPTIMISATION
+# ========================================
+
+# Warmup du cache Symfony (optionnel, selon besoin)
+# Précharge le cache pour améliorer les performances
+# Fréquence: Tous les jours à 05:00
+# 0 5 * * * cd $PROJECT_DIR && php bin/console cache:warmup --env=prod >> /var/log/twv-cache-warmup.log 2>&1
+
+# ========================================
+# 💾 BACKUP BASE DE DONNÉES (optionnel)
+# ========================================
+
+# Sauvegarde quotidienne de la base PostgreSQL/MySQL
+# À activer selon votre infrastructure
+# Fréquence: Tous les jours à 00:00
+# 0 0 * * * pg_dump -U twv_user -d twv_db | gzip > /backup/twv-db-$(date +\%Y\%m\%d).sql.gz 2>&1
+
+# ========================================
+# NOTES D'UTILISATION
+# ========================================
+#
+# Installation sur serveur Linux:
+#   1. Copier ce fichier: cp crontab /tmp/twv-crontab
+#   2. Éditer PROJECT_DIR: nano /tmp/twv-crontab
+#   3. Installer: crontab /tmp/twv-crontab
+#   4. Vérifier: crontab -l
+#
+# Installation sur Scalingo (via service externe):
+#   - Utiliser cron-job.org ou GitHub Actions
+#   - Voir docs/CRON-SETUP.md pour les détails
+#
+# Installation sur Windows:
+#   - Utiliser le Planificateur de tâches Windows
+#   - Voir docs/CRON-SETUP.md pour les détails
+#
+# Surveillance des logs:
+#   tail -f /var/log/twv-*.log
+#   grep ERROR /var/log/twv-*.log
+#
+# Test manuel d'une commande:
+#   cd /chemin/vers/twvwebsite
+#   php bin/console app:check-key-loans -v
+#
+# Désactiver temporairement une tâche:
+#   Ajouter # au début de la ligne
+#
+# Variables personnalisables:
+#   - MAILTO: email pour les notifications d'erreur cron
+#   - PROJECT_DIR: chemin absolu vers le projet TWV
+#
+# Fréquences CRON expliquées:
+#   */5  * * * *  = Toutes les 5 minutes
+#   */15 * * * *  = Toutes les 15 minutes
+#   0    2 * * *  = Tous les jours à 02:00
+#   0    7 * * 1  = Tous les lundis à 07:00
+#   0    4 * * 0  = Tous les dimanches à 04:00
+#
+# Format CRON: minute heure jour mois jour_semaine commande
+#   minute:       0-59
+#   heure:        0-23
+#   jour:         1-31
+#   mois:         1-12
+#   jour_semaine: 0-6 (0=dimanche, 1=lundi, etc.)
+#
+# ========================================

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-16"?>
+<!--
+========================================
+TWV Platform - Tâches Planifiées Windows
+========================================
+
+INSTALLATION:
+1. Ouvrir le Planificateur de tâches Windows
+2. Importer ce fichier XML
+3. Modifier les chemins selon votre installation
+
+CHEMINS À MODIFIER:
+- C:\wamp64\bin\php\php8.3.6\php.exe
+- C:\twvwebsite
+
+ALTERNATIVE:
+Créer manuellement les tâches avec create-windows-tasks.ps1
+========================================
+-->
+
+<!--
+Exemple de tâche Windows Task Scheduler
+Pour chaque commande ci-dessous, créer une tâche similaire
+-->
+
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Description>Vérification des prêts de clefs > 1 heure - TWV Platform</Description>
+    <Author>TWV Team</Author>
+  </RegistrationInfo>
+  <Triggers>
+    <CalendarTrigger>
+      <Repetition>
+        <Interval>PT15M</Interval>
+        <StopAtDurationEnd>false</StopAtDurationEnd>
+      </Repetition>
+      <StartBoundary>2026-01-07T00:00:00</StartBoundary>
+      <Enabled>true</Enabled>
+      <ScheduleByDay>
+        <DaysInterval>1</DaysInterval>
+      </ScheduleByDay>
+    </CalendarTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>LeastPrivilege</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>
+    <IdleSettings>
+      <StopOnIdleEnd>false</StopOnIdleEnd>
+      <RestartOnIdle>false</RestartOnIdle>
+    </IdleSettings>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>false</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <Priority>7</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>C:\wamp64\bin\php\php8.3.6\php.exe</Command>
+      <Arguments>bin/console app:check-key-loans</Arguments>
+      <WorkingDirectory>C:\twvwebsite</WorkingDirectory>
+    </Exec>
+  </Actions>
+</Task>
