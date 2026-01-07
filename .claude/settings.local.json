@@ -5,7 +5,14 @@
       "Bash(dir /s /b \"c:\\\\twvwebsite\\\\templates\\\\admin\\\\*.twig\")",
       "Bash(findstr:*)",
       "Bash(php bin/console make:migration:*)",
-      "Bash(php bin/console doctrine:migrations:migrate --no-interaction)"
+      "Bash(php bin/console doctrine:migrations:migrate --no-interaction)",
+      "Bash(git add:*)",
+      "Bash(git reset:*)",
+      "Bash(git push:*)",
+      "Bash(git commit:*)",
+      "Bash(dir /s /b \"c:\\\\twvwebsite\\\\templates\")",
+      "Bash(cat:*)",
+      "Bash(grep:*)"
     ]
   }
 }

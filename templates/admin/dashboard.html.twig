@@ -126,6 +126,14 @@
                             <div class="stat-label">Frigo Occupées</div>
                         </div>
                     </div>
+
+                    <div class="stat-card {% if stats.lowStockConsumables > 0 %}stat-warning{% else %}stat-success{% endif %}">
+                        <i class="fas fa-boxes stat-icon"></i>
+                        <div class="stat-content">
+                            <div class="stat-value">{{ stats.lowStockConsumables }}</div>
+                            <div class="stat-label">Alertes consommables</div>
+                        </div>
+                    </div>
                 </div>
             </section>
 

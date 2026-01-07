@@ -351,14 +351,24 @@
    ===================================================== */
 
 .nav-link.text-warning {
-    color: var(--admin-accent) !important;
+    color: var(--twv-yellow) !important;
     font-weight: 700 !important;
+    background-color: rgba(242, 195, 0, 0.1);
+    border: 1px solid rgba(242, 195, 0, 0.2);
 }
 
 .nav-link.text-warning:hover {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: var(--admin-accent) !important;
+    background-color: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow) !important;
+    border-color: var(--twv-yellow);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
 }
+
+.nav-link.text-warning i {
+    color: var(--twv-yellow);
+}
+
 .nav-link.text-info {
     color: #e0b000 !important;
     font-weight: 700 !important;
@@ -367,6 +377,43 @@
 .nav-link.text-info:hover {
     background-color: rgba(223, 201, 8, 0.1);
     color: #e0b000 !important;
+}
+
+/* =====================================================
+   COLORED ICONS IN DROPDOWNS
+   ===================================================== */
+
+.dropdown-item i.text-primary {
+    color: #3b82f6 !important;
+}
+
+.dropdown-item i.text-info {
+    color: #06b6d4 !important;
+}
+
+.dropdown-item i.text-success {
+    color: #10b981 !important;
+}
+
+.dropdown-item i.text-warning {
+    color: var(--twv-yellow) !important;
+}
+
+.dropdown-item i.text-danger {
+    color: #ef4444 !important;
+}
+
+.dropdown-item:hover i {
+    transform: scale(1.1);
+}
+
+/* Badge dans les dropdowns */
+.dropdown-item .badge {
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 /* =====================================================

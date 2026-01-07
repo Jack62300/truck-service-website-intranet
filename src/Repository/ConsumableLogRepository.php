@@ -85,24 +85,12 @@ class ConsumableLogRepository extends ServiceEntityRepository
         // Utiliser une requête SQL native car DATE() n'est pas supporté en DQL
         $conn = $this->getEntityManager()->getConnection();
 
-        $sql = "
-            SELECT
-                DATE(cl.created_at) as day,
-                SUM(cl.quantity) as totalQuantity,
-                COUNT(cl.id) as count
-            FROM consumable_logs cl
-            WHERE cl.consumable_id = :consumable_id
-            AND cl.action = :action
-            AND cl.created_at >= :start_date
-            GROUP BY DATE(cl.created_at)
-            ORDER BY day DESC
-        ";
+        $sql = 'SELECT DATE(cl.created_at) as day, SUM(cl.quantity) as totalQuantity, COUNT(cl.id) as count FROM consumable_logs cl WHERE cl.consumable_id = ? AND cl.action = ? AND cl.created_at >= ? GROUP BY DATE(cl.created_at) ORDER BY day DESC';
 
-        $stmt = $conn->prepare($sql);
-        $result = $stmt->executeQuery([
-            'consumable_id' => $consumable->getId(),
-            'action' => 'usage',
-            'start_date' => $startDate->format('Y-m-d H:i:s'),
+        $result = $conn->executeQuery($sql, [
+            $consumable->getId(),
+            'usage',
+            $startDate->format('Y-m-d H:i:s'),
         ]);
 
         return $result->fetchAllAssociative();

@@ -42,121 +42,123 @@
             {# ================= LEFT MENU ================= #}
             {% if app.user %}
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-             <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-toolbox"></i> Action Rapide
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('tasks_index') }}">
-                                    <i class="fas fa-list-check"></i> Tache Agent
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('mainlog_current') }}">
-                                   <i class="fas fa-address-book"></i> Main courante
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('incident_report_new') }}">
-                                   <i class="fas fa-flag"></i> Nouveau rapport
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('parking_dashboard') }}">
-                                   <i class="fas fa-parking"></i> Gestion Parking
-                                </a>
-                            </li>
+                {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-phone"></i> Numéros
+                    </a>
 
-                        </ul>
-                    </li>
+                    <ul class="dropdown-menu dropdown-menu-dark">
+                        {% for category in phoneMenuCategories %}
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="#" role="button" aria-expanded="false">
+                                    <i class="fas fa-folder"></i> {{ category.name }}
+                                </a>
+
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    {% for phone in category.phoneNumbers %}
+                                        <li>
+                                            <a class="dropdown-item" href="#">
+                                                <i class="fas fa-phone-volume"></i>
+                                                {{ phone.name }}
+                                                {% if phone.ExternalNumber %}
+                                                    <span class="badge bg-warning text-dark ms-2">
+                                                        {{ phone.ExternalNumber }}
+                                                    </span>
+                                                {% endif %}
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li class="dropdown-item-text opacity-50">
+                                            <small>Aucun numéro disponible</small>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </li>
+                        {% else %}
+                            <li class="dropdown-item-text opacity-50 text-center py-3">
+                                <small>Aucune catégorie disponible</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
                 </li>
-                  </ul>                     
-                {% endif %}
+            </ul>
+            {% endif %}
 
 
             {# ================= RIGHT MENU ================= #}
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
                 {% if app.user %}
-                    {# ========== MENU CONTRÔLE ========== #}
+                    {# ========== MENU ACTION RAPIDE ========== #}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-message"></i> Contrôle
+                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-bolt"></i> Action Rapide
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="{{ path('controle_index') }}">
-                                    <i class="fas fa-car"></i> Contrôle Véhicule
+                                <a class="dropdown-item" href="{{ path('tasks_index') }}">
+                                    <i class="fas fa-list-check text-primary"></i> Tâches Agent
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('mainlog_current') }}">
+                                    <i class="fas fa-book text-info"></i> Main Courante
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="{{ path('key_index') }}">
-                                   <i class="fas fa-bicycle"></i> Contrôle Vélo
+                                <a class="dropdown-item" href="{{ path('incident_report_new') }}">
+                                    <i class="fas fa-flag text-danger"></i> Nouveau Rapport
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('parking_dashboard') }}">
+                                    <i class="fas fa-square-parking text-success"></i> Gestion Parking
                                 </a>
                             </li>
                         </ul>
                     </li>
 
-                    {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
+                    {# ========== MENU CONTRÔLE ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-phone"></i> Numéros
+                            <i class="fas fa-clipboard-check"></i> Contrôle
                         </a>
-
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-
-                            {% for category in phoneMenuCategories %}
-                                <li class="dropdown-submenu">
-                                    <a class="dropdown-item dropdown-toggle" href="#" role="button" aria-expanded="false">
-                                        {{ category.name }}
-                                    </a>
-
-                                    <ul class="dropdown-menu dropdown-menu-dark">
-
-                                        {% for phone in category.phoneNumbers %}
-                                            <li>
-                                                <a class="dropdown-item" href="#">
-                                                    <i class="fas fa-phone-volume"></i>
-                                                    {{ phone.name }}
-                                                    {% if phone.ExternalNumber %}
-                                                        <span class="opacity-75 small ms-auto">
-                                                            ({{ phone.ExternalNumber }})
-                                                        </span>
-                                                    {% endif %}
-                                                </a>
-                                            </li>
-                                        {% else %}
-                                            <li class="dropdown-item-text opacity-50">
-                                                <small>Aucun numéro disponible</small>
-                                            </li>
-                                        {% endfor %}
-
-                                    </ul>
-                                </li>
-                            {% else %}
-                                <li class="dropdown-item-text opacity-50 text-center py-3">
-                                    <small>Aucune catégorie disponible</small>
-                                </li>
-                            {% endfor %}
-
+                            <li>
+                                <a class="dropdown-item" href="{{ path('controle_index') }}">
+                                    <i class="fas fa-car text-primary"></i> Contrôle Véhicule
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('key_index') }}">
+                                    <i class="fas fa-bicycle text-info"></i> Contrôle Vélo
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('consumable_index') }}">
+                                    <i class="fas fa-boxes text-warning"></i> Contrôle Stock
+                                </a>
+                            </li>
                         </ul>
                     </li>
 
                     {# ========== MENU OUTILS ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-toolbox"></i> Outils
+                            <i class="fas fa-wrench"></i> Outils
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
                                 <a class="dropdown-item" href="{{ path('entry_log_index') }}">
-                                    <i class="fas fa-clipboard-list"></i> Entrées véhicules
+                                    <i class="fas fa-car-side text-success"></i> Entrées Véhicules
                                 </a>
                             </li>
                             <li>
                                 <a class="dropdown-item" href="{{ path('key_index') }}">
-                                   <i class="fas fa-key"></i> Gestion des clés
+                                    <i class="fas fa-key text-warning"></i> Gestion des Clés
                                 </a>
                             </li>
                         </ul>

@@ -13,6 +13,7 @@ use App\Repository\PhoneNumberRepository;
 use App\Repository\IncidentReportRepository;
 use App\Repository\ParkingCounterRepository;
 use App\Repository\ControleVehiculeRepository;
+use App\Repository\ConsumableRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -34,7 +35,8 @@ class DashboardController extends AbstractController
         ControleVehiculeRepository $controleRepo,
         PanicAlertRepository $panicRepo,
         ParkingSpotRepository $parkingRepo,
-        ParkingCounterRepository $parkingCounterRepo
+        ParkingCounterRepository $parkingCounterRepo,
+        ConsumableRepository $consumableRepo
     ): Response
     {
         /**
@@ -109,6 +111,9 @@ class DashboardController extends AbstractController
         // Alertes Panic non résolues (resolvedAt = null)
         $activePanicAlerts = $panicRepo->count(['resolvedAt' => null]);
 
+        // Consommables avec stock bas
+        $lowStockConsumables = count($consumableRepo->findLowStock());
+
         // STATISTIQUES PARKING (basées sur les compteurs)
         $placesGenerales = $parkingCounterRepo->getOrCreate('places_generales', 190);
         $frigoRestantes = $parkingCounterRepo->getOrCreate('frigo_restantes', 18);
@@ -130,6 +135,7 @@ class DashboardController extends AbstractController
             'activeTasks'        => $activeTasks,
             'controleThisMonth'  => $controleThisMonth,
             'activePanicAlerts'  => $activePanicAlerts,
+            'lowStockConsumables' => $lowStockConsumables,
             // Parking stats
             'placesGenerales'    => $placesGenerales->getValue(),
             'frigoRestantes'     => $frigoRestantes->getValue(),
@@ -156,6 +162,7 @@ class DashboardController extends AbstractController
             ['label' => 'Téléphones', 'route' => 'admin_phone_index', 'icon' => 'fas fa-phone'],
             ['label' => 'Tâches', 'route' => 'admin_tasks_index', 'icon' => 'fas fa-tasks'],
             ['label' => 'Utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
+            ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
             ['label' => 'Logs Site', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-history'],
         ];
 

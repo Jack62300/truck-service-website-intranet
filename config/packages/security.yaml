@@ -43,13 +43,13 @@ security:
         check_path: 2fa_login_check
 
   access_control:
-    - { path: ^/admin, roles: ROLE_ADMIN }
+    - { path: ^/admin, roles: ROLE_SUPPORT }
     - { path: ^/login, roles: PUBLIC_ACCESS }
     - { path: ^/2fa, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
     - { path: ^/logout, roles: PUBLIC_ACCESS }
     - { path: ^/, roles: ROLE_USER }
     - { path: ^/tasks, roles: ROLE_USER }
-    - { path: ^/planning, roles: ROLE_BUREAU }
+    - { path: ^/planning, roles: ROLE_DEV }
     - { path: ^/rapport/nouveau, roles: ROLE_USER }
     - { path: ^/main-courante, roles: ROLE_USER }
     - { path: ^/controle-vehicule, roles: ROLE_USER }

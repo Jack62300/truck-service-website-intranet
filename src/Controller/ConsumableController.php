@@ -38,7 +38,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/new', name: 'consumable_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted('ROLE_ADMIN')]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $consumable = new Consumable();
