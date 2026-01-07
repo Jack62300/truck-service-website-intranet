@@ -28,7 +28,10 @@ final class LoginSubscriber implements EventSubscriberInterface
 
         $now = new \DateTimeImmutable();
 
-        // Marqueur : après une connexion réussie, la 2FA deviendra obligatoire au prochain login
+        // 🔒 Règle métier : activation obligatoire du 2FA après la première connexion
+        // Une fois ce flag activé, il reste permanent (twoFactorRequired = true à vie)
+        // L'utilisateur ne pourra plus désactiver son 2FA lui-même
+        // Seul un admin peut réinitialiser via la route admin_users_reset_2fa
         if (!$user->isTwoFactorRequired()) {
             $user->setTwoFactorRequired(true);
         }

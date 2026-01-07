@@ -103,6 +103,10 @@
 									<i class="fas fa-toggle-on"></i>
 									Statut
 								</th>
+								<th class="col-2fa">
+									<i class="fas fa-lock"></i>
+									2FA
+								</th>
 								<th class="col-actions">
 									<i class="fas fa-cog"></i>
 									Actions
@@ -150,9 +154,26 @@
 											</span>
 										{% endif %}
 									</td>
+									<td class="cell-2fa">
+										{% if u.isTwoFactorEnabled %}
+											<span class="status-badge status-2fa-enabled" title="2FA activé">
+												<i class="fas fa-shield-alt"></i>
+												Activé
+											</span>
+										{% else %}
+											<span class="status-badge status-2fa-disabled" title="2FA désactivé">
+												<i class="fas fa-shield-alt"></i>
+												{% if u.isTwoFactorRequired %}
+													<span style="color: orange;">En attente</span>
+												{% else %}
+													Désactivé
+												{% endif %}
+											</span>
+										{% endif %}
+									</td>
 									<td class="cell-actions">
 										<div class="action-buttons">
-											<a class="btn-action btn-edit" 
+											<a class="btn-action btn-edit"
 												href="{{ path('admin_users_edit', {id: u.id}) }}"
 												title="Modifier l'utilisateur">
 												<i class="fas fa-edit"></i>
@@ -162,12 +183,26 @@
 												action="{{ path('admin_users_toggle', {id: u.id}) }}"
 												style="display: inline;">
 												<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
-												<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}" 
+												<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
 													type="submit"
 													title="{{ u.isActive ? 'Désactiver l\'utilisateur' : 'Réactiver l\'utilisateur' }}">
 													<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
 												</button>
 											</form>
+
+											{% if u.isTwoFactorEnabled or u.isTwoFactorRequired %}
+												<form method="post"
+													action="{{ path('admin_users_reset_2fa', {id: u.id}) }}"
+													style="display: inline;"
+													onsubmit="return confirm('Êtes-vous sûr de vouloir réinitialiser le 2FA de {{ u.prenom }} {{ u.nom }} ? L\'utilisateur devra le reconfigurer à sa prochaine connexion.');">
+													<input type="hidden" name="_token" value="{{ csrf_token('reset_2fa_' ~ u.id) }}">
+													<button class="btn-action btn-reset-2fa"
+														type="submit"
+														title="Réinitialiser le 2FA">
+														<i class="fas fa-redo"></i>
+													</button>
+												</form>
+											{% endif %}
 										</div>
 									</td>
 								</tr>

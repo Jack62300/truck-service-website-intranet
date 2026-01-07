@@ -212,6 +212,39 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     public function isTwoFactorRequired(): bool { return $this->twoFactorRequired; }
     public function setTwoFactorRequired(bool $required): self { $this->twoFactorRequired = $required; return $this; }
 
+    /**
+     * Désactive la double authentification.
+     *
+     * @throws \LogicException Si le 2FA est obligatoire (twoFactorRequired = true)
+     */
+    public function disableTwoFactor(): void
+    {
+        // 🔒 Règle métier : empêcher la désactivation si le 2FA est obligatoire
+        if ($this->twoFactorRequired) {
+            throw new \LogicException(
+                'La double authentification est obligatoire et ne peut pas être désactivée.'
+            );
+        }
+
+        // Désactivation complète du 2FA
+        $this->isTwoFactorEnabled = false;
+        $this->googleAuthenticatorSecret = null;
+    }
+
+    /**
+     * Réinitialise complètement le 2FA (admin uniquement).
+     * Permet de forcer un utilisateur à reconfigurer son 2FA.
+     *
+     * @return void
+     */
+    public function resetTwoFactor(): void
+    {
+        // Réinitialiser comme si le compte était nouveau
+        $this->googleAuthenticatorSecret = null;
+        $this->isTwoFactorEnabled = false;
+        $this->twoFactorRequired = true; // Obligera à réactiver au prochain login
+    }
+
     /* =======================
        SERIALISATION
        ======================= */

@@ -182,4 +182,51 @@ class UserAdminController extends AbstractController
 
         return $this->redirectToRoute('admin_users_index');
     }
+
+    /**
+     * Réinitialisation du 2FA d'un utilisateur
+     * Force l'utilisateur à reconfigurer son authentification à deux facteurs
+     */
+    #[Route('/{id}/reset-2fa', name: 'admin_users_reset_2fa', methods: ['POST'])]
+    public function reset2fa(
+        User $user,
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+
+        // Vérification du token CSRF
+        if (
+            !$this->isCsrfTokenValid(
+                'reset_2fa_' . $user->getId(),
+                $request->request->get('_token')
+            )
+        ) {
+            throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        // Empêcher de réinitialiser son propre 2FA
+        if ($user === $this->getUser()) {
+            $this->addFlash(
+                'danger',
+                'Vous ne pouvez pas réinitialiser votre propre double authentification.'
+            );
+            return $this->redirectToRoute('admin_users_index');
+        }
+
+        // Réinitialisation du 2FA
+        $user->resetTwoFactor();
+        $em->flush();
+
+        $this->addFlash(
+            'success',
+            sprintf(
+                'Le 2FA de %s %s a été réinitialisé. L\'utilisateur devra le reconfigurer à sa prochaine connexion.',
+                $user->getPrenom(),
+                $user->getNom()
+            )
+        );
+
+        return $this->redirectToRoute('admin_users_index');
+    }
 }
