@@ -417,6 +417,62 @@
 }
 
 /* =====================================================
+   DROPDOWN HEADER (Menu Répertoire)
+   ===================================================== */
+
+.dropdown-header {
+    color: var(--text-primary) !important;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 12px 16px 8px !important;
+    opacity: 0.9;
+}
+
+.dropdown-header i {
+    margin-right: 6px;
+}
+
+.dropdown-header.text-warning {
+    color: var(--twv-yellow) !important;
+}
+
+/* Badge compteur dans les catégories */
+.dropdown-submenu .badge.bg-secondary {
+    background-color: rgba(255, 255, 255, 0.1) !important;
+    color: var(--text-secondary);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+/* Style amélioré pour les items de numéros */
+.dropdown-item.d-flex {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+}
+
+.dropdown-item .badge.bg-warning {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+/* Icônes colorées pour le menu téléphone */
+.dropdown-item i.fa-phone {
+    color: #10b981 !important;
+}
+
+.dropdown-submenu .dropdown-item i.fa-folder {
+    color: var(--twv-yellow);
+}
+
+.dropdown-submenu .dropdown-item i.fa-folder-open {
+    color: var(--twv-yellow);
+}
+
+/* =====================================================
    USER PROFILE SECTION
    ===================================================== */
 

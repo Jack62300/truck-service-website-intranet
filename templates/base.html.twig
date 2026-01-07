@@ -45,41 +45,69 @@
                 {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-phone"></i> Numéros
+                        <i class="fas fa-address-book"></i> Répertoire
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-dark">
+                        {# Header du menu #}
+                        <li class="dropdown-header text-warning">
+                            <i class="fas fa-phone"></i> Numéros de téléphone
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+
                         {% for category in phoneMenuCategories %}
                             <li class="dropdown-submenu">
-                                <a class="dropdown-item dropdown-toggle" href="#" role="button" aria-expanded="false">
-                                    <i class="fas fa-folder"></i> {{ category.name }}
+                                <a class="dropdown-item dropdown-toggle d-flex align-items-center" href="#" role="button" aria-expanded="false">
+                                    <i class="fas fa-folder text-warning"></i>
+                                    <span class="ms-2">{{ category.name }}</span>
+                                    <span class="badge bg-secondary ms-auto">{{ category.phoneNumbers|length }}</span>
                                 </a>
 
                                 <ul class="dropdown-menu dropdown-menu-dark">
+                                    {# Sous-header avec le nom de la catégorie #}
+                                    <li class="dropdown-header">
+                                        <i class="fas fa-folder-open"></i> {{ category.name }}
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+
                                     {% for phone in category.phoneNumbers %}
                                         <li>
-                                            <a class="dropdown-item" href="#">
-                                                <i class="fas fa-phone-volume"></i>
-                                                {{ phone.name }}
+                                            <a class="dropdown-item d-flex align-items-center justify-content-between" href="#" title="{{ phone.name }}">
+                                                <span class="d-flex align-items-center">
+                                                    <i class="fas fa-phone text-success"></i>
+                                                    <span class="ms-2">{{ phone.name }}</span>
+                                                </span>
                                                 {% if phone.ExternalNumber %}
-                                                    <span class="badge bg-warning text-dark ms-2">
+                                                    <span class="badge bg-warning text-dark">
                                                         {{ phone.ExternalNumber }}
                                                     </span>
                                                 {% endif %}
                                             </a>
                                         </li>
                                     {% else %}
-                                        <li class="dropdown-item-text opacity-50">
-                                            <small>Aucun numéro disponible</small>
+                                        <li class="dropdown-item-text text-center opacity-50 py-2">
+                                            <i class="fas fa-inbox"></i>
+                                            <small class="d-block">Aucun numéro</small>
                                         </li>
                                     {% endfor %}
                                 </ul>
                             </li>
                         {% else %}
-                            <li class="dropdown-item-text opacity-50 text-center py-3">
-                                <small>Aucune catégorie disponible</small>
+                            <li class="dropdown-item-text text-center opacity-50 py-3">
+                                <i class="fas fa-folder-open"></i>
+                                <small class="d-block mt-2">Aucune catégorie disponible</small>
                             </li>
                         {% endfor %}
+
+                        {# Footer avec lien admin si droits suffisants #}
+                        {% if is_granted('ROLE_SUPPORT') %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item text-info" href="{{ path('admin_phone_index') }}">
+                                    <i class="fas fa-cog"></i> Gérer les numéros
+                                </a>
+                            </li>
+                        {% endif %}
                     </ul>
                 </li>
             </ul>
