@@ -29,6 +29,14 @@ class TaskWatchCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        // ⚠️ COMMANDE DÉSACTIVÉE
+        // Les tâches doivent être exécutées MANUELLEMENT par les agents
+        // Pas de vérification automatique ni de marquage automatique NON FAIT
+
+        $output->writeln('<comment>TaskWatchCommand est désactivé - Les tâches sont gérées manuellement</comment>');
+        return Command::SUCCESS;
+
+        /* ANCIEN CODE - DÉSACTIVÉ
         $now = new \DateTimeImmutable();
         $tasks = $this->taskRepo->findPendingNotStarted();
 
@@ -39,7 +47,7 @@ class TaskWatchCommand extends Command
             $diffSeconds = $effective->getTimestamp() - $now->getTimestamp();
             $diffMinutes = (int) floor($diffSeconds / 60);
 
-            // Notifications (dans l’heure avant)
+            // Notifications (dans l'heure avant)
             if ($diffMinutes <= 60 && $diffMinutes > 30 && !$task->isNotif60Sent()) {
                 $this->notifier->sendReminder($task, 60);
                 $task->setNotif60Sent(true);
@@ -55,11 +63,12 @@ class TaskWatchCommand extends Command
 
             // Dépassement => NON FAIT + lock
             if ($this->scheduler->markNonFaitIfOverdue($task, $now)) {
-                // Optionnel: email “non fait”
+                // Optionnel: email "non fait"
             }
         }
 
         $this->em->flush();
         return Command::SUCCESS;
+        */
     }
 }

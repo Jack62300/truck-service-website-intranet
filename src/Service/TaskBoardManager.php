@@ -17,6 +17,7 @@ class TaskBoardManager
         private TaskTemplateRepository $templateRepo,
         private EntityManagerInterface $em,
         private WorkShiftSettings $settings,
+        private AlertNotificationService $alertService,
     ) {}
 
     /**
@@ -86,6 +87,7 @@ class TaskBoardManager
 
     /**
      * Archive le tableau courant (PDF, historique, etc).
+     * Génère aussi des alertes pour les tâches NON FAITES
      */
     public function archiveCurrentBoard(string $shift, \DateTimeImmutable $now): ?TaskBoard
     {
@@ -101,8 +103,20 @@ class TaskBoardManager
         $board = $this->boardRepo->getOrCreateCurrentBoard($runDate, $shift);
         $board->setSavedAt(new \DateTimeImmutable('now', $tz));
 
+        // Générer des alertes pour les tâches NON FAITES
         foreach ($tasks as $task) {
             $task->setBoard($board);
+
+            // Si la tâche est NON FAITE, créer une alerte
+            if ($task->getTechnicalSummary() === Tasks::TECH_NON_FAIT) {
+                $this->alertService->createTaskNotDoneAlert(
+                    $task->getTitle(),
+                    $task->getShift(),
+                    $task->getScheduledAt(),
+                    $task->getAgent1() ?: 'Non assigné',
+                    $task->getId()
+                );
+            }
         }
 
         $this->em->flush();

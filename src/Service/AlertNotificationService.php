@@ -108,6 +108,51 @@ class AlertNotificationService
         return $alert;
     }
 
+    /**
+     * Crée une alerte pour une tâche NON FAITE
+     */
+    public function createTaskNotDoneAlert(
+        string $taskTitle,
+        string $shift,
+        \DateTimeInterface $scheduledAt,
+        string $agentName,
+        ?int $taskId = null
+    ): InternalAlert {
+        $shiftLabel = $shift === 'DAY' ? 'Jour' : 'Nuit';
+
+        $alert = new InternalAlert();
+        $alert->setType('task');
+        $alert->setPriority('high');
+        $alert->setTitle(sprintf('Tâche NON FAITE: %s', $taskTitle));
+        $alert->setMessage(sprintf(
+            "La tâche \"%s\" n'a pas été effectuée.\n\n" .
+            "Shift: %s\n" .
+            "Heure prévue: %s\n" .
+            "Marquée par: %s",
+            $taskTitle,
+            $shiftLabel,
+            $scheduledAt->format('d/m/Y à H:i'),
+            $agentName
+        ));
+        $alert->setMetadata([
+            'task_title' => $taskTitle,
+            'task_id' => $taskId,
+            'shift' => $shift,
+            'scheduled_at' => $scheduledAt->format('Y-m-d H:i'),
+            'agent_name' => $agentName,
+            'status' => 'NON_FAIT',
+        ]);
+
+        if ($taskId) {
+            $alert->setActionUrl('/tasks');
+        }
+
+        $this->em->persist($alert);
+        $this->em->flush();
+
+        return $alert;
+    }
+
     // ========================================
     // ALERTES SOS/PANIQUE
     // ========================================

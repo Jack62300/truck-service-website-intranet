@@ -78,7 +78,8 @@ class TaskController extends AbstractController
         Tasks $task,
         Request $request,
         TaskExecutionPolicy $policy,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        \App\Service\AlertNotificationService $alertService
     ): Response {
         if ($task->isLocked() || $task->getStartedAt() !== null) {
             throw $this->createAccessDeniedException('Tâche verrouillée ou déjà démarrée.');
@@ -112,6 +113,15 @@ class TaskController extends AbstractController
             $task->markNotDone();
 
             $em->flush();
+
+            // Génération d'une alerte pour la tâche NON FAITE
+            $alertService->createTaskNotDoneAlert(
+                $task->getTitle(),
+                $task->getShift(),
+                $task->getScheduledAt(),
+                $agentName,
+                $task->getId()
+            );
 
             $this->addFlash('danger', 'Tâche trop en retard, marquée NON FAIT.');
             return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
