@@ -32,11 +32,14 @@ class TaskController extends AbstractController
             new \DateTimeZone('Europe/Paris')
         );
 
+        // Résolution de la runDate (jour actuel en timezone configurée)
+        $runDate = $now->setTime(0, 0, 0);
+
         // ✅ Génération du tableau courant si vide
         $boardManager->ensureCurrentFromTemplates($shift, $now);
 
-        // ✅ Chargement des tâches courantes (non archivées)
-        $tasks = $repo->findCurrentForShift($shift);
+        // ✅ Chargement des tâches courantes (non archivées) pour le jour actuel uniquement
+        $tasks = $repo->findCurrentForShift($shift, $runDate);
 
         return $this->render('tasks/index.html.twig', [
             'tasks'      => $tasks,

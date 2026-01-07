@@ -178,12 +178,20 @@ public function findVisibleForUsers(string $shift, \DateTimeImmutable $now): arr
             ->getResult();
     }
 
-    public function findCurrentForShift(string $shift): array
+    public function findCurrentForShift(string $shift, ?\DateTimeImmutable $runDate = null): array
     {
-        return $this->createQueryBuilder('t')
+        $qb = $this->createQueryBuilder('t')
             ->andWhere('t.shift = :shift')
             ->andWhere('t.board IS NULL')
-            ->setParameter('shift', $shift)
+            ->setParameter('shift', $shift);
+
+        // Filtre par runDate si fourni
+        if ($runDate !== null) {
+            $qb->andWhere('t.runDate = :runDate')
+               ->setParameter('runDate', $runDate);
+        }
+
+        return $qb
             ->addOrderBy("
                 CASE
                     WHEN t.technicalSummary IN ('TERMINEE', 'NON_FAIT') THEN 1
