@@ -38,7 +38,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/new', name: 'consumable_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $consumable = new Consumable();
@@ -77,7 +77,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'consumable_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted('ROLE_ADMIN')]
     public function edit(Request $request, Consumable $consumable, EntityManagerInterface $em): Response
     {
         $form = $this->createForm(ConsumableType::class, $consumable);
