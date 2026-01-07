@@ -1,30 +1,89 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Administration - Numéros de téléphone{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin-phones.css') }}">
+{% endblock %}
+
 {% block body %}
 
 {# === BOUTON RETOUR === #}
 {% include '_partials/_back_button.html.twig' %}
 
-<h1>Liste des numéros</h1>
+{# === PAGE HEADER === #}
+<div class="phones-header">
+    <h1>
+        <i class="fas fa-phone"></i>
+        Numéros de téléphone
+    </h1>
+    <div class="header-actions">
+        <a href="{{ path('admin_phone_new') }}" class="btn-add">
+            <i class="fas fa-plus"></i>
+            Ajouter un numéro
+        </a>
+    </div>
+</div>
 
-<a href="{{ path('admin_phone_new') }}">Ajouter un numéro</a>
+{# === PHONES TABLE === #}
+<div class="phones-table-container">
+    {% if phones|length > 0 %}
+        <table class="phones-table">
+            <thead>
+                <tr>
+                    <th><i class="fas fa-tag"></i> Nom</th>
+                    <th><i class="fas fa-phone-alt"></i> Numéros</th>
+                    <th><i class="fas fa-folder"></i> Catégorie</th>
+                    <th><i class="fas fa-cogs"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for phone in phones %}
+                <tr>
+                    <td>
+                        <div class="phone-name">
+                            {% if phone.logo %}
+                                <img src="{{ asset('uploads/logos/' ~ phone.logo) }}" alt="{{ phone.name }}" class="phone-logo">
+                            {% else %}
+                                <i class="fas fa-phone phone-logo"></i>
+                            {% endif %}
+                            {{ phone.name }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="phone-number">{{ phone.externalNumber }}</span>
+                        {% if phone.shortNumber %}
+                            <span class="phone-short">{{ phone.shortNumber }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="phone-category">
+                            <i class="fas fa-folder"></i>
+                            {{ phone.category.name }}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="table-actions">
+                            <a href="{{ path('admin_phone_edit', {id: phone.id}) }}" class="btn-table btn-edit">
+                                <i class="fas fa-edit"></i> Modifier
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="phones-empty">
+            <i class="fas fa-phone-slash"></i>
+            <h3>Aucun numéro</h3>
+            <p>Il n'y a aucun numéro de téléphone enregistré pour le moment.</p>
+            <a href="{{ path('admin_phone_new') }}" class="btn-add">
+                <i class="fas fa-plus"></i>
+                Ajouter le premier numéro
+            </a>
+        </div>
+    {% endif %}
+</div>
 
-<table>
-    <tr>
-        <th>Nom</th>
-        <th>Numéro</th>
-        <th>Catégorie</th>
-        <th>Actions</th>
-    </tr>
-    {% for phone in phones %}
-        <tr>
-            <td>{{ phone.name }}</td>
-            <td>{{ phone.externalNumber }}</td>
-            <td>{{ phone.category.name }}</td>
-            <td>
-                <a href="{{ path('admin_phone_edit', {id: phone.id}) }}">Modifier</a>
-            </td>
-        </tr>
-    {% endfor %}
-</table>
 {% endblock %}

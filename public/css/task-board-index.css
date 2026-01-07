@@ -1,0 +1,299 @@
+/* ==========================================
+   TASK BOARD INDEX - TWV Design System
+   ========================================== */
+
+:root {
+    --twv-yellow: #f2c300;
+    --twv-black: #111111;
+    --twv-dark-gray: #1e1e1e;
+    --border-color: #2d2d2d;
+    --input-bg: #1a1a1a;
+    --text-primary: #e8e8e8;
+    --text-secondary: #a0a0a0;
+    --text-muted: #707070;
+    --warning-color: var(--twv-yellow);
+    --dark-color: #495057;
+    --primary-color: #3b82f6;
+    --secondary-color: #6c757d;
+}
+
+/* Container */
+.taskboard-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Page Header */
+.taskboard-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.taskboard-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.taskboard-title i {
+    color: var(--twv-yellow);
+    font-size: 2rem;
+}
+
+/* Alerts */
+.taskboard-alert {
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.taskboard-alert-info {
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #93c5fd;
+}
+
+.taskboard-alert-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+}
+
+.taskboard-alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+
+.taskboard-alert i {
+    font-size: 1.25rem;
+}
+
+/* Table Card */
+.taskboard-table-card {
+    background: var(--twv-dark-gray);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Table */
+.taskboard-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.taskboard-table thead {
+    background: var(--input-bg);
+}
+
+.taskboard-table thead th {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-color);
+    font-size: 0.9375rem;
+}
+
+.taskboard-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.taskboard-table tbody tr:hover {
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.taskboard-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.taskboard-table tbody td {
+    padding: 1.25rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+    vertical-align: middle;
+}
+
+/* Date Column */
+.taskboard-date {
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+}
+
+/* Shift Badge */
+.taskboard-shift-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.875rem;
+    border-radius: 6px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.taskboard-shift-day {
+    background: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow);
+    border: 1px solid rgba(242, 195, 0, 0.4);
+}
+
+.taskboard-shift-night {
+    background: rgba(73, 80, 87, 0.2);
+    color: #adb5bd;
+    border: 1px solid rgba(73, 80, 87, 0.4);
+}
+
+.taskboard-shift-badge i {
+    font-size: 0.75rem;
+}
+
+/* Saved Date */
+.taskboard-saved {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+/* Action Buttons */
+.taskboard-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.taskboard-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.taskboard-btn-pdf {
+    background: transparent;
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.taskboard-btn-pdf:hover {
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border-color: #60a5fa;
+}
+
+.taskboard-btn-view {
+    background: transparent;
+    color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+
+.taskboard-btn-view:hover {
+    background: rgba(108, 117, 125, 0.15);
+    color: #adb5bd;
+    border-color: #adb5bd;
+}
+
+.taskboard-btn i {
+    font-size: 0.75rem;
+}
+
+/* Empty State */
+.taskboard-empty {
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.taskboard-empty-icon {
+    font-size: 4rem;
+    color: var(--text-muted);
+    opacity: 0.5;
+    margin-bottom: 1rem;
+}
+
+.taskboard-empty-text {
+    font-size: 1.125rem;
+    color: var(--text-muted);
+}
+
+/* No PDF indicator */
+.taskboard-no-pdf {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+/* Responsive Design */
+@media (max-width: 992px) {
+    .taskboard-table thead th:nth-child(3),
+    .taskboard-table tbody td:nth-child(3) {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .taskboard-container {
+        padding: 1.5rem 0.75rem;
+    }
+
+    .taskboard-title {
+        font-size: 1.75rem;
+    }
+
+    .taskboard-title i {
+        font-size: 1.5rem;
+    }
+
+    .taskboard-table-card {
+        overflow-x: auto;
+    }
+
+    .taskboard-table {
+        min-width: 600px;
+    }
+
+    .taskboard-table thead th,
+    .taskboard-table tbody td {
+        padding: 0.875rem;
+        font-size: 0.875rem;
+    }
+
+    .taskboard-actions {
+        flex-direction: column;
+    }
+
+    .taskboard-btn {
+        padding: 0.375rem 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .taskboard-title {
+        font-size: 1.5rem;
+        gap: 0.5rem;
+    }
+
+    .taskboard-title i {
+        font-size: 1.25rem;
+    }
+
+    .taskboard-table {
+        min-width: 500px;
+    }
+}

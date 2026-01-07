@@ -1,0 +1,272 @@
+/* =====================================================
+   ADMIN PHONES LIST – admin/phone/index.html.twig
+   ===================================================== */
+
+:root {
+    --phone-primary: #3b82f6;
+    --phone-success: #10b981;
+    --phone-warning: var(--twv-yellow);
+    --phone-danger: #ef4444;
+}
+
+/* ===============================
+   PAGE HEADER
+   =============================== */
+.phones-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.phones-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.phones-header h1 i {
+    color: var(--phone-primary);
+}
+
+.header-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, var(--twv-yellow), #e0b000);
+    color: var(--twv-black);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-fast);
+    border: none;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+}
+
+/* ===============================
+   TABLE CONTAINER
+   =============================== */
+.phones-table-container {
+    background: var(--twv-dark-gray);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    overflow-x: auto;
+}
+
+.phones-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.phones-table thead {
+    background: var(--twv-gray);
+}
+
+.phones-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    border-bottom: 2px solid var(--border-color);
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+.phones-table th i {
+    margin-right: 0.5rem;
+    opacity: 0.8;
+}
+
+.phones-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color var(--transition-fast);
+}
+
+.phones-table tbody tr:hover {
+    background-color: rgba(242, 195, 0, 0.05);
+}
+
+.phones-table td {
+    padding: 1rem;
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.phone-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.phone-logo {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    object-fit: cover;
+    background: var(--twv-gray);
+    border: 1px solid var(--border-color);
+}
+
+.phone-number {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--phone-primary);
+    background: rgba(59, 130, 246, 0.1);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.phone-short {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--phone-success);
+    background: rgba(16, 185, 129, 0.1);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    display: inline-block;
+    margin-left: 0.5rem;
+}
+
+.phone-category {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--twv-gray);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.phone-category i {
+    color: var(--twv-yellow);
+}
+
+/* ===============================
+   ACTION BUTTONS
+   =============================== */
+.table-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.btn-table {
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-fast);
+    border: none;
+    cursor: pointer;
+}
+
+.btn-edit {
+    background: rgba(59, 130, 246, 0.15);
+    color: var(--phone-primary);
+    border: 1px solid var(--phone-primary);
+}
+
+.btn-edit:hover {
+    background: var(--phone-primary);
+    color: var(--twv-black);
+    transform: translateY(-2px);
+}
+
+.btn-delete {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--phone-danger);
+    border: 1px solid var(--phone-danger);
+}
+
+.btn-delete:hover {
+    background: var(--phone-danger);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* ===============================
+   EMPTY STATE
+   =============================== */
+.phones-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-secondary);
+}
+
+.phones-empty i {
+    font-size: 4rem;
+    color: var(--border-color);
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.phones-empty h3 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.phones-empty p {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (max-width: 768px) {
+    .phones-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .phones-table-container {
+        padding: 1rem;
+    }
+
+    .phones-table {
+        font-size: 0.875rem;
+    }
+
+    .phones-table th,
+    .phones-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .table-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .btn-table {
+        width: 100%;
+        justify-content: center;
+    }
+}

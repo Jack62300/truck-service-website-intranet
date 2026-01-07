@@ -2,65 +2,96 @@
 
 {% block title %}Historique des tableaux{% endblock %}
 
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/task-board-index.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="container py-4">
 
-    <h1 class="mb-4">
-        <i class="fas fa-archive"></i>
-        Historique des tableaux
-    </h1>
+<div class="taskboard-container">
 
+    {# Page Header #}
+    <div class="taskboard-header">
+        <h1 class="taskboard-title">
+            <i class="fas fa-archive"></i>
+            Historique des tableaux
+        </h1>
+    </div>
+
+    {# Flash Messages #}
     {% for label, messages in app.flashes %}
         {% for message in messages %}
-            <div class="alert alert-{{ label }}">{{ message }}</div>
+            <div class="taskboard-alert taskboard-alert-{{ label }}">
+                <i class="fas fa-{{ label == 'success' ? 'check-circle' : (label == 'danger' ? 'exclamation-triangle' : 'info-circle') }}"></i>
+                {{ message }}
+            </div>
         {% endfor %}
     {% endfor %}
 
+    {# Table or Empty State #}
     {% if boards is empty %}
-        <div class="alert alert-info">
-            Aucun tableau sauvegardé.
+        <div class="taskboard-empty">
+            <div class="taskboard-empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <p class="taskboard-empty-text">
+                Aucun tableau sauvegardé pour le moment
+            </p>
         </div>
     {% else %}
-        <table class="table table-bordered align-middle">
-            <thead class="table-dark">
-                <tr>
-                    <th>Date</th>
-                    <th>Poste</th>
-                    <th>Enregistré le</th>
-                    <th>PDF</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for board in boards %}
-                <tr>
-                    <td>{{ board.boardDate|date('d/m/Y') }}</td>
-                    <td>
-                        <span class="badge bg-{{ board.shift == 'DAY' ? 'warning' : 'dark' }}">
-                            {{ board.shift == 'DAY' ? 'Jour' : 'Nuit' }}
-                        </span>
-                    </td>
-                    <td>{{ board.savedAt|date('d/m/Y H:i') }}</td>
-                    <td>
-                        {% if board.pdfPath %}
-                            <a href="{{ path('task_board_pdf', {id: board.id}) }}"
-                               class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-file-pdf"></i> PDF
-                            </a>
-                        {% else %}
-                            —
-                        {% endif %}
-                    </td>
-                    <td>
-                        <a href="{{ path('task_board_show', {id: board.id}) }}"
-                           class="btn btn-sm btn-outline-secondary">
-                            <i class="fas fa-eye"></i> Voir
-                        </a>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        <div class="taskboard-table-card">
+            <table class="taskboard-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Poste</th>
+                        <th>Enregistré le</th>
+                        <th>PDF</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for board in boards %}
+                    <tr>
+                        <td class="taskboard-date">
+                            {{ board.boardDate|date('d/m/Y') }}
+                        </td>
+                        <td>
+                            <span class="taskboard-shift-badge taskboard-shift-{{ board.shift == 'DAY' ? 'day' : 'night' }}">
+                                <i class="fas fa-{{ board.shift == 'DAY' ? 'sun' : 'moon' }}"></i>
+                                {{ board.shift == 'DAY' ? 'Jour' : 'Nuit' }}
+                            </span>
+                        </td>
+                        <td class="taskboard-saved">
+                            {{ board.savedAt|date('d/m/Y H:i') }}
+                        </td>
+                        <td>
+                            {% if board.pdfPath %}
+                                <a href="{{ path('task_board_pdf', {id: board.id}) }}"
+                                   class="taskboard-btn taskboard-btn-pdf">
+                                    <i class="fas fa-file-pdf"></i>
+                                    PDF
+                                </a>
+                            {% else %}
+                                <span class="taskboard-no-pdf">—</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="taskboard-actions">
+                                <a href="{{ path('task_board_show', {id: board.id}) }}"
+                                   class="taskboard-btn taskboard-btn-view">
+                                    <i class="fas fa-eye"></i>
+                                    Voir
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
+
 </div>
+
 {% endblock %}
