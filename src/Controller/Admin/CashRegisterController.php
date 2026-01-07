@@ -24,7 +24,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 #[Route('/admin/caisse')]
-#[IsGranted('ROLE_SUPPORT')]
+#[IsGranted('ROLE_USER')]
 class CashRegisterController extends AbstractController
 {
     public function __construct(
@@ -356,6 +356,7 @@ class CashRegisterController extends AbstractController
      * Annule une écriture (soft delete)
      */
     #[Route('/cancel-entry/{id}', name: 'app_admin_accounting_cancel_entry', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPPORT')]
     public function cancelEntry(AccountingEntry $entry, Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -666,6 +667,7 @@ class CashRegisterController extends AbstractController
      * Initialise la caisse avec un solde de départ
      */
     #[Route('/initialize', name: 'app_admin_cash_register_initialize', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPPORT')]
     public function initializeCash(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
