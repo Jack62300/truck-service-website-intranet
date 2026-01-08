@@ -50,11 +50,18 @@
     {% if latestAlerts is not empty %}
         <div class="panic-history-list">
             {% for a in latestAlerts %}
-                <div class="panic-alert-item">
-                    <div class="panic-alert-header">
-                        <div>
-                            <div class="panic-alert-id">
-                                <strong>#{{ a.id }}</strong> — {{ a.agentFullName }}
+                <div class="panic-alert-card">
+                    <div class="panic-card-header">
+                        <div class="panic-card-agent">
+                            <div class="panic-agent-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="panic-agent-info">
+                                <div class="panic-agent-name">{{ a.agentFullName }}</div>
+                                <div class="panic-alert-time">
+                                    <i class="fas fa-clock"></i>
+                                    {{ a.createdAt|date('d/m/Y à H:i:s') }}
+                                </div>
                             </div>
                         </div>
                         {% if a.isActive %}
@@ -69,9 +76,51 @@
                             </span>
                         {% endif %}
                     </div>
-                    <div class="panic-alert-footer">
-                        <i class="fas fa-calendar-alt"></i>
-                        {{ a.createdAt|date('d/m/Y H:i:s') }}
+
+                    {% if a.hasLocation %}
+                        <div class="panic-location-section">
+                            <div class="panic-location-header">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Position GPS
+                                {% if a.accuracy %}
+                                    <span class="panic-accuracy">±{{ a.accuracy }}m</span>
+                                {% endif %}
+                            </div>
+                            <div class="panic-map-container">
+                                <iframe
+                                    class="panic-map-frame"
+                                    frameborder="0"
+                                    scrolling="no"
+                                    marginheight="0"
+                                    marginwidth="0"
+                                    src="https://www.openstreetmap.org/export/embed.html?bbox={{ a.longitude - 0.005 }},{{ a.latitude - 0.005 }},{{ a.longitude + 0.005 }},{{ a.latitude + 0.005 }}&layer=mapnik&marker={{ a.latitude }},{{ a.longitude }}"
+                                    loading="lazy">
+                                </iframe>
+                                <div class="panic-map-actions">
+                                    <a href="https://www.google.com/maps?q={{ a.latitude }},{{ a.longitude }}"
+                                       target="_blank"
+                                       class="panic-map-link">
+                                        <i class="fas fa-external-link-alt"></i>
+                                        Ouvrir dans Google Maps
+                                    </a>
+                                    <span class="panic-coordinates">
+                                        {{ a.latitude|number_format(5, '.', '') }}, {{ a.longitude|number_format(5, '.', '') }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="panic-no-location">
+                            <i class="fas fa-map-marker-slash"></i>
+                            Position GPS non disponible
+                        </div>
+                    {% endif %}
+
+                    <div class="panic-card-footer">
+                        <span class="panic-alert-id">
+                            <i class="fas fa-hashtag"></i>
+                            Alerte #{{ a.id }}
+                        </span>
                     </div>
                 </div>
             {% endfor %}

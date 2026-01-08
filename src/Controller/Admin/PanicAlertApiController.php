@@ -36,7 +36,7 @@ class PanicAlertApiController extends AbstractController
         $unreadAlerts = [];
         foreach ($alerts as $alert) {
             if (!$alert->isReadBy($user)) {
-                $unreadAlerts[] = [
+                $data = [
                     'id' => $alert->getId(),
                     'type' => 'sos',
                     'triggeredBy' => [
@@ -49,7 +49,19 @@ class PanicAlertApiController extends AbstractController
                         $alert->getAgentFullName()
                     ),
                     'createdAt' => $alert->getCreatedAt()->format('Y-m-d H:i:s'),
+                    'hasLocation' => $alert->hasLocation(),
                 ];
+
+                // Ajouter les données de géolocalisation si disponibles
+                if ($alert->hasLocation()) {
+                    $data['location'] = [
+                        'latitude' => $alert->getLatitude(),
+                        'longitude' => $alert->getLongitude(),
+                        'accuracy' => $alert->getAccuracy(),
+                    ];
+                }
+
+                $unreadAlerts[] = $data;
             }
         }
 

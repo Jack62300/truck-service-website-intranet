@@ -33,6 +33,16 @@ class PanicAlert
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $message = null;
 
+    // Géolocalisation
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 7, nullable: true)]
+    private ?string $latitude = null;
+
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 7, nullable: true)]
+    private ?string $longitude = null;
+
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $accuracy = null;
+
     // Pour supervision : alerte active/non traitée
     #[ORM\Column(type: 'boolean', name: 'is_active')]
     private bool $isActive = true;
@@ -80,6 +90,44 @@ class PanicAlert
     public function getAgentFullName(): string
     {
         return trim(($this->triggeredBy?->getPrenom() ?? '').' '.($this->triggeredBy?->getNom() ?? ''));
+    }
+
+    public function getLatitude(): ?string
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?string $latitude): self
+    {
+        $this->latitude = $latitude;
+        return $this;
+    }
+
+    public function getLongitude(): ?string
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?string $longitude): self
+    {
+        $this->longitude = $longitude;
+        return $this;
+    }
+
+    public function getAccuracy(): ?int
+    {
+        return $this->accuracy;
+    }
+
+    public function setAccuracy(?int $accuracy): self
+    {
+        $this->accuracy = $accuracy;
+        return $this;
+    }
+
+    public function hasLocation(): bool
+    {
+        return $this->latitude !== null && $this->longitude !== null;
     }
 
     /**

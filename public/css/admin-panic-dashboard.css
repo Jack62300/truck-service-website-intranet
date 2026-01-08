@@ -150,43 +150,75 @@
     gap: 1rem;
 }
 
-/* Alert Item */
-.panic-alert-item {
+/* Alert Card */
+.panic-alert-card {
     background: var(--twv-dark-gray);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    padding: 1.25rem;
-    transition: all 0.2s ease;
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-.panic-alert-item:hover {
+.panic-alert-card:hover {
     border-color: var(--twv-yellow);
-    transform: translateX(4px);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(242, 195, 0, 0.2);
 }
 
-.panic-alert-header {
+/* Card Header */
+.panic-card-header {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 1rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
 }
 
-.panic-alert-id {
-    font-size: 1rem;
+.panic-card-agent {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+}
+
+.panic-agent-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--twv-yellow), #d4a800);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--twv-black);
+    flex-shrink: 0;
+}
+
+.panic-agent-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.panic-agent-name {
+    font-size: 1.25rem;
     font-weight: 700;
     color: var(--text-primary);
+    margin-bottom: 0.25rem;
 }
 
-.panic-alert-id strong {
-    color: var(--twv-yellow);
+.panic-alert-time {
+    font-size: 0.875rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
 }
 
-.panic-alert-agent {
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    flex: 1;
+.panic-alert-time i {
+    font-size: 0.75rem;
 }
 
 /* Status Badge */
@@ -213,17 +245,126 @@
     border: 1px solid rgba(108, 117, 125, 0.3);
 }
 
-/* Alert Footer */
-.panic-alert-footer {
+/* Location Section */
+.panic-location-section {
+    margin-bottom: 1rem;
+}
+
+.panic-location-header {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--text-muted);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
 }
 
-.panic-alert-footer i {
+.panic-location-header i {
+    color: var(--danger-color);
+}
+
+.panic-accuracy {
+    margin-left: auto;
     font-size: 0.75rem;
+    color: var(--text-muted);
+    background: rgba(242, 195, 0, 0.1);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid rgba(242, 195, 0, 0.3);
+}
+
+.panic-map-container {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    background: var(--twv-black);
+}
+
+.panic-map-frame {
+    width: 100%;
+    height: 250px;
+    display: block;
+    border: none;
+}
+
+.panic-map-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1rem;
+    background: rgba(0, 0, 0, 0.4);
+    border-top: 1px solid var(--border-color);
+}
+
+.panic-map-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--twv-yellow);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.panic-map-link:hover {
+    color: #ffd700;
+    gap: 0.625rem;
+}
+
+.panic-map-link i {
+    font-size: 0.75rem;
+}
+
+.panic-coordinates {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-family: 'Courier New', monospace;
+}
+
+.panic-no-location {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    padding: 1.5rem;
+    background: rgba(108, 117, 125, 0.1);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+    margin-bottom: 1rem;
+}
+
+.panic-no-location i {
+    font-size: 1.25rem;
+    opacity: 0.5;
+}
+
+/* Card Footer */
+.panic-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.panic-alert-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.panic-alert-id i {
+    font-size: 0.75rem;
+    color: var(--twv-yellow);
 }
 
 /* Empty State */
@@ -282,29 +423,38 @@
         font-size: 1.75rem;
     }
 
-    .panic-alert-box {
-        padding: 1.5rem;
+    .panic-alert-card {
+        padding: 1.25rem;
     }
 
-    .panic-alert-heading {
-        font-size: 1.5rem;
-    }
-
-    .panic-agent-name {
-        font-size: 1.25rem;
-    }
-
-    .panic-time {
-        font-size: 1rem;
-    }
-
-    .panic-alert-header {
+    .panic-card-header {
         flex-direction: column;
+        align-items: flex-start;
         gap: 0.75rem;
     }
 
     .panic-badge {
         align-self: flex-start;
+    }
+
+    .panic-agent-avatar {
+        width: 42px;
+        height: 42px;
+        font-size: 1.125rem;
+    }
+
+    .panic-agent-name {
+        font-size: 1.125rem;
+    }
+
+    .panic-map-frame {
+        height: 200px;
+    }
+
+    .panic-map-actions {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
     }
 }
 
@@ -318,15 +468,38 @@
         font-size: 1.5rem;
     }
 
-    .panic-alert-box {
+    .panic-alert-card {
         padding: 1rem;
-    }
-
-    .panic-alert-heading {
-        font-size: 1.25rem;
     }
 
     .panic-history-header {
         font-size: 1.5rem;
+    }
+
+    .panic-agent-avatar {
+        width: 38px;
+        height: 38px;
+        font-size: 1rem;
+    }
+
+    .panic-agent-name {
+        font-size: 1rem;
+    }
+
+    .panic-alert-time {
+        font-size: 0.8125rem;
+    }
+
+    .panic-map-frame {
+        height: 180px;
+    }
+
+    .panic-map-actions {
+        padding: 0.75rem;
+    }
+
+    .panic-map-link,
+    .panic-coordinates {
+        font-size: 0.75rem;
     }
 }

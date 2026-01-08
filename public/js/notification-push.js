@@ -264,6 +264,40 @@ class NotificationPush {
 
         const agentName = `${alert.triggeredBy.prenom} ${alert.triggeredBy.nom}`;
 
+        // Construire le HTML de la localisation si disponible
+        let locationHtml = '';
+        if (alert.hasLocation && alert.location) {
+            const lat = parseFloat(alert.location.latitude);
+            const lon = parseFloat(alert.location.longitude);
+            const accuracy = alert.location.accuracy;
+            const bbox = `${lon - 0.005},${lat - 0.005},${lon + 0.005},${lat + 0.005}`;
+
+            locationHtml = `
+                <div class="sos-location-section">
+                    <div class="sos-location-header">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Position GPS</span>
+                        ${accuracy ? `<span class="sos-accuracy">±${accuracy}m</span>` : ''}
+                    </div>
+                    <div class="sos-map-container">
+                        <iframe
+                            class="sos-map-frame"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}"
+                            frameborder="0"
+                            scrolling="no"
+                            loading="eager">
+                        </iframe>
+                        <a href="https://www.google.com/maps?q=${lat},${lon}"
+                           target="_blank"
+                           class="sos-map-link">
+                            <i class="fas fa-external-link-alt"></i>
+                            Ouvrir dans Google Maps
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
         toast.innerHTML = `
             <div class="notification-toast-header">
                 <i class="fas fa-exclamation-triangle"></i>
@@ -272,6 +306,7 @@ class NotificationPush {
             <div class="notification-toast-body">
                 <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
                 <p class="mb-0">Agent: ${this.escapeHtml(agentName)}</p>
+                ${locationHtml}
             </div>
             <div class="notification-toast-footer">
                 <div class="d-flex justify-content-between align-items-center">
@@ -336,21 +371,28 @@ class NotificationPush {
         toast.style.opacity = '0';
         toast.style.transform = 'translateX(100%)';
 
+        // Marquer comme lue côté serveur AVANT de retirer du DOM
+        try {
+            const response = await fetch(`/sos/api/${alertId}/mark-read`, {
+                method: 'POST',
+            });
+
+            if (response.ok) {
+                // Ajouter à la liste des alertes lues pour éviter de la re-afficher
+                const sosId = `sos_${alertId}`;
+                this.shownSOSAlerts.add(sosId);
+                console.log(`Alerte SOS ${alertId} marquée comme lue définitivement`);
+            }
+        } catch (error) {
+            console.error('Erreur lors du marquage comme lu:', error);
+        }
+
         // Attendre la fin de l'animation
         await new Promise(resolve => setTimeout(resolve, 300));
 
         // Retirer du DOM
         if (toast.parentNode) {
             toast.parentNode.removeChild(toast);
-        }
-
-        // Marquer comme lue côté serveur
-        try {
-            await fetch(`/sos/api/${alertId}/mark-read`, {
-                method: 'POST',
-            });
-        } catch (error) {
-            console.error('Erreur lors du marquage comme lu:', error);
         }
     }
 

@@ -19,12 +19,25 @@ class PanicAlertManager
         private readonly HubInterface $hub,
     ) {}
 
-    public function trigger(User $user, ?string $message = null): PanicAlert
+    public function trigger(
+        User $user,
+        ?string $message = null,
+        ?string $latitude = null,
+        ?string $longitude = null,
+        ?int $accuracy = null
+    ): PanicAlert
     {
         // 1) Création alerte
         $alert = new PanicAlert();
         $alert->setTriggeredBy($user);
         $alert->setMessage($message ? trim($message) : null);
+
+        // Enregistrer la géolocalisation si disponible
+        if ($latitude !== null && $longitude !== null) {
+            $alert->setLatitude($latitude);
+            $alert->setLongitude($longitude);
+            $alert->setAccuracy($accuracy);
+        }
 
         $this->em->persist($alert);
         $this->em->flush();
@@ -72,7 +85,17 @@ class PanicAlertManager
                     $alert->getAgentFullName()
                 ),
                 'createdAt' => $alert->getCreatedAt()->format('Y-m-d H:i:s'),
+                'hasLocation' => $alert->hasLocation(),
             ];
+
+            // Ajouter les données de géolocalisation si disponibles
+            if ($alert->hasLocation()) {
+                $data['location'] = [
+                    'latitude' => $alert->getLatitude(),
+                    'longitude' => $alert->getLongitude(),
+                    'accuracy' => $alert->getAccuracy(),
+                ];
+            }
 
             $update = new Update(
                 'notifications',
