@@ -116,6 +116,36 @@
     font-weight: 500;
 }
 
+/* Bouton "Vue" */
+.notification-toast-mark-read {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    border: none;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.notification-toast-mark-read:hover {
+    background: linear-gradient(135deg, #34ce57 0%, #28a745 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(40, 167, 69, 0.4);
+}
+
+.notification-toast-mark-read:active {
+    transform: translateY(0);
+}
+
+.notification-toast-mark-read i {
+    font-size: 11px;
+}
+
 /* Animations d'entrée et de sortie */
 .notification-toast-enter {
     animation: slideIn 0.3s ease forwards;

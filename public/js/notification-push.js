@@ -119,15 +119,17 @@ class NotificationPush {
             <div class="notification-toast-header">
                 <i class="fas fa-bell"></i>
                 <strong>Nouvelle Notification</strong>
-                <button type="button" class="notification-toast-close" aria-label="Fermer">
-                    <i class="fas fa-times"></i>
-                </button>
             </div>
             <div class="notification-toast-body">
                 ${this.escapeHtml(notification.message)}
             </div>
             <div class="notification-toast-footer">
-                <small class="text-muted">${this.formatTime(notification.createdAt)}</small>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">${this.formatTime(notification.createdAt)}</small>
+                    <button type="button" class="notification-toast-mark-read btn btn-sm" aria-label="Marquer comme vue">
+                        <i class="fas fa-check"></i> Vue
+                    </button>
+                </div>
             </div>
         `;
 
@@ -146,18 +148,11 @@ class NotificationPush {
             toast.style.transform = 'translateX(0)';
         });
 
-        // Bouton fermer
-        const closeBtn = toast.querySelector('.notification-toast-close');
-        closeBtn.addEventListener('click', () => {
+        // Bouton "Vue"
+        const markReadBtn = toast.querySelector('.notification-toast-mark-read');
+        markReadBtn.addEventListener('click', () => {
             this.closeToast(toast, notification.id);
         });
-
-        // Auto-fermeture après 10 secondes
-        setTimeout(() => {
-            if (toast.parentNode) {
-                this.closeToast(toast, notification.id);
-            }
-        }, 10000);
     }
 
     async closeToast(toast, notificationId) {
