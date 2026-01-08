@@ -408,56 +408,70 @@
             let watchId = null;
             let hasGoodFix = false;
 
-            // Stratégie watchPosition : collecter les positions en continu
+            // STRATÉGIE ULTRA-ROBUSTE : ACCEPTER TOUTE POSITION GPS (C'EST UNE URGENCE!)
             if (navigator.geolocation) {
-                console.log('🔍 Recherche GPS haute précision...');
+                console.log('🔍 Recherche GPS (MODE URGENCE - toute précision acceptée)...');
 
                 watchId = navigator.geolocation.watchPosition(
                     (position) => {
                         const accuracy = Math.round(position.coords.accuracy);
                         console.log(`📍 GPS reçu: ±${accuracy}m`);
 
-                        // Rejeter les positions très imprécises
-                        if (accuracy > 200) {
-                            console.warn(`⚠️ GPS imprécis (±${accuracy}m), ignoré`);
-                            return;
-                        }
-
-                        // Garder la meilleure position
+                        // ACCEPTER TOUTE POSITION - même 1km d'imprécision vaut mieux que rien!
                         if (!bestPosition || accuracy < bestPosition.accuracy) {
                             bestPosition = {
                                 latitude: position.coords.latitude.toString(),
                                 longitude: position.coords.longitude.toString(),
                                 accuracy: accuracy
                             };
-                            console.log(`✓ Meilleure position: ±${accuracy}m`);
+
+                            if (accuracy > 500) {
+                                console.warn(`⚠️ GPS très imprécis (±${accuracy}m) mais ACCEPTÉ (urgence)`);
+                            } else if (accuracy > 200) {
+                                console.log(`✓ GPS moyen: ±${accuracy}m - ACCEPTÉ`);
+                            } else if (accuracy > 50) {
+                                console.log(`✓ GPS correct: ±${accuracy}m`);
+                            } else {
+                                console.log(`✓✓ GPS excellent: ±${accuracy}m`);
+                            }
                         }
 
-                        // Si précision excellente (< 20m), arrêter immédiatement
-                        if (accuracy <= 20) {
-                            console.log('🎯 Précision excellente atteinte!');
+                        // Si précision correcte (< 50m), arrêter immédiatement
+                        if (accuracy <= 50) {
+                            console.log('🎯 Précision correcte atteinte!');
                             hasGoodFix = true;
                             navigator.geolocation.clearWatch(watchId);
                         }
                     },
                     (error) => {
-                        console.warn('❌ GPS:', error.code === 1 ? 'permission refusée' : error.code === 2 ? 'signal absent' : 'timeout');
+                        console.error('❌ Erreur GPS:', error);
+                        console.error('  Code:', error.code);
+                        console.error('  Message:', error.message);
+                        if (error.code === 1) console.error('  → Permission refusée par l\'utilisateur');
+                        if (error.code === 2) console.error('  → Signal GPS absent (intérieur?)');
+                        if (error.code === 3) console.error('  → Timeout dépassé');
                     },
                     {
                         enableHighAccuracy: true,
-                        timeout: 20000,
-                        maximumAge: 0
+                        timeout: 15000,  // 15 secondes au lieu de 20 pour être plus réactif
+                        maximumAge: 0     // Toujours demander une nouvelle position
                     }
                 );
 
-                // Attendre 3 secondes max pour collecter des positions GPS
-                await new Promise(resolve => setTimeout(resolve, 3000));
+                // Attendre 5 secondes pour donner plus de temps au GPS
+                await new Promise(resolve => setTimeout(resolve, 5000));
 
                 // Arrêter le watch si pas déjà arrêté
                 if (watchId && !hasGoodFix) {
                     navigator.geolocation.clearWatch(watchId);
-                    console.log('⏱️ Envoi avec la meilleure position disponible');
+                    if (bestPosition) {
+                        console.log(`⏱️ Temps écoulé. Envoi avec GPS ±${bestPosition.accuracy}m`);
+                    } else {
+                        console.warn('⏱️ Temps écoulé. AUCUN GPS reçu - envoi sans position');
+                    }
                 }
+            } else {
+                console.error('❌ navigator.geolocation NON DISPONIBLE dans ce navigateur!');
             }
 
             // Envoyer l'alerte avec la meilleure position disponible (ou sans GPS)
