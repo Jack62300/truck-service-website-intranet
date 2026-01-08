@@ -58,11 +58,13 @@
 .admin-chat-messages {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 1rem;
     background: var(--twv-gray);
+    scroll-behavior: smooth;
 }
 
 .admin-chat-messages::-webkit-scrollbar {
@@ -86,7 +88,13 @@
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
-    animation: slideIn 0.3s ease;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.chat-message.fade-in {
+    animation: slideIn 0.2s ease;
 }
 
 @keyframes slideIn {
@@ -174,10 +182,13 @@
 .admin-chat-input-wrapper {
     width: 100%;
     position: relative;
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
 }
 
 .admin-chat-input {
-    width: 100%;
+    flex: 1;
     padding: 0.75rem 1rem;
     background: var(--twv-gray);
     border: 2px solid var(--border-color);
@@ -261,16 +272,84 @@
     margin: 0;
 }
 
-/* Emoji Picker */
-.emoji-picker {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    padding: 0.75rem;
+/* Emoji Picker Dropdown */
+.emoji-picker-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.emoji-toggle-btn {
+    width: 42px;
+    height: 42px;
     background: var(--twv-gray);
     border: 2px solid var(--border-color);
     border-radius: 8px;
-    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.emoji-toggle-btn:hover {
+    background: var(--twv-dark-gray);
+    border-color: var(--twv-yellow);
+    transform: scale(1.05);
+}
+
+.emoji-toggle-btn.active {
+    border-color: var(--twv-yellow);
+    background: var(--twv-dark-gray);
+}
+
+.emoji-picker {
+    position: absolute;
+    bottom: 50px;
+    right: 0;
+    display: none;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: var(--twv-dark-gray);
+    border: 2px solid var(--twv-yellow);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    width: 280px;
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    animation: slideUp 0.2s ease;
+}
+
+.emoji-picker.active {
+    display: flex;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.emoji-picker::-webkit-scrollbar {
+    width: 6px;
+}
+
+.emoji-picker::-webkit-scrollbar-track {
+    background: var(--twv-gray);
+    border-radius: 3px;
+}
+
+.emoji-picker::-webkit-scrollbar-thumb {
+    background: var(--twv-yellow);
+    border-radius: 3px;
 }
 
 .emoji-btn {
@@ -280,12 +359,13 @@
     cursor: pointer;
     padding: 0.25rem 0.5rem;
     border-radius: 4px;
-    transition: all 0.2s;
+    transition: all 0.15s;
+    flex-shrink: 0;
 }
 
 .emoji-btn:hover {
-    background: var(--twv-dark-gray);
-    transform: scale(1.2);
+    background: var(--twv-gray);
+    transform: scale(1.3);
 }
 
 /* Responsive */

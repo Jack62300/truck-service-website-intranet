@@ -7,10 +7,14 @@ class AdminChat {
         this.chatContainer = document.getElementById('admin-chat-messages');
         this.chatForm = document.getElementById('admin-chat-form');
         this.chatInput = document.getElementById('admin-chat-input');
+        this.emojiToggleBtn = document.getElementById('emoji-toggle-btn');
+        this.emojiPicker = document.getElementById('emoji-picker');
         this.lastMessageId = 0;
         this.pollingInterval = null;
         this.isPolling = false;
-        this.pollingDelay = 2000; // 2 secondes
+        this.pollingDelay = 1500; // 1.5 secondes pour plus de fluidité
+        this.messageQueue = [];
+        this.isProcessingQueue = false;
 
         if (!this.chatContainer || !this.chatForm || !this.chatInput) {
             console.warn('Admin chat elements not found');
@@ -47,13 +51,39 @@ class AdminChat {
             }
         });
 
-        // Gérer les clics sur les emojis
-        document.querySelectorAll('.emoji-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const emoji = e.currentTarget.dataset.emoji;
-                this.insertEmoji(emoji);
+        // Gérer le bouton toggle emoji
+        if (this.emojiToggleBtn && this.emojiPicker) {
+            this.emojiToggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.toggleEmojiPicker();
             });
-        });
+
+            // Gérer les clics sur les emojis
+            document.querySelectorAll('.emoji-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const emoji = e.currentTarget.dataset.emoji;
+                    this.insertEmoji(emoji);
+                    this.closeEmojiPicker();
+                });
+            });
+
+            // Fermer le picker en cliquant en dehors
+            document.addEventListener('click', (e) => {
+                if (!this.emojiPicker.contains(e.target) && e.target !== this.emojiToggleBtn) {
+                    this.closeEmojiPicker();
+                }
+            });
+        }
+    }
+
+    toggleEmojiPicker() {
+        this.emojiPicker.classList.toggle('active');
+        this.emojiToggleBtn.classList.toggle('active');
+    }
+
+    closeEmojiPicker() {
+        this.emojiPicker.classList.remove('active');
+        this.emojiToggleBtn.classList.remove('active');
     }
 
     insertEmoji(emoji) {
@@ -79,19 +109,49 @@ class AdminChat {
             const data = await response.json();
 
             if (data.success && data.messages.length > 0) {
+                // Masquer l'état vide si présent
+                const emptyState = this.chatContainer.querySelector('.chat-empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+
+                // Ajouter les messages à la queue pour un affichage fluide
                 data.messages.forEach(msg => {
-                    this.addMessageToChat(msg);
+                    this.messageQueue.push(msg);
                     this.lastMessageId = Math.max(this.lastMessageId, msg.id);
                 });
 
+                // Traiter la queue
+                this.processMessageQueue(lastId === 0);
+
                 // Scroll vers le bas si nouveaux messages
                 if (lastId > 0) {
-                    this.scrollToBottom();
+                    this.scrollToBottom(true);
                 }
             }
         } catch (error) {
             console.error('Erreur lors du chargement des messages:', error);
         }
+    }
+
+    async processMessageQueue(isInitialLoad = false) {
+        if (this.isProcessingQueue || this.messageQueue.length === 0) {
+            return;
+        }
+
+        this.isProcessingQueue = true;
+
+        while (this.messageQueue.length > 0) {
+            const msg = this.messageQueue.shift();
+            this.addMessageToChat(msg, !isInitialLoad);
+
+            // Petit délai pour l'animation fluide (seulement pour les nouveaux messages)
+            if (!isInitialLoad && this.messageQueue.length > 0) {
+                await new Promise(resolve => setTimeout(resolve, 50));
+            }
+        }
+
+        this.isProcessingQueue = false;
     }
 
     startPolling() {
@@ -158,7 +218,7 @@ class AdminChat {
         }
     }
 
-    addMessageToChat(msg) {
+    addMessageToChat(msg, animate = true) {
         // Vérifier si le message existe déjà
         if (document.querySelector(`[data-message-id="${msg.id}"]`)) {
             return;
@@ -205,16 +265,12 @@ class AdminChat {
             messageEl.appendChild(avatarEl);
         }
 
-        // Animation d'apparition
-        messageEl.style.opacity = '0';
-        messageEl.style.transform = 'translateY(10px)';
-        this.chatContainer.appendChild(messageEl);
+        // Animation d'apparition fluide
+        if (animate) {
+            messageEl.classList.add('fade-in');
+        }
 
-        requestAnimationFrame(() => {
-            messageEl.style.transition = 'all 0.3s ease';
-            messageEl.style.opacity = '1';
-            messageEl.style.transform = 'translateY(0)';
-        });
+        this.chatContainer.appendChild(messageEl);
     }
 
     formatTime(dateString) {
