@@ -241,6 +241,15 @@
                     </li>
                 {% endif %}
 
+                {# ========== BOUTON SOS ========== #}
+                {% if app.user %}
+                    <li class="nav-item">
+                        <button id="panicBtn" class="btn btn-danger btn-sm" style="margin: 0 10px;">
+                            <i class="fas fa-exclamation-triangle"></i> SOS
+                        </button>
+                    </li>
+                {% endif %}
+
                 {# ========== PROFILE UTILISATEUR ========== #}
                 {% if app.user %}
                     <li class="nav-item dropdown">

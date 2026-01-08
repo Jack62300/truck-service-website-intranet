@@ -165,6 +165,7 @@ class DashboardController extends AbstractController
             ['label' => 'Utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
             ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
             ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
+            ['label' => 'Alertes SOS', 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle'],
             ['label' => 'Logs Site', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-history'],
         ];
 
