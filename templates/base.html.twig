@@ -428,8 +428,8 @@
 
                             const accuracy = Math.round(position.coords.accuracy);
 
-                            // Vérifier la précision (rejeter si > 50m)
-                            if (accuracy > 50) {
+                            // Vérifier la précision (rejeter si > 200m)
+                            if (accuracy > 200) {
                                 console.warn(`⚠️ GPS imprécis (±${accuracy}m), envoi sans position`);
                                 return;
                             }
@@ -437,7 +437,7 @@
                             geoData.latitude = position.coords.latitude.toString();
                             geoData.longitude = position.coords.longitude.toString();
                             geoData.accuracy = accuracy;
-                            console.log(`✓ GPS précis obtenu: ±${accuracy}m`, geoData);
+                            console.log(`✓ GPS obtenu: ±${accuracy}m`, geoData);
                         } catch (gpsError) {
                             console.warn('❌ GPS non disponible:', gpsError.code === 1 ? 'permission refusée' : gpsError.code === 2 ? 'signal GPS absent' : 'timeout');
                             console.log('→ Envoi de l\'alerte sans position GPS');
