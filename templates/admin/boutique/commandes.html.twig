@@ -1,0 +1,362 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Commandes - Admin{% endblock %}
+
+{% block body %}
+<div class="admin-page">
+    <div class="admin-header">
+        <h1><i class="fas fa-clipboard-list"></i> Gestion des commandes</h1>
+        <a href="{{ path('admin_boutique_articles') }}" class="btn-secondary">
+            <i class="fas fa-boxes"></i> Gérer les articles
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">✓ {{ message }}</div>
+    {% endfor %}
+
+    <div class="commandes-filters">
+        <button class="filter-btn active" data-status="all">
+            Toutes <span class="count">{{ commandes|length }}</span>
+        </button>
+        <button class="filter-btn" data-status="pending">
+            En attente <span class="count">{{ commandes|filter(c => c.status == 'pending')|length }}</span>
+        </button>
+        <button class="filter-btn" data-status="approved">
+            Approuvées <span class="count">{{ commandes|filter(c => c.status == 'approved')|length }}</span>
+        </button>
+        <button class="filter-btn" data-status="rejected">
+            Refusées <span class="count">{{ commandes|filter(c => c.status == 'rejected')|length }}</span>
+        </button>
+    </div>
+
+    <div class="commandes-list">
+        {% for commande in commandes %}
+            <div class="commande-card" data-status="{{ commande.status }}">
+                <div class="commande-header">
+                    <div class="commande-info">
+                        <h3>
+                            Commande #{{ commande.id }}
+                            <span class="status-badge status-{{ commande.status }}">
+                                {% if commande.status == 'pending' %}
+                                    <i class="fas fa-clock"></i> En attente
+                                {% elseif commande.status == 'approved' %}
+                                    <i class="fas fa-check-circle"></i> Approuvée
+                                {% else %}
+                                    <i class="fas fa-times-circle"></i> Refusée
+                                {% endif %}
+                            </span>
+                        </h3>
+                        <div class="commande-meta">
+                            <span><i class="fas fa-user"></i> {{ commande.user.prenom }} {{ commande.user.nom }}</span>
+                            <span><i class="fas fa-calendar"></i> {{ commande.createdAt|date('d/m/Y à H:i') }}</span>
+                            <span><i class="fas fa-box"></i> {{ commande.items|length }} article(s)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="commande-items">
+                    {% for item in commande.items %}
+                        <div class="item">
+                            <strong>{{ item.article.nom }}</strong>
+                            {% if item.article.reference %}
+                                <span class="ref">({{ item.article.reference }})</span>
+                            {% endif %}
+                            <span class="qty">×{{ item.quantite }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if commande.commentaire %}
+                    <div class="commande-comment">
+                        <i class="fas fa-comment"></i>
+                        <p>{{ commande.commentaire|nl2br }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="commande-actions">
+                    {% if commande.status == 'pending' %}
+                        <form method="post" action="{{ path('admin_boutique_commande_approve', {id: commande.id}) }}" style="display: inline;">
+                            <button type="submit" class="btn-approve">
+                                <i class="fas fa-check"></i> Approuver
+                            </button>
+                        </form>
+                        <form method="post" action="{{ path('admin_boutique_commande_reject', {id: commande.id}) }}" onsubmit="return confirm('Refuser cette commande ?')" style="display: inline;">
+                            <button type="submit" class="btn-reject">
+                                <i class="fas fa-times"></i> Refuser
+                            </button>
+                        </form>
+                    {% endif %}
+                    <a href="{{ path('admin_boutique_commande_pdf', {id: commande.id}) }}" class="btn-pdf" target="_blank">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </a>
+                    <a href="{{ path('admin_boutique_commande_detail', {id: commande.id}) }}" class="btn-detail">
+                        <i class="fas fa-eye"></i> Détails
+                    </a>
+                </div>
+
+                {% if commande.validatedBy %}
+                    <div class="commande-validation">
+                        <i class="fas fa-info-circle"></i>
+                        Traitée par {{ commande.validatedBy.prenom }} {{ commande.validatedBy.nom }}
+                        le {{ commande.validatedAt|date('d/m/Y à H:i') }}
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>Aucune commande</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const status = btn.dataset.status;
+        document.querySelectorAll('.commande-card').forEach(card => {
+            if (status === 'all' || card.dataset.status === status) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.commandes-filters {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 2px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-btn .count {
+    background: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+}
+
+.filter-btn.active {
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    border-color: var(--twv-yellow);
+}
+
+.filter-btn.active .count {
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--twv-black);
+}
+
+.filter-btn:hover:not(.active) {
+    border-color: var(--twv-yellow);
+}
+
+.commandes-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.commande-card {
+    background: var(--twv-dark-gray);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.3s;
+}
+
+.commande-card:hover {
+    border-color: var(--twv-yellow);
+    transform: translateX(4px);
+}
+
+.commande-header {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.commande-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.commande-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.commande-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.commande-meta i {
+    color: var(--twv-yellow);
+}
+
+.commande-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.commande-items .item {
+    background: rgba(242, 195, 0, 0.05);
+    border: 1px solid rgba(242, 195, 0, 0.2);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.commande-items .ref {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.commande-items .qty {
+    margin-left: auto;
+    color: var(--twv-yellow);
+    font-weight: 700;
+}
+
+.commande-comment {
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 3px solid var(--twv-yellow);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    display: flex;
+    gap: 12px;
+}
+
+.commande-comment i {
+    color: var(--twv-yellow);
+    margin-top: 2px;
+}
+
+.commande-comment p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.commande-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.commande-actions button,
+.commande-actions a {
+    padding: 10px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-approve {
+    background: var(--success-color);
+    color: white;
+}
+
+.btn-approve:hover {
+    background: #059669;
+    transform: translateY(-2px);
+}
+
+.btn-reject {
+    background: var(--danger-color);
+    color: white;
+}
+
+.btn-reject:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+.btn-pdf {
+    background: #ef4444;
+    color: white;
+}
+
+.btn-pdf:hover {
+    background: #dc2626;
+    transform: translateY(-2px);
+}
+
+.btn-detail {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+}
+
+.btn-detail:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: var(--twv-yellow);
+    transform: translateY(-2px);
+}
+
+.commande-validation {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--success-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bon de commande #{{ commande.id }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #333;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f2c300;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #111;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .info-section {
+            margin-bottom: 30px;
+        }
+
+        .info-section h2 {
+            font-size: 16px;
+            color: #f2c300;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #f2c300;
+        }
+
+        .info-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: table-row;
+        }
+
+        .info-label {
+            display: table-cell;
+            width: 150px;
+            font-weight: bold;
+            color: #555;
+            padding: 8px 0;
+        }
+
+        .info-value {
+            display: table-cell;
+            color: #333;
+            padding: 8px 0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+
+        .items-table thead {
+            background-color: #f2c300;
+            color: #111;
+        }
+
+        .items-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .items-table td {
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+        }
+
+        .items-table tbody tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .items-table .qty-cell {
+            text-align: center;
+            font-weight: bold;
+            color: #f2c300;
+        }
+
+        .comment-box {
+            background-color: #f9f9f9;
+            border-left: 4px solid #f2c300;
+            padding: 15px 20px;
+            margin-bottom: 30px;
+        }
+
+        .comment-box h3 {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .comment-box p {
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .validation-box {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 15px 20px;
+            border-radius: 4px;
+            margin-top: 30px;
+        }
+
+        .validation-box h3 {
+            font-size: 14px;
+            color: #155724;
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 10px;
+            color: #999;
+        }
+
+        .total-row {
+            font-weight: bold;
+            background-color: #fffbea;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>BON DE COMMANDE</h1>
+        <div class="subtitle">Commande #{{ commande.id }}</div>
+    </div>
+
+    <div class="info-section">
+        <h2>Informations générales</h2>
+        <div class="info-grid">
+            <div class="info-row">
+                <div class="info-label">Statut :</div>
+                <div class="info-value">
+                    <span class="status-badge status-{{ commande.status }}">
+                        {{ commande.statusLabel }}
+                    </span>
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Demandeur :</div>
+                <div class="info-value">{{ commande.user.prenom }} {{ commande.user.nom }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date de commande :</div>
+                <div class="info-value">{{ commande.createdAt|date('d/m/Y à H:i') }}</div>
+            </div>
+            {% if commande.validatedBy %}
+            <div class="info-row">
+                <div class="info-label">Validée par :</div>
+                <div class="info-value">{{ commande.validatedBy.prenom }} {{ commande.validatedBy.nom }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Date de validation :</div>
+                <div class="info-value">{{ commande.validatedAt|date('d/m/Y à H:i') }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="info-section">
+        <h2>Détail des articles</h2>
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Article</th>
+                    <th style="width: 30%;">Référence</th>
+                    <th style="width: 20%;">Quantité</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in commande.items %}
+                <tr>
+                    <td><strong>{{ item.article.nom }}</strong></td>
+                    <td>{{ item.article.reference ?? '-' }}</td>
+                    <td class="qty-cell">×{{ item.quantite }}</td>
+                </tr>
+                {% endfor %}
+                <tr class="total-row">
+                    <td colspan="2" style="text-align: right;">TOTAL ARTICLES :</td>
+                    <td class="qty-cell">{{ commande.items|length }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    {% if commande.commentaire %}
+    <div class="comment-box">
+        <h3>Commentaire :</h3>
+        <p>{{ commande.commentaire }}</p>
+    </div>
+    {% endif %}
+
+    {% if commande.validatedBy %}
+    <div class="validation-box">
+        <h3>✓ Validation</h3>
+        <p>
+            Cette commande a été {{ commande.status == 'approved' ? 'approuvée' : 'refusée' }}
+            par {{ commande.validatedBy.prenom }} {{ commande.validatedBy.nom }}
+            le {{ commande.validatedAt|date('d/m/Y à H:i') }}.
+        </p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+        Document généré le {{ "now"|date('d/m/Y à H:i') }} - TWV Website
+    </div>
+</body>
+</html>

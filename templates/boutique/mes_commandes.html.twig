@@ -1,0 +1,348 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes commandes{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ asset('css/boutique.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="commandes-page">
+    <div class="commandes-header">
+        <h1>
+            <i class="fas fa-history"></i> Mes commandes
+        </h1>
+        <a href="{{ path('boutique_index') }}" class="btn-secondary">
+            <i class="fas fa-shopping-cart"></i> Retour à la boutique
+        </a>
+    </div>
+
+    {% if commandes is empty %}
+        <div class="empty-state">
+            <i class="fas fa-inbox"></i>
+            <p>Vous n'avez pas encore passé de commande</p>
+            <a href="{{ path('boutique_index') }}" class="btn-primary">
+                <i class="fas fa-shopping-cart"></i> Commander du matériel
+            </a>
+        </div>
+    {% else %}
+        <div class="commandes-timeline">
+            {% for commande in commandes %}
+                <div class="commande-card status-{{ commande.status }}">
+                    <div class="commande-header">
+                        <div class="commande-info">
+                            <h3>Commande #{{ commande.id }}</h3>
+                            <time>{{ commande.createdAt|date('d/m/Y à H:i') }}</time>
+                        </div>
+                        <span class="status-badge status-{{ commande.status }}">
+                            {% if commande.status == 'pending' %}
+                                <i class="fas fa-clock"></i> En attente
+                            {% elseif commande.status == 'approved' %}
+                                <i class="fas fa-check-circle"></i> Approuvée
+                            {% else %}
+                                <i class="fas fa-times-circle"></i> Refusée
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="commande-items">
+                        <h4><i class="fas fa-box"></i> Articles commandés :</h4>
+                        <ul>
+                            {% for item in commande.items %}
+                                <li>
+                                    <strong>{{ item.article.nom }}</strong>
+                                    {% if item.article.reference %}
+                                        <span class="ref">({{ item.article.reference }})</span>
+                                    {% endif %}
+                                    <span class="qty">x{{ item.quantite }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    {% if commande.commentaire %}
+                        <div class="commande-comment">
+                            <i class="fas fa-comment"></i>
+                            <p>{{ commande.commentaire|nl2br }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if commande.validatedBy %}
+                        <div class="commande-validation">
+                            <i class="fas fa-user-check"></i>
+                            Traitée par {{ commande.validatedBy.prenom }} {{ commande.validatedBy.nom }}
+                            le {{ commande.validatedAt|date('d/m/Y à H:i') }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.commandes-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+.commandes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 30px 0;
+    border-bottom: 3px solid var(--twv-yellow);
+    margin-bottom: 40px;
+}
+
+.commandes-header h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.commandes-header h1 i {
+    color: var(--twv-yellow);
+}
+
+.commandes-timeline {
+    position: relative;
+    padding-left: 40px;
+}
+
+.commandes-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--twv-yellow) 0%, var(--border-color) 100%);
+}
+
+.commande-card {
+    position: relative;
+    background: var(--twv-dark-gray);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    transition: all 0.3s;
+}
+
+.commande-card::before {
+    content: '';
+    position: absolute;
+    left: -50px;
+    top: 24px;
+    width: 16px;
+    height: 16px;
+    background: var(--twv-yellow);
+    border: 3px solid var(--twv-black);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--twv-dark-gray);
+}
+
+.commande-card::after {
+    content: '';
+    position: absolute;
+    left: -43px;
+    top: 24px;
+    width: 40px;
+    height: 2px;
+    background: var(--border-color);
+}
+
+.commande-card.status-approved::before {
+    background: var(--success-color);
+}
+
+.commande-card.status-rejected::before {
+    background: var(--danger-color);
+}
+
+.commande-card:hover {
+    border-color: var(--twv-yellow);
+    transform: translateX(8px);
+}
+
+.commande-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.commande-info h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 4px 0;
+}
+
+.commande-info time {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.status-badge {
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.status-badge.status-pending {
+    background: rgba(242, 195, 0, 0.15);
+    color: var(--twv-yellow);
+    border: 1px solid rgba(242, 195, 0, 0.3);
+}
+
+.status-badge.status-approved {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success-color);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.status-badge.status-rejected {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger-color);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.commande-items {
+    margin-bottom: 16px;
+}
+
+.commande-items h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    margin: 0 0 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.commande-items ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.commande-items li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: rgba(242, 195, 0, 0.05);
+    border-radius: 6px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.commande-items .ref {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.commande-items .qty {
+    margin-left: auto;
+    color: var(--twv-yellow);
+    font-weight: 700;
+}
+
+.commande-comment {
+    background: rgba(0, 0, 0, 0.3);
+    border-left: 3px solid var(--twv-yellow);
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    border-radius: 4px;
+    display: flex;
+    gap: 12px;
+}
+
+.commande-comment i {
+    color: var(--twv-yellow);
+    margin-top: 2px;
+}
+
+.commande-comment p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.commande-validation {
+    padding: 12px 16px;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--success-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--twv-yellow), #e0b300);
+    color: var(--twv-black);
+    border: none;
+    border-radius: 8px;
+    padding: 14px 28px;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    margin-top: 20px;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(242, 195, 0, 0.5);
+}
+
+@media (max-width: 768px) {
+    .commandes-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .commande-header {
+        flex-direction: column;
+    }
+
+    .status-badge {
+        align-self: flex-start;
+    }
+}
+</style>
+{% endblock %}
