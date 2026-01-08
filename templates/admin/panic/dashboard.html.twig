@@ -18,7 +18,9 @@
         </h1>
     </div>
 
-    {# Active Alert Box #}
+    {# NOTE: Ancien système d'alerte désactivé - utilise maintenant Mercure via notification-push.js #}
+    {# Active Alert Box - DÉSACTIVÉ #}
+    {#
     <div id="panicAlert" class="panic-alert-box d-none">
         <h4 class="panic-alert-heading">
             🚨 ALERTE SOS
@@ -37,6 +39,7 @@
     <audio id="panicSound" preload="auto">
         <source src="{{ asset('sounds/sos.mp3') }}" type="audio/mpeg">
     </audio>
+    #}
 
     {# Divider #}
     <hr class="panic-divider">
@@ -86,7 +89,8 @@
 
 </div>
 
-{# JavaScript pour polling SOS #}
+{# JavaScript pour polling SOS - DÉSACTIVÉ (utilise maintenant Mercure) #}
+{#
 <script>
 let lastAlertId = null;
 
@@ -121,5 +125,6 @@ async function pollSOS() {
 
 setInterval(pollSOS, 2000);
 </script>
+#}
 
 {% endblock %}
