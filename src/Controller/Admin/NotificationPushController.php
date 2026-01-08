@@ -239,11 +239,13 @@ class NotificationPushController extends AbstractController
         try {
             $mercureUrl = $_ENV['MERCURE_PUBLIC_URL'] ?? null;
 
-            if (!$mercureUrl) {
+            // Si Mercure n'est pas configuré, retourner success=false pour activer le fallback polling
+            if (!$mercureUrl || $mercureUrl === 'http://localhost:3000/.well-known/mercure') {
                 return $this->json([
                     'success' => false,
-                    'error' => 'URL Mercure non configurée'
-                ], 500);
+                    'error' => 'Mercure non disponible, utilisation du polling',
+                    'fallback' => 'polling'
+                ], 200); // 200 OK pour éviter les erreurs dans la console
             }
 
             // Générer un JWT pour l'abonnement
@@ -271,10 +273,12 @@ class NotificationPushController extends AbstractController
                 'token' => $token
             ]);
         } catch (\Exception $e) {
+            // Retourner 200 pour activer le fallback polling
             return $this->json([
                 'success' => false,
-                'error' => $e->getMessage()
-            ], 500);
+                'error' => 'Mercure non disponible, utilisation du polling',
+                'fallback' => 'polling'
+            ], 200);
         }
     }
 
