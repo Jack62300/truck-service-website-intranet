@@ -414,10 +414,11 @@
 
             try {
                 if (navigator.geolocation) {
+                    console.log('Demande de géolocalisation...');
                     const position = await new Promise((resolve, reject) => {
                         navigator.geolocation.getCurrentPosition(resolve, reject, {
                             enableHighAccuracy: true,
-                            timeout: 5000,
+                            timeout: 10000,
                             maximumAge: 0
                         });
                     });
@@ -425,12 +426,19 @@
                     geoData.latitude = position.coords.latitude.toString();
                     geoData.longitude = position.coords.longitude.toString();
                     geoData.accuracy = Math.round(position.coords.accuracy);
-                    console.log('Géolocalisation obtenue:', geoData);
+                    console.log('✓ Géolocalisation obtenue:', geoData);
                 } else {
-                    console.warn('Géolocalisation non disponible');
+                    console.warn('⚠ Géolocalisation non supportée par le navigateur');
                 }
             } catch (geoError) {
-                console.warn('Erreur géolocalisation:', geoError.message);
+                console.error('❌ Erreur géolocalisation:', geoError);
+                if (geoError.code === 1) {
+                    console.warn('Permission de géolocalisation refusée par l\'utilisateur');
+                } else if (geoError.code === 2) {
+                    console.warn('Position indisponible (pas de GPS/WiFi)');
+                } else if (geoError.code === 3) {
+                    console.warn('Timeout de géolocalisation dépassé');
+                }
                 // Continuer même sans géolocalisation
             }
 
@@ -453,9 +461,17 @@
                     return;
                 }
 
-                const locationMsg = data.hasLocation ?
-                    '\n\nVotre position a été enregistrée.' :
-                    '\n\nPosition non disponible.';
+                let locationMsg = '';
+                if (data.hasLocation) {
+                    locationMsg = '\n\n✓ Votre position GPS a été enregistrée.';
+                } else {
+                    locationMsg = '\n\n⚠ Position GPS non disponible.';
+                    if (window.location.protocol === 'http:' && window.location.hostname !== 'localhost') {
+                        locationMsg += '\n(La géolocalisation nécessite HTTPS)';
+                    } else {
+                        locationMsg += '\n(Vérifiez les permissions de votre navigateur)';
+                    }
+                }
 
                 alert('Alerte SOS envoyée avec succès!' + locationMsg);
                 btn.innerHTML = '<i class="fas fa-check"></i> Envoyé';
