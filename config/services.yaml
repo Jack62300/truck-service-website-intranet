@@ -131,5 +131,16 @@ services:
         arguments:
             $overdueMinutes: '%key_overdue_minutes%'
 
+    # Mercure Hub Configuration
+    Symfony\Component\Mercure\HubInterface:
+        class: Symfony\Component\Mercure\Hub
+        arguments:
+            $url: '%env(MERCURE_URL)%'
+            $provider: '@Symfony\Component\Mercure\Jwt\StaticTokenProvider'
+
+    Symfony\Component\Mercure\Jwt\StaticTokenProvider:
+        arguments:
+            $token: '%env(MERCURE_JWT_SECRET)%'
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
