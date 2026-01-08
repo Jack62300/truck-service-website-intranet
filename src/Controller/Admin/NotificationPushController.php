@@ -1,0 +1,219 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\NotificationPush;
+use App\Entity\NotificationPushRead;
+use App\Repository\NotificationPushRepository;
+use App\Repository\NotificationPushReadRepository;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/admin/notifications')]
+#[IsGranted('ROLE_CHEF_EQUIPE')]
+class NotificationPushController extends AbstractController
+{
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly NotificationPushRepository $notificationRepo,
+        private readonly NotificationPushReadRepository $readRepo,
+        private readonly UserRepository $userRepo,
+    ) {}
+
+    /**
+     * Liste des notifications créées
+     */
+    #[Route('', name: 'admin_notifications_index', methods: ['GET'])]
+    public function index(): Response
+    {
+        $notifications = $this->notificationRepo->findAllActiveWithStats();
+
+        $notificationsWithStats = [];
+        foreach ($notifications as $notification) {
+            $stats = $this->notificationRepo->getNotificationStats($notification);
+            $notificationsWithStats[] = [
+                'notification' => $notification,
+                'stats' => $stats,
+            ];
+        }
+
+        return $this->render('admin/notifications/index.html.twig', [
+            'notificationsWithStats' => $notificationsWithStats,
+        ]);
+    }
+
+    /**
+     * Formulaire de création
+     */
+    #[Route('/create', name: 'admin_notifications_create', methods: ['GET', 'POST'])]
+    public function create(Request $request): Response
+    {
+        if ($request->isMethod('POST')) {
+            $type = $request->request->get('type');
+            $message = trim($request->request->get('message', ''));
+            $targetUserId = $request->request->get('target_user');
+            $expiresInDays = $request->request->getInt('expires_in_days', 0);
+
+            if (empty($message)) {
+                $this->addFlash('danger', 'Le message ne peut pas être vide');
+                return $this->redirectToRoute('admin_notifications_create');
+            }
+
+            $notification = new NotificationPush();
+            $notification->setType($type);
+            $notification->setMessage($message);
+            $notification->setCreatedBy($this->getUser());
+
+            if ($type === NotificationPush::TYPE_SPECIFIC) {
+                $targetUser = $this->userRepo->find($targetUserId);
+                if (!$targetUser) {
+                    $this->addFlash('danger', 'Utilisateur cible non trouvé');
+                    return $this->redirectToRoute('admin_notifications_create');
+                }
+                $notification->setTargetUser($targetUser);
+            }
+
+            if ($expiresInDays > 0) {
+                $expiresAt = (new \DateTimeImmutable())->modify("+{$expiresInDays} days");
+                $notification->setExpiresAt($expiresAt);
+            }
+
+            $this->em->persist($notification);
+            $this->em->flush();
+
+            $this->addFlash('success', 'Notification créée avec succès');
+            return $this->redirectToRoute('admin_notifications_index');
+        }
+
+        $users = $this->userRepo->findBy(['isActive' => true], ['prenom' => 'ASC']);
+
+        return $this->render('admin/notifications/create.html.twig', [
+            'users' => $users,
+        ]);
+    }
+
+    /**
+     * Détails d'une notification (qui a lu/pas lu)
+     */
+    #[Route('/{id}', name: 'admin_notifications_detail', methods: ['GET'])]
+    public function detail(int $id): Response
+    {
+        $notification = $this->notificationRepo->find($id);
+        if (!$notification) {
+            throw $this->createNotFoundException();
+        }
+
+        $stats = $this->notificationRepo->getNotificationStats($notification);
+
+        // Utilisateurs qui ont lu
+        $usersRead = [];
+        foreach ($notification->getReads() as $read) {
+            $usersRead[] = [
+                'user' => $read->getUser(),
+                'readAt' => $read->getReadAt(),
+            ];
+        }
+
+        // Utilisateurs qui n'ont pas lu (pour TYPE_GENERAL)
+        $usersUnread = [];
+        if ($notification->getType() === NotificationPush::TYPE_GENERAL) {
+            $allActiveUsers = $this->userRepo->findBy(['isActive' => true]);
+            $readUserIds = array_map(fn($r) => $r->getUser()->getId(), $notification->getReads()->toArray());
+
+            foreach ($allActiveUsers as $user) {
+                if (!in_array($user->getId(), $readUserIds)) {
+                    $usersUnread[] = $user;
+                }
+            }
+        } else {
+            // TYPE_SPECIFIC
+            if ($notification->getReads()->isEmpty()) {
+                $usersUnread[] = $notification->getTargetUser();
+            }
+        }
+
+        return $this->render('admin/notifications/detail.html.twig', [
+            'notification' => $notification,
+            'stats' => $stats,
+            'usersRead' => $usersRead,
+            'usersUnread' => $usersUnread,
+        ]);
+    }
+
+    /**
+     * Désactiver une notification
+     */
+    #[Route('/{id}/disable', name: 'admin_notifications_disable', methods: ['POST'])]
+    public function disable(int $id): Response
+    {
+        $notification = $this->notificationRepo->find($id);
+        if (!$notification) {
+            throw $this->createNotFoundException();
+        }
+
+        $notification->setIsActive(false);
+        $this->em->flush();
+
+        $this->addFlash('success', 'Notification désactivée');
+        return $this->redirectToRoute('admin_notifications_index');
+    }
+
+    /**
+     * API: Récupère les notifications non lues pour l'utilisateur connecté
+     */
+    #[Route('/api/unread', name: 'api_notifications_unread', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function apiUnread(): JsonResponse
+    {
+        $user = $this->getUser();
+        $notifications = $this->notificationRepo->findActiveForUser($user);
+
+        $data = array_map(function (NotificationPush $n) {
+            return [
+                'id' => $n->getId(),
+                'message' => $n->getMessage(),
+                'createdAt' => $n->getCreatedAt()->format('Y-m-d H:i:s'),
+            ];
+        }, $notifications);
+
+        return $this->json([
+            'success' => true,
+            'notifications' => $data,
+        ]);
+    }
+
+    /**
+     * API: Marquer une notification comme lue
+     */
+    #[Route('/api/{id}/mark-read', name: 'api_notifications_mark_read', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function apiMarkRead(int $id): JsonResponse
+    {
+        $user = $this->getUser();
+        $notification = $this->notificationRepo->find($id);
+
+        if (!$notification) {
+            return $this->json(['success' => false, 'error' => 'Notification non trouvée'], 404);
+        }
+
+        // Vérifier si déjà lue
+        if ($notification->isReadBy($user)) {
+            return $this->json(['success' => true, 'message' => 'Déjà lue']);
+        }
+
+        $read = new NotificationPushRead();
+        $read->setNotification($notification);
+        $read->setUser($user);
+
+        $this->em->persist($read);
+        $this->em->flush();
+
+        return $this->json(['success' => true]);
+    }
+}

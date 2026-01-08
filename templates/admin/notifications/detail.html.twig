@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Notification Push{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    {% include '_partials/_back_button.html.twig' %}
+
+    <h1><i class="fas fa-bell"></i> Détails de la Notification</h1>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Informations</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Type:</dt>
+                        <dd class="col-sm-8">
+                            {% if notification.type == 'GENERAL' %}
+                                <span class="badge bg-info">Général</span>
+                            {% else %}
+                                <span class="badge bg-warning">Spécifique</span>
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Cible:</dt>
+                        <dd class="col-sm-8">
+                            {% if notification.type == 'SPECIFIC' %}
+                                {{ notification.targetUser.prenom }} {{ notification.targetUser.nom }}
+                            {% else %}
+                                Tous les utilisateurs actifs
+                            {% endif %}
+                        </dd>
+
+                        <dt class="col-sm-4">Message:</dt>
+                        <dd class="col-sm-8">{{ notification.message }}</dd>
+
+                        <dt class="col-sm-4">Créée par:</dt>
+                        <dd class="col-sm-8">{{ notification.createdBy.prenom }} {{ notification.createdBy.nom }}</dd>
+
+                        <dt class="col-sm-4">Créée le:</dt>
+                        <dd class="col-sm-8">{{ notification.createdAt|date('d/m/Y à H:i') }}</dd>
+
+                        <dt class="col-sm-4">Expire le:</dt>
+                        <dd class="col-sm-8">
+                            {% if notification.expiresAt %}
+                                {{ notification.expiresAt|date('d/m/Y à H:i') }}
+                            {% else %}
+                                <span class="text-muted">Jamais</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Statistiques de Lecture</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-around text-center">
+                        <div>
+                            <h3 class="text-primary">{{ stats.total }}</h3>
+                            <small class="text-muted">Total</small>
+                        </div>
+                        <div>
+                            <h3 class="text-success">{{ stats.read }}</h3>
+                            <small class="text-muted">Lus</small>
+                        </div>
+                        <div>
+                            <h3 class="text-danger">{{ stats.unread }}</h3>
+                            <small class="text-muted">Non lus</small>
+                        </div>
+                    </div>
+
+                    <div class="progress mt-3" style="height: 25px;">
+                        {% set percentage = stats.total > 0 ? (stats.read / stats.total * 100)|round : 0 %}
+                        <div class="progress-bar bg-success" style="width: {{ percentage }}%">
+                            {{ percentage }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-check"></i> Utilisateurs ayant lu ({{ usersRead|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Utilisateur</th>
+                                    <th>Lu le</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in usersRead %}
+                                    <tr>
+                                        <td>{{ item.user.prenom }} {{ item.user.nom }}</td>
+                                        <td>{{ item.readAt|date('d/m/Y H:i') }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">Aucun utilisateur n'a encore lu</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-times"></i> Utilisateurs n'ayant pas lu ({{ usersUnread|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Utilisateur</th>
+                                    <th>Fonction</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in usersUnread %}
+                                    <tr>
+                                        <td>{{ user.prenom }} {{ user.nom }}</td>
+                                        <td>{{ user.fonction ? user.fonction.label : 'N/A' }}</td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center text-muted">Tous les utilisateurs ont lu</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

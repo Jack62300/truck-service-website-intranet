@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="{{ asset('css/general.css') }}">
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/back-button.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/notification-push.css') }}">
     {% block stylesheets %}{% endblock %}
 
 
@@ -315,6 +316,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 {# <script src="{{ asset('vendor/ckeditor/ckeditor.js') }}"></script> #}
+
+{# Système de Notification Push #}
+{% if app.user %}
+<script src="{{ asset('js/notification-push.js') }}"></script>
+{% endif %}
+
 {% block javascripts %}
     {# Script pour gérer les submenus multi-niveaux #}
     <script>

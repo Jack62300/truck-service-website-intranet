@@ -164,6 +164,7 @@ class DashboardController extends AbstractController
             ['label' => 'Historique tâches', 'route' => 'admin_tasks_history', 'icon' => 'fas fa-history'],
             ['label' => 'Utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
             ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
+            ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
             ['label' => 'Logs Site', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-history'],
         ];
 
