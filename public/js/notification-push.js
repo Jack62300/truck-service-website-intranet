@@ -264,6 +264,11 @@ class NotificationPush {
 
         const agentName = `${alert.triggeredBy.prenom} ${alert.triggeredBy.nom}`;
 
+        // Debug: Afficher les données reçues
+        console.log('Données SOS reçues:', alert);
+        console.log('hasLocation:', alert.hasLocation);
+        console.log('location:', alert.location);
+
         // Construire le HTML de la localisation si disponible
         let locationHtml = '';
         if (alert.hasLocation && alert.location) {
