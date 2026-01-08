@@ -166,6 +166,7 @@ class DashboardController extends AbstractController
             ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
             ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
             ['label' => 'Alertes SOS', 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle'],
+            ['label' => 'Gestion Commandes', 'route' => 'admin_boutique_commandes', 'icon' => 'fas fa-clipboard-list'],
             ['label' => 'Logs Site', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-history'],
         ];
 
@@ -176,6 +177,7 @@ class DashboardController extends AbstractController
             ['label' => 'Templates tâches', 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],
             ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],
             ['label' => 'Motifs', 'route' => 'admin_entry_motif_index', 'icon' => 'fas fa-clipboard-list'],
+            ['label' => 'Gestion Articles', 'route' => 'admin_boutique_articles', 'icon' => 'fas fa-boxes-stacked'],
         ];
 
         return $this->render('admin/dashboard.html.twig', [
