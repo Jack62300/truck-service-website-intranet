@@ -1,0 +1,30 @@
+IMPORTANT: Fichier son de notification manquant
+
+Le système de notification nécessite un fichier audio MP3 à cet emplacement:
+c:\twvwebsite\public\sounds\notification.mp3
+
+Options pour ajouter le fichier son:
+
+1. Télécharger un son de notification gratuit depuis:
+   - https://notificationsounds.com/
+   - https://www.zapsplat.com/
+   - https://freesound.org/
+
+2. Utiliser un générateur de son en ligne:
+   - https://www.beepbox.co/
+   - https://onlinetonegenerator.com/
+
+3. Créer votre propre son avec un logiciel audio (Audacity, etc.)
+
+Caractéristiques recommandées:
+- Format: MP3
+- Durée: 0.5 à 2 secondes
+- Volume: Modéré (pas trop fort)
+- Type: Son de cloche, ding, ou notification douce
+
+Une fois le fichier obtenu:
+1. Renommer le fichier en "notification.mp3"
+2. Le placer dans c:\twvwebsite\public\sounds\
+3. Supprimer ce fichier .txt
+
+Le code JavaScript est déjà configuré pour charger ce fichier automatiquement.

@@ -6,6 +6,8 @@ use App\Entity\PanicAlert;
 use App\Entity\User;
 use App\Repository\SettingRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
 
 class PanicAlertManager
 {
@@ -14,6 +16,7 @@ class PanicAlertManager
         private readonly SettingRepository $settingRepo,
         private readonly MainLogManager $mainLogManager,
         private readonly AlertNotificationService $alertNotificationService,
+        private readonly HubInterface $hub,
     ) {}
 
     public function trigger(User $user, ?string $message = null): PanicAlert
@@ -47,6 +50,38 @@ class PanicAlertManager
 
         $this->alertNotificationService->createPanicAlert($user, $alertMessage);
 
+        // 4) Publier sur Mercure pour notifications en temps réel
+        $this->publishToMercure($alert);
+
         return $alert;
+    }
+
+    private function publishToMercure(PanicAlert $alert): void
+    {
+        try {
+            $data = [
+                'id' => $alert->getId(),
+                'type' => 'sos',
+                'triggeredBy' => [
+                    'id' => $alert->getTriggeredBy()->getId(),
+                    'prenom' => $alert->getTriggeredBy()->getPrenom(),
+                    'nom' => $alert->getTriggeredBy()->getNom(),
+                ],
+                'message' => sprintf(
+                    'ALERTE SOS déclenchée par %s',
+                    $alert->getAgentFullName()
+                ),
+                'createdAt' => $alert->getCreatedAt()->format('Y-m-d H:i:s'),
+            ];
+
+            $update = new Update(
+                'notifications',
+                json_encode($data)
+            );
+
+            $this->hub->publish($update);
+        } catch (\Exception $e) {
+            error_log('Erreur Mercure SOS: ' . $e->getMessage());
+        }
     }
 }

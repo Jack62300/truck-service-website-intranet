@@ -7,22 +7,25 @@ class NotificationPush {
     constructor() {
         this.eventSource = null;
         this.shownNotifications = new Set();
+        this.shownSOSAlerts = new Set();
         this.audio = null;
+        this.sosAudio = null;
         this.audioReady = false;
+        this.sosAudioReady = false;
+        this.sosAudioInterval = null;
         this.mercureUrl = null;
 
-        // Initialiser le son avec fallback
+        // Initialiser les sons
         this.initAudio();
         this.init();
     }
 
     async initAudio() {
+        // Charger le son de notification normale
         try {
-            // Essayer d'abord notification.mp3
             const audio = new Audio('/sounds/notification.mp3');
             audio.volume = 0.5;
 
-            // Tester si le fichier existe
             await new Promise((resolve, reject) => {
                 audio.addEventListener('canplaythrough', resolve, { once: true });
                 audio.addEventListener('error', reject, { once: true });
@@ -33,26 +36,28 @@ class NotificationPush {
             this.audioReady = true;
             console.log('Son de notification chargé avec succès');
         } catch (error) {
-            console.warn('notification.mp3 introuvable, tentative avec sos.mp3 en fallback');
+            console.warn('notification.mp3 introuvable');
+            this.audioReady = false;
+        }
 
-            try {
-                // Fallback sur sos.mp3
-                const fallbackAudio = new Audio('/sounds/sos.mp3');
-                fallbackAudio.volume = 0.3;
+        // Charger le son SOS
+        try {
+            const sosAudio = new Audio('/sounds/sos.mp3');
+            sosAudio.volume = 0.7;
+            sosAudio.loop = false; // On va gérer la boucle manuellement
 
-                await new Promise((resolve, reject) => {
-                    fallbackAudio.addEventListener('canplaythrough', resolve, { once: true });
-                    fallbackAudio.addEventListener('error', reject, { once: true });
-                    fallbackAudio.load();
-                });
+            await new Promise((resolve, reject) => {
+                sosAudio.addEventListener('canplaythrough', resolve, { once: true });
+                sosAudio.addEventListener('error', reject, { once: true });
+                sosAudio.load();
+            });
 
-                this.audio = fallbackAudio;
-                this.audioReady = true;
-                console.log('Son de notification chargé (fallback sos.mp3)');
-            } catch (fallbackError) {
-                console.error('Aucun fichier son disponible. Veuillez ajouter notification.mp3 dans /public/sounds/');
-                this.audioReady = false;
-            }
+            this.sosAudio = sosAudio;
+            this.sosAudioReady = true;
+            console.log('Son SOS chargé avec succès');
+        } catch (error) {
+            console.error('sos.mp3 introuvable. Les alertes SOS n\'auront pas de son.');
+            this.sosAudioReady = false;
         }
     }
 
@@ -102,10 +107,22 @@ class NotificationPush {
         this.eventSource.onmessage = (event) => {
             try {
                 const notification = JSON.parse(event.data);
-                if (!this.shownNotifications.has(notification.id)) {
-                    this.showNotification(notification);
-                    this.shownNotifications.add(notification.id);
-                    this.playSound();
+
+                // Vérifier si c'est une alerte SOS
+                if (notification.type === 'sos') {
+                    const sosId = `sos_${notification.id}`;
+                    if (!this.shownSOSAlerts.has(sosId)) {
+                        this.showSOSAlert(notification);
+                        this.shownSOSAlerts.add(sosId);
+                        this.startSOSSound();
+                    }
+                } else {
+                    // Notification normale
+                    if (!this.shownNotifications.has(notification.id)) {
+                        this.showNotification(notification);
+                        this.shownNotifications.add(notification.id);
+                        this.playSound();
+                    }
                 }
             } catch (error) {
                 console.error('Erreur lors du traitement de la notification:', error);
@@ -133,6 +150,7 @@ class NotificationPush {
 
     async checkNotifications() {
         try {
+            // Vérifier les notifications normales
             const response = await fetch('/admin/notifications/api/unread');
             const data = await response.json();
 
@@ -142,6 +160,21 @@ class NotificationPush {
                         this.showNotification(notification);
                         this.shownNotifications.add(notification.id);
                         this.playSound();
+                    }
+                });
+            }
+
+            // Vérifier les alertes SOS (seulement pour ROLE_SUPPORT et au-dessus)
+            const sosResponse = await fetch('/sos/api/unread');
+            const sosData = await sosResponse.json();
+
+            if (sosData.success && sosData.alerts.length > 0) {
+                sosData.alerts.forEach(alert => {
+                    const sosId = `sos_${alert.id}`;
+                    if (!this.shownSOSAlerts.has(sosId)) {
+                        this.showSOSAlert(alert);
+                        this.shownSOSAlerts.add(sosId);
+                        this.startSOSSound();
                     }
                 });
             }
@@ -222,6 +255,56 @@ class NotificationPush {
         });
     }
 
+    showSOSAlert(alert) {
+        const container = document.getElementById('notification-toast-container');
+
+        const toast = document.createElement('div');
+        toast.className = 'notification-toast toast-sos';
+        toast.setAttribute('data-sos-id', alert.id);
+
+        const agentName = `${alert.triggeredBy.prenom} ${alert.triggeredBy.nom}`;
+
+        toast.innerHTML = `
+            <div class="notification-toast-header">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>🚨 ALERTE SOS 🚨</strong>
+            </div>
+            <div class="notification-toast-body">
+                <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
+                <p class="mb-0">Agent: ${this.escapeHtml(agentName)}</p>
+            </div>
+            <div class="notification-toast-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">${this.formatTime(alert.createdAt)}</small>
+                    <button type="button" class="notification-toast-mark-read btn btn-sm" aria-label="Marquer comme vue">
+                        <i class="fas fa-check"></i> J'ai vu
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Animation d'entrée
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        container.appendChild(toast);
+
+        // Forcer le reflow pour l'animation
+        toast.offsetHeight;
+
+        // Animer l'entrée
+        requestAnimationFrame(() => {
+            toast.style.transition = 'all 0.3s ease';
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(0)';
+        });
+
+        // Bouton "J'ai vu"
+        const markReadBtn = toast.querySelector('.notification-toast-mark-read');
+        markReadBtn.addEventListener('click', () => {
+            this.closeSOSToast(toast, alert.id);
+        });
+    }
+
     async closeToast(toast, notificationId) {
         // Animer la sortie
         toast.style.opacity = '0';
@@ -242,6 +325,68 @@ class NotificationPush {
             });
         } catch (error) {
             console.error('Erreur lors du marquage comme lu:', error);
+        }
+    }
+
+    async closeSOSToast(toast, alertId) {
+        // Arrêter le son SOS
+        this.stopSOSSound();
+
+        // Animer la sortie
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+
+        // Attendre la fin de l'animation
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Retirer du DOM
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
+
+        // Marquer comme lue côté serveur
+        try {
+            await fetch(`/sos/api/${alertId}/mark-read`, {
+                method: 'POST',
+            });
+        } catch (error) {
+            console.error('Erreur lors du marquage comme lu:', error);
+        }
+    }
+
+    startSOSSound() {
+        if (!this.sosAudioReady || !this.sosAudio) {
+            console.warn('Son SOS non disponible');
+            return;
+        }
+
+        // Arrêter le son s'il est déjà en cours
+        this.stopSOSSound();
+
+        // Fonction pour jouer le son en boucle
+        const playSOS = () => {
+            this.sosAudio.currentTime = 0;
+            this.sosAudio.play().catch(e => {
+                console.log('Son SOS bloqué par le navigateur:', e);
+            });
+        };
+
+        // Jouer immédiatement
+        playSOS();
+
+        // Rejouer toutes les 3 secondes (ajuster selon la durée de sos.mp3)
+        this.sosAudioInterval = setInterval(playSOS, 3000);
+    }
+
+    stopSOSSound() {
+        if (this.sosAudioInterval) {
+            clearInterval(this.sosAudioInterval);
+            this.sosAudioInterval = null;
+        }
+
+        if (this.sosAudio) {
+            this.sosAudio.pause();
+            this.sosAudio.currentTime = 0;
         }
     }
 
@@ -295,6 +440,8 @@ class NotificationPush {
         if (this.pollingInterval) {
             clearInterval(this.pollingInterval);
         }
+        // Arrêter le son SOS si en cours
+        this.stopSOSSound();
     }
 }
 

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\PanicAlertRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PanicAlertRepository::class)]
@@ -24,6 +26,9 @@ class PanicAlert
     #[ORM\Column(type: 'datetime_immutable', name: 'created_at')]
     private \DateTimeImmutable $createdAt;
 
+    #[ORM\OneToMany(mappedBy: 'panicAlert', targetEntity: PanicAlertRead::class, cascade: ['remove'])]
+    private Collection $reads;
+
     // Message optionnel (tu peux laisser vide)
     #[ORM\Column(type: 'text', nullable: true)]
     private ?string $message = null;
@@ -42,6 +47,7 @@ class PanicAlert
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->reads = new ArrayCollection();
     }
 
     public function getId(): ?int { return $this->id; }
@@ -74,5 +80,23 @@ class PanicAlert
     public function getAgentFullName(): string
     {
         return trim(($this->triggeredBy?->getPrenom() ?? '').' '.($this->triggeredBy?->getNom() ?? ''));
+    }
+
+    /**
+     * @return Collection<int, PanicAlertRead>
+     */
+    public function getReads(): Collection
+    {
+        return $this->reads;
+    }
+
+    public function isReadBy(User $user): bool
+    {
+        foreach ($this->reads as $read) {
+            if ($read->getUser()->getId() === $user->getId()) {
+                return true;
+            }
+        }
+        return false;
     }
 }
