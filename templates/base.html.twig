@@ -404,52 +404,68 @@
             btn.disabled = true;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
 
-            // Récupérer la géolocalisation en arrière-plan
-            let geoData = {
+            let bestPosition = null;
+            let watchId = null;
+            let hasGoodFix = false;
+
+            // Stratégie watchPosition : collecter les positions en continu
+            if (navigator.geolocation) {
+                console.log('🔍 Recherche GPS haute précision...');
+
+                watchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const accuracy = Math.round(position.coords.accuracy);
+                        console.log(`📍 GPS reçu: ±${accuracy}m`);
+
+                        // Rejeter les positions très imprécises
+                        if (accuracy > 200) {
+                            console.warn(`⚠️ GPS imprécis (±${accuracy}m), ignoré`);
+                            return;
+                        }
+
+                        // Garder la meilleure position
+                        if (!bestPosition || accuracy < bestPosition.accuracy) {
+                            bestPosition = {
+                                latitude: position.coords.latitude.toString(),
+                                longitude: position.coords.longitude.toString(),
+                                accuracy: accuracy
+                            };
+                            console.log(`✓ Meilleure position: ±${accuracy}m`);
+                        }
+
+                        // Si précision excellente (< 20m), arrêter immédiatement
+                        if (accuracy <= 20) {
+                            console.log('🎯 Précision excellente atteinte!');
+                            hasGoodFix = true;
+                            navigator.geolocation.clearWatch(watchId);
+                        }
+                    },
+                    (error) => {
+                        console.warn('❌ GPS:', error.code === 1 ? 'permission refusée' : error.code === 2 ? 'signal absent' : 'timeout');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 20000,
+                        maximumAge: 0
+                    }
+                );
+
+                // Attendre 3 secondes max pour collecter des positions GPS
+                await new Promise(resolve => setTimeout(resolve, 3000));
+
+                // Arrêter le watch si pas déjà arrêté
+                if (watchId && !hasGoodFix) {
+                    navigator.geolocation.clearWatch(watchId);
+                    console.log('⏱️ Envoi avec la meilleure position disponible');
+                }
+            }
+
+            // Envoyer l'alerte avec la meilleure position disponible (ou sans GPS)
+            const geoData = bestPosition || {
                 latitude: null,
                 longitude: null,
                 accuracy: null
             };
-
-            // Lancer la géolocalisation avec haute précision uniquement
-            const geoPromise = (async () => {
-                try {
-                    if (navigator.geolocation) {
-                        console.log('Demande de géolocalisation haute précision GPS...');
-
-                        try {
-                            const position = await new Promise((resolve, reject) => {
-                                navigator.geolocation.getCurrentPosition(resolve, reject, {
-                                    enableHighAccuracy: true,
-                                    timeout: 10000,
-                                    maximumAge: 0
-                                });
-                            });
-
-                            const accuracy = Math.round(position.coords.accuracy);
-
-                            // Vérifier la précision (rejeter si > 200m)
-                            if (accuracy > 200) {
-                                console.warn(`⚠️ GPS imprécis (±${accuracy}m), envoi sans position`);
-                                return;
-                            }
-
-                            geoData.latitude = position.coords.latitude.toString();
-                            geoData.longitude = position.coords.longitude.toString();
-                            geoData.accuracy = accuracy;
-                            console.log(`✓ GPS obtenu: ±${accuracy}m`, geoData);
-                        } catch (gpsError) {
-                            console.warn('❌ GPS non disponible:', gpsError.code === 1 ? 'permission refusée' : gpsError.code === 2 ? 'signal GPS absent' : 'timeout');
-                            console.log('→ Envoi de l\'alerte sans position GPS');
-                        }
-                    }
-                } catch (geoError) {
-                    console.error('❌ Erreur géolocalisation:', geoError);
-                }
-            })();
-
-            // Attendre la géolocalisation (max 10 secondes) puis envoyer
-            await geoPromise;
 
             try {
                 const response = await fetch('{{ path('panic_trigger') }}', {
@@ -464,22 +480,23 @@
                 const data = await response.json();
 
                 if (!data.success) {
-                    console.error('Erreur SOS:', data.message);
+                    console.error('❌ Erreur SOS:', data.message);
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
                     return;
                 }
 
-                // Succès - affichage rapide
+                // Succès
                 btn.innerHTML = '<i class="fas fa-check"></i> Envoyé';
-                console.log('✓ SOS envoyé', data.hasLocation ? 'avec position GPS' : 'sans position GPS');
+                console.log('✓ SOS envoyé', bestPosition ? `avec GPS ±${bestPosition.accuracy}m` : 'sans GPS');
 
                 setTimeout(() => {
                     btn.disabled = false;
                     btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
                 }, 2000);
-            } catch (e) {
-                console.error('Erreur réseau:', e);
+
+            } catch (error) {
+                console.error('❌ Erreur réseau:', error);
                 btn.disabled = false;
                 btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
             }
