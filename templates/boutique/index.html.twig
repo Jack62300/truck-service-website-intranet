@@ -1,0 +1,218 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Boutique - Passer commande{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ asset('css/boutique.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="boutique-page">
+    <div class="boutique-header">
+        <h1>
+            <i class="fas fa-shopping-cart"></i> Commander du matériel
+        </h1>
+        <a href="{{ path('boutique_mes_commandes') }}" class="btn-secondary">
+            <i class="fas fa-history"></i> Mes commandes
+        </a>
+    </div>
+
+    <div class="panier-container" id="panier-container">
+        <div class="panier-header">
+            <h2><i class="fas fa-shopping-basket"></i> Mon panier</h2>
+            <span class="panier-count" id="panier-count">0</span>
+        </div>
+        <div class="panier-items" id="panier-items">
+            <p class="panier-empty">Votre panier est vide</p>
+        </div>
+        <div class="panier-footer">
+            <textarea id="commentaire" placeholder="Commentaire optionnel..." rows="3"></textarea>
+            <button class="btn-valider" id="btn-valider" disabled>
+                <i class="fas fa-check"></i> Valider la commande
+            </button>
+        </div>
+    </div>
+
+    <div class="articles-grid">
+        {% for article in articles %}
+        <div class="article-card" data-article-id="{{ article.id }}">
+            {% if article.photo %}
+            <div class="article-photo">
+                <img src="{{ asset('uploads/articles/' ~ article.photo) }}" alt="{{ article.nom }}">
+            </div>
+            {% else %}
+            <div class="article-photo article-no-photo">
+                <i class="fas fa-box"></i>
+            </div>
+            {% endif %}
+
+            <div class="article-content">
+                <h3 class="article-nom">{{ article.nom }}</h3>
+                {% if article.reference %}
+                <p class="article-reference">Réf: {{ article.reference }}</p>
+                {% endif %}
+                {% if article.description %}
+                <p class="article-description">{{ article.description|nl2br }}</p>
+                {% endif %}
+            </div>
+
+            <div class="article-actions">
+                <div class="quantity-selector">
+                    <button class="qty-btn qty-minus" data-action="minus">
+                        <i class="fas fa-minus"></i>
+                    </button>
+                    <input type="number" class="qty-input" value="0" min="0" max="999">
+                    <button class="qty-btn qty-plus" data-action="plus">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <button class="btn-add-cart">
+                    <i class="fas fa-cart-plus"></i> Ajouter au panier
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-box-open"></i>
+            <p>Aucun article disponible pour le moment</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+const panier = [];
+
+document.querySelectorAll('.article-card').forEach(card => {
+    const articleId = parseInt(card.dataset.articleId);
+    const qtyInput = card.querySelector('.qty-input');
+    const btnMinus = card.querySelector('.qty-minus');
+    const btnPlus = card.querySelector('.qty-plus');
+    const btnAddCart = card.querySelector('.btn-add-cart');
+    const articleNom = card.querySelector('.article-nom').textContent;
+
+    // Quantity controls
+    btnMinus.addEventListener('click', () => {
+        const currentValue = parseInt(qtyInput.value);
+        if (currentValue > 0) {
+            qtyInput.value = currentValue - 1;
+        }
+    });
+
+    btnPlus.addEventListener('click', () => {
+        const currentValue = parseInt(qtyInput.value);
+        if (currentValue < 999) {
+            qtyInput.value = currentValue + 1;
+        }
+    });
+
+    // Add to cart
+    btnAddCart.addEventListener('click', () => {
+        const quantite = parseInt(qtyInput.value);
+        if (quantite <= 0) {
+            alert('Veuillez sélectionner une quantité');
+            return;
+        }
+
+        // Check if article already in cart
+        const existingIndex = panier.findIndex(item => item.articleId === articleId);
+        if (existingIndex !== -1) {
+            panier[existingIndex].quantite += quantite;
+        } else {
+            panier.push({
+                articleId: articleId,
+                nom: articleNom,
+                quantite: quantite
+            });
+        }
+
+        qtyInput.value = 0;
+        updatePanier();
+
+        // Animation feedback
+        btnAddCart.style.background = 'var(--success-color)';
+        setTimeout(() => {
+            btnAddCart.style.background = '';
+        }, 500);
+    });
+});
+
+function updatePanier() {
+    const panierItems = document.getElementById('panier-items');
+    const panierCount = document.getElementById('panier-count');
+    const btnValider = document.getElementById('btn-valider');
+
+    if (panier.length === 0) {
+        panierItems.innerHTML = '<p class="panier-empty">Votre panier est vide</p>';
+        panierCount.textContent = '0';
+        btnValider.disabled = true;
+        return;
+    }
+
+    let html = '';
+    panier.forEach((item, index) => {
+        html += `
+            <div class="panier-item">
+                <div class="panier-item-info">
+                    <strong>${item.nom}</strong>
+                    <span class="panier-item-qty">x${item.quantite}</span>
+                </div>
+                <button class="panier-item-remove" onclick="removeFromPanier(${index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+    });
+
+    panierItems.innerHTML = html;
+    panierCount.textContent = panier.length;
+    btnValider.disabled = false;
+}
+
+function removeFromPanier(index) {
+    panier.splice(index, 1);
+    updatePanier();
+}
+
+document.getElementById('btn-valider').addEventListener('click', async () => {
+    if (panier.length === 0) return;
+
+    const commentaire = document.getElementById('commentaire').value;
+    const btnValider = document.getElementById('btn-valider');
+
+    btnValider.disabled = true;
+    btnValider.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi en cours...';
+
+    try {
+        const response = await fetch('{{ path('boutique_commander') }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                items: panier,
+                commentaire: commentaire
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert('✅ Commande envoyée avec succès!\n\nVotre commande sera traitée par un administrateur.');
+            panier.length = 0;
+            updatePanier();
+            document.getElementById('commentaire').value = '';
+        } else {
+            alert('❌ Erreur: ' + data.message);
+            btnValider.disabled = false;
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        alert('❌ Une erreur est survenue lors de l\'envoi de la commande');
+        btnValider.disabled = false;
+    }
+
+    btnValider.innerHTML = '<i class="fas fa-check"></i> Valider la commande';
+});
+</script>
+{% endblock %}
