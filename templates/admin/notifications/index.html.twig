@@ -28,6 +28,7 @@
                 <thead>
                     <tr>
                         <th>Type</th>
+                        <th>Niveau</th>
                         <th>Message</th>
                         <th>Cible</th>
                         <th>Créée le</th>
@@ -46,6 +47,17 @@
                                     <span class="badge bg-info">Général</span>
                                 {% else %}
                                     <span class="badge bg-warning">Spécifique</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if notification.niveau == 'urgent' %}
+                                    <span class="badge bg-danger">Urgent</span>
+                                {% elseif notification.niveau == 'consigne' %}
+                                    <span class="badge" style="background: #17a2b8;">Consigne</span>
+                                {% elseif notification.niveau == 'rappel' %}
+                                    <span class="badge" style="background: #ffc107; color: #111;">Rappel</span>
+                                {% else %}
+                                    <span class="badge bg-success">Information</span>
                                 {% endif %}
                             </td>
                             <td>{{ notification.message|length > 50 ? notification.message|slice(0, 50) ~ '...' : notification.message }}</td>
@@ -81,7 +93,7 @@
                         </tr>
                     {% else %}
                         <tr>
-                            <td colspan="7" class="text-center text-muted">Aucune notification active</td>
+                            <td colspan="8" class="text-center text-muted">Aucune notification active</td>
                         </tr>
                     {% endfor %}
                 </tbody>

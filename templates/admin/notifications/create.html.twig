@@ -29,6 +29,17 @@
                     </select>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label">Niveau d'importance *</label>
+                    <select name="niveau" class="form-select" required>
+                        <option value="information" selected>Information</option>
+                        <option value="urgent">Urgent</option>
+                        <option value="consigne">Consigne</option>
+                        <option value="rappel">Rappel</option>
+                    </select>
+                    <small class="form-text text-muted">Le niveau détermine la couleur et le style de la notification</small>
+                </div>
+
                 <div class="mb-3" id="target-user-group" style="display: none;">
                     <label class="form-label">Utilisateur cible *</label>
                     <select name="target_user" id="target-user" class="form-select">

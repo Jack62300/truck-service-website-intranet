@@ -7,11 +7,53 @@ class NotificationPush {
     constructor() {
         this.eventSource = null;
         this.shownNotifications = new Set();
-        this.audio = new Audio('/sounds/notification.mp3');
-        this.audio.volume = 0.5;
+        this.audio = null;
+        this.audioReady = false;
         this.mercureUrl = null;
 
+        // Initialiser le son avec fallback
+        this.initAudio();
         this.init();
+    }
+
+    async initAudio() {
+        try {
+            // Essayer d'abord notification.mp3
+            const audio = new Audio('/sounds/notification.mp3');
+            audio.volume = 0.5;
+
+            // Tester si le fichier existe
+            await new Promise((resolve, reject) => {
+                audio.addEventListener('canplaythrough', resolve, { once: true });
+                audio.addEventListener('error', reject, { once: true });
+                audio.load();
+            });
+
+            this.audio = audio;
+            this.audioReady = true;
+            console.log('Son de notification chargé avec succès');
+        } catch (error) {
+            console.warn('notification.mp3 introuvable, tentative avec sos.mp3 en fallback');
+
+            try {
+                // Fallback sur sos.mp3
+                const fallbackAudio = new Audio('/sounds/sos.mp3');
+                fallbackAudio.volume = 0.3;
+
+                await new Promise((resolve, reject) => {
+                    fallbackAudio.addEventListener('canplaythrough', resolve, { once: true });
+                    fallbackAudio.addEventListener('error', reject, { once: true });
+                    fallbackAudio.load();
+                });
+
+                this.audio = fallbackAudio;
+                this.audioReady = true;
+                console.log('Son de notification chargé (fallback sos.mp3)');
+            } catch (fallbackError) {
+                console.error('Aucun fichier son disponible. Veuillez ajouter notification.mp3 dans /public/sounds/');
+                this.audioReady = false;
+            }
+        }
     }
 
     init() {
@@ -112,13 +154,38 @@ class NotificationPush {
         const container = document.getElementById('notification-toast-container');
 
         const toast = document.createElement('div');
-        toast.className = 'notification-toast';
+        const niveau = notification.niveau || 'information';
+        toast.className = `notification-toast toast-${niveau}`;
         toast.setAttribute('data-notification-id', notification.id);
+
+        // Déterminer l'icône et le titre selon le niveau
+        let icon = 'fa-bell';
+        let title = 'Nouvelle Notification';
+
+        switch (niveau) {
+            case 'urgent':
+                icon = 'fa-exclamation-triangle';
+                title = 'URGENT';
+                break;
+            case 'consigne':
+                icon = 'fa-clipboard-list';
+                title = 'Consigne';
+                break;
+            case 'rappel':
+                icon = 'fa-clock';
+                title = 'Rappel';
+                break;
+            case 'information':
+            default:
+                icon = 'fa-info-circle';
+                title = 'Information';
+                break;
+        }
 
         toast.innerHTML = `
             <div class="notification-toast-header">
-                <i class="fas fa-bell"></i>
-                <strong>Nouvelle Notification</strong>
+                <i class="fas ${icon}"></i>
+                <strong>${title}</strong>
             </div>
             <div class="notification-toast-body">
                 ${this.escapeHtml(notification.message)}
@@ -179,9 +246,16 @@ class NotificationPush {
     }
 
     playSound() {
+        if (!this.audioReady || !this.audio) {
+            console.warn('Son non disponible ou non chargé');
+            return;
+        }
+
         // Jouer le son seulement si l'utilisateur a interagi avec la page
+        // Réinitialiser le son au début pour permettre plusieurs lectures
+        this.audio.currentTime = 0;
         this.audio.play().catch(e => {
-            console.log('Son bloqué par le navigateur:', e);
+            console.log('Son bloqué par le navigateur (interaction utilisateur requise):', e);
         });
     }
 

@@ -16,6 +16,11 @@ class NotificationPush
     public const TYPE_GENERAL = 'GENERAL';
     public const TYPE_SPECIFIC = 'SPECIFIC';
 
+    public const NIVEAU_URGENT = 'urgent';
+    public const NIVEAU_INFORMATION = 'information';
+    public const NIVEAU_CONSIGNE = 'consigne';
+    public const NIVEAU_RAPPEL = 'rappel';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -23,6 +28,9 @@ class NotificationPush
 
     #[ORM\Column(length: 20)]
     private string $type;
+
+    #[ORM\Column(length: 20, options: ['default' => 'information'])]
+    private string $niveau = self::NIVEAU_INFORMATION;
 
     #[ORM\Column(type: 'text')]
     private string $message;
@@ -66,6 +74,17 @@ class NotificationPush
     public function setType(string $type): self
     {
         $this->type = $type;
+        return $this;
+    }
+
+    public function getNiveau(): string
+    {
+        return $this->niveau;
+    }
+
+    public function setNiveau(string $niveau): self
+    {
+        $this->niveau = $niveau;
         return $this;
     }
 

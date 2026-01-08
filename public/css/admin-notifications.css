@@ -2,6 +2,15 @@
  * Admin Notifications - Styles TWV
  */
 
+/* Container background fix */
+body {
+    background-color: #111111;
+}
+
+.container-fluid {
+    background-color: transparent;
+}
+
 /* Page index */
 .notifications-header {
     background: linear-gradient(135deg, #1e1e1e 0%, #111111 100%);
@@ -34,15 +43,21 @@
 
 /* Table notifications */
 .notifications-table-card {
-    background: #1e1e1e;
+    background: #1e1e1e !important;
     border: 2px solid #333333;
     border-radius: 8px;
     overflow: hidden;
 }
 
+.notifications-table-card .card-body {
+    background: #1e1e1e !important;
+    padding: 0;
+}
+
 .notifications-table-card .table {
     color: #ffffff;
     margin-bottom: 0;
+    background-color: transparent !important;
 }
 
 .notifications-table-card .table thead {

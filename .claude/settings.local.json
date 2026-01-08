@@ -23,7 +23,9 @@
       "Bash(php:*)",
       "Bash(powershell -Command \"\\(Get-Content ''c:\\\\twvwebsite\\\\templates\\\\admin\\\\cash_register\\\\index.html.twig''\\).Count\")",
       "Bash(scalingo --app twvwebsite run:*)",
-      "Bash(powershell -Command \"\\(Get-Content ''c:\\\\twvwebsite\\\\src\\\\Entity\\\\Tasks.php''\\).Count\")"
+      "Bash(powershell -Command \"\\(Get-Content ''c:\\\\twvwebsite\\\\src\\\\Entity\\\\Tasks.php''\\).Count\")",
+      "Bash(powershell -Command \"New-Item -ItemType Directory -Force -Path ''c:\\\\twvwebsite\\\\public\\\\sounds''\")",
+      "Bash(git rm:*)"
     ]
   }
 }

@@ -65,6 +65,7 @@ class NotificationPushController extends AbstractController
             $message = trim($request->request->get('message', ''));
             $targetUserId = $request->request->get('target_user');
             $expiresInDays = $request->request->getInt('expires_in_days', 0);
+            $niveau = $request->request->get('niveau', NotificationPush::NIVEAU_INFORMATION);
 
             if (empty($message)) {
                 $this->addFlash('danger', 'Le message ne peut pas être vide');
@@ -74,6 +75,7 @@ class NotificationPushController extends AbstractController
             $notification = new NotificationPush();
             $notification->setType($type);
             $notification->setMessage($message);
+            $notification->setNiveau($niveau);
             $notification->setCreatedBy($this->getUser());
 
             if ($type === NotificationPush::TYPE_SPECIFIC) {
@@ -187,6 +189,7 @@ class NotificationPushController extends AbstractController
             return [
                 'id' => $n->getId(),
                 'message' => $n->getMessage(),
+                'niveau' => $n->getNiveau(),
                 'createdAt' => $n->getCreatedAt()->format('Y-m-d H:i:s'),
             ];
         }, $notifications);
@@ -284,6 +287,7 @@ class NotificationPushController extends AbstractController
             $data = [
                 'id' => $notification->getId(),
                 'message' => $notification->getMessage(),
+                'niveau' => $notification->getNiveau(),
                 'createdAt' => $notification->getCreatedAt()->format('Y-m-d H:i:s'),
             ];
 
