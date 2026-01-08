@@ -2,26 +2,11 @@
 
 namespace App\Tests\Controller;
 
-use App\Entity\User;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use App\Tests\BaseWebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-class AdminDashboardControllerTest extends WebTestCase
+class AdminDashboardControllerTest extends BaseWebTestCase
 {
-    private function createAuthenticatedClient(array $roles = ['ROLE_USER']): \Symfony\Bundle\FrameworkBundle\KernelBrowser
-    {
-        $client = static::createClient();
-
-        $user = new User();
-        $user->setEmail('test@twv.com');
-        $user->setRoles($roles);
-        $user->setPrenom('Test');
-        $user->setNom('User');
-
-        $client->loginUser($user);
-
-        return $client;
-    }
 
     public function testDashboardRequiresAuthentication(): void
     {

@@ -14,7 +14,16 @@
       "Bash(cat:*)",
       "Bash(grep:*)",
       "Bash(composer require:*)",
-      "Bash(php bin/phpunit:*)"
+      "Bash(php bin/phpunit:*)",
+      "Bash(php bin/console doctrine:mapping:info:*)",
+      "Bash(php bin/console:*)",
+      "Bash(dir /s /b \"c:\\\\twvwebsite\\\\src\\\\Form\")",
+      "Bash(echo:*)",
+      "Bash(dir:*)",
+      "Bash(php:*)",
+      "Bash(powershell -Command \"\\(Get-Content ''c:\\\\twvwebsite\\\\templates\\\\admin\\\\cash_register\\\\index.html.twig''\\).Count\")",
+      "Bash(scalingo --app twvwebsite run:*)",
+      "Bash(powershell -Command \"\\(Get-Content ''c:\\\\twvwebsite\\\\src\\\\Entity\\\\Tasks.php''\\).Count\")"
     ]
   }
 }

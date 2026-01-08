@@ -14,10 +14,9 @@ abstract class BaseWebTestCase extends WebTestCase
     {
         $client = static::createClient();
 
-        // Get container services
-        $container = static::getContainer();
-        $em = $container->get(EntityManagerInterface::class);
-        $passwordHasher = $container->get(UserPasswordHasherInterface::class);
+        // Get container services AFTER creating client
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $passwordHasher = $client->getContainer()->get(UserPasswordHasherInterface::class);
 
         // Check if user already exists
         $email = 'test-' . md5(implode(',', $roles)) . '@twv.com';
@@ -31,6 +30,7 @@ abstract class BaseWebTestCase extends WebTestCase
             $user->setRoles($roles);
             $user->setPrenom('Test');
             $user->setNom('User');
+            $user->setMatricule('TEST' . rand(1000, 9999));
             $user->setPassword($passwordHasher->hashPassword($user, 'testpass123'));
 
             $em->persist($user);
@@ -46,12 +46,5 @@ abstract class BaseWebTestCase extends WebTestCase
     protected function tearDown(): void
     {
         parent::tearDown();
-
-        // Clean up test users (optional - SQLite will be recreated anyway)
-        $container = static::getContainer();
-        $em = $container->get(EntityManagerInterface::class);
-
-        // Clear entity manager to avoid memory leaks
-        $em->clear();
     }
 }

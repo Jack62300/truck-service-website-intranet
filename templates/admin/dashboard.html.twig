@@ -5,6 +5,7 @@
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-chat.css') }}">
 {% endblock %}
 
 {% block body %}
@@ -255,9 +256,50 @@
                 </div>
             </section>
 
+            {# CHAT LIVE ADMIN #}
+            <section class="chat-section" style="margin-top: 2rem;">
+                <div class="admin-chat-container">
+                    <div class="admin-chat-header">
+                        <i class="fas fa-comments"></i>
+                        <span>Chat Admin Live</span>
+                        <div class="admin-chat-status">
+                            <span class="admin-chat-status-dot"></span>
+                            <span>En ligne</span>
+                        </div>
+                    </div>
+                    <div id="admin-chat-messages" class="admin-chat-messages">
+                        <div class="chat-empty-state">
+                            <i class="fas fa-comments"></i>
+                            <p>Aucun message pour le moment</p>
+                            <p style="font-size: 0.875rem;">Soyez le premier à envoyer un message!</p>
+                        </div>
+                    </div>
+                    <form id="admin-chat-form" class="admin-chat-form">
+                        <div class="admin-chat-input-wrapper">
+                            <textarea
+                                id="admin-chat-input"
+                                class="admin-chat-input"
+                                placeholder="Tapez votre message... (Ctrl+Enter pour envoyer)"
+                                rows="1"
+                                maxlength="1000"
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="admin-chat-send-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Envoyer</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
         </aside>
 
     </div>
 
 </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/admin-chat.js') }}"></script>
 {% endblock %}

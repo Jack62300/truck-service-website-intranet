@@ -2,47 +2,16 @@
 
 namespace App\Tests\Functional;
 
-use App\Entity\User;
+use App\Tests\BaseWebTestCase;
 use App\Entity\Consumable;
-use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 
-class ConsumableWorkflowTest extends WebTestCase
+class ConsumableWorkflowTest extends BaseWebTestCase
 {
-    private EntityManagerInterface $entityManager;
-
-    protected function setUp(): void
-    {
-        $kernel = self::bootKernel();
-        $this->entityManager = $kernel->getContainer()
-            ->get('doctrine')
-            ->getManager();
-    }
-
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-        $this->entityManager->close();
-    }
-
-    private function createAuthenticatedClient(array $roles = ['ROLE_ADMIN']): \Symfony\Bundle\FrameworkBundle\KernelBrowser
-    {
-        $client = static::createClient();
-
-        $user = new User();
-        $user->setEmail('admin@twv.com');
-        $user->setRoles($roles);
-        $user->setPrenom('Admin');
-        $user->setNom('Test');
-
-        $client->loginUser($user);
-
-        return $client;
-    }
 
     public function testCompleteConsumableWorkflow(): void
     {
-        $client = $this->createAuthenticatedClient();
+        $client = $this->createAuthenticatedClient(['ROLE_ADMIN']);
 
         // 1. Accéder à la page d'index
         $crawler = $client->request('GET', '/consumables');
@@ -72,7 +41,8 @@ class ConsumableWorkflowTest extends WebTestCase
         $this->assertSelectorExists('.alert-success');
 
         // 5. Trouver le consommable créé et tester l'utilisation
-        $consumable = $this->entityManager->getRepository(Consumable::class)
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
+        $consumable = $em->getRepository(Consumable::class)
             ->findOneBy(['name' => 'Test Sel']);
 
         if ($consumable) {
@@ -85,14 +55,14 @@ class ConsumableWorkflowTest extends WebTestCase
             $this->assertResponseIsSuccessful();
 
             // Cleanup
-            $this->entityManager->remove($consumable);
-            $this->entityManager->flush();
+            $em->remove($consumable);
+            $em->flush();
         }
     }
 
     public function testExportPdfWorkflow(): void
     {
-        $client = $this->createAuthenticatedClient();
+        $client = $this->createAuthenticatedClient(['ROLE_ADMIN']);
 
         $client->request('GET', '/consumables/export/pdf');
 
@@ -103,7 +73,8 @@ class ConsumableWorkflowTest extends WebTestCase
 
     public function testLowStockAlertIsDisplayed(): void
     {
-        $client = $this->createAuthenticatedClient();
+        $client = $this->createAuthenticatedClient(['ROLE_ADMIN']);
+        $em = $client->getContainer()->get(EntityManagerInterface::class);
 
         // Créer un consommable avec stock bas
         $consumable = new Consumable();
@@ -116,8 +87,8 @@ class ConsumableWorkflowTest extends WebTestCase
         $consumable->setIsActive(true);
         $consumable->setCreatedAt(new \DateTimeImmutable());
 
-        $this->entityManager->persist($consumable);
-        $this->entityManager->flush();
+        $em->persist($consumable);
+        $em->flush();
 
         $crawler = $client->request('GET', '/consumables');
         $this->assertResponseIsSuccessful();
@@ -126,7 +97,7 @@ class ConsumableWorkflowTest extends WebTestCase
         $this->assertSelectorExists('.consumable-card-warning');
 
         // Cleanup
-        $this->entityManager->remove($consumable);
-        $this->entityManager->flush();
+        $em->remove($consumable);
+        $em->flush();
     }
 }

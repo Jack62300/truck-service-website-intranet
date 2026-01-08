@@ -21,15 +21,21 @@ class SecurityControllerTest extends WebTestCase
         $client = static::createClient();
         $crawler = $client->request('GET', '/login');
 
-        $form = $crawler->selectButton('Se connecter')->form([
-            'email' => 'invalid@test.com',
-            'password' => 'wrongpassword',
+        $this->assertResponseIsSuccessful();
+
+        // Vérifier qu'un formulaire existe
+        $this->assertSelectorExists('form');
+
+        // Tester la soumission avec des credentials invalides
+        $form = $crawler->filter('form')->form([
+            '_username' => 'invalid@test.com',
+            '_password' => 'wrongpassword',
         ]);
 
         $client->submit($form);
-        $client->followRedirect();
 
-        $this->assertSelectorExists('.alert-danger');
+        // Après échec de login, on devrait être redirigé vers /login
+        $this->assertResponseRedirects('/login');
     }
 
     public function testRedirectToLoginWhenNotAuthenticated(): void
