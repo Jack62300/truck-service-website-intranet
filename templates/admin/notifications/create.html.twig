@@ -2,18 +2,24 @@
 
 {% block title %}Créer une Notification Push{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}">
+{% endblock %}
+
 {% block body %}
 <div class="container-fluid py-4">
     {% include '_partials/_back_button.html.twig' %}
 
-    <h1><i class="fas fa-bell"></i> Créer une Notification Push</h1>
+    <div class="notifications-header mb-4">
+        <h1><i class="fas fa-bell"></i> Créer une Notification Push</h1>
+    </div>
 
     {% for message in app.flashes('danger') %}
         <div class="alert alert-danger">{{ message }}</div>
     {% endfor %}
 
-    <div class="card mt-4">
-        <div class="card-body">
+    <div class="notification-form-card mt-4">
             <form method="post">
                 <div class="mb-3">
                     <label class="form-label">Type de notification *</label>

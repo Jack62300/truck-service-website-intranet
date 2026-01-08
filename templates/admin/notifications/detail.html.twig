@@ -2,15 +2,22 @@
 
 {% block title %}Détails Notification Push{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}">
+{% endblock %}
+
 {% block body %}
 <div class="container-fluid py-4">
     {% include '_partials/_back_button.html.twig' %}
 
-    <h1><i class="fas fa-bell"></i> Détails de la Notification</h1>
+    <div class="notifications-header mb-4">
+        <h1><i class="fas fa-bell"></i> Détails de la Notification</h1>
+    </div>
 
     <div class="row mt-4">
         <div class="col-md-6">
-            <div class="card">
+            <div class="notification-detail-card">
                 <div class="card-header bg-primary text-white">
                     <h5 class="mb-0">Informations</h5>
                 </div>
@@ -57,7 +64,7 @@
         </div>
 
         <div class="col-md-6">
-            <div class="card">
+            <div class="notification-detail-card">
                 <div class="card-header bg-success text-white">
                     <h5 class="mb-0">Statistiques de Lecture</h5>
                 </div>
@@ -90,7 +97,7 @@
 
     <div class="row mt-4">
         <div class="col-md-6">
-            <div class="card">
+            <div class="notification-detail-card">
                 <div class="card-header bg-success text-white">
                     <h5 class="mb-0"><i class="fas fa-check"></i> Utilisateurs ayant lu ({{ usersRead|length }})</h5>
                 </div>
@@ -122,7 +129,7 @@
         </div>
 
         <div class="col-md-6">
-            <div class="card">
+            <div class="notification-detail-card">
                 <div class="card-header bg-danger text-white">
                     <h5 class="mb-0"><i class="fas fa-times"></i> Utilisateurs n'ayant pas lu ({{ usersUnread|length }})</h5>
                 </div>

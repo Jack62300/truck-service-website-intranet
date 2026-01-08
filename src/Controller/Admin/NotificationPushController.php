@@ -14,6 +14,11 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Mercure\HubInterface;
+use Symfony\Component\Mercure\Update;
+use Lcobucci\JWT\Configuration;
+use Lcobucci\JWT\Signer\Hmac\Sha256;
+use Lcobucci\JWT\Signer\Key\InMemory;
 
 #[Route('/admin/notifications')]
 #[IsGranted('ROLE_CHEF_EQUIPE')]
@@ -24,6 +29,7 @@ class NotificationPushController extends AbstractController
         private readonly NotificationPushRepository $notificationRepo,
         private readonly NotificationPushReadRepository $readRepo,
         private readonly UserRepository $userRepo,
+        private readonly HubInterface $hub,
     ) {}
 
     /**
@@ -86,6 +92,9 @@ class NotificationPushController extends AbstractController
 
             $this->em->persist($notification);
             $this->em->flush();
+
+            // Publier sur Mercure
+            $this->publishNotificationToMercure($notification);
 
             $this->addFlash('success', 'Notification créée avec succès');
             return $this->redirectToRoute('admin_notifications_index');
@@ -215,5 +224,78 @@ class NotificationPushController extends AbstractController
         $this->em->flush();
 
         return $this->json(['success' => true]);
+    }
+
+    /**
+     * API: Récupère l'URL Mercure pour l'abonnement SSE
+     */
+    #[Route('/api/mercure-url', name: 'api_notifications_mercure_url', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function apiMercureUrl(): JsonResponse
+    {
+        try {
+            $mercureUrl = $_ENV['MERCURE_PUBLIC_URL'] ?? null;
+
+            if (!$mercureUrl) {
+                return $this->json([
+                    'success' => false,
+                    'error' => 'URL Mercure non configurée'
+                ], 500);
+            }
+
+            // Générer un JWT pour l'abonnement
+            $jwtSecret = $_ENV['MERCURE_JWT_SECRET'] ?? 'default_secret';
+
+            $config = Configuration::forSymmetricSigner(
+                new Sha256(),
+                InMemory::plainText($jwtSecret)
+            );
+
+            $now = new \DateTimeImmutable();
+            $token = $config->builder()
+                ->issuedAt($now)
+                ->canOnlyBeUsedAfter($now)
+                ->expiresAt($now->modify('+1 hour'))
+                ->withClaim('mercure', [
+                    'subscribe' => ['notifications']
+                ])
+                ->getToken($config->signer(), $config->signingKey())
+                ->toString();
+
+            return $this->json([
+                'success' => true,
+                'url' => $mercureUrl,
+                'token' => $token
+            ]);
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Publie une notification sur Mercure
+     */
+    private function publishNotificationToMercure(NotificationPush $notification): void
+    {
+        try {
+            $data = [
+                'id' => $notification->getId(),
+                'message' => $notification->getMessage(),
+                'createdAt' => $notification->getCreatedAt()->format('Y-m-d H:i:s'),
+            ];
+
+            $update = new Update(
+                'notifications',
+                json_encode($data)
+            );
+
+            $this->hub->publish($update);
+        } catch (\Exception $e) {
+            // Log l'erreur mais ne bloque pas la création
+            error_log('Erreur Mercure: ' . $e->getMessage());
+        }
     }
 }

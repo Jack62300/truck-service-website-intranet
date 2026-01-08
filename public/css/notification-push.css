@@ -1,111 +1,119 @@
 /**
- * Système de Notification Push - Styles
+ * Système de Notification Push - Styles TWV
  */
 
-/* Conteneur des toasts - fixé en bas à droite */
+/* Conteneur des toasts - fixé en haut à droite */
 .notification-toast-container {
     position: fixed;
-    bottom: 20px;
+    top: 80px;
     right: 20px;
     z-index: 9999;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    max-width: 400px;
+    gap: 12px;
+    max-width: 450px;
     pointer-events: none;
 }
 
 /* Toast individuel */
 .notification-toast {
-    background: #fff;
-    border-left: 4px solid #007bff;
+    background: #1e1e1e;
+    border: 2px solid #f2c300;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8);
     overflow: hidden;
     pointer-events: auto;
-    min-width: 320px;
-    max-width: 400px;
+    min-width: 380px;
+    max-width: 450px;
     transition: all 0.3s ease;
 }
 
 .notification-toast:hover {
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(242, 195, 0, 0.3);
+    transform: translateX(-4px);
+    border-color: #ffd700;
 }
 
 /* Header du toast */
 .notification-toast-header {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
-    color: #fff;
-    font-weight: 600;
+    gap: 10px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #f2c300 0%, #d4a800 100%);
+    color: #111111;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(242, 195, 0, 0.3);
 }
 
 .notification-toast-header i.fa-bell {
-    font-size: 16px;
+    font-size: 18px;
     animation: ring 2s ease-in-out infinite;
+    color: #111111;
 }
 
 @keyframes ring {
     0%, 100% { transform: rotate(0deg); }
-    10%, 30% { transform: rotate(-10deg); }
-    20%, 40% { transform: rotate(10deg); }
+    10%, 30% { transform: rotate(-12deg); }
+    20%, 40% { transform: rotate(12deg); }
 }
 
 .notification-toast-header strong {
     flex: 1;
-    font-size: 14px;
+    font-size: 15px;
+    letter-spacing: 0.3px;
 }
 
 /* Bouton de fermeture */
 .notification-toast-close {
     background: transparent;
     border: none;
-    color: #fff;
-    font-size: 18px;
+    color: #111111;
+    font-size: 20px;
     line-height: 1;
     padding: 0;
     margin: 0;
     cursor: pointer;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 4px;
-    transition: background 0.2s ease;
+    transition: all 0.2s ease;
 }
 
 .notification-toast-close:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(17, 17, 17, 0.2);
+    transform: scale(1.1);
 }
 
 .notification-toast-close i {
     font-size: 16px;
+    font-weight: bold;
 }
 
 /* Corps du toast */
 .notification-toast-body {
-    padding: 16px;
-    color: #333;
-    font-size: 14px;
-    line-height: 1.5;
+    padding: 18px;
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 1.6;
     word-wrap: break-word;
+    background: #1e1e1e;
 }
 
 /* Footer du toast */
 .notification-toast-footer {
-    padding: 8px 16px;
-    background: #f8f9fa;
-    border-top: 1px solid #e9ecef;
+    padding: 10px 18px;
+    background: #111111;
+    border-top: 1px solid #333333;
 }
 
 .notification-toast-footer small {
-    color: #6c757d;
+    color: #b5b5b5;
     font-size: 12px;
+    font-weight: 500;
 }
 
 /* Animations d'entrée et de sortie */
@@ -142,9 +150,9 @@
 /* Responsive */
 @media (max-width: 576px) {
     .notification-toast-container {
+        top: 70px;
         left: 10px;
         right: 10px;
-        bottom: 10px;
         max-width: none;
     }
 

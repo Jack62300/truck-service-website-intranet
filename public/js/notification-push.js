@@ -1,15 +1,15 @@
 /**
- * Système de Notification Push
+ * Système de Notification Push avec Mercure SSE
  * Affiche les notifications en temps réel avec son et toast
  */
 
 class NotificationPush {
     constructor() {
-        this.pollingInterval = null;
-        this.pollingDelay = 5000; // 5 secondes
+        this.eventSource = null;
         this.shownNotifications = new Set();
         this.audio = new Audio('/sounds/notification.mp3');
         this.audio.volume = 0.5;
+        this.mercureUrl = null;
 
         this.init();
     }
@@ -26,25 +26,67 @@ class NotificationPush {
         // Charger les notifications au démarrage
         this.checkNotifications();
 
-        // Démarrer le polling
-        this.startPolling();
+        // Démarrer Mercure SSE
+        this.startMercure();
     }
 
-    startPolling() {
-        if (this.pollingInterval) {
-            return;
-        }
+    async startMercure() {
+        try {
+            // Récupérer l'URL Mercure depuis l'API
+            const response = await fetch('/admin/notifications/api/mercure-url');
+            const data = await response.json();
 
+            if (data.success && data.url) {
+                this.mercureUrl = data.url;
+                this.subscribeToMercure();
+            } else {
+                console.error('Impossible de récupérer l\'URL Mercure');
+                // Fallback sur polling
+                this.startPollingFallback();
+            }
+        } catch (error) {
+            console.error('Erreur lors de la configuration Mercure:', error);
+            // Fallback sur polling
+            this.startPollingFallback();
+        }
+    }
+
+    subscribeToMercure() {
+        const url = new URL(this.mercureUrl);
+        url.searchParams.append('topic', 'notifications');
+
+        this.eventSource = new EventSource(url);
+
+        this.eventSource.onmessage = (event) => {
+            try {
+                const notification = JSON.parse(event.data);
+                if (!this.shownNotifications.has(notification.id)) {
+                    this.showNotification(notification);
+                    this.shownNotifications.add(notification.id);
+                    this.playSound();
+                }
+            } catch (error) {
+                console.error('Erreur lors du traitement de la notification:', error);
+            }
+        };
+
+        this.eventSource.onerror = (error) => {
+            console.error('Erreur Mercure SSE:', error);
+            this.eventSource.close();
+
+            // Tentative de reconnexion après 5 secondes
+            setTimeout(() => {
+                console.log('Tentative de reconnexion Mercure...');
+                this.subscribeToMercure();
+            }, 5000);
+        };
+    }
+
+    startPollingFallback() {
+        console.log('Fallback: Utilisation du polling AJAX');
         this.pollingInterval = setInterval(() => {
             this.checkNotifications();
-        }, this.pollingDelay);
-    }
-
-    stopPolling() {
-        if (this.pollingInterval) {
-            clearInterval(this.pollingInterval);
-            this.pollingInterval = null;
-        }
+        }, 5000);
     }
 
     async checkNotifications() {
@@ -178,7 +220,12 @@ class NotificationPush {
     }
 
     destroy() {
-        this.stopPolling();
+        if (this.eventSource) {
+            this.eventSource.close();
+        }
+        if (this.pollingInterval) {
+            clearInterval(this.pollingInterval);
+        }
     }
 }
 
