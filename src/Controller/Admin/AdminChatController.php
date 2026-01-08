@@ -45,7 +45,7 @@ class AdminChatController extends AbstractController
                 'authorAvatar' => $author->getAvatarName()
                     ? '/uploads/avatars/' . $author->getAvatarName()
                     : '/images/avatar-default.png',
-                'createdAt' => $msg->getCreatedAt()->format('d/m/Y H:i:s'),
+                'createdAt' => $msg->getCreatedAt()->format('Y-m-d H:i:s'),
                 'isCurrentUser' => $author->getId() === $this->getUser()?->getId(),
             ];
         }, $messages);
@@ -103,7 +103,7 @@ class AdminChatController extends AbstractController
                 'authorAvatar' => $user->getAvatarName()
                     ? '/uploads/avatars/' . $user->getAvatarName()
                     : '/images/avatar-default.png',
-                'createdAt' => $message->getCreatedAt()->format('d/m/Y H:i:s'),
+                'createdAt' => $message->getCreatedAt()->format('Y-m-d H:i:s'),
                 'isCurrentUser' => true,
             ],
         ]);

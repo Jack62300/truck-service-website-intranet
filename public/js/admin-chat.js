@@ -36,7 +36,7 @@ class AdminChat {
         // Auto-resize du textarea
         this.chatInput.addEventListener('input', () => {
             this.chatInput.style.height = 'auto';
-            this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 120) + 'px';
+            this.chatInput.style.height = Math.min(this.chatInput.scrollHeight, 150) + 'px';
         });
 
         // Envoyer avec Ctrl+Enter
@@ -46,6 +46,30 @@ class AdminChat {
                 this.sendMessage();
             }
         });
+
+        // Gérer les clics sur les emojis
+        document.querySelectorAll('.emoji-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const emoji = e.currentTarget.dataset.emoji;
+                this.insertEmoji(emoji);
+            });
+        });
+    }
+
+    insertEmoji(emoji) {
+        const start = this.chatInput.selectionStart;
+        const end = this.chatInput.selectionEnd;
+        const text = this.chatInput.value;
+
+        this.chatInput.value = text.substring(0, start) + emoji + text.substring(end);
+
+        // Repositionner le curseur après l'emoji
+        const newPos = start + emoji.length;
+        this.chatInput.setSelectionRange(newPos, newPos);
+        this.chatInput.focus();
+
+        // Trigger input event pour l'auto-resize
+        this.chatInput.dispatchEvent(new Event('input'));
     }
 
     async loadMessages(lastId = 0) {

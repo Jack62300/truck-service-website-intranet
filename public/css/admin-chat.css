@@ -167,12 +167,12 @@
     background: var(--twv-dark-gray);
     border-top: 2px solid var(--border-color);
     display: flex;
+    flex-direction: column;
     gap: 0.75rem;
-    align-items: flex-end;
 }
 
 .admin-chat-input-wrapper {
-    flex: 1;
+    width: 100%;
     position: relative;
 }
 
@@ -186,8 +186,8 @@
     font-family: inherit;
     font-size: 0.95rem;
     resize: none;
-    min-height: 42px;
-    max-height: 120px;
+    min-height: 80px;
+    max-height: 150px;
     overflow-y: auto;
     transition: all 0.2s;
 }
@@ -203,6 +203,7 @@
 }
 
 .admin-chat-send-btn {
+    width: 100%;
     padding: 0.75rem 1.5rem;
     background: var(--twv-yellow);
     color: var(--twv-dark);
@@ -213,6 +214,7 @@
     transition: all 0.2s;
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 0.5rem;
     height: 42px;
 }
@@ -257,6 +259,33 @@
 
 .chat-empty-state p {
     margin: 0;
+}
+
+/* Emoji Picker */
+.emoji-picker {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding: 0.75rem;
+    background: var(--twv-gray);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.emoji-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.emoji-btn:hover {
+    background: var(--twv-dark-gray);
+    transform: scale(1.2);
 }
 
 /* Responsive */
