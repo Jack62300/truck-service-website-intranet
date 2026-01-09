@@ -36,6 +36,10 @@ class ICalendarService
         $lines[] = 'X-WR-CALNAME:Planning ' . $user->getPrenom() . ' ' . $user->getNom();
         $lines[] = 'X-WR-CALDESC:Planning professionnel TWV';
         $lines[] = 'X-WR-TIMEZONE:Europe/Paris';
+        $lines[] = 'X-PUBLISHED-TTL:PT15M'; // Rafraîchir toutes les 15 minutes
+
+        // Définition du fuseau horaire Europe/Paris
+        $lines = array_merge($lines, $this->generateTimezone());
 
         // Ajout des postes planifiés
         foreach ($shifts as $shift) {
@@ -65,9 +69,9 @@ class ICalendarService
 
         $lines[] = 'BEGIN:VEVENT';
         $lines[] = 'UID:shift-' . $shift->getId() . '@twvwebsite.fr';
-        $lines[] = 'DTSTAMP:' . $this->formatDateTime(new \DateTimeImmutable());
-        $lines[] = 'DTSTART:' . $this->formatDateTime($shift->getStartAt());
-        $lines[] = 'DTEND:' . $this->formatDateTime($shift->getEndAt());
+        $lines[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z', time());
+        $lines[] = 'DTSTART;TZID=Europe/Paris:' . $this->formatDateTime($shift->getStartAt());
+        $lines[] = 'DTEND;TZID=Europe/Paris:' . $this->formatDateTime($shift->getEndAt());
         $lines[] = 'SUMMARY:' . $this->escapeText($shift->getPoste() . ' - ' . $shift->getSite());
 
         $description = sprintf(
@@ -106,7 +110,7 @@ class ICalendarService
 
         $lines[] = 'BEGIN:VEVENT';
         $lines[] = 'UID:timeoff-' . $timeOff->getId() . '@twvwebsite.fr';
-        $lines[] = 'DTSTAMP:' . $this->formatDateTime(new \DateTimeImmutable());
+        $lines[] = 'DTSTAMP:' . gmdate('Ymd\THis\Z', time());
 
         // Les congés sont des événements "all-day"
         $lines[] = 'DTSTART;VALUE=DATE:' . $this->formatDate($timeOff->getStartDate());
@@ -138,14 +142,48 @@ class ICalendarService
     }
 
     /**
-     * Formate une date/heure au format iCalendar (AAAAMMJJTHHmmssZ)
+     * Génère la définition du fuseau horaire Europe/Paris
+     *
+     * @return array
+     */
+    private function generateTimezone(): array
+    {
+        $lines = [];
+        $lines[] = 'BEGIN:VTIMEZONE';
+        $lines[] = 'TZID:Europe/Paris';
+        $lines[] = 'BEGIN:DAYLIGHT';
+        $lines[] = 'TZOFFSETFROM:+0100';
+        $lines[] = 'TZOFFSETTO:+0200';
+        $lines[] = 'TZNAME:CEST';
+        $lines[] = 'DTSTART:19700329T020000';
+        $lines[] = 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU';
+        $lines[] = 'END:DAYLIGHT';
+        $lines[] = 'BEGIN:STANDARD';
+        $lines[] = 'TZOFFSETFROM:+0200';
+        $lines[] = 'TZOFFSETTO:+0100';
+        $lines[] = 'TZNAME:CET';
+        $lines[] = 'DTSTART:19701025T030000';
+        $lines[] = 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU';
+        $lines[] = 'END:STANDARD';
+        $lines[] = 'END:VTIMEZONE';
+        return $lines;
+    }
+
+    /**
+     * Formate une date/heure au format iCalendar avec timezone Europe/Paris
      *
      * @param \DateTimeInterface $dateTime
      * @return string
      */
     private function formatDateTime(\DateTimeInterface $dateTime): string
     {
-        return gmdate('Ymd\THis\Z', $dateTime->getTimestamp());
+        // Convertir en Europe/Paris et formater
+        $dt = $dateTime;
+        if (!$dt instanceof \DateTime) {
+            $dt = \DateTime::createFromInterface($dateTime);
+        }
+        $dt->setTimezone(new \DateTimeZone('Europe/Paris'));
+        return $dt->format('Ymd\THis');
     }
 
     /**

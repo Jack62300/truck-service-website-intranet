@@ -65,15 +65,12 @@ class ICalendarController extends AbstractController
         // Générer le fichier iCalendar
         $icsContent = $icsService->generateCalendar($user, $shifts, $timeOffs);
 
-        // Retourner la réponse avec les bons headers
+        // Retourner la réponse avec les bons headers pour l'abonnement
         $response = new Response($icsContent);
         $response->headers->set('Content-Type', 'text/calendar; charset=utf-8');
-        $response->headers->set('Content-Disposition', sprintf(
-            'attachment; filename="planning-%s-%s.ics"',
-            strtolower($user->getPrenom()),
-            strtolower($user->getNom())
-        ));
-        $response->headers->set('Cache-Control', 'no-cache, must-revalidate');
+        $response->headers->set('Content-Disposition', 'inline'); // inline pour abonnement, pas attachment
+        $response->headers->set('Cache-Control', 'no-cache, no-store, must-revalidate');
+        $response->headers->set('Pragma', 'no-cache');
         $response->headers->set('Expires', '0');
 
         return $response;
