@@ -177,20 +177,13 @@ class PlanningAdminController extends AbstractController
             return $this->redirectToRoute('planning_admin_index');
         }
 
-        // Période : si non fournie, semaine en cours (lundi->dimanche)
-        $from = $request->request->get('from');
-        $to = $request->request->get('to');
-
-        $today = new \DateTimeImmutable('today');
-        $monday = $today->modify('monday this week')->setTime(0,0);
-        $sunday = $today->modify('sunday this week')->setTime(23,59,59);
-
-        $fromDt = $from ? (new \DateTimeImmutable($from))->setTime(0,0) : $monday;
-        $toDt = $to ? (new \DateTimeImmutable($to))->setTime(23,59,59) : $sunday;
+        // Envoyer TOUT le planning de l'agent (6 mois)
+        $fromDt = new \DateTimeImmutable('today 00:00:00');
+        $toDt = $fromDt->modify('+6 months');
 
         $mailer->sendAgentPlanningPdf($agent, $fromDt, $toDt);
 
-        $this->addFlash('success', sprintf('PDF envoyé à %s', $agent->getEmail()));
+        $this->addFlash('success', sprintf('Planning (6 mois) envoyé à %s', $agent->getEmail()));
         return $this->redirectToRoute('planning_admin_index');
     }
 }
