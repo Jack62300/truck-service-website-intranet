@@ -44,9 +44,35 @@ class PlanningAdminController extends AbstractController
             $data['statut'] ?? null
         );
 
+        // Regrouper et trier les shifts par agent
+        $shiftsByAgent = [];
+        foreach ($shifts as $shift) {
+            $agentNames = $shift->getAgentNames();
+            $key = $agentNames ?: 'Non assigné';
+
+            if (!isset($shiftsByAgent[$key])) {
+                $shiftsByAgent[$key] = [];
+            }
+            $shiftsByAgent[$key][] = $shift;
+        }
+
+        // Trier les agents par nom (Non assigné en dernier)
+        uksort($shiftsByAgent, function($a, $b) {
+            if ($a === 'Non assigné') return 1;
+            if ($b === 'Non assigné') return -1;
+            return strcasecmp($a, $b);
+        });
+
+        // Trier les shifts de chaque agent par date de début
+        foreach ($shiftsByAgent as &$agentShifts) {
+            usort($agentShifts, function($a, $b) {
+                return $a->getStartAt() <=> $b->getStartAt();
+            });
+        }
+
         return $this->render('planning/admin/index.html.twig', [
             'filterForm' => $filterForm->createView(),
-            'shifts' => $shifts,
+            'shiftsByAgent' => $shiftsByAgent,
         ]);
     }
 

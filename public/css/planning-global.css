@@ -609,3 +609,125 @@
         font-size: 0.7rem;
     }
 }
+
+/* =====================================================
+   AGENT PLANNING CARDS
+   ===================================================== */
+.agent-planning-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.agent-planning-card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.agent-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    padding: 1.25rem 1.5rem;
+    border-bottom: 2px solid var(--twv-yellow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.agent-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+    min-width: 250px;
+}
+
+.agent-info i {
+    font-size: 1.8rem;
+    color: var(--twv-yellow);
+}
+
+.agent-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+}
+
+.badge-count {
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.agent-action {
+    margin: 0;
+}
+
+.agent-planning-card .table-responsive {
+    padding: 0;
+}
+
+.agent-planning-card .shifts-table {
+    margin: 0;
+    border-radius: 0;
+}
+
+.agent-planning-card .shifts-table thead tr {
+    background: var(--bg-header-alt);
+}
+
+.agent-planning-card .shifts-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.empty-state-card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 4rem 2rem;
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.empty-state-card i {
+    font-size: 4rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.empty-state-card p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+@media (max-width: 768px) {
+    .agent-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .agent-info {
+        width: 100%;
+        min-width: auto;
+    }
+
+    .agent-action {
+        width: 100%;
+    }
+
+    .agent-action button {
+        width: 100%;
+    }
+}

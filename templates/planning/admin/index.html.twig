@@ -86,121 +86,113 @@
       </div>
     </div>
 
-    <!-- Table Card -->
-    <div class="table-card">
-      <div class="table-responsive">
-        <table class="shifts-table">
-          <thead>
-            <tr>
-              <th class="col-agent">
-                <i class="fas fa-user"></i>
-                Agent
-              </th>
-              <th class="col-dates">
-                <i class="fas fa-clock"></i>
-                Début
-              </th>
-              <th class="col-dates">
-                <i class="fas fa-clock"></i>
-                Fin
-              </th>
-              <th class="col-site">
-                <i class="fas fa-map-marker-alt"></i>
-                Site
-              </th>
-              <th class="col-poste">
-                <i class="fas fa-briefcase"></i>
-                Poste
-              </th>
-              <th class="col-status">
-                <i class="fas fa-circle"></i>
-                Statut
-              </th>
-              <th class="col-actions">
-                <i class="fas fa-cogs"></i>
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in shifts %}
-              <tr class="shift-row">
-                <td class="cell-agent">
-                  <span class="agent-name">
-                    {% if s.agents|length > 0 %}
-                      {{ s.agentNames }}
-                    {% else %}
-                      <span class="text-muted">Non assigné</span>
-                    {% endif %}
-                  </span>
-                </td>
-                <td class="cell-date">
-                  <span class="date-value">{{ s.startAt|date('d/m/Y H:i') }}</span>
-                </td>
-                <td class="cell-date">
-                  <span class="date-value">{{ s.endAt|date('d/m/Y H:i') }}</span>
-                </td>
-                <td class="cell-site">{{ s.site }}</td>
-                <td class="cell-poste">{{ s.poste }}</td>
-                <td class="cell-status">
-                  <span class="status-badge status-{{ s.statut|lower|replace({' ': '-'}) }}">
-                    {{ s.statut }}
-                  </span>
-                </td>
-                <td class="cell-actions">
-                  <div class="action-buttons">
-                    <a class="btn btn-sm btn-primary" 
-                       href="{{ path('planning_admin_edit', {id: s.id}) }}"
-                       title="Modifier ce créneau">
-                      <i class="fas fa-edit"></i>
-                      Modifier
-                    </a>
+    <!-- Planning by Agent Cards -->
+    {% if shiftsByAgent|length > 0 %}
+      {% for agentName, shifts in shiftsByAgent %}
+        <div class="agent-planning-card">
+          <div class="agent-header">
+            <div class="agent-info">
+              <i class="fas fa-user-circle"></i>
+              <h3 class="agent-name">{{ agentName }}</h3>
+              <span class="badge badge-count">{{ shifts|length }} poste(s)</span>
+            </div>
+            {% if agentName != 'Non assigné' and shifts|length > 0 and shifts|first.agents|length == 1 %}
+              {% set firstAgent = shifts|first.agents|first %}
+              <form method="post"
+                    action="{{ path('planning_admin_send_agent_pdf', {id: firstAgent.id}) }}"
+                    class="agent-action">
+                <input type="hidden" name="_token" value="{{ csrf_token('planning_send_' ~ firstAgent.id) }}">
+                <button class="btn btn-sm btn-primary"
+                        type="submit"
+                        title="Envoyer tout le planning (6 mois) par email">
+                  <i class="fas fa-envelope"></i>
+                  Envoyer planning complet
+                </button>
+              </form>
+            {% endif %}
+          </div>
 
-                    <form method="post"
-                          action="{{ path('planning_admin_delete', {id: s.id}) }}"
-                          data-controller="confirm-delete"
-                          data-action="submit->confirm-delete#confirm"
-                          class="d-inline">
-                      <input type="hidden" name="_token" value="{{ csrf_token('planning_delete_' ~ s.id) }}">
-                      <button class="btn btn-sm btn-danger" 
-                              type="submit"
-                              title="Supprimer ce créneau">
-                        <i class="fas fa-trash-alt"></i>
-                        Supprimer
-                      </button>
-                    </form>
+          <div class="table-responsive">
+            <table class="shifts-table">
+              <thead>
+                <tr>
+                  <th class="col-dates">
+                    <i class="fas fa-clock"></i>
+                    Début
+                  </th>
+                  <th class="col-dates">
+                    <i class="fas fa-clock"></i>
+                    Fin
+                  </th>
+                  <th class="col-site">
+                    <i class="fas fa-map-marker-alt"></i>
+                    Site
+                  </th>
+                  <th class="col-poste">
+                    <i class="fas fa-briefcase"></i>
+                    Poste
+                  </th>
+                  <th class="col-status">
+                    <i class="fas fa-circle"></i>
+                    Statut
+                  </th>
+                  <th class="col-actions">
+                    <i class="fas fa-cogs"></i>
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in shifts %}
+                  <tr class="shift-row">
+                    <td class="cell-date">
+                      <span class="date-value">{{ s.startAt|date('d/m/Y H:i') }}</span>
+                    </td>
+                    <td class="cell-date">
+                      <span class="date-value">{{ s.endAt|date('d/m/Y H:i') }}</span>
+                    </td>
+                    <td class="cell-site">{{ s.site }}</td>
+                    <td class="cell-poste">{{ s.poste }}</td>
+                    <td class="cell-status">
+                      <span class="status-badge status-{{ s.statut|lower|replace({' ': '-'}) }}">
+                        {{ s.statut }}
+                      </span>
+                    </td>
+                    <td class="cell-actions">
+                      <div class="action-buttons">
+                        <a class="btn btn-sm btn-primary"
+                           href="{{ path('planning_admin_edit', {id: s.id}) }}"
+                           title="Modifier ce créneau">
+                          <i class="fas fa-edit"></i>
+                        </a>
 
-                    {% if s.agents|length == 1 %}
-                      {% set firstAgent = s.agents|first %}
-                      <form method="post"
-                            action="{{ path('planning_admin_send_agent_pdf', {id: firstAgent.id}) }}"
-                            class="d-inline">
-                        <input type="hidden" name="_token" value="{{ csrf_token('planning_send_' ~ firstAgent.id) }}">
-                        <input type="hidden" name="from" value="{{ app.request.get('from') }}">
-                        <input type="hidden" name="to" value="{{ app.request.get('to') }}">
-                        <button class="btn btn-sm btn-secondary"
-                                type="submit"
-                                title="Envoyer le PDF à l'agent">
-                          <i class="fas fa-envelope"></i>
-                          Envoyer
-                        </button>
-                      </form>
-                    {% endif %}
-                  </div>
-                </td>
-              </tr>
-            {% else %}
-              <tr class="empty-state">
-                <td colspan="7">
-                  <i class="fas fa-inbox"></i>
-                  <p>Aucun créneau trouvé.</p>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+                        <form method="post"
+                              action="{{ path('planning_admin_delete', {id: s.id}) }}"
+                              data-controller="confirm-delete"
+                              data-action="submit->confirm-delete#confirm"
+                              class="d-inline">
+                          <input type="hidden" name="_token" value="{{ csrf_token('planning_delete_' ~ s.id) }}">
+                          <button class="btn btn-sm btn-danger"
+                                  type="submit"
+                                  title="Supprimer ce créneau">
+                            <i class="fas fa-trash-alt"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="empty-state-card">
+        <i class="fas fa-inbox"></i>
+        <p>Aucun créneau trouvé.</p>
       </div>
-    </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}
