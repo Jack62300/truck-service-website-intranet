@@ -1,4 +1,11 @@
-<h5>{{ shift.agent.prenom }} {{ shift.agent.nom }} — {{ shift.poste }}</h5>
+<h5>
+  {% if shift.agents|length > 0 %}
+    {{ shift.agentNames }}
+  {% else %}
+    Non assigné
+  {% endif %}
+  — {{ shift.poste }}
+</h5>
 
 <div id="shiftCalendar" style="height: 400px;"></div>
 

@@ -6,7 +6,7 @@
    LAYOUT
    ===================================================== */
 .planning-container {
-    min-height: 100vh;
+    min-height: 200vh;
     background-color: var(--bg-main);
     color: var(--text-primary);
 }
@@ -19,7 +19,7 @@
 }
 
 .header-content {
-    max-width: 1200px;
+    /* max-width: 1200px; */
     margin: 0 auto;
 }
 
@@ -47,7 +47,7 @@
    ALERTS
    ===================================================== */
 .alerts-container {
-    max-width: 1200px;
+    /* max-width: 1200px; */
     margin: 0 auto 1.5rem;
     padding: 0 1rem;
     display: flex;
@@ -86,7 +86,7 @@
    MAIN CONTENT
    ===================================================== */
 .planning-main {
-    max-width: 1200px;
+    /* max-width: 1200px; */
     margin: 0 auto;
     padding: 0 1rem 2rem;
 }
@@ -305,11 +305,13 @@
 
 #calendar-holder {
     background-color: var(--bg-surface);
+    min-height: 600px;
 }
 
 /* FullCalendar Override */
 .fc {
     font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 600px;
 }
 
 .fc-button-primary {

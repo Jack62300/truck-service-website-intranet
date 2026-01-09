@@ -1,0 +1,271 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails Demande de Congé{% endblock %}
+
+{% block stylesheets %}
+<style>
+  /* TWV Colors Override */
+  .card {
+    background-color: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  .card-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+    border-bottom: 3px solid var(--twv-yellow) !important;
+    color: white !important;
+  }
+
+  .card-body {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .badge.bg-warning {
+    background-color: var(--twv-yellow) !important;
+    color: var(--twv-black) !important;
+  }
+
+  .badge.bg-success {
+    background-color: #2ecc71 !important;
+    color: white !important;
+  }
+
+  .badge.bg-danger {
+    background-color: #e74c3c !important;
+    color: white !important;
+  }
+
+  .badge.bg-secondary {
+    background-color: var(--twv-gray) !important;
+    color: var(--text-primary) !important;
+  }
+
+  dl.row dt {
+    color: var(--text-primary) !important;
+    font-weight: 600;
+  }
+
+  dl.row dd {
+    color: var(--text-primary) !important;
+  }
+
+  .text-muted {
+    color: var(--text-secondary) !important;
+  }
+
+  .text-primary {
+    color: var(--twv-yellow) !important;
+  }
+
+  .alert-danger {
+    background-color: rgba(231, 76, 60, 0.1) !important;
+    border-color: #e74c3c !important;
+    color: #e74c3c !important;
+  }
+
+  .btn-secondary {
+    background-color: var(--twv-gray) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  .btn-secondary:hover {
+    background-color: var(--bg-muted) !important;
+    border-color: var(--twv-yellow) !important;
+    color: var(--text-primary) !important;
+  }
+
+  .btn-success {
+    background-color: #2ecc71 !important;
+    color: white !important;
+    border: 1px solid #2ecc71 !important;
+  }
+
+  .btn-success:hover {
+    background-color: #27ae60 !important;
+    border-color: #27ae60 !important;
+  }
+
+  .btn-danger {
+    background-color: #e74c3c !important;
+    color: white !important;
+    border: 1px solid #e74c3c !important;
+  }
+
+  .btn-danger:hover {
+    background-color: #c0392b !important;
+    border-color: #c0392b !important;
+  }
+
+  .btn-warning {
+    background-color: var(--twv-yellow) !important;
+    color: var(--twv-black) !important;
+    border: 1px solid var(--twv-yellow) !important;
+  }
+
+  .btn-warning:hover {
+    background-color: #e0b000 !important;
+    border-color: #e0b000 !important;
+    color: var(--twv-black) !important;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header {% if timeOff.isApproved %}bg-success{% elseif timeOff.isRejected %}bg-danger{% elseif timeOff.isPending %}bg-warning{% else %}bg-secondary{% endif %} text-white">
+          <h1 class="h3 mb-0">
+            <i class="fas fa-file-alt"></i> Détails de la Demande de Congé
+          </h1>
+        </div>
+        <div class="card-body">
+          <!-- Statut Badge -->
+          <div class="text-center mb-4">
+            {% if timeOff.isPending() %}
+              <span class="badge bg-warning fs-5">
+                <i class="fas fa-clock"></i> EN ATTENTE DE VALIDATION
+              </span>
+            {% elseif timeOff.isApproved() %}
+              <span class="badge bg-success fs-5">
+                <i class="fas fa-check-circle"></i> APPROUVÉ
+              </span>
+            {% elseif timeOff.isRejected() %}
+              <span class="badge bg-danger fs-5">
+                <i class="fas fa-times-circle"></i> REFUSÉ
+              </span>
+            {% else %}
+              <span class="badge bg-secondary fs-5">
+                <i class="fas fa-ban"></i> ANNULÉ
+              </span>
+            {% endif %}
+          </div>
+
+          <!-- Informations -->
+          <dl class="row">
+            <dt class="col-sm-4">
+              <i class="fas fa-user"></i> Agent
+            </dt>
+            <dd class="col-sm-8">
+              <strong>{{ timeOff.user.prenom }} {{ timeOff.user.nom }}</strong>
+              <br>
+              <small class="text-muted">{{ timeOff.user.email }}</small>
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-tag"></i> Type
+            </dt>
+            <dd class="col-sm-8">
+              <span class="badge bg-secondary">{{ timeOff.typeLabel }}</span>
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-calendar-day"></i> Date de début
+            </dt>
+            <dd class="col-sm-8">
+              {{ timeOff.startDate|date('l d F Y') }}
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-calendar-day"></i> Date de fin
+            </dt>
+            <dd class="col-sm-8">
+              {{ timeOff.endDate|date('l d F Y') }}
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-calculator"></i> Nombre de jours
+            </dt>
+            <dd class="col-sm-8">
+              <strong class="text-primary">{{ timeOff.daysCount }} jour{{ timeOff.daysCount > 1 ? 's' : '' }}</strong>
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-comment"></i> Motif
+            </dt>
+            <dd class="col-sm-8">
+              {{ timeOff.reason ?? '-' }}
+            </dd>
+
+            <dt class="col-sm-4">
+              <i class="fas fa-clock"></i> Demandé le
+            </dt>
+            <dd class="col-sm-8">
+              {{ timeOff.createdAt|date('d/m/Y à H:i') }}
+            </dd>
+
+            {% if timeOff.approvedBy %}
+              <dt class="col-sm-4">
+                <i class="fas fa-user-check"></i> {% if timeOff.isApproved %}Approuvé par{% else %}Refusé par{% endif %}
+              </dt>
+              <dd class="col-sm-8">
+                {{ timeOff.approvedBy.prenom }} {{ timeOff.approvedBy.nom }}
+                <br>
+                <small class="text-muted">Le {{ timeOff.approvedAt|date('d/m/Y à H:i') }}</small>
+              </dd>
+            {% endif %}
+
+            {% if timeOff.rejectionReason %}
+              <dt class="col-sm-4">
+                <i class="fas fa-exclamation-triangle"></i> Motif du refus
+              </dt>
+              <dd class="col-sm-8">
+                <div class="alert alert-danger mb-0">
+                  {{ timeOff.rejectionReason }}
+                </div>
+              </dd>
+            {% endif %}
+          </dl>
+
+          <!-- Actions -->
+          <div class="mt-4 d-flex gap-2">
+            <a href="{{ path('time_off_index') }}" class="btn btn-secondary">
+              <i class="fas fa-arrow-left"></i> Retour
+            </a>
+
+            {% if timeOff.isPending() and is_granted('ROLE_CHEF_EQUIPE') %}
+              <form method="post" action="{{ path('time_off_approve', {id: timeOff.id}) }}" style="display:inline;">
+                <input type="hidden" name="_token" value="{{ csrf_token('timeoff_approve_' ~ timeOff.id) }}">
+                <button type="submit" class="btn btn-success" onclick="return confirm('Approuver cette demande ?')">
+                  <i class="fas fa-check"></i> Approuver
+                </button>
+              </form>
+
+              <button type="button" class="btn btn-danger" onclick="rejectRequest()">
+                <i class="fas fa-times"></i> Refuser
+              </button>
+
+              <form id="form-reject" method="post" action="{{ path('time_off_reject', {id: timeOff.id}) }}" style="display:none;">
+                <input type="hidden" name="_token" value="{{ csrf_token('timeoff_reject_' ~ timeOff.id) }}">
+                <input type="hidden" name="rejection_reason" id="rejection-reason">
+              </form>
+            {% endif %}
+
+            {% if timeOff.isPending() and timeOff.user == app.user %}
+              <form method="post" action="{{ path('time_off_cancel', {id: timeOff.id}) }}" style="display:inline;">
+                <input type="hidden" name="_token" value="{{ csrf_token('timeoff_cancel_' ~ timeOff.id) }}">
+                <button type="submit" class="btn btn-warning" onclick="return confirm('Annuler cette demande ?')">
+                  <i class="fas fa-ban"></i> Annuler la demande
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function rejectRequest() {
+    const reason = prompt('Motif du refus (facultatif):');
+    if (reason !== null) {
+      document.getElementById('rejection-reason').value = reason;
+      document.getElementById('form-reject').submit();
+    }
+  }
+</script>
+{% endblock %}

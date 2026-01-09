@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\UserRepository;
 use App\Entity\Fonction;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\HttpFoundation\File\File;
@@ -86,11 +88,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Fonction $fonction = null;
 
+    /**
+     * Token sécurisé pour l'export iCalendar
+     */
+    #[ORM\Column(length: 64, nullable: true, unique: true)]
+    private ?string $icsToken = null;
+
+    /* =======================
+       PLANNING
+       ======================= */
+
+    /**
+     * @var Collection<int, PlanningShift>
+     */
+    #[ORM\ManyToMany(targetEntity: PlanningShift::class, mappedBy: 'agents')]
+    private Collection $planningShifts;
+
+    /**
+     * @var Collection<int, TimeOff>
+     */
+    #[ORM\OneToMany(targetEntity: TimeOff::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
+    private Collection $timeOffs;
+
     /* =======================
        IDENTITÉ
        ======================= */
 
-   
+    public function __construct()
+    {
+        $this->planningShifts = new ArrayCollection();
+        $this->timeOffs = new ArrayCollection();
+    }
 
     public function getId(): ?int { return $this->id; }
 
@@ -246,6 +274,117 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     }
 
     /* =======================
+       PLANNING - GETTERS / SETTERS
+       ======================= */
+
+    /**
+     * @return Collection<int, PlanningShift>
+     */
+    public function getPlanningShifts(): Collection
+    {
+        return $this->planningShifts;
+    }
+
+    public function addPlanningShift(PlanningShift $shift): self
+    {
+        if (!$this->planningShifts->contains($shift)) {
+            $this->planningShifts->add($shift);
+            $shift->addAgent($this);
+        }
+        return $this;
+    }
+
+    public function removePlanningShift(PlanningShift $shift): self
+    {
+        if ($this->planningShifts->removeElement($shift)) {
+            $shift->removeAgent($this);
+        }
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, TimeOff>
+     */
+    public function getTimeOffs(): Collection
+    {
+        return $this->timeOffs;
+    }
+
+    public function addTimeOff(TimeOff $timeOff): self
+    {
+        if (!$this->timeOffs->contains($timeOff)) {
+            $this->timeOffs->add($timeOff);
+            $timeOff->setUser($this);
+        }
+        return $this;
+    }
+
+    public function removeTimeOff(TimeOff $timeOff): self
+    {
+        if ($this->timeOffs->removeElement($timeOff)) {
+            if ($timeOff->getUser() === $this) {
+                $timeOff->setUser(null);
+            }
+        }
+        return $this;
+    }
+
+    /**
+     * Retourne les congés approuvés pour une période donnée
+     */
+    public function getApprovedTimeOffsForPeriod(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->timeOffs->filter(function(TimeOff $timeOff) use ($start, $end) {
+            return $timeOff->isApproved()
+                && $timeOff->getStartDate() <= $end
+                && $timeOff->getEndDate() >= $start;
+        })->toArray();
+    }
+
+    /**
+     * Retourne les postes planifiés pour une période donnée
+     */
+    public function getPlanningShiftsForPeriod(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->planningShifts->filter(function(PlanningShift $shift) use ($start, $end) {
+            return $shift->getStartAt() <= $end && $shift->getEndAt() >= $start;
+        })->toArray();
+    }
+
+    /**
+     * Calcule le total d'heures travaillées pour un mois donné
+     */
+    public function getTotalHoursForMonth(int $year, int $month): float
+    {
+        $start = new \DateTimeImmutable("$year-$month-01 00:00:00");
+        $end = $start->modify('last day of this month 23:59:59');
+
+        $totalHours = 0;
+        foreach ($this->planningShifts as $shift) {
+            if ($shift->getStartAt() >= $start && $shift->getEndAt() <= $end) {
+                $totalHours += $shift->getDurationInHours();
+            }
+        }
+
+        return $totalHours;
+    }
+
+    /**
+     * Vérifie si l'agent a des congés approuvés pour une date donnée
+     */
+    public function isOnLeaveAt(\DateTimeInterface $date): bool
+    {
+        foreach ($this->timeOffs as $timeOff) {
+            if ($timeOff->isApproved()
+                && $timeOff->getStartDate() <= $date
+                && $timeOff->getEndDate() >= $date) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /* =======================
        SERIALISATION
        ======================= */
 
@@ -273,5 +412,66 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
         $this->twoFactorRequired = $data['twoFactorRequired'] ?? false;
         $this->googleAuthenticatorSecret = $data['googleAuthenticatorSecret'] ?? null;
         $this->isActive = $data['isActive'] ?? true;
+    }
+
+    /**
+     * Génère une couleur unique pour cet utilisateur (basée sur son ID)
+     * Palette de couleurs harmonieuses TWV
+     */
+    public function getCalendarColor(): string
+    {
+        if (!$this->id) {
+            return '#3498db'; // Couleur par défaut
+        }
+
+        // Palette de 20 couleurs harmonieuses (évitant le jaune TWV pour meilleure lisibilité)
+        $colors = [
+            '#3498db', // Bleu
+            '#e74c3c', // Rouge
+            '#2ecc71', // Vert
+            '#9b59b6', // Violet
+            '#1abc9c', // Turquoise
+            '#e67e22', // Orange
+            '#34495e', // Gris foncé
+            '#16a085', // Sarcelle
+            '#27ae60', // Vert foncé
+            '#2980b9', // Bleu foncé
+            '#8e44ad', // Violet foncé
+            '#c0392b', // Rouge foncé
+            '#d35400', // Orange foncé
+            '#7f8c8d', // Gris
+            '#2c3e50', // Bleu nuit
+            '#e91e63', // Rose
+            '#00bcd4', // Cyan
+            '#4caf50', // Vert clair
+            '#ff5722', // Orange vif
+            '#795548', // Marron
+        ];
+
+        return $colors[$this->id % count($colors)];
+    }
+
+    /* =======================
+       ICS TOKEN
+       ======================= */
+
+    public function getIcsToken(): ?string
+    {
+        return $this->icsToken;
+    }
+
+    public function setIcsToken(?string $icsToken): self
+    {
+        $this->icsToken = $icsToken;
+        return $this;
+    }
+
+    /**
+     * Génère un nouveau token ICS sécurisé
+     */
+    public function generateIcsToken(): self
+    {
+        $this->icsToken = bin2hex(random_bytes(32));
+        return $this;
     }
 }

@@ -52,13 +52,7 @@ class PlanningMailController extends AbstractController
         // =========================
         // GÉNÉRATION DU PDF
         // =========================
-        $pdfContent = $knpSnappyPdf->getOutputFromHtml($html, [
-            'margin-top'    => 10,
-            'margin-bottom' => 10,
-            'margin-left'   => 10,
-            'margin-right'  => 10,
-            'encoding'      => 'utf-8',
-        ]);
+        $pdfContent = $knpSnappyPdf->getOutputFromHtml($html);
 
         // =========================
         // EMAIL

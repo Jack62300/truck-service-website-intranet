@@ -5,6 +5,8 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Form\AvatarType;
 use App\Form\ChangePasswordType;
+use App\Repository\PlanningShiftRepository;
+use App\Repository\TimeOffRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Writer\PngWriter;
@@ -159,5 +161,41 @@ final class ProfileController extends AbstractController
         );
 
         return $this->redirectToRoute('app_profile');
+    }
+
+    /**
+     * Planning personnel de l'utilisateur
+     */
+    #[Route('/profile/planning', name: 'app_profile_planning')]
+    public function planning(
+        PlanningShiftRepository $shiftRepo,
+        TimeOffRepository $timeOffRepo
+    ): Response {
+        /** @var User|null $user */
+        $user = $this->getUser();
+        if (!$user instanceof User) {
+            throw new AccessDeniedException();
+        }
+
+        // Période : 30 jours avant et 60 jours après
+        $start = new \DateTimeImmutable('-30 days');
+        $end = new \DateTimeImmutable('+60 days');
+
+        $shifts = $shiftRepo->findForAgentBetween($user, $start, $end);
+        $timeOffs = $timeOffRepo->findForUserAndPeriod($user, $start, $end);
+
+        // Stats du mois en cours
+        $currentMonth = (int) date('n');
+        $currentYear = (int) date('Y');
+        $monthStats = $shiftRepo->getMonthlyStats($user, $currentYear, $currentMonth);
+
+        return $this->render('profile/planning.html.twig', [
+            'user' => $user,
+            'shifts' => $shifts,
+            'timeOffs' => $timeOffs,
+            'monthStats' => $monthStats,
+            'currentMonth' => $currentMonth,
+            'currentYear' => $currentYear,
+        ]);
     }
 }

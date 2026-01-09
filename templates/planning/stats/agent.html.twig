@@ -1,0 +1,388 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques - {{ user.prenom }} {{ user.nom }}{% endblock %}
+
+{% block body %}
+<style>
+  .stats-agent-container {
+    background-color: var(--bg-main);
+    min-height: 100vh;
+    padding: 2rem 0;
+  }
+
+  .stats-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    border-bottom: 3px solid var(--twv-yellow);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .stats-header h1 {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stats-header h1 i {
+    color: var(--twv-yellow);
+  }
+
+  .stats-year-selector {
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+  }
+
+  .stats-year-selector:focus {
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
+  }
+
+  .agent-info-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--twv-yellow);
+    padding: 1.25rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+  }
+
+  .agent-info-card .info-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
+  }
+
+  .agent-info-card .info-item i {
+    color: var(--twv-yellow);
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    text-align: center;
+    color: white;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .stat-card h6 {
+    color: var(--twv-yellow);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .stat-card h2 {
+    color: white;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .section-title {
+    color: var(--text-primary);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-title i {
+    color: var(--twv-yellow);
+  }
+
+  .stats-table {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+  }
+
+  .stats-table thead {
+    background-color: var(--twv-dark-gray);
+  }
+
+  .stats-table thead th {
+    color: var(--twv-yellow);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    padding: 1rem;
+    border-bottom: 2px solid var(--twv-yellow);
+  }
+
+  .stats-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+    transition: background-color 0.2s;
+  }
+
+  .stats-table tbody tr:hover {
+    background-color: var(--twv-gray);
+  }
+
+  .stats-table tbody td {
+    padding: 1rem;
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
+  }
+
+  .stats-table tbody tr:nth-child(even) td {
+    background-color: var(--twv-gray);
+  }
+
+  .stats-table tfoot {
+    background-color: var(--bg-muted);
+    border-top: 2px solid var(--twv-yellow);
+  }
+
+  .stats-table tfoot th {
+    color: var(--text-primary);
+    font-weight: 700;
+    padding: 1rem;
+  }
+
+  .badge-twv {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.25rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .badge-hours {
+    color: var(--twv-yellow);
+    font-weight: 700;
+    font-size: 1rem;
+  }
+
+  .badge-site,
+  .badge-poste {
+    background-color: var(--twv-gray);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.8rem;
+    margin-right: 0.25rem;
+  }
+
+  .btn-twv-secondary {
+    background-color: var(--twv-gray);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-twv-secondary:hover {
+    background-color: var(--bg-muted);
+    border-color: var(--twv-yellow);
+    color: var(--text-primary);
+  }
+
+  .btn-twv-primary {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    border: 1px solid var(--twv-yellow);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-twv-primary:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    color: var(--twv-black);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(242, 195, 0, 0.3);
+  }
+</style>
+
+<div class="stats-agent-container">
+  <div class="container-fluid">
+    <!-- En-tête -->
+    <div class="stats-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <h1>
+          <i class="fas fa-user-chart"></i>
+          Statistiques - {{ user.prenom }} {{ user.nom }}
+        </h1>
+        <form method="get">
+          <select name="year" class="stats-year-selector" onchange="this.form.submit()">
+            {% for y in (year-2)..(year+1) %}
+              <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+    </div>
+
+    <div class="container-fluid px-3">
+      <!-- Informations agent -->
+      <div class="agent-info-card">
+        <div class="row">
+          <div class="col-md-4 mb-2 mb-md-0">
+            <div class="info-item">
+              <i class="fas fa-user"></i>
+              <strong>Agent:</strong> {{ user.prenom }} {{ user.nom }}
+            </div>
+          </div>
+          <div class="col-md-4 mb-2 mb-md-0">
+            <div class="info-item">
+              <i class="fas fa-briefcase"></i>
+              <strong>Fonction:</strong> {{ user.fonction ? user.fonction.label : 'Non définie' }}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="info-item">
+              <i class="fas fa-envelope"></i>
+              <strong>Email:</strong> {{ user.email }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats annuelles -->
+      <div class="row mb-4 g-3">
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6>Total Heures {{ year }}</h6>
+            <h2>{{ yearlyTotalHours|number_format(1) }}h</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6>Total Postes {{ year }}</h6>
+            <h2>{{ yearlyTotalShifts }}</h2>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="stat-card">
+            <h6>Congés Payés {{ year }}</h6>
+            <h2>{{ timeOffStats['CP'] ? timeOffStats['CP'].days : 0 }} jours</h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tableau mensuel -->
+      <h4 class="section-title">
+        <i class="fas fa-calendar-alt"></i> Détail par mois
+      </h4>
+      <div class="table-responsive">
+        <table class="stats-table table mb-4">
+          <thead>
+            <tr>
+              <th>Mois</th>
+              <th class="text-end">Heures</th>
+              <th class="text-end">Postes</th>
+              <th>Sites principaux</th>
+              <th>Postes types</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% set monthNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'] %}
+            {% for month, stats in monthlyStats %}
+              <tr>
+                <td>
+                  <strong>{{ monthNames[month-1] }} {{ year }}</strong>
+                </td>
+                <td class="text-end">
+                  <span class="badge-hours">{{ stats.totalHours|number_format(1) }}h</span>
+                </td>
+                <td class="text-end">
+                  <span class="badge-twv">{{ stats.totalShifts }}</span>
+                </td>
+                <td>
+                  <small>
+                    {% for site, count in stats.sites|slice(0, 3) %}
+                      <span class="badge-site">{{ site }} ({{ count }})</span>
+                    {% endfor %}
+                  </small>
+                </td>
+                <td>
+                  <small>
+                    {% for poste, count in stats.postes|slice(0, 3) %}
+                      <span class="badge-poste">{{ poste }} ({{ count }})</span>
+                    {% endfor %}
+                  </small>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>TOTAL {{ year }}</th>
+              <th class="text-end">{{ yearlyTotalHours|number_format(1) }}h</th>
+              <th class="text-end">{{ yearlyTotalShifts }}</th>
+              <th colspan="2"></th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- Stats congés -->
+      <h4 class="section-title">
+        <i class="fas fa-umbrella-beach"></i> Congés et absences {{ year }}
+      </h4>
+      <div class="table-responsive">
+        <table class="stats-table table mb-4">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th class="text-end">Nombre de jours</th>
+              <th class="text-end">Demandes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for type, data in timeOffStats %}
+              <tr>
+                <td>
+                  <strong>{{ type }}</strong>
+                </td>
+                <td class="text-end">
+                  <span class="badge-twv">{{ data.days }} jours</span>
+                </td>
+                <td class="text-end">
+                  {{ data.count }}
+                </td>
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="3" class="text-center" style="color: var(--text-secondary); font-style: italic;">
+                  Aucun congé enregistré pour {{ year }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Boutons d'action -->
+      <div class="mt-4 d-flex gap-2 mb-4">
+        <a href="{{ path('planning_stats_index', {year: year}) }}" class="btn-twv-secondary">
+          <i class="fas fa-arrow-left"></i> Retour aux statistiques
+        </a>
+        <a href="{{ path('planning_agent_pdf', {id: user.id}) }}" class="btn-twv-primary" target="_blank">
+          <i class="fas fa-file-pdf"></i> Télécharger PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

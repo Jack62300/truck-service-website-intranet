@@ -126,7 +126,13 @@
             {% for s in shifts %}
               <tr class="shift-row">
                 <td class="cell-agent">
-                  <span class="agent-name">{{ s.agent.prenom }} {{ s.agent.nom }}</span>
+                  <span class="agent-name">
+                    {% if s.agents|length > 0 %}
+                      {{ s.agentNames }}
+                    {% else %}
+                      <span class="text-muted">Non assigné</span>
+                    {% endif %}
+                  </span>
                 </td>
                 <td class="cell-date">
                   <span class="date-value">{{ s.startAt|date('d/m/Y H:i') }}</span>
@@ -164,19 +170,22 @@
                       </button>
                     </form>
 
-                    <form method="post"
-                          action="{{ path('planning_admin_send_agent_pdf', {id: s.agent.id}) }}"
-                          class="d-inline">
-                      <input type="hidden" name="_token" value="{{ csrf_token('planning_send_' ~ s.agent.id) }}">
-                      <input type="hidden" name="from" value="{{ app.request.get('from') }}">
-                      <input type="hidden" name="to" value="{{ app.request.get('to') }}">
-                      <button class="btn btn-sm btn-secondary" 
-                              type="submit"
-                              title="Envoyer le PDF à l'agent">
-                        <i class="fas fa-envelope"></i>
-                        Envoyer
-                      </button>
-                    </form>
+                    {% if s.agents|length == 1 %}
+                      {% set firstAgent = s.agents|first %}
+                      <form method="post"
+                            action="{{ path('planning_admin_send_agent_pdf', {id: firstAgent.id}) }}"
+                            class="d-inline">
+                        <input type="hidden" name="_token" value="{{ csrf_token('planning_send_' ~ firstAgent.id) }}">
+                        <input type="hidden" name="from" value="{{ app.request.get('from') }}">
+                        <input type="hidden" name="to" value="{{ app.request.get('to') }}">
+                        <button class="btn btn-sm btn-secondary"
+                                type="submit"
+                                title="Envoyer le PDF à l'agent">
+                          <i class="fas fa-envelope"></i>
+                          Envoyer
+                        </button>
+                      </form>
+                    {% endif %}
                   </div>
                 </td>
               </tr>

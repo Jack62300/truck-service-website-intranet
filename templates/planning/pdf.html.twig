@@ -108,7 +108,13 @@
     <tbody>
       {% for shift in shifts %}
         <tr>
-          <td class="agent-name">{{ shift.agent.prenom }} {{ shift.agent.nom }}</td>
+          <td class="agent-name">
+            {% if shift.agents|length > 0 %}
+              {{ shift.agentNames }}
+            {% else %}
+              Non assigné
+            {% endif %}
+          </td>
           <td class="poste">{{ shift.poste }}</td>
           <td class="datetime">{{ shift.startAt|date('d/m/Y H:i') }}</td>
           <td class="datetime">{{ shift.endAt|date('d/m/Y H:i') }}</td>

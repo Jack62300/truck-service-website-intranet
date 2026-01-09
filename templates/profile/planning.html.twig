@@ -1,0 +1,649 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon Planning{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css" rel="stylesheet">
+  <style>
+    /* TWV Colors Override - STRICT */
+    body, .container-fluid { background-color: var(--bg-main) !important; }
+
+    /* Cartes principales */
+    .card {
+      background-color: var(--bg-surface) !important;
+      border: 1px solid var(--border-color) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .card-body {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Headers - TOUS en TWV */
+    .card-header,
+    .card-header.bg-primary,
+    .card-header.bg-success,
+    .card-header.bg-warning,
+    .card-header.bg-info,
+    .card-header.bg-secondary {
+      background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+      border-bottom: 3px solid var(--twv-yellow) !important;
+      color: white !important;
+    }
+
+    /* Cartes stats - TOUTES en TWV */
+    .card.bg-info,
+    .card.bg-success,
+    .card.bg-warning,
+    .card.bg-secondary,
+    .card.text-white {
+      background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+      border: 1px solid var(--border-color) !important;
+      color: white !important;
+    }
+
+    .card.bg-info *,
+    .card.bg-success *,
+    .card.bg-warning *,
+    .card.bg-secondary *,
+    .card.text-white * {
+      color: white !important;
+    }
+
+    .card.bg-info .card-title,
+    .card.bg-success .card-title,
+    .card.bg-warning .card-title,
+    .card.bg-secondary .card-title {
+      color: var(--twv-yellow) !important;
+    }
+
+    /* Liste items */
+    .list-group-item {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .list-group-item:hover {
+      background-color: var(--twv-gray) !important;
+    }
+
+    .list-group-item h6 {
+      color: var(--text-primary) !important;
+    }
+
+    /* Badges */
+    .badge.bg-success {
+      background-color: #2ecc71 !important;
+      color: white !important;
+    }
+
+    .badge.bg-warning {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+    }
+
+    .badge.bg-danger {
+      background-color: #e74c3c !important;
+      color: white !important;
+    }
+
+    .badge.bg-secondary {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Boutons */
+    .btn-primary,
+    .btn-success,
+    .btn-info {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+      border-color: var(--twv-yellow) !important;
+    }
+
+    .btn-primary:hover,
+    .btn-success:hover,
+    .btn-info:hover {
+      background-color: #e0b000 !important;
+      border-color: #e0b000 !important;
+      color: var(--twv-black) !important;
+    }
+
+    .btn-secondary {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted) !important;
+      border-color: var(--twv-yellow) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .btn-outline-secondary {
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+      background-color: transparent !important;
+    }
+
+    .btn-outline-secondary:hover {
+      background-color: var(--twv-gray) !important;
+      border-color: var(--twv-yellow) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .btn-warning {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+      border-color: var(--twv-yellow) !important;
+    }
+
+    .btn-warning:hover {
+      background-color: #e0b000 !important;
+      border-color: #e0b000 !important;
+    }
+
+    /* Alerts */
+    .alert-info {
+      background-color: var(--bg-surface) !important;
+      border-left: 4px solid var(--twv-yellow) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-color) !important;
+    }
+
+    .alert-warning {
+      background-color: rgba(242, 195, 0, 0.1) !important;
+      border-color: var(--twv-yellow) !important;
+      color: var(--twv-yellow) !important;
+    }
+
+    /* Texte */
+    .text-muted {
+      color: var(--text-secondary) !important;
+    }
+
+    .text-dark {
+      color: var(--text-primary) !important;
+    }
+
+    /* Modal */
+    .modal-content {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .modal-header {
+      background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+      border-bottom: 3px solid var(--twv-yellow) !important;
+      color: white !important;
+    }
+
+    .modal-body {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Accordion */
+    .accordion-item {
+      background-color: var(--bg-surface) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .accordion-button {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .accordion-button:not(.collapsed) {
+      background-color: var(--twv-dark-gray) !important;
+      color: var(--twv-yellow) !important;
+    }
+
+    .accordion-body {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Form */
+    .form-control {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .form-control:focus {
+      border-color: var(--twv-yellow) !important;
+      box-shadow: 0 0 0 0.25rem rgba(242, 195, 0, 0.25) !important;
+      background-color: var(--twv-gray) !important;
+    }
+
+    .form-label {
+      color: var(--text-primary) !important;
+    }
+
+    /* Calendar */
+    #calendar-holder {
+      background-color: var(--bg-surface) !important;
+      border-radius: var(--border-radius);
+      padding: 1rem;
+    }
+
+    /* Input group */
+    .input-group .form-control {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Liens */
+    a {
+      color: var(--twv-yellow) !important;
+    }
+
+    a:hover {
+      color: #e0b000 !important;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4" style="background-color: var(--bg-main); min-height: 100vh;">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h1 class="h3 mb-0">
+            <i class="fas fa-calendar-user"></i> Mon Planning Personnel
+          </h1>
+        </div>
+        <div class="card-body">
+          <!-- Statistiques du mois -->
+          <div class="row mb-4">
+            <div class="col-md-3">
+              <div class="card bg-info text-white">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fas fa-clock"></i> Heures ce mois
+                  </h6>
+                  <h3 class="mb-0">{{ monthStats.totalHours|number_format(1) }}h</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card bg-success text-white">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fas fa-briefcase"></i> Postes ce mois
+                  </h6>
+                  <h3 class="mb-0">{{ monthStats.totalShifts }}</h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card bg-warning text-white">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fas fa-umbrella-beach"></i> Congés à venir
+                  </h6>
+                  <h3 class="mb-0">
+                    {% set upcomingTimeOffs = timeOffs|filter(t => t.startDate > date()) %}
+                    {{ upcomingTimeOffs|length }}
+                  </h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card bg-secondary text-white">
+                <div class="card-body">
+                  <h6 class="card-title">
+                    <i class="fas fa-calendar-check"></i> Postes à venir
+                  </h6>
+                  <h3 class="mb-0">
+                    {% set upcomingShifts = shifts|filter(s => s.startAt > date()) %}
+                    {{ upcomingShifts|length }}
+                  </h3>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calendrier -->
+          <div id="calendar-holder"></div>
+
+          <!-- Actions rapides -->
+          <div class="mt-4">
+            <a href="{{ path('time_off_new') }}" class="btn btn-primary">
+              <i class="fas fa-plus"></i> Demander un Congé
+            </a>
+            <a href="{{ path('time_off_index') }}" class="btn btn-secondary">
+              <i class="fas fa-list"></i> Mes Demandes de Congé
+            </a>
+            <a href="{{ path('app_profile') }}" class="btn btn-outline-secondary">
+              <i class="fas fa-arrow-left"></i> Retour au Profil
+            </a>
+          </div>
+
+          <!-- Export iCalendar -->
+          <div class="mt-4 card border-0 shadow-sm">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+              <h5 class="mb-0">
+                <i class="fas fa-calendar-plus"></i> Synchroniser avec Google Calendar / Outlook
+              </h5>
+            </div>
+            <div class="card-body">
+              <p class="text-muted mb-3">
+                <i class="fas fa-info-circle"></i> Synchronisez automatiquement votre planning avec votre calendrier préféré (Google Calendar, Outlook, Apple Calendar, etc.)
+              </p>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <a href="{{ path('icalendar_download') }}" class="btn btn-success btn-lg w-100">
+                    <i class="fas fa-download"></i> Télécharger le fichier .ics
+                  </a>
+                  <small class="text-muted d-block mt-2">Import manuel - fichier à importer dans votre calendrier</small>
+                </div>
+
+                <div class="col-md-6">
+                  {% if app.user.icsToken %}
+                    <button type="button" class="btn btn-info btn-lg w-100" data-bs-toggle="modal" data-bs-target="#icsLinkModal">
+                      <i class="fas fa-link"></i> Lien d'abonnement
+                    </button>
+                    <small class="text-muted d-block mt-2">Synchronisation automatique - se met à jour automatiquement</small>
+                  {% else %}
+                    <form method="post" action="{{ path('icalendar_generate_token') }}">
+                      <input type="hidden" name="_token" value="{{ csrf_token('icalendar_token') }}">
+                      <button type="submit" class="btn btn-warning btn-lg w-100">
+                        <i class="fas fa-key"></i> Générer le lien
+                      </button>
+                      <small class="text-muted d-block mt-2">Créer un lien d'abonnement sécurisé</small>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des prochains postes -->
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-calendar-day"></i> Mes Prochains Postes
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% set displayedCount = 0 %}
+            {% set hasUpcomingShifts = false %}
+            {% for shift in shifts %}
+              {% if shift.startAt > date() and displayedCount < 5 %}
+                {% set displayedCount = displayedCount + 1 %}
+                {% set hasUpcomingShifts = true %}
+                <div class="list-group-item">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="mb-1">{{ shift.poste }}</h6>
+                      <p class="mb-1 text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ shift.site }}
+                      </p>
+                      <small class="text-muted">
+                        <i class="fas fa-clock"></i>
+                        {{ shift.startAt|date('d/m/Y H:i') }} - {{ shift.endAt|date('H:i') }}
+                        ({{ shift.durationInHours|number_format(1) }}h)
+                      </small>
+                    </div>
+                    <span class="badge {% if shift.statut == 'confirme' %}bg-success{% elseif shift.statut == 'annule' %}bg-danger{% else %}bg-warning{% endif %}">
+                      {{ shift.statut|upper }}
+                    </span>
+                  </div>
+                  {% if shift.agentCount > 1 %}
+                    <div class="mt-2">
+                      <small class="text-muted">
+                        <i class="fas fa-users"></i> Équipe: {{ shift.agentNames }}
+                      </small>
+                    </div>
+                  {% endif %}
+                </div>
+              {% endif %}
+            {% endfor %}
+            {% if not hasUpcomingShifts %}
+              <div class="alert alert-info mb-0">
+                <i class="fas fa-info-circle"></i> Aucun poste planifié pour le moment
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Liste des congés -->
+    <div class="col-md-6">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0">
+            <i class="fas fa-umbrella-beach"></i> Mes Congés
+          </h5>
+        </div>
+        <div class="card-body">
+          <div class="list-group list-group-flush">
+            {% for timeOff in timeOffs %}
+              <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <h6 class="mb-1">{{ timeOff.typeLabel }}</h6>
+                    <small class="text-muted">
+                      <i class="fas fa-calendar"></i>
+                      {{ timeOff.startDate|date('d/m/Y') }} - {{ timeOff.endDate|date('d/m/Y') }}
+                      ({{ timeOff.daysCount }} jour{{ timeOff.daysCount > 1 ? 's' : '' }})
+                    </small>
+                  </div>
+                  <span class="badge {% if timeOff.isApproved %}bg-success{% elseif timeOff.isPending %}bg-warning{% elseif timeOff.isRejected %}bg-danger{% else %}bg-secondary{% endif %}">
+                    {{ timeOff.statusLabel }}
+                  </span>
+                </div>
+              </div>
+            {% else %}
+              <div class="alert alert-info mb-0">
+                <i class="fas fa-info-circle"></i> Aucun congé planifié
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal pour le lien d'abonnement iCalendar -->
+{% if app.user.icsToken %}
+  <div class="modal fade" id="icsLinkModal" tabindex="-1" aria-labelledby="icsLinkModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+          <h5 class="modal-title" id="icsLinkModalLabel">
+            <i class="fas fa-calendar-plus"></i> Lien d'abonnement iCalendar
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            <strong>Synchronisation automatique</strong><br>
+            Utilisez ce lien pour synchroniser automatiquement votre planning avec votre calendrier. Les modifications seront automatiquement synchronisées.
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-bold">
+              <i class="fas fa-link"></i> Lien d'abonnement (à copier)
+            </label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="icsLink" readonly
+                     value="{{ url('icalendar_export', {userId: app.user.id, token: app.user.icsToken}) }}">
+              <button class="btn btn-primary" type="button" onclick="copyIcsLink()">
+                <i class="fas fa-copy"></i> Copier
+              </button>
+            </div>
+          </div>
+
+          <h6 class="fw-bold mb-3"><i class="fas fa-graduation-cap"></i> Instructions d'ajout</h6>
+
+          <div class="accordion" id="icsInstructions">
+            <!-- Google Calendar -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#googleCalendar">
+                  <i class="fab fa-google text-danger me-2"></i> Google Calendar
+                </button>
+              </h2>
+              <div id="googleCalendar" class="accordion-collapse collapse show" data-bs-parent="#icsInstructions">
+                <div class="accordion-body">
+                  <ol>
+                    <li>Ouvrez <a href="https://calendar.google.com" target="_blank">Google Calendar</a></li>
+                    <li>Cliquez sur <strong>+</strong> à côté de "Autres agendas"</li>
+                    <li>Sélectionnez <strong>"À partir de l'URL"</strong></li>
+                    <li>Collez le lien ci-dessus</li>
+                    <li>Cliquez sur <strong>"Ajouter l'agenda"</strong></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Outlook -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#outlook">
+                  <i class="fab fa-microsoft text-primary me-2"></i> Outlook
+                </button>
+              </h2>
+              <div id="outlook" class="accordion-collapse collapse" data-bs-parent="#icsInstructions">
+                <div class="accordion-body">
+                  <ol>
+                    <li>Ouvrez <a href="https://outlook.com" target="_blank">Outlook.com</a></li>
+                    <li>Cliquez sur <strong>"Ajouter un calendrier"</strong></li>
+                    <li>Sélectionnez <strong>"S'abonner à partir du web"</strong></li>
+                    <li>Collez le lien ci-dessus</li>
+                    <li>Donnez un nom au calendrier et cliquez sur <strong>"Importer"</strong></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <!-- Apple Calendar -->
+            <div class="accordion-item">
+              <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#appleCalendar">
+                  <i class="fab fa-apple text-dark me-2"></i> Apple Calendar
+                </button>
+              </h2>
+              <div id="appleCalendar" class="accordion-collapse collapse" data-bs-parent="#icsInstructions">
+                <div class="accordion-body">
+                  <ol>
+                    <li>Ouvrez l'application <strong>Calendrier</strong></li>
+                    <li>Menu <strong>"Fichier"</strong> → <strong>"Nouvel abonnement au calendrier"</strong></li>
+                    <li>Collez le lien ci-dessus</li>
+                    <li>Cliquez sur <strong>"S'abonner"</strong></li>
+                    <li>Configurez les préférences et validez</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning mt-3">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Important :</strong> Ne partagez pas ce lien ! Il donne accès à votre planning personnel.
+          </div>
+
+          <form method="post" action="{{ path('icalendar_generate_token') }}" class="mt-3">
+            <input type="hidden" name="_token" value="{{ csrf_token('icalendar_token') }}">
+            <button type="submit" class="btn btn-warning btn-sm">
+              <i class="fas fa-sync"></i> Régénérer le lien (l'ancien ne fonctionnera plus)
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+  {{ parent() }}
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const calendarEl = document.getElementById('calendar-holder');
+
+      const calendar = new FullCalendar.Calendar(calendarEl, {
+        timeZone: 'local',
+        locale: 'fr',
+        initialView: 'timeGridWeek',
+        height: 'auto',
+
+        headerToolbar: {
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek'
+        },
+
+        editable: false,
+        eventResizableFromStart: false,
+
+        eventSources: [
+          {
+            url: '{{ path("api_planning_events") }}',
+            method: 'GET',
+            extraParams: {
+              agent: {{ user.id }}
+            },
+            failure: () => console.error('Erreur chargement événements')
+          }
+        ],
+
+        eventClick: info => {
+          const props = info.event.extendedProps;
+          if (props.type === 'shift') {
+            alert(`Poste: ${props.poste}\nSite: ${props.site}\nStatut: ${props.statut}\nDurée: ${info.event.extendedProps.duration || 'N/A'}`);
+          } else if (props.type === 'timeoff') {
+            alert(`Congé: ${props.timeOffType}\nStatut: En cours`);
+          }
+        }
+      });
+
+      calendar.render();
+    });
+
+    // Fonction pour copier le lien iCalendar
+    function copyIcsLink() {
+      const input = document.getElementById('icsLink');
+      input.select();
+      input.setSelectionRange(0, 99999); // Pour mobile
+
+      try {
+        document.execCommand('copy');
+        const btn = event.target.closest('button');
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Copié !';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-success');
+
+        setTimeout(() => {
+          btn.innerHTML = originalHtml;
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-primary');
+        }, 2000);
+      } catch (err) {
+        alert('Erreur lors de la copie. Veuillez copier manuellement le lien.');
+      }
+    }
+  </script>
+{% endblock %}

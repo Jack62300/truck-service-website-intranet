@@ -1,0 +1,286 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des soldes de congés{% endblock %}
+
+{% block body %}
+<style>
+  .balance-container {
+    background-color: var(--bg-main);
+    min-height: 100vh;
+    padding: 2rem 0;
+  }
+
+  .balance-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black));
+    border-bottom: 3px solid var(--twv-yellow);
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .balance-header h1 {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .balance-header h1 i {
+    color: var(--twv-yellow);
+  }
+
+  .year-selector {
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: var(--border-radius);
+  }
+
+  .year-selector:focus {
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
+  }
+
+  .actions-card {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--twv-yellow);
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 2rem;
+  }
+
+  .balance-table {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+  }
+
+  .balance-table thead {
+    background-color: var(--twv-dark-gray);
+  }
+
+  .balance-table thead th {
+    color: var(--twv-yellow);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    padding: 1rem;
+    border-bottom: 2px solid var(--twv-yellow);
+  }
+
+  .balance-table tbody tr {
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .balance-table tbody tr:hover {
+    background-color: var(--twv-gray);
+  }
+
+  .balance-table tbody td {
+    padding: 0.75rem;
+    color: var(--text-primary);
+    background-color: var(--bg-surface);
+  }
+
+  .balance-table tbody tr:nth-child(even) td {
+    background-color: var(--twv-gray);
+  }
+
+  .balance-input {
+    width: 80px;
+    padding: 0.35rem 0.5rem;
+    background-color: var(--twv-gray);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+  }
+
+  .balance-input:focus {
+    border-color: var(--twv-yellow);
+    outline: none;
+  }
+
+  .balance-badge {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .btn-twv-save {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    border: none;
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+
+  .btn-twv-save:hover {
+    background-color: #e0b000;
+    transform: translateY(-1px);
+  }
+
+  .btn-twv-init {
+    background-color: var(--twv-yellow);
+    color: var(--twv-black);
+    border: 1px solid var(--twv-yellow);
+    padding: 0.75rem 1.5rem;
+    border-radius: var(--border-radius);
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-twv-init:hover {
+    background-color: #e0b000;
+    border-color: #e0b000;
+    color: var(--twv-black);
+    transform: translateY(-2px);
+  }
+</style>
+
+<div class="balance-container">
+  <div class="container-fluid">
+    <!-- En-tête -->
+    <div class="balance-header">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <h1>
+          <i class="fas fa-calendar-check"></i>
+          Gestion des soldes de congés
+        </h1>
+        <form method="get">
+          <select name="year" class="year-selector" onchange="this.form.submit()">
+            {% for y in (year-2)..(year+2) %}
+              <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      </div>
+    </div>
+
+    <div class="container-fluid px-3">
+      <!-- Alertes -->
+      {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle"></i> {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+
+      {% for message in app.flashes('error') %}
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-circle"></i> {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+
+      <!-- Actions rapides -->
+      <div class="actions-card">
+        <h5 class="mb-3">
+          <i class="fas fa-magic"></i> Actions rapides
+        </h5>
+        <form method="post" action="{{ path('time_off_balance_init_year') }}" class="row g-3 align-items-end">
+          <input type="hidden" name="year" value="{{ year }}">
+          <div class="col-md-3">
+            <label class="form-label">
+              <i class="fas fa-calendar-alt"></i> Année
+            </label>
+            <input type="number" class="form-control" value="{{ year }}" readonly>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">
+              <i class="fas fa-hashtag"></i> CP par défaut
+            </label>
+            <input type="number" step="0.5" name="default_cp" class="form-control" value="25" required>
+          </div>
+          <div class="col-md-6">
+            <button type="submit" class="btn-twv-init" onclick="return confirm('Initialiser les soldes CP pour tous les agents actifs qui n\'en ont pas encore ?')">
+              <i class="fas fa-play-circle"></i> Initialiser les soldes {{ year }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tableau des soldes -->
+      <div class="table-responsive">
+        <table class="balance-table table">
+          <thead>
+            <tr>
+              <th style="width: 20%;">Agent</th>
+              <th style="width: 15%;">Fonction</th>
+              {% for type in types %}
+                <th class="text-center" style="width: {{ 65 / types|length }}%;">
+                  {{ type }}
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+              <tr>
+                <td>
+                  <strong>{{ user.prenom }} {{ user.nom }}</strong>
+                </td>
+                <td>
+                  <small>{{ user.fonction ? user.fonction.label : '-' }}</small>
+                </td>
+                {% for type in types %}
+                  <td class="text-center">
+                    {% set balance = balancesByUser[user.id].balances[type] ?? null %}
+                    <form method="post" action="{{ path('time_off_balance_update') }}" class="d-inline-flex gap-2 align-items-center justify-content-center">
+                      <input type="hidden" name="user_id" value="{{ user.id }}">
+                      <input type="hidden" name="year" value="{{ year }}">
+                      <input type="hidden" name="type" value="{{ type }}">
+                      <input
+                        type="number"
+                        step="0.5"
+                        name="balance"
+                        class="balance-input text-center"
+                        value="{{ balance ? balance.balance : 0 }}"
+                        placeholder="0"
+                      >
+                      <button type="submit" class="btn-twv-save">
+                        <i class="fas fa-save"></i>
+                      </button>
+                    </form>
+                    {% if balance and balance.comment %}
+                      <br>
+                      <small class="text-muted" style="font-size: 0.75rem;">{{ balance.comment }}</small>
+                    {% endif %}
+                  </td>
+                {% endfor %}
+              </tr>
+            {% else %}
+              <tr>
+                <td colspan="{{ 2 + types|length }}" class="text-center text-muted">
+                  <em>Aucun utilisateur actif trouvé</em>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Info -->
+      <div class="mt-4 mb-4">
+        <div class="alert" style="background-color: var(--bg-surface); border-left: 4px solid var(--twv-yellow); color: var(--text-secondary);">
+          <i class="fas fa-info-circle" style="color: var(--twv-yellow);"></i>
+          <strong>Information:</strong>
+          Les soldes définis ici représentent les jours <strong>acquis/disponibles</strong> pour chaque agent.
+          Les jours <strong>consommés</strong> sont calculés automatiquement à partir des demandes de congés validées.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

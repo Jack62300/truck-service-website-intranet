@@ -1,0 +1,292 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Congés{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <style>
+    /* TWV Colors Override - STRICT */
+    body, .container-fluid { background-color: var(--bg-main) !important; }
+
+    /* Cartes principales */
+    .card {
+      background-color: var(--bg-surface) !important;
+      border: 1px solid var(--border-color) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .card-body {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+    }
+
+    /* Headers - TOUS en TWV */
+    .card-header,
+    .card-header.bg-primary {
+      background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+      border-bottom: 3px solid var(--twv-yellow) !important;
+      color: white !important;
+    }
+
+    /* Cartes stats - TOUTES en TWV */
+    .card.bg-success,
+    .card.bg-warning,
+    .card.bg-info,
+    .card.text-white {
+      background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important;
+      border: 1px solid var(--border-color) !important;
+      color: white !important;
+    }
+
+    .card.bg-success *,
+    .card.bg-warning *,
+    .card.bg-info *,
+    .card.text-white * {
+      color: white !important;
+    }
+
+    .card.bg-success .card-title,
+    .card.bg-warning .card-title,
+    .card.bg-info .card-title {
+      color: var(--twv-yellow) !important;
+    }
+
+    /* Tables */
+    .table {
+      background-color: var(--bg-surface) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .table thead {
+      background-color: var(--twv-dark-gray) !important;
+    }
+
+    .table thead th {
+      color: var(--twv-yellow) !important;
+      border-bottom: 2px solid var(--twv-yellow) !important;
+      background-color: var(--twv-dark-gray) !important;
+    }
+
+    .table tbody tr {
+      border-bottom: 1px solid var(--border-color) !important;
+    }
+
+    .table tbody td {
+      color: var(--text-primary) !important;
+      background-color: var(--bg-surface) !important;
+    }
+
+    .table tbody tr:nth-child(even) td {
+      background-color: var(--twv-gray) !important;
+    }
+
+    .table tbody tr:hover td {
+      background-color: var(--bg-muted) !important;
+    }
+
+    /* Badges */
+    .badge.bg-success {
+      background-color: #2ecc71 !important;
+      color: white !important;
+    }
+
+    .badge.bg-warning {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+    }
+
+    .badge.bg-danger {
+      background-color: #e74c3c !important;
+      color: white !important;
+    }
+
+    .badge.bg-secondary {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-secondary) !important;
+    }
+
+    /* Boutons */
+    .btn-primary {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+      border-color: var(--twv-yellow) !important;
+    }
+
+    .btn-primary:hover {
+      background-color: #e0b000 !important;
+      border-color: #e0b000 !important;
+      color: var(--twv-black) !important;
+    }
+
+    .btn-secondary {
+      background-color: var(--twv-gray) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-color) !important;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-muted) !important;
+      border-color: var(--twv-yellow) !important;
+      color: var(--text-primary) !important;
+    }
+
+    .btn-info {
+      background-color: var(--twv-yellow) !important;
+      color: var(--twv-black) !important;
+      border-color: var(--twv-yellow) !important;
+    }
+
+    .btn-info:hover {
+      background-color: #e0b000 !important;
+      border-color: #e0b000 !important;
+    }
+
+    /* Alerts */
+    .alert-info {
+      background-color: var(--bg-surface) !important;
+      border-left: 4px solid var(--twv-yellow) !important;
+      color: var(--text-primary) !important;
+      border: 1px solid var(--border-color) !important;
+    }
+
+    /* Texte */
+    .text-muted {
+      color: var(--text-secondary) !important;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4" style="background-color: var(--bg-main); min-height: 100vh;">
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h1 class="h3 mb-0">
+            <i class="fas fa-umbrella-beach"></i> Gestion de mes Congés
+          </h1>
+        </div>
+        <div class="card-body">
+          <!-- Statistiques CP -->
+          <div class="row mb-4">
+            <div class="col-md-4">
+              <div class="card bg-success text-white">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <i class="fas fa-check-circle"></i> CP Restants
+                  </h5>
+                  <h2 class="mb-0">{{ cpRemaining }} jours</h2>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-warning text-white">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <i class="fas fa-calendar-check"></i> CP Pris
+                  </h5>
+                  <h2 class="mb-0">{{ cpTaken }} jours</h2>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card bg-info text-white">
+                <div class="card-body">
+                  <h5 class="card-title">
+                    <i class="fas fa-calculator"></i> Total Annuel
+                  </h5>
+                  <h2 class="mb-0">{{ cpTotal }} jours</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="mb-3">
+            <a href="{{ path('time_off_new') }}" class="btn btn-primary">
+              <i class="fas fa-plus"></i> Nouvelle Demande de Congé
+            </a>
+            {% if is_granted('ROLE_CHEF_EQUIPE') %}
+              <a href="{{ path('time_off_pending') }}" class="btn btn-warning">
+                <i class="fas fa-tasks"></i> Demandes en Attente
+              </a>
+            {% endif %}
+          </div>
+
+          <!-- Alerts -->
+          {% for label, messages in app.flashes %}
+            {% for message in messages %}
+              <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endfor %}
+
+          <!-- Liste des demandes -->
+          <h4 class="mt-4 mb-3">Mes Demandes de Congé</h4>
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-light">
+                <tr>
+                  <th>Type</th>
+                  <th>Période</th>
+                  <th>Jours</th>
+                  <th>Statut</th>
+                  <th>Demandé le</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for timeOff in timeOffs %}
+                  <tr>
+                    <td>
+                      <span class="badge bg-secondary">{{ timeOff.typeLabel }}</span>
+                    </td>
+                    <td>
+                      {{ timeOff.startDate|date('d/m/Y') }} - {{ timeOff.endDate|date('d/m/Y') }}
+                    </td>
+                    <td>{{ timeOff.daysCount }}</td>
+                    <td>
+                      {% if timeOff.isPending() %}
+                        <span class="badge bg-warning">En attente</span>
+                      {% elseif timeOff.isApproved() %}
+                        <span class="badge bg-success">Approuvé</span>
+                      {% elseif timeOff.isRejected() %}
+                        <span class="badge bg-danger">Refusé</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Annulé</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ timeOff.createdAt|date('d/m/Y H:i') }}</td>
+                    <td>
+                      <a href="{{ path('time_off_show', {id: timeOff.id}) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Voir
+                      </a>
+                      {% if timeOff.isPending() %}
+                        <form method="post" action="{{ path('time_off_cancel', {id: timeOff.id}) }}" style="display:inline;">
+                          <input type="hidden" name="_token" value="{{ csrf_token('timeoff_cancel_' ~ timeOff.id) }}">
+                          <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Annuler cette demande ?')">
+                            <i class="fas fa-times"></i> Annuler
+                          </button>
+                        </form>
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="6" class="text-center text-muted">
+                      <i class="fas fa-inbox"></i> Aucune demande de congé
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

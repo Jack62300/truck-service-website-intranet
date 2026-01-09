@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block body %}
-<div class="planning-container">
+{# <div class="planning-container">
   <!-- Header Section -->
   <div class="planning-header">
     <div class="header-content">
@@ -19,7 +19,7 @@
       </h1>
       <p class="header-subtitle">Gestion du calendrier et des planifications</p>
     </div>
-  </div>
+  </div> #}
 
   <!-- Alerts Section -->
   {% if app.flashes %}
@@ -147,38 +147,80 @@
 
         eventSources: [
           {
-            url: '{{ path("fc_load_events") }}',
-            method: 'POST',
-            failure: () => console.error('Erreur chargement événements')
+            url: '{{ path("api_planning_events") }}',
+            method: 'GET',
+            extraParams: function() {
+              const agentId = document.getElementById('agent-id')?.value;
+              return agentId ? { agent: agentId } : {};
+            },
+            failure: (error) => {
+              console.error('Erreur chargement événements:', error);
+              alert('Erreur lors du chargement du planning. Veuillez recharger la page.');
+            }
           }
         ],
 
         eventDrop: info => persistChange(info),
-        eventResize: info => persistChange(info)
+        eventResize: info => persistChange(info),
+        eventClick: info => showEventDetails(info)
       });
 
       calendar.render();
 
       function persistChange(info) {
-        {% if not is_granted('ROLE_ADMIN') %}
+        {% if not is_granted('ROLE_CHEF_EQUIPE') %}
           info.revert();
           return;
         {% endif %}
 
-        fetch('{{ path("planning_calendar_update") }}', {
-          method: 'POST',
+        const eventId = info.event.id.replace('shift-', '');
+        const eventType = info.event.extendedProps.type;
+
+        if (eventType !== 'shift') {
+          info.revert();
+          alert('Seuls les postes peuvent être modifiés par drag & drop');
+          return;
+        }
+
+        fetch('{{ path("api_planning_update_shift", {id: "__ID__"}) }}'.replace('__ID__', eventId), {
+          method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
             'X-Requested-With': 'XMLHttpRequest'
           },
           body: JSON.stringify({
-            id: info.event.id,
             start: info.event.start.toISOString(),
             end: info.event.end ? info.event.end.toISOString() : null
           })
         })
-        .then(r => { if (!r.ok) info.revert(); })
-        .catch(() => info.revert());
+        .then(r => {
+          if (!r.ok) {
+            info.revert();
+            return r.json().then(data => {
+              alert(data.error || 'Erreur lors de la modification');
+            });
+          }
+          return r.json();
+        })
+        .then(data => {
+          if (data && data.success) {
+            // Optionnel: afficher un toast de succès
+            console.log('Modification enregistrée');
+          }
+        })
+        .catch(() => {
+          info.revert();
+          alert('Erreur réseau');
+        });
+      }
+
+      function showEventDetails(info) {
+        const props = info.event.extendedProps;
+        if (props.type === 'shift') {
+          alert(`Poste: ${props.poste}\nSite: ${props.site}\nStatut: ${props.statut}\nAgents: ${props.agents.map(a => a.name).join(', ')}`);
+        } else if (props.type === 'timeoff') {
+          alert(`Congé: ${props.timeOffType}\nClic pour plus de détails`);
+        }
       }
 
       const agentSelect = document.getElementById('agent-id');

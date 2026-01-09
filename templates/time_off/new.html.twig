@@ -1,0 +1,154 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle Demande de Congé{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <style>
+    /* TWV Colors Override for New Time Off */
+    body { background-color: var(--bg-main); }
+    .card-header.bg-primary { background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-black)) !important; border-bottom: 3px solid var(--twv-yellow); }
+    .card { background-color: var(--bg-surface) !important; color: var(--text-primary) !important; }
+
+    .form-label { color: var(--text-primary) !important; }
+    .form-control, .form-select { background-color: var(--twv-gray) !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+    .form-control:focus, .form-select:focus { border-color: var(--twv-yellow) !important; box-shadow: 0 0 0 0.25rem rgba(242, 195, 0, 0.25) !important; }
+
+    .btn-primary { background-color: var(--twv-yellow) !important; color: var(--twv-black) !important; border-color: var(--twv-yellow) !important; }
+    .btn-primary:hover { background-color: #e0b000 !important; border-color: #e0b000 !important; }
+
+    .btn-secondary { background-color: var(--twv-gray) !important; color: var(--text-primary) !important; border-color: var(--border-color) !important; }
+    .btn-secondary:hover { background-color: var(--bg-muted) !important; border-color: var(--twv-yellow) !important; }
+
+    .alert-success { background-color: rgba(242, 195, 0, 0.1) !important; border-left: 4px solid var(--twv-yellow) !important; color: var(--text-primary) !important; }
+    .alert-danger { background-color: rgba(231, 76, 60, 0.1) !important; border-left: 4px solid #e74c3c !important; color: var(--text-primary) !important; }
+    .text-muted { color: var(--text-secondary) !important; }
+  </style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="min-height: 100vh;">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h1 class="h3 mb-0">
+            <i class="fas fa-plus-circle"></i> Nouvelle Demande de Congé
+          </h1>
+        </div>
+        <div class="card-body">
+          <!-- Alerts -->
+          {% for label, messages in app.flashes %}
+            {% for message in messages %}
+              <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endfor %}
+
+          <form method="post">
+            <!-- Type de congé -->
+            <div class="mb-3">
+              <label for="type" class="form-label">
+                <i class="fas fa-tag"></i> Type de Congé <span class="text-danger">*</span>
+              </label>
+              <select class="form-select" id="type" name="type" required>
+                <option value="" selected disabled>-- Sélectionnez un type --</option>
+                {% for key, label in types %}
+                  <option value="{{ key }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Dates -->
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="startDate" class="form-label">
+                  <i class="fas fa-calendar-day"></i> Date de début <span class="text-danger">*</span>
+                </label>
+                <input type="date" class="form-control" id="startDate" name="startDate" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="endDate" class="form-label">
+                  <i class="fas fa-calendar-day"></i> Date de fin <span class="text-danger">*</span>
+                </label>
+                <input type="date" class="form-control" id="endDate" name="endDate" required>
+              </div>
+            </div>
+
+            <!-- Calcul automatique des jours -->
+            <div class="mb-3">
+              <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                Nombre de jours : <strong id="daysCount">-</strong>
+              </div>
+            </div>
+
+            <!-- Motif -->
+            <div class="mb-3">
+              <label for="reason" class="form-label">
+                <i class="fas fa-comment"></i> Motif (optionnel)
+              </label>
+              <textarea class="form-control" id="reason" name="reason" rows="4" placeholder="Indiquez le motif de votre demande..."></textarea>
+            </div>
+
+            <!-- Info Box -->
+            <div class="alert alert-warning">
+              <i class="fas fa-exclamation-triangle"></i>
+              <strong>Important :</strong> Votre demande sera soumise à validation par votre chef d'équipe ou un administrateur.
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Soumettre la Demande
+              </button>
+              <a href="{{ path('time_off_index') }}" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Annuler
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const startInput = document.getElementById('startDate');
+    const endInput = document.getElementById('endDate');
+    const daysCountEl = document.getElementById('daysCount');
+
+    function calculateDays() {
+      const start = startInput.value;
+      const end = endInput.value;
+
+      if (start && end) {
+        const startDate = new Date(start);
+        const endDate = new Date(end);
+        const diff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+
+        if (diff > 0) {
+          daysCountEl.textContent = diff + ' jour' + (diff > 1 ? 's' : '');
+          daysCountEl.parentElement.classList.remove('alert-info');
+          daysCountEl.parentElement.classList.add('alert-success');
+        } else {
+          daysCountEl.textContent = 'Dates invalides';
+          daysCountEl.parentElement.classList.remove('alert-success');
+          daysCountEl.parentElement.classList.add('alert-danger');
+        }
+      }
+    }
+
+    startInput.addEventListener('change', calculateDays);
+    endInput.addEventListener('change', calculateDays);
+
+    // Définir la date minimum comme aujourd'hui
+    const today = new Date().toISOString().split('T')[0];
+    startInput.setAttribute('min', today);
+    endInput.setAttribute('min', today);
+  });
+</script>
+{% endblock %}

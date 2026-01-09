@@ -1,0 +1,934 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Guide Utilisateur TWV{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ asset('css/guide.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="guide-container">
+    <div class="guide-header">
+        <h1><i class="fas fa-book"></i> Guide Complet du Site TWV</h1>
+        <div class="guide-actions">
+            <a href="{{ path('guide_pdf') }}" class="btn-download-pdf" target="_blank">
+                <i class="fas fa-file-pdf"></i> Télécharger en PDF
+            </a>
+            <button onclick="window.print()" class="btn-print">
+                <i class="fas fa-print"></i> Imprimer
+            </button>
+        </div>
+    </div>
+
+    <div class="guide-intro">
+        <p class="lead">Le site TWV est une plateforme de gestion complète pour votre entreprise, permettant de gérer les employés, leurs activités quotidiennes, et toutes les ressources de l'entreprise.</p>
+    </div>
+
+    <div class="guide-toc">
+        <h2>Table des matières</h2>
+        <ul>
+            <li><a href="#connexion">1. Connexion et Sécurité</a></li>
+            <li><a href="#accueil">2. Page d'Accueil</a></li>
+            <li><a href="#presences">3. Gestion des Présences</a></li>
+            <li><a href="#cles">4. Gestion des Clés</a></li>
+            <li><a href="#main-courante">5. Main Courante</a></li>
+            <li><a href="#taches">6. Gestion des Tâches</a></li>
+            <li><a href="#calendrier">7. Calendrier des Événements</a></li>
+            <li><a href="#consignes">8. Passage de Consignes</a></li>
+            <li><a href="#incidents">9. Rapports d'Incidents</a></li>
+            <li><a href="#parking">10. Gestion des Parkings</a></li>
+            <li><a href="#casiers">11. Casiers Réfrigérateurs</a></li>
+            <li><a href="#consommables">12. Gestion du Matériel Consommable</a></li>
+            <li><a href="#boutique">13. Boutique Matériel</a></li>
+            <li><a href="#vehicules">14. Contrôle Technique Véhicules</a></li>
+            <li><a href="#annuaire">15. Annuaire Téléphonique</a></li>
+            <li><a href="#alertes">16. Alertes et Notifications</a></li>
+            <li><a href="#sos">17. Système SOS d'Urgence</a></li>
+            <li><a href="#profil">18. Profil Utilisateur</a></li>
+            <li><a href="#chat">19. Chat en Direct</a></li>
+            <li><a href="#admin">20. Espace Administration</a></li>
+            <li><a href="#roles">21. Niveaux d'Accès</a></li>
+            <li><a href="#automatique">22. Fonctionnalités Automatiques</a></li>
+            <li><a href="#historiques">23. Historiques et Archives</a></li>
+            <li><a href="#securite">24. Sécurité et Confidentialité</a></li>
+        </ul>
+    </div>
+
+    <div class="guide-content">
+
+        <section id="connexion" class="guide-section">
+            <h2><i class="fas fa-sign-in-alt"></i> 1. Connexion et Sécurité</h2>
+
+            <div class="subsection">
+                <h3>Se connecter au site</h3>
+                <ul>
+                    <li>Les utilisateurs entrent leur nom d'utilisateur et mot de passe</li>
+                    <li>Option "Se souvenir de moi" pour rester connecté automatiquement</li>
+                    <li>Possibilité de réinitialiser son mot de passe en cas d'oubli</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Double vérification (2FA)</h3>
+                <ul>
+                    <li>Protection supplémentaire avec un code à 6 chiffres</li>
+                    <li>À configurer avec une application mobile (Google Authenticator)</li>
+                    <li>Renforce la sécurité des comptes</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="accueil" class="guide-section">
+            <h2><i class="fas fa-home"></i> 2. Page d'Accueil</h2>
+
+            <div class="subsection">
+                <h3>Informations affichées</h3>
+                <ul>
+                    <li><strong>Photo de profil :</strong> personnalisable par chaque utilisateur</li>
+                    <li><strong>Statut de présence :</strong> indique si on est sur site ou non</li>
+                    <li><strong>Bouton ENTRER/SORTIR :</strong> enregistre les arrivées et départs</li>
+                    <li><strong>Météo en direct :</strong> température, conditions météo, heure de lever/coucher du soleil</li>
+                    <li><strong>Messages d'anniversaire :</strong> souhaits automatiques pour les anniversaires du jour</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Actions rapides disponibles</h3>
+                <ul>
+                    <li>Signaler sa présence (entrer/sortir)</li>
+                    <li>Accéder à son profil</li>
+                    <li>Consulter le calendrier des événements</li>
+                    <li>Voir les tâches à faire</li>
+                    <li>Commander du matériel</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="presences" class="guide-section">
+            <h2><i class="fas fa-user-check"></i> 3. Gestion des Présences</h2>
+
+            <div class="subsection">
+                <h3>Enregistrer son arrivée/départ</h3>
+                <ul>
+                    <li>Un simple clic sur le bouton ENTRER ou SORTIR</li>
+                    <li>Le système enregistre automatiquement l'heure</li>
+                    <li>Possibilité d'ajouter un motif (réunion, formation, congé, etc.)</li>
+                    <li>Historique complet de toutes les entrées/sorties</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Types de présence</h3>
+                <ul>
+                    <li><strong>Entrée normale :</strong> arrivée standard</li>
+                    <li><strong>Sortie normale :</strong> départ standard</li>
+                    <li><strong>Motifs spéciaux :</strong> réunion, formation, télétravail, congé, maladie, etc.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="cles" class="guide-section">
+            <h2><i class="fas fa-key"></i> 4. Gestion des Clés</h2>
+
+            <div class="subsection">
+                <h3>Emprunter une clé</h3>
+                <ul>
+                    <li>Liste de toutes les clés disponibles</li>
+                    <li>Indication si la clé est libre ou empruntée</li>
+                    <li>Enregistrement automatique de qui prend quelle clé et quand</li>
+                    <li>Alertes pour les clés non rendues depuis longtemps</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Rendre une clé</h3>
+                <ul>
+                    <li>Simple clic pour indiquer qu'on a rendu la clé</li>
+                    <li>Historique complet : qui a emprunté, quand, durée</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="main-courante" class="guide-section">
+            <h2><i class="fas fa-book"></i> 5. Main Courante (Journal des Événements)</h2>
+
+            <div class="subsection">
+                <h3>Qu'est-ce que c'est ?</h3>
+                <p>Un journal où on note tous les événements importants de la journée.</p>
+            </div>
+
+            <div class="subsection">
+                <h3>Types d'événements enregistrés</h3>
+                <ul>
+                    <li><strong>Incidents :</strong> problèmes, pannes, conflits</li>
+                    <li><strong>Observations :</strong> faits remarquables</li>
+                    <li><strong>Interventions :</strong> actions effectuées</li>
+                    <li><strong>Rondes :</strong> contrôles de sécurité</li>
+                    <li><strong>Visiteurs :</strong> personnes externes reçues</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Informations enregistrées</h3>
+                <ul>
+                    <li>Date et heure précises</li>
+                    <li>Description détaillée</li>
+                    <li>Personnes impliquées</li>
+                    <li>Actions entreprises</li>
+                    <li>Documents ou photos jointes si nécessaire</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="taches" class="guide-section">
+            <h2><i class="fas fa-tasks"></i> 6. Gestion des Tâches</h2>
+
+            <div class="subsection">
+                <h3>Créer une tâche</h3>
+                <ul>
+                    <li>Titre et description</li>
+                    <li>Date limite</li>
+                    <li>Personne responsable</li>
+                    <li>Priorité (urgent, important, normal)</li>
+                    <li>Catégorie (maintenance, administratif, sécurité, etc.)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Suivi des tâches</h3>
+                <ul>
+                    <li><strong>À faire :</strong> tâches non commencées</li>
+                    <li><strong>En cours :</strong> tâches en progression</li>
+                    <li><strong>Terminées :</strong> tâches achevées</li>
+                    <li><strong>Historique :</strong> archive de toutes les tâches passées</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Modèles de tâches</h3>
+                <ul>
+                    <li>Tâches prédéfinies pour gagner du temps</li>
+                    <li>Un clic pour créer une tâche récurrente</li>
+                    <li>Exemples : contrôle hebdomadaire, rapport mensuel, etc.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="calendrier" class="guide-section">
+            <h2><i class="fas fa-calendar-alt"></i> 7. Calendrier des Événements</h2>
+
+            <div class="subsection">
+                <h3>Vue d'ensemble</h3>
+                <ul>
+                    <li>Calendrier visuel avec tous les événements</li>
+                    <li>Couleurs différentes selon le type d'événement</li>
+                    <li>Filtres pour afficher seulement certains types</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Types d'événements</h3>
+                <ul>
+                    <li><strong>Réunions :</strong> rencontres planifiées</li>
+                    <li><strong>Formations :</strong> sessions d'apprentissage</li>
+                    <li><strong>Congés :</strong> absences planifiées</li>
+                    <li><strong>Événements spéciaux :</strong> fêtes, anniversaires, célébrations</li>
+                    <li><strong>Maintenance :</strong> travaux prévus</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Participer aux événements</h3>
+                <ul>
+                    <li>Voir les détails (date, heure, lieu, description)</li>
+                    <li>Confirmer sa participation</li>
+                    <li>Voir la liste des participants</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="consignes" class="guide-section">
+            <h2><i class="fas fa-comments"></i> 8. Passage de Consignes</h2>
+
+            <div class="subsection">
+                <h3>Qu'est-ce que c'est ?</h3>
+                <p>Un système pour transmettre les informations importantes d'une équipe à l'autre (comme lors d'un changement de service).</p>
+            </div>
+
+            <div class="subsection">
+                <h3>Comment ça marche ?</h3>
+                <ul>
+                    <li><strong>Écrire une consigne :</strong> noter les informations à transmettre</li>
+                    <li><strong>Timeline moderne :</strong> affichage chronologique des consignes</li>
+                    <li><strong>Marquage comme lu :</strong> confirmer qu'on a pris connaissance</li>
+                    <li><strong>Commentaires :</strong> possibilité de répondre ou demander des précisions</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Informations transmises</h3>
+                <ul>
+                    <li>Points d'attention</li>
+                    <li>Problèmes en cours</li>
+                    <li>Actions à effectuer</li>
+                    <li>Informations importantes de la journée</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="incidents" class="guide-section">
+            <h2><i class="fas fa-exclamation-circle"></i> 9. Rapports d'Incidents</h2>
+
+            <div class="subsection">
+                <h3>Signaler un incident</h3>
+                <ul>
+                    <li>Description détaillée du problème</li>
+                    <li>Lieu et date</li>
+                    <li>Personnes concernées</li>
+                    <li>Niveau de gravité (mineur, moyen, grave, critique)</li>
+                    <li>Photos ou documents</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Suivi des incidents</h3>
+                <ul>
+                    <li><strong>Nouveau :</strong> incident signalé, en attente de traitement</li>
+                    <li><strong>En cours :</strong> incident en cours de résolution</li>
+                    <li><strong>Résolu :</strong> incident traité</li>
+                    <li><strong>Clôturé :</strong> incident archivé</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Statistiques</h3>
+                <ul>
+                    <li>Nombre d'incidents par période</li>
+                    <li>Types d'incidents les plus fréquents</li>
+                    <li>Temps moyen de résolution</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="parking" class="guide-section">
+            <h2><i class="fas fa-parking"></i> 10. Gestion des Parkings</h2>
+
+            <div class="subsection">
+                <h3>Vue d'ensemble</h3>
+                <ul>
+                    <li>Plan visuel du parking</li>
+                    <li>Places disponibles / occupées</li>
+                    <li>Places réservées (handicapés, visiteurs, etc.)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Attribuer une place</h3>
+                <ul>
+                    <li>Associer une place à un employé</li>
+                    <li>Places temporaires pour visiteurs</li>
+                    <li>Historique des attributions</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Statistiques parking</h3>
+                <ul>
+                    <li>Taux d'occupation</li>
+                    <li>Places les plus demandées</li>
+                    <li>Respect des règles de stationnement</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="casiers" class="guide-section">
+            <h2><i class="fas fa-snowflake"></i> 11. Casiers Réfrigérateurs</h2>
+
+            <div class="subsection">
+                <h3>Attribution des casiers</h3>
+                <ul>
+                    <li>Plan visuel des casiers disponibles</li>
+                    <li>Attribution à un employé</li>
+                    <li>Numéro de casier et étage</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Gestion</h3>
+                <ul>
+                    <li>Voir qui occupe quel casier</li>
+                    <li>Libérer un casier</li>
+                    <li>Historique des attributions</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="consommables" class="guide-section">
+            <h2><i class="fas fa-boxes"></i> 12. Gestion du Matériel Consommable</h2>
+
+            <div class="subsection">
+                <h3>Qu'est-ce que c'est ?</h3>
+                <p>Suivi des fournitures et matériels qui se consomment (stylos, papier, produits d'entretien, etc.).</p>
+            </div>
+
+            <div class="subsection">
+                <h3>Stock et alertes</h3>
+                <ul>
+                    <li>Quantité disponible en temps réel</li>
+                    <li>Alerte automatique quand le stock est bas</li>
+                    <li>Unité de mesure (pièces, boîtes, litres, etc.)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Commander du matériel</h3>
+                <ul>
+                    <li>Liste des produits disponibles</li>
+                    <li>Quantité minimale et maximale en stock</li>
+                    <li>Historique des commandes</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="boutique" class="guide-section">
+            <h2><i class="fas fa-shopping-cart"></i> 13. Boutique Matériel (Commander)</h2>
+
+            <div class="subsection">
+                <h3>Page catalogue</h3>
+                <ul>
+                    <li><strong>Tous les articles disponibles :</strong> affichage sous forme de cartes visuelles</li>
+                    <li><strong>Photo de chaque article :</strong> pour identifier facilement</li>
+                    <li><strong>Description :</strong> détails sur l'article</li>
+                    <li><strong>Référence :</strong> code unique de l'article</li>
+                    <li><strong>Ajouter au panier :</strong> sélectionner la quantité souhaitée</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Panier de commande</h3>
+                <ul>
+                    <li><strong>Récapitulatif :</strong> voir tous les articles sélectionnés</li>
+                    <li><strong>Quantités modifiables :</strong> ajuster avant validation</li>
+                    <li><strong>Commentaire :</strong> ajouter des précisions sur la commande</li>
+                    <li><strong>Valider :</strong> envoyer la commande aux responsables</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Mes commandes</h3>
+                <ul>
+                    <li><strong>Historique complet :</strong> toutes les commandes passées</li>
+                    <li><strong>Statuts :</strong>
+                        <ul>
+                            <li>🟡 <strong>En attente :</strong> commande envoyée, pas encore traitée</li>
+                            <li>🟢 <strong>Approuvée :</strong> commande validée, matériel à récupérer</li>
+                            <li>🔴 <strong>Refusée :</strong> commande non validée (avec raison)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Détails :</strong> voir ce qui a été commandé, quand, par qui validé</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="vehicules" class="guide-section">
+            <h2><i class="fas fa-car"></i> 14. Contrôle Technique Véhicules</h2>
+
+            <div class="subsection">
+                <h3>Enregistrer un contrôle</h3>
+                <ul>
+                    <li>Plaque d'immatriculation du véhicule</li>
+                    <li>Date du contrôle</li>
+                    <li>Résultat (conforme, non conforme, contre-visite)</li>
+                    <li>Prochaine date de contrôle</li>
+                    <li>Documents scannés (procès-verbal)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Alertes automatiques</h3>
+                <ul>
+                    <li>Notification avant l'échéance du prochain contrôle</li>
+                    <li>Liste des véhicules à contrôler bientôt</li>
+                    <li>Historique complet des contrôles</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="annuaire" class="guide-section">
+            <h2><i class="fas fa-phone"></i> 15. Annuaire Téléphonique</h2>
+
+            <div class="subsection">
+                <h3>Rechercher un contact</h3>
+                <ul>
+                    <li>Recherche par nom, prénom, service</li>
+                    <li>Liste complète des employés</li>
+                    <li>Contacts externes (fournisseurs, partenaires)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Informations disponibles</h3>
+                <ul>
+                    <li>Numéro de téléphone fixe</li>
+                    <li>Numéro de mobile</li>
+                    <li>Email professionnel</li>
+                    <li>Service/département</li>
+                    <li>Poste</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="alertes" class="guide-section">
+            <h2><i class="fas fa-bell"></i> 16. Alertes et Notifications</h2>
+
+            <div class="subsection">
+                <h3>Types d'alertes</h3>
+                <ul>
+                    <li><strong>Alertes système :</strong> tâches à faire, événements à venir</li>
+                    <li><strong>Alertes stock :</strong> matériel en rupture</li>
+                    <li><strong>Alertes sécurité :</strong> incidents critiques</li>
+                    <li><strong>Alertes administratives :</strong> documents à signer, validations</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Réception des alertes</h3>
+                <ul>
+                    <li>Badge rouge avec le nombre d'alertes</li>
+                    <li>Notification dans l'application</li>
+                    <li>Possibilité de notifications push sur mobile</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Gestion des alertes</h3>
+                <ul>
+                    <li>Marquer comme lu</li>
+                    <li>Archiver</li>
+                    <li>Filtrer par type et priorité</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="sos" class="guide-section">
+            <h2><i class="fas fa-exclamation-triangle"></i> 17. Système SOS d'Urgence</h2>
+
+            <div class="subsection">
+                <h3>Qu'est-ce que c'est ?</h3>
+                <p>Un bouton d'alerte d'urgence pour les situations critiques.</p>
+            </div>
+
+            <div class="subsection">
+                <h3>Comment ça marche ?</h3>
+                <ol>
+                    <li><strong>Appuyer sur le bouton SOS</strong> (sur la page d'accueil)</li>
+                    <li>Le système détecte automatiquement la position GPS</li>
+                    <li>Une alerte est envoyée immédiatement aux responsables</li>
+                    <li>Les secours peuvent localiser précisément la personne</li>
+                </ol>
+            </div>
+
+            <div class="subsection">
+                <h3>Tableau de bord SOS (pour responsables)</h3>
+                <ul>
+                    <li>Carte interactive avec toutes les alertes</li>
+                    <li>Localisation GPS précise</li>
+                    <li>Heure de déclenchement</li>
+                    <li>Identification de la personne</li>
+                    <li>Statut : active, en cours de traitement, résolue</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Historique SOS</h3>
+                <ul>
+                    <li>Archive de toutes les alertes passées</li>
+                    <li>Temps de réponse</li>
+                    <li>Actions effectuées</li>
+                    <li>Statistiques</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="profil" class="guide-section">
+            <h2><i class="fas fa-user"></i> 18. Profil Utilisateur</h2>
+
+            <div class="subsection">
+                <h3>Informations personnelles</h3>
+                <ul>
+                    <li>Nom, prénom</li>
+                    <li>Date de naissance</li>
+                    <li>Fonction dans l'entreprise</li>
+                    <li>Service/département</li>
+                    <li>Coordonnées (email, téléphone)</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Photo de profil</h3>
+                <ul>
+                    <li>Télécharger une photo personnelle</li>
+                    <li>Rogner et ajuster l'image</li>
+                    <li>Photo visible par tous les collègues</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Paramètres de compte</h3>
+                <ul>
+                    <li>Changer le mot de passe</li>
+                    <li>Activer/désactiver la double authentification</li>
+                    <li>Préférences de notifications</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="chat" class="guide-section">
+            <h2><i class="fas fa-comments"></i> 19. Chat en Direct (Administrateurs)</h2>
+
+            <div class="subsection">
+                <h3>Fonctionnalités</h3>
+                <ul>
+                    <li><strong>Discussion en temps réel :</strong> messages instantanés</li>
+                    <li><strong>Émojis :</strong> ajouter des réactions</li>
+                    <li><strong>Statut en ligne :</strong> voir qui est connecté</li>
+                    <li><strong>Historique :</strong> garder une trace des conversations</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Utilisation</h3>
+                <ul>
+                    <li>Zone de chat sur le tableau de bord administrateur</li>
+                    <li>Messages visibles par tous les administrateurs connectés</li>
+                    <li>Idéal pour coordination rapide</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="admin" class="guide-section">
+            <h2><i class="fas fa-shield-alt"></i> 20. Espace Administration</h2>
+
+            <div class="subsection">
+                <h3>Tableau de bord administrateur</h3>
+
+                <h4>Statistiques en direct</h4>
+                <ul>
+                    <li>Nombre de rapports d'incidents</li>
+                    <li>Clés actuellement empruntées</li>
+                    <li>Entrées et sorties du jour</li>
+                    <li>Utilisateurs actifs</li>
+                    <li>Tâches en cours</li>
+                    <li>Contrôles techniques du mois</li>
+                    <li>Places de parking disponibles/occupées</li>
+                    <li>Casiers frigo disponibles/occupés</li>
+                    <li>Alertes stock consommables</li>
+                </ul>
+
+                <h4>Menu Administration (Section jaune)</h4>
+                <ul>
+                    <li>Gestion des entrées/sorties</li>
+                    <li>Gestion des clés</li>
+                    <li>Gestion des événements</li>
+                    <li>Main courante</li>
+                    <li>Téléphones</li>
+                    <li>Tâches</li>
+                    <li>Utilisateurs</li>
+                    <li>Consommables</li>
+                    <li>Notifications Push</li>
+                    <li>Alertes SOS</li>
+                    <li>Gestion Commandes</li>
+                    <li>Logs Site</li>
+                </ul>
+
+                <h4>Menu Gestion & Configuration (Section bleue)</h4>
+                <ul>
+                    <li>Catégories</li>
+                    <li>Fonctions</li>
+                    <li>Templates tâches</li>
+                    <li>Types d'entrée</li>
+                    <li>Motifs</li>
+                    <li>Gestion Articles</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Gestion des utilisateurs</h3>
+                <ul>
+                    <li>Créer un nouveau compte</li>
+                    <li>Modifier les informations</li>
+                    <li>Attribuer des rôles (employé, chef d'équipe, support, administrateur)</li>
+                    <li>Désactiver/réactiver un compte</li>
+                    <li>Réinitialiser le mot de passe</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Gestion des articles (Boutique)</h3>
+
+                <h4>Créer un article</h4>
+                <ul>
+                    <li>Nom de l'article</li>
+                    <li>Description détaillée</li>
+                    <li>Référence produit</li>
+                    <li>Photo</li>
+                    <li>Statut (actif/inactif)</li>
+                </ul>
+
+                <h4>Liste des articles</h4>
+                <ul>
+                    <li>Affichage de tous les articles créés</li>
+                    <li>Miniature photo</li>
+                    <li>Informations essentielles</li>
+                    <li>Boutons modifier/supprimer</li>
+                    <li>Indicateur actif/inactif</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Gestion des commandes (Boutique)</h3>
+
+                <h4>Tableau des commandes</h4>
+                <ul>
+                    <li><strong>Filtres par statut :</strong>
+                        <ul>
+                            <li>Toutes les commandes</li>
+                            <li>En attente (à traiter en priorité)</li>
+                            <li>Approuvées</li>
+                            <li>Refusées</li>
+                        </ul>
+                    </li>
+                    <li><strong>Informations affichées :</strong>
+                        <ul>
+                            <li>Numéro de commande</li>
+                            <li>Demandeur (nom + photo)</li>
+                            <li>Date et heure</li>
+                            <li>Nombre d'articles</li>
+                            <li>Statut avec couleur</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4>Détails d'une commande</h4>
+                <ul>
+                    <li>Informations générales (demandeur, dates)</li>
+                    <li>Liste complète des articles commandés avec quantités</li>
+                    <li>Commentaire du demandeur</li>
+                    <li><strong>Actions disponibles :</strong>
+                        <ul>
+                            <li>Approuver : valider la commande (bouton vert)</li>
+                            <li>Refuser : rejeter la commande (bouton rouge)</li>
+                            <li>Télécharger PDF : bon de commande imprimable</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h4>Bon de commande PDF</h4>
+                <p>Document professionnel contenant :</p>
+                <ul>
+                    <li>En-tête "BON DE COMMANDE"</li>
+                    <li>Numéro de commande</li>
+                    <li>Statut (badge coloré)</li>
+                    <li>Demandeur</li>
+                    <li>Date de commande</li>
+                    <li>Tableau des articles (nom, référence, quantité)</li>
+                    <li>Total d'articles</li>
+                    <li>Commentaire éventuel</li>
+                    <li>Informations de validation (qui, quand)</li>
+                    <li>Pied de page avec date de génération</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Notifications utilisateurs</h3>
+                <ul>
+                    <li>Envoyer un message à tous</li>
+                    <li>Envoyer à un groupe spécifique</li>
+                    <li>Notification push sur les appareils mobiles</li>
+                    <li>Historique des notifications envoyées</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="roles" class="guide-section">
+            <h2><i class="fas fa-users-cog"></i> 21. Niveaux d'Accès (Rôles)</h2>
+
+            <div class="subsection">
+                <h3>EMPLOYÉ (Utilisateur de base)</h3>
+                <h4>Peut faire :</h4>
+                <ul>
+                    <li>Se connecter</li>
+                    <li>Signaler entrée/sortie</li>
+                    <li>Emprunter/rendre des clés</li>
+                    <li>Consulter le calendrier</li>
+                    <li>Voir ses tâches assignées</li>
+                    <li>Lire le passage de consignes</li>
+                    <li>Consulter l'annuaire</li>
+                    <li>Commander du matériel</li>
+                    <li>Voir ses commandes</li>
+                    <li>Déclencher alerte SOS</li>
+                    <li>Modifier son profil</li>
+                </ul>
+                <h4>Ne peut pas :</h4>
+                <ul>
+                    <li>Accéder aux zones d'administration</li>
+                    <li>Créer des comptes</li>
+                    <li>Valider des commandes</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>CHEF D'ÉQUIPE</h3>
+                <p><strong>Tout ce que peut faire l'employé, plus :</strong></p>
+                <ul>
+                    <li>Créer et assigner des tâches à son équipe</li>
+                    <li>Écrire dans le passage de consignes</li>
+                    <li>Signaler des incidents</li>
+                    <li>Valider/refuser les commandes matériel</li>
+                    <li>Voir les statistiques de son équipe</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>SUPPORT TECHNIQUE</h3>
+                <p><strong>Tout ce que peut faire le chef d'équipe, plus :</strong></p>
+                <ul>
+                    <li>Gérer les stocks de consommables</li>
+                    <li>Créer des articles dans la boutique</li>
+                    <li>Gérer les parkings et casiers</li>
+                    <li>Enregistrer les contrôles techniques</li>
+                    <li>Accéder aux logs système</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>ADMINISTRATEUR (Accès complet)</h3>
+                <p><strong>Accès total au système :</strong></p>
+                <ul>
+                    <li>Toutes les fonctionnalités précédentes</li>
+                    <li>Créer/modifier/supprimer des utilisateurs</li>
+                    <li>Attribuer des rôles</li>
+                    <li>Gérer tous les paramètres</li>
+                    <li>Voir toutes les statistiques</li>
+                    <li>Accéder à l'historique complet</li>
+                    <li>Gérer les configurations système</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="automatique" class="guide-section">
+            <h2><i class="fas fa-robot"></i> 22. Fonctionnalités Automatiques</h2>
+
+            <div class="subsection">
+                <h3>Alertes automatiques</h3>
+                <ul>
+                    <li>Stock faible de consommables</li>
+                    <li>Contrôle technique à venir</li>
+                    <li>Tâches en retard</li>
+                    <li>Clés non rendues depuis longtemps</li>
+                    <li>Anniversaires du jour</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Calculs automatiques</h3>
+                <ul>
+                    <li>Temps de présence quotidien</li>
+                    <li>Statistiques d'incidents</li>
+                    <li>Taux d'occupation parking/casiers</li>
+                    <li>Temps de résolution des tâches</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Mises à jour en temps réel</h3>
+                <ul>
+                    <li>Statut de présence des utilisateurs</li>
+                    <li>Notifications instantanées</li>
+                    <li>Chat administrateur</li>
+                    <li>Alertes SOS</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="historiques" class="guide-section">
+            <h2><i class="fas fa-history"></i> 23. Historiques et Archives</h2>
+
+            <div class="subsection">
+                <h3>Tout est conservé</h3>
+                <ul>
+                    <li>Entrées/sorties de chaque personne</li>
+                    <li>Emprunts de clés</li>
+                    <li>Incidents signalés</li>
+                    <li>Tâches accomplies</li>
+                    <li>Événements passés</li>
+                    <li>Commandes matériel</li>
+                    <li>Alertes SOS</li>
+                    <li>Actions administratives</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Recherche dans l'historique</h3>
+                <ul>
+                    <li>Par date</li>
+                    <li>Par personne</li>
+                    <li>Par type d'action</li>
+                    <li>Par statut</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="securite" class="guide-section">
+            <h2><i class="fas fa-lock"></i> 24. Sécurité et Confidentialité</h2>
+
+            <div class="subsection">
+                <h3>Protection des données</h3>
+                <ul>
+                    <li>Mots de passe cryptés</li>
+                    <li>Double authentification disponible</li>
+                    <li>Accès restreint selon les rôles</li>
+                    <li>Historique des connexions</li>
+                    <li>Déconnexion automatique après inactivité</li>
+                </ul>
+            </div>
+
+            <div class="subsection">
+                <h3>Traçabilité</h3>
+                <ul>
+                    <li>Toute action est enregistrée</li>
+                    <li>On sait qui a fait quoi et quand</li>
+                    <li>Impossible de modifier l'historique</li>
+                    <li>Logs système pour audit</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="guide-section guide-summary">
+            <h2><i class="fas fa-check-circle"></i> Résumé Simple</h2>
+
+            <div class="summary-box">
+                <p class="lead">Le site TWV est comme un <strong>assistant numérique complet</strong> pour l'entreprise :</p>
+
+                <ol class="summary-list">
+                    <li><strong>Présence</strong> : savoir qui est là, qui est parti, à quelle heure</li>
+                    <li><strong>Organisation</strong> : gérer les tâches, les événements, les plannings</li>
+                    <li><strong>Communication</strong> : passer les consignes, signaler les problèmes, discuter</li>
+                    <li><strong>Ressources</strong> : gérer les clés, le matériel, les parkings, les casiers</li>
+                    <li><strong>Commandes</strong> : commander du matériel facilement</li>
+                    <li><strong>Sécurité</strong> : alertes SOS, suivi des incidents, localisation GPS</li>
+                    <li><strong>Administration</strong> : gérer les utilisateurs, voir les statistiques, valider les demandes</li>
+                </ol>
+
+                <p class="conclusion"><strong>Tout est centralisé, accessible partout (ordinateur, tablette, mobile), et permet à chacun de faire son travail plus efficacement !</strong></p>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="guide-footer">
+        <p>Guide Utilisateur TWV - Version {{ "now"|date('Y') }}</p>
+        <p>Pour toute question ou assistance, contactez l'équipe support.</p>
+    </div>
+</div>
+{% endblock %}

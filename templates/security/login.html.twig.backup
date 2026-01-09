@@ -1,0 +1,139 @@
+{% extends 'baselogin.html.twig' %}
+
+{% block title %}Connexion - Accès Sécurisé{% endblock %}
+
+
+
+{% block body %}
+<div class="login-wrapper">
+  <div class="container-fluid h-100 d-flex align-items-center justify-content-center">
+    <div class="row w-100 justify-content-center">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5 col-xl-4">
+        
+        <!-- Carte de login -->
+        <div class="card login-card border-0 shadow-lg">
+          
+          <!-- En-tête -->
+          <div class="card-header bg-transparent border-bottom border-secondary py-4">
+            <h1 class="card-title text-center mb-2 text-light">Connexion</h1>
+            <p class="text-center text-secondary small mb-0">Bienvenue, veuillez vous connecter</p>
+          </div>
+
+          <!-- Contenu -->
+          <div class="card-body p-5">
+            <form method="post" class="login-form" novalidate>
+
+              <!-- Alerte d'erreur -->
+              {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                  <span class="me-2">⚠️</span>
+                  <div>
+                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                  </div>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endif %}
+
+              <!-- Champ Email -->
+              <div class="mb-4">
+                <label for="email" class="form-label text-light fw-500">Email</label>
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text bg-transparent border-bottom border-secondary-custom">✉️</span>
+                  <input
+                    type="text"
+                    id="email"
+                    name="_username"
+                    value="{{ last_username }}"
+                    class="form-control bg-transparent border-0 border-bottom border-secondary-custom text-light ps-2"
+                    placeholder="Username"
+                    required
+                    autocomplete="username"
+                  >
+                </div>
+              </div>
+
+              <!-- Champ Mot de passe -->
+              <div class="mb-4">
+                <label for="password" class="form-label text-light fw-500">Mot de passe</label>
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text bg-transparent border-bottom border-secondary-custom">🔒</span>
+                  <input
+                    type="password"
+                    id="password"
+                    name="_password"
+                    class="form-control bg-transparent border-0 border-bottom border-secondary-custom text-light ps-2"
+                    placeholder="Mot de passe"
+                    required
+                    autocomplete="current-password"
+                  >
+                </div>
+              </div>
+
+              <!-- Options supplémentaires -->
+              <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="remember" name="remember_me">
+                  <label class="form-check-label text-secondary small" for="remember">
+                    Se souvenir de moi
+                  </label>
+                </div>
+                <a href="#" class="text-warning text-decoration-none small fw-600">Mot de passe oublié ?</a>
+              </div>
+
+              <!-- Token CSRF -->
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+              <!-- Bouton de connexion -->
+              <button type="submit" class="btn btn-login btn-lg w-100 fw-bold py-3">
+                Connexion
+                <span class="ms-2">→</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Pied de page -->
+          <div class="card-footer bg-transparent border-top border-secondary py-4">
+            <p class="text-center text-secondary small mb-0">
+              Création de compte uniquement via le responsable.
+              <a href="#" class="text-warning text-decoration-none fw-600"></a>
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Animation des inputs au focus
+  document.querySelectorAll('.form-control').forEach((input) => {
+    const inputGroup = input.closest('.input-group');
+    
+    input.addEventListener('focus', function() {
+      inputGroup.classList.add('focused');
+    });
+    
+    input.addEventListener('blur', function() {
+      if (this.value.trim() === '') {
+        inputGroup.classList.remove('focused');
+      }
+    });
+
+    // Au chargement si pré-rempli
+    if (input.value.trim() !== '') {
+      inputGroup.classList.add('focused');
+    }
+  });
+
+  // Auto-hide alert après 5 secondes
+  const alerts = document.querySelectorAll('.alert');
+  alerts.forEach(alert => {
+    setTimeout(() => {
+      const bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    }, 5000);
+  });
+</script>
+{% endblock %}

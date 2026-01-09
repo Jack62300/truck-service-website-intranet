@@ -288,7 +288,13 @@
       <tbody>
         {% for s in shifts %}
           <tr>
-            <td class="col-agent">{{ s.agent.prenom }} {{ s.agent.nom }}</td>
+            <td class="col-agent">
+              {% if s.agents|length > 0 %}
+                {{ s.agentNames }}
+              {% else %}
+                Non assigné
+              {% endif %}
+            </td>
             <td class="col-dates">{{ s.startAt|date('d/m/Y H:i') }}</td>
             <td class="col-dates">{{ s.endAt|date('d/m/Y H:i') }}</td>
             <td class="col-site">{{ s.site }}</td>

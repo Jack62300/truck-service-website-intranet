@@ -33,13 +33,7 @@ class PlanningAgentPdfController extends AbstractController
             'end'    => $end,
         ]);
 
-        $pdfContent = $knpSnappyPdf->getOutputFromHtml($html, [
-            'margin-top'    => 10,
-            'margin-bottom' => 10,
-            'margin-left'   => 10,
-            'margin-right'  => 10,
-            'encoding'      => 'utf-8',
-        ]);
+        $pdfContent = $knpSnappyPdf->getOutputFromHtml($html);
 
         return new Response(
             $pdfContent,
