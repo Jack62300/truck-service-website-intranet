@@ -1,0 +1,257 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes Rondes{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.rounds-container {
+			max-width: 800px;
+			margin: 0 auto;
+			padding: 20px;
+		}
+
+		.rounds-header {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			padding: 30px;
+			border-radius: 15px;
+			margin-bottom: 30px;
+			box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+		}
+
+		.rounds-header h1 {
+			margin: 0;
+			font-size: 2rem;
+			font-weight: 700;
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.rounds-header p {
+			margin: 10px 0 0 0;
+			opacity: 0.9;
+			font-size: 1.1rem;
+		}
+
+		.round-card {
+			background: white;
+			border-radius: 15px;
+			padding: 25px;
+			margin-bottom: 20px;
+			box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+			border-left: 5px solid #667eea;
+			transition: all 0.3s ease;
+		}
+
+		.round-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+		}
+
+		.round-time {
+			display: inline-block;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			padding: 8px 20px;
+			border-radius: 25px;
+			font-weight: 700;
+			font-size: 1.1rem;
+			margin-bottom: 15px;
+		}
+
+		.round-time i {
+			margin-right: 8px;
+		}
+
+		.round-name {
+			font-size: 1.4rem;
+			font-weight: 600;
+			color: #2d3748;
+			margin-bottom: 10px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.round-details {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+
+		.round-detail-item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			color: #718096;
+			font-size: 0.95rem;
+		}
+
+		.round-detail-item i {
+			color: #667eea;
+			width: 20px;
+		}
+
+		.tolerance-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			background: #e6fffa;
+			color: #234e52;
+			padding: 5px 12px;
+			border-radius: 20px;
+			font-size: 0.9rem;
+		}
+
+		.btn-start-round {
+			background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+			color: white;
+			border: none;
+			padding: 15px 40px;
+			border-radius: 30px;
+			font-weight: 700;
+			font-size: 1.1rem;
+			width: 100%;
+			transition: all 0.3s ease;
+			box-shadow: 0 5px 15px rgba(72, 187, 120, 0.3);
+		}
+
+		.btn-start-round:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 20px rgba(72, 187, 120, 0.4);
+			background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+		}
+
+		.btn-start-round i {
+			margin-right: 10px;
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+			background: white;
+			border-radius: 15px;
+			box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+		}
+
+		.empty-state i {
+			font-size: 4rem;
+			color: #cbd5e0;
+			margin-bottom: 20px;
+		}
+
+		.empty-state h3 {
+			color: #2d3748;
+			margin-bottom: 10px;
+		}
+
+		.empty-state p {
+			color: #718096;
+		}
+
+		.in-window-badge {
+			background: #c6f6d5;
+			color: #22543d;
+			padding: 5px 12px;
+			border-radius: 20px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			margin-left: 10px;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="rounds-container">
+
+	{# === BOUTON RETOUR === #}
+	{% include '_partials/_back_button.html.twig' %}
+
+	{# Header #}
+	<div class="rounds-header">
+		<h1>
+			<i class="fas fa-route"></i>
+			Mes Rondes
+		</h1>
+		<p>Sélectionnez une ronde à effectuer</p>
+	</div>
+
+	{# Flash Messages #}
+	{% for label, messages in app.flashes %}
+		{% for message in messages %}
+			<div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+				<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+				{{ message }}
+				<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+			</div>
+		{% endfor %}
+	{% endfor %}
+
+	{# Liste des rondes #}
+	{% if scheduledRounds|length > 0 %}
+		{% for scheduledRound in scheduledRounds %}
+			<div class="round-card">
+				<div class="round-time">
+					<i class="fas fa-clock"></i>
+					{{ scheduledRound.scheduledTime.format('H:i') }}
+					{% set now = "now"|date('H:i') %}
+					{% set roundTime = scheduledRound.scheduledTime.format('H:i') %}
+					{% if scheduledRound.isInTimeWindow(date()) %}
+						<span class="in-window-badge">
+							<i class="fas fa-check-circle"></i> Disponible
+						</span>
+					{% endif %}
+				</div>
+
+				<div class="round-name">
+					<i class="fas fa-map-marked-alt"></i>
+					{{ scheduledRound.route.name }}
+				</div>
+
+				{% if scheduledRound.route.description %}
+					<p style="color: #718096; margin-bottom: 15px;">
+						{{ scheduledRound.route.description }}
+					</p>
+				{% endif %}
+
+				<div class="round-details">
+					<div class="round-detail-item">
+						<i class="fas fa-map-marker-alt"></i>
+						<strong>{{ scheduledRound.route.routeCheckpoints|length }} points</strong> de contrôle
+					</div>
+
+					<div class="round-detail-item">
+						<i class="fas fa-clock"></i>
+						<span class="tolerance-badge">
+							<i class="fas fa-hourglass-half"></i>
+							Tolérance: ±{{ scheduledRound.toleranceMinutes }} min
+						</span>
+					</div>
+
+					{% if scheduledRound.recurringPattern %}
+						<div class="round-detail-item">
+							<i class="fas fa-redo"></i>
+							{{ scheduledRound.recurringPattern }}
+						</div>
+					{% endif %}
+				</div>
+
+				<a href="{{ path('patrol_round_start', {id: scheduledRound.id}) }}" class="btn btn-start-round">
+					<i class="fas fa-play-circle"></i>
+					Démarrer la ronde
+				</a>
+			</div>
+		{% endfor %}
+	{% else %}
+		<div class="empty-state">
+			<i class="fas fa-calendar-times"></i>
+			<h3>Aucune ronde assignée</h3>
+			<p>Vous n'avez pas de ronde planifiée pour le moment.</p>
+		</div>
+	{% endif %}
+
+</div>
+{% endblock %}

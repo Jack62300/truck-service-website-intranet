@@ -1,0 +1,264 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Démarrer la ronde{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<style>
+		.start-container {
+			max-width: 900px;
+			margin: 0 auto;
+			padding: 20px;
+		}
+
+		.start-header {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			padding: 30px;
+			border-radius: 15px;
+			margin-bottom: 30px;
+			box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+		}
+
+		.start-header h1 {
+			margin: 0 0 10px 0;
+			font-size: 2rem;
+			font-weight: 700;
+		}
+
+		.start-header .route-name {
+			font-size: 1.3rem;
+			opacity: 0.95;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.info-card {
+			background: white;
+			border-radius: 15px;
+			padding: 25px;
+			margin-bottom: 20px;
+			box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+		}
+
+		.info-card h3 {
+			color: #2d3748;
+			font-size: 1.2rem;
+			font-weight: 600;
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.checkpoint-list {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.checkpoint-item {
+			display: flex;
+			align-items: center;
+			padding: 15px;
+			margin-bottom: 10px;
+			background: #f7fafc;
+			border-radius: 10px;
+			border-left: 4px solid #667eea;
+		}
+
+		.checkpoint-number {
+			width: 40px;
+			height: 40px;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 700;
+			margin-right: 15px;
+			flex-shrink: 0;
+		}
+
+		.checkpoint-info {
+			flex-grow: 1;
+		}
+
+		.checkpoint-label {
+			font-weight: 600;
+			color: #2d3748;
+			margin-bottom: 3px;
+		}
+
+		.checkpoint-identifier {
+			font-size: 0.85rem;
+			color: #718096;
+		}
+
+		.checkpoint-type-badge {
+			padding: 5px 12px;
+			border-radius: 15px;
+			font-size: 0.8rem;
+			font-weight: 600;
+			margin-left: 10px;
+		}
+
+		.type-start {
+			background: #c6f6d5;
+			color: #22543d;
+		}
+
+		.type-checkpoint {
+			background: #bee3f8;
+			color: #2a4365;
+		}
+
+		.type-end {
+			background: #fed7d7;
+			color: #742a2a;
+		}
+
+		.btn-start-patrol {
+			background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+			color: white;
+			border: none;
+			padding: 20px 50px;
+			border-radius: 50px;
+			font-weight: 700;
+			font-size: 1.3rem;
+			width: 100%;
+			transition: all 0.3s ease;
+			box-shadow: 0 10px 30px rgba(72, 187, 120, 0.3);
+		}
+
+		.btn-start-patrol:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 15px 40px rgba(72, 187, 120, 0.4);
+			background: linear-gradient(135deg, #38a169 0%, #2f855a 100%);
+		}
+
+		.btn-start-patrol i {
+			margin-right: 15px;
+			font-size: 1.5rem;
+		}
+
+		.action-buttons {
+			display: flex;
+			gap: 15px;
+			margin-top: 20px;
+		}
+
+		.btn-cancel {
+			background: #e2e8f0;
+			color: #2d3748;
+			border: none;
+			padding: 15px 30px;
+			border-radius: 30px;
+			font-weight: 600;
+			transition: all 0.3s ease;
+		}
+
+		.btn-cancel:hover {
+			background: #cbd5e0;
+			transform: translateY(-2px);
+		}
+
+		.instructions-box {
+			background: #fffaf0;
+			border-left: 4px solid #ed8936;
+			padding: 15px;
+			border-radius: 8px;
+			margin-top: 10px;
+		}
+
+		.instructions-box i {
+			color: #ed8936;
+			margin-right: 8px;
+		}
+
+		.instructions-text {
+			color: #744210;
+			margin: 5px 0 0 0;
+			line-height: 1.6;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="start-container">
+
+	{# === BOUTON RETOUR === #}
+	{% include '_partials/_back_button.html.twig' %}
+
+	{# Header #}
+	<div class="start-header">
+		<h1><i class="fas fa-play-circle"></i> Démarrer la ronde</h1>
+		<div class="route-name">
+			<i class="fas fa-route"></i>
+			{{ route.name }}
+		</div>
+	</div>
+
+	{# Description #}
+	{% if route.description %}
+		<div class="info-card">
+			<h3><i class="fas fa-info-circle"></i> Description</h3>
+			<p style="color: #4a5568; line-height: 1.6; margin: 0;">{{ route.description }}</p>
+		</div>
+	{% endif %}
+
+	{# Liste des checkpoints #}
+	<div class="info-card">
+		<h3><i class="fas fa-map-marker-alt"></i> Points de contrôle ({{ route.routeCheckpoints|length }})</h3>
+		<ul class="checkpoint-list">
+			{% for routeCheckpoint in route.routeCheckpoints|sort((a, b) => a.sequenceOrder <=> b.sequenceOrder) %}
+				{% set checkpoint = routeCheckpoint.checkpoint %}
+				<li class="checkpoint-item">
+					<div class="checkpoint-number">{{ routeCheckpoint.sequenceOrder }}</div>
+					<div class="checkpoint-info">
+						<div class="checkpoint-label">
+							{{ checkpoint.label }}
+							<span class="checkpoint-type-badge type-{{ checkpoint.type }}">
+								{% if checkpoint.type == 'start' %}
+									<i class="fas fa-play"></i> Départ
+								{% elseif checkpoint.type == 'end' %}
+									<i class="fas fa-flag-checkered"></i> Arrivée
+								{% else %}
+									<i class="fas fa-map-marker"></i> Checkpoint
+								{% endif %}
+							</span>
+						</div>
+						<div class="checkpoint-identifier">
+							<i class="fas fa-barcode"></i> {{ checkpoint.identifier }}
+						</div>
+						{% if checkpoint.instructions %}
+							<div class="instructions-box">
+								<div><i class="fas fa-clipboard-list"></i><strong>Instructions:</strong></div>
+								<p class="instructions-text">{{ checkpoint.instructions }}</p>
+							</div>
+						{% endif %}
+					</div>
+				</li>
+			{% endfor %}
+		</ul>
+	</div>
+
+	{# Actions #}
+	<div class="info-card">
+		<div class="action-buttons">
+			<button type="button" class="btn-start-patrol" onclick="alert('Fonctionnalité en développement - Phase 3')">
+				<i class="fas fa-qrcode"></i>
+				Commencer le scan des QR codes
+			</button>
+		</div>
+		<div class="action-buttons">
+			<a href="{{ path('patrol_rounds_list') }}" class="btn-cancel" style="width: 100%; text-align: center; display: block; text-decoration: none;">
+				<i class="fas fa-arrow-left"></i> Retour à la liste
+			</a>
+		</div>
+	</div>
+
+</div>
+{% endblock %}
