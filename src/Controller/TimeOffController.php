@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\TimeOff;
 use App\Repository\TimeOffRepository;
+use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,7 +43,7 @@ class TimeOffController extends AbstractController
      * Formulaire de demande de congé
      */
     #[Route('/new', name: 'new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $em): Response
+    public function new(Request $request, EntityManagerInterface $em, EmailNotificationService $emailService): Response
     {
         if ($request->isMethod('POST')) {
             $user = $this->getUser();
@@ -67,6 +68,19 @@ class TimeOffController extends AbstractController
 
             $em->persist($timeOff);
             $em->flush();
+
+            // Envoyer email de notification
+            try {
+                $emailService->sendLeaveRequestEmail(
+                    $timeOff->getId(),
+                    $user->getPrenom() . ' ' . $user->getNom(),
+                    $startDate,
+                    $endDate,
+                    $reason ?? ''
+                );
+            } catch (\Exception $e) {
+                error_log("Erreur lors de l'envoi de l'email de congé: " . $e->getMessage());
+            }
 
             $this->addFlash('success', 'Votre demande de congé a été soumise.');
             return $this->redirectToRoute('time_off_index');

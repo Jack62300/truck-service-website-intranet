@@ -17,6 +17,7 @@ class PanicAlertManager
         private readonly MainLogManager $mainLogManager,
         private readonly AlertNotificationService $alertNotificationService,
         private readonly HubInterface $hub,
+        private readonly EmailNotificationService $emailNotificationService,
     ) {}
 
     public function trigger(
@@ -65,6 +66,22 @@ class PanicAlertManager
 
         // 4) Publier sur Mercure pour notifications en temps réel
         $this->publishToMercure($alert);
+
+        // 5) Envoyer email avec position GPS si disponible
+        try {
+            $lat = $alert->hasLocation() ? (float)$alert->getLatitude() : 0.0;
+            $lon = $alert->hasLocation() ? (float)$alert->getLongitude() : 0.0;
+
+            $this->emailNotificationService->sendSosEmail(
+                $alert->getId(),
+                $alert->getAgentFullName(),
+                $lat,
+                $lon,
+                $message ?? 'Alerte SOS déclenchée'
+            );
+        } catch (\Exception $e) {
+            error_log("Erreur lors de l'envoi de l'email SOS: " . $e->getMessage());
+        }
 
         return $alert;
     }

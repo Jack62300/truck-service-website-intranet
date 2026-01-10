@@ -6,6 +6,7 @@ use App\Entity\IncidentPhoto;
 use App\Entity\IncidentReport;
 use App\Form\IncidentReportType;
 use App\Service\ActionLoggerService;
+use App\Service\EmailNotificationService;
 use App\Service\IncidentPhotoUploader;
 use App\Service\MainLogManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,7 +25,8 @@ class IncidentReportController extends AbstractController
         EntityManagerInterface $em,
         IncidentPhotoUploader $uploader,
         MainLogManager $mainLogManager,
-        ActionLoggerService $actionLogger
+        ActionLoggerService $actionLogger,
+        EmailNotificationService $emailService
     ): Response {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
@@ -88,6 +90,18 @@ class IncidentReportController extends AbstractController
                 $report->getId(),
                 "Création d'un rapport d'incident : {$report->getTitle()}"
             );
+
+            // Envoyer email de notification
+            try {
+                $emailService->sendIncidentEmail(
+                    $report->getId(),
+                    $report->getLocation() ?? 'Non spécifié',
+                    $report->getSeverity() ?? 'non-définie',
+                    $report->getDescription()
+                );
+            } catch (\Exception $e) {
+                error_log("Erreur lors de l'envoi de l'email d'incident: " . $e->getMessage());
+            }
 
             // Page de succès
             return $this->render('incident_report/success.html.twig', [
