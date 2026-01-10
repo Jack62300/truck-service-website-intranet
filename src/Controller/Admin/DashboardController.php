@@ -178,6 +178,7 @@ class DashboardController extends AbstractController
             ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],
             ['label' => 'Motifs', 'route' => 'admin_entry_motif_index', 'icon' => 'fas fa-clipboard-list'],
             ['label' => 'Gestion Articles', 'route' => 'admin_boutique_articles', 'icon' => 'fas fa-boxes-stacked'],
+            ['label' => 'Contacts Email', 'route' => 'admin_email_contact_index', 'icon' => 'fas fa-envelope'],
         ];
 
         return $this->render('admin/dashboard.html.twig', [
