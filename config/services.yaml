@@ -23,6 +23,7 @@ parameters:
     mailer_from_name: '%env(MAILER_FROM_NAME)%'
     key_alert_recipients: '%env(csv:KEY_ALERT_RECIPIENTS)%'
     consignes_photos_dir: '%kernel.project_dir%/public/uploads/consignes'
+    rounds_photo_directory: '%kernel.project_dir%/public/uploads/rounds'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
@@ -141,6 +142,15 @@ services:
         arguments:
             $url: '%env(MERCURE_URL)%'
             $jwtProvider: '@Symfony\Component\Mercure\Jwt\StaticTokenProvider'
+
+    # Patrol Round Services
+    App\Service\QrCodeGeneratorService:
+        arguments:
+            $secretKey: '%env(QR_CODE_SECRET_KEY)%'
+
+    App\Service\RoundPhotoUploader:
+        arguments:
+            $targetDir: '%rounds_photo_directory%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
