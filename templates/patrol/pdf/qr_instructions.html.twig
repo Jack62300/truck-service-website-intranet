@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            padding: 30px;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 5px solid #fbbf24;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #1a202c;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: #4a5568;
+            font-size: 16px;
+        }
+
+        .content {
+            display: flex;
+            gap: 30px;
+        }
+
+        .qr-section {
+            flex: 0 0 300px;
+            text-align: center;
+        }
+
+        .qr-section img {
+            width: 300px;
+            height: 300px;
+            border: 3px solid #fbbf24;
+            padding: 10px;
+            background: white;
+        }
+
+        .qr-label {
+            margin-top: 15px;
+            font-weight: bold;
+            color: #2d3748;
+            font-size: 16px;
+        }
+
+        .info-section {
+            flex: 1;
+        }
+
+        .info-box {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-left: 5px solid #fbbf24;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #2d3748;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            color: #4a5568;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .type-start {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .type-checkpoint {
+            background: #bee3f8;
+            color: #2a4365;
+        }
+
+        .type-end {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .instructions-box {
+            background: #fffaf0;
+            border: 2px solid #f6e05e;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions-box h3 {
+            color: #92400e;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .instructions-box p {
+            color: #78350f;
+            line-height: 1.8;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #718096;
+            font-size: 12px;
+            border-top: 2px solid #e2e8f0;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Point de Contrôle - QR Code & Instructions</h1>
+        <div class="subtitle">TWV Sécurité - Système de Rondes</div>
+    </div>
+
+    <div class="content">
+        <div class="qr-section">
+            <img src="{{ qrImage }}" alt="QR Code">
+            <div class="qr-label">Scanner ce QR code</div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-box">
+                <div class="info-row">
+                    <div class="info-label">Identifiant:</div>
+                    <div class="info-value">{{ checkpoint.identifier }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">Libellé:</div>
+                    <div class="info-value">{{ checkpoint.label }}</div>
+                </div>
+
+                <div class="info-row">
+                    <div class="info-label">Type:</div>
+                    <span class="type-badge type-{{ checkpoint.type }}">
+                        {% if checkpoint.type == 'start' %}
+                            ▶ Départ
+                        {% elseif checkpoint.type == 'end' %}
+                            🏁 Arrivée
+                        {% else %}
+                            📍 Checkpoint
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            {% if checkpoint.instructions %}
+                <div class="instructions-box">
+                    <h3>📋 Instructions</h3>
+                    <p>{{ checkpoint.instructions }}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="footer">
+        Généré le {{ "now"|date("d/m/Y à H:i") }} - Document confidentiel
+    </div>
+</body>
+</html>

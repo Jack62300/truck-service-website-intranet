@@ -2,19 +2,22 @@
 
 namespace App\Controller\Admin;
 
+use Exception;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 use App\Entity\Article;
 use App\Entity\Commande;
+use App\Service\CommandePdfService;
 use App\Repository\ArticleRepository;
 use App\Repository\CommandeRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Dompdf\Dompdf;
-use Dompdf\Options;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use App\Service\EmailNotificationService;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 #[Route('/admin/boutique')]
@@ -165,13 +168,25 @@ class AdminBoutiqueController extends AbstractController
 
     #[Route('/commandes/{id}/approve', name: 'admin_boutique_commande_approve', methods: ['POST'])]
     #[IsGranted('ROLE_CHEF_EQUIPE')]
-    public function commandeApprove(Commande $commande, EntityManagerInterface $em): Response
+    public function commandeApprove(Commande $commande, EntityManagerInterface $em, CommandePdfService $pdfService, EmailNotificationService $emailService,): Response
     {
         $commande->setStatus(Commande::STATUS_APPROVED);
         $commande->setValidatedAt(new \DateTimeImmutable());
         $commande->setValidatedBy($this->getUser());
 
         $em->flush();
+
+        try {
+            $pdfContent = $pdfService->generatePdf($commande);
+            $emailService->sendOrderValidationEmail(
+                $commande->getId(),
+                $commande->getUser()->getPrenom() . ' ' . $commande->getUser()->getNom(),
+                $pdfContent
+            );
+        } catch (Exception $e) {
+            // Logger l'erreur mais ne pas bloquer la commande
+            error_log("Erreur lors de l'envoi de l'email de commande: " . $e->getMessage());
+        }
 
         $this->addFlash('success', 'Commande approuvée');
         return $this->redirectToRoute('admin_boutique_commandes');

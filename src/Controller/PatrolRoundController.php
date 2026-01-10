@@ -11,7 +11,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/patrol')]
-#[IsGranted('ROLE_AGENT')]
+#[IsGranted('ROLE_USER')]
 class PatrolRoundController extends AbstractController
 {
     #[Route('/rounds', name: 'patrol_rounds_list')]

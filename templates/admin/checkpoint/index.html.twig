@@ -18,10 +18,18 @@
 				</h1>
 				<p class="header-subtitle">Configuration des checkpoints avec QR codes</p>
 			</div>
-			<a href="{{ path('admin_checkpoint_new') }}" class="btn-add-key">
-				<i class="fas fa-plus"></i>
-				Créer un Checkpoint
-			</a>
+			<div style="display: flex; gap: 10px;">
+				{% if checkpoints|length > 0 %}
+					<a href="{{ path('admin_checkpoint_download_qr_sheet') }}" class="btn-add-key" target="_blank" style="background: #10b981;">
+						<i class="fas fa-th"></i>
+						Planche QR (Tous)
+					</a>
+				{% endif %}
+				<a href="{{ path('admin_checkpoint_new') }}" class="btn-add-key">
+					<i class="fas fa-plus"></i>
+					Créer un Checkpoint
+				</a>
+			</div>
 		</div>
 
 		<!-- Alerts Section -->
@@ -107,8 +115,25 @@
 									{% endif %}
 								</td>
 								<td class="cell-actions">
-									<div class="action-buttons">
+									<div class="action-buttons" style="flex-wrap: wrap;">
 										{% if checkpoint.qrToken %}
+											{# Boutons téléchargement QR #}
+											<a href="{{ path('admin_checkpoint_download_qr_single', {id: checkpoint.id}) }}"
+											   class="btn-action btn-download"
+											   target="_blank"
+											   title="Télécharger QR A4">
+												<i class="fas fa-download"></i>
+												<span class="btn-label">QR A4</span>
+											</a>
+
+											<a href="{{ path('admin_checkpoint_download_qr_instructions', {id: checkpoint.id}) }}"
+											   class="btn-action btn-download"
+											   target="_blank"
+											   title="Télécharger QR avec instructions">
+												<i class="fas fa-file-pdf"></i>
+												<span class="btn-label">QR + Instructions</span>
+											</a>
+
 											<form method="post"
 												  action="{{ path('admin_checkpoint_regenerate_qr', {id: checkpoint.id}) }}"
 												  class="action-form"
@@ -118,7 +143,7 @@
 														class="btn-action btn-edit"
 														title="Régénérer QR Code">
 													<i class="fas fa-sync-alt"></i>
-													<span class="btn-label">Régénérer QR</span>
+													<span class="btn-label">Régénérer</span>
 												</button>
 											</form>
 										{% endif %}
