@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\PlanningShiftRepository;
+use App\Service\IcsGeneratorService;
 use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -21,6 +22,7 @@ class PlanningMailController extends AbstractController
         User $agent,
         PlanningShiftRepository $repo,
         Pdf $knpSnappyPdf,
+        IcsGeneratorService $icsGenerator,
         MailerInterface $mailer
     ): RedirectResponse {
         // =========================
@@ -55,9 +57,16 @@ class PlanningMailController extends AbstractController
         $pdfContent = $knpSnappyPdf->getOutputFromHtml($html);
 
         // =========================
+        // GÉNÉRATION DU FICHIER ICS
+        // =========================
+        $icsContent = $icsGenerator->generateIcsForAgent($agent, $shifts);
+
+        // =========================
         // EMAIL
         // =========================
         $from = $_ENV['MAILER_FROM'] ?? 'planning@localhost';
+
+        $baseFilename = sprintf('planning_%d', $agent->getId());
 
         $email = (new Email())
             ->from($from)
@@ -70,13 +79,13 @@ class PlanningMailController extends AbstractController
             ->text(
                 "Bonjour,\n\n" .
                 "Veuillez trouver votre planning en pièce jointe.\n\n" .
+                "Vous trouverez :\n" .
+                "- Le fichier PDF pour consultation\n" .
+                "- Le fichier ICS pour importer dans votre calendrier (Google Calendar, Outlook, Apple Calendar, etc.)\n\n" .
                 "Cordialement,\nTWV"
             )
-            ->attach(
-                $pdfContent,
-                sprintf('planning_%d.pdf', $agent->getId()),
-                'application/pdf'
-            );
+            ->attach($pdfContent, $baseFilename . '.pdf', 'application/pdf')
+            ->attach($icsContent, $baseFilename . '.ics', 'text/calendar');
 
         $mailer->send($email);
 
