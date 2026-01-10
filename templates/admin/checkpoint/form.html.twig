@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+<div class="key-form-container">
+	<div class="key-form-main">
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div class="header-content">
+				<h1 class="form-title">
+					<i class="fas fa-map-marker-alt"></i>
+					{{ title }}
+				</h1>
+				<p class="form-subtitle">Configuration du point de contrôle</p>
+			</div>
+			<a href="{{ path('admin_checkpoints') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { class: 'key-form', novalidate: 'novalidate' } }) }}
+
+				<!-- Identifier Field -->
+				<div class="form-group">
+					{{ form_label(form.identifier, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.identifier, {
+						attr: {
+							class: 'form-control',
+							placeholder: 'Ex: TWV-PARK-ENTREE'
+						}
+					}) }}
+					{{ form_errors(form.identifier) }}
+					{% if form.identifier.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.identifier.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
+				<!-- Label Field -->
+				<div class="form-group">
+					{{ form_label(form.label, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.label, {
+						attr: {
+							class: 'form-control',
+							placeholder: 'Ex: Entrée principale du parc'
+						}
+					}) }}
+					{{ form_errors(form.label) }}
+				</div>
+
+				<!-- Type Field -->
+				<div class="form-group">
+					{{ form_label(form.type, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.type, {
+						attr: {
+							class: 'form-control'
+						}
+					}) }}
+					{{ form_errors(form.type) }}
+				</div>
+
+				<!-- Instructions Field -->
+				<div class="form-group">
+					{{ form_label(form.instructions, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.instructions, {
+						attr: {
+							class: 'form-control form-textarea',
+							placeholder: 'Ex: Vérifier que le portail est fermé et les lumières éteintes'
+						}
+					}) }}
+					{{ form_errors(form.instructions) }}
+					{% if form.instructions.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.instructions.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-check-circle"></i>
+						Enregistrer
+					</button>
+					<a href="{{ path('admin_checkpoints') }}" class="btn-cancel">
+						<i class="fas fa-times-circle"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

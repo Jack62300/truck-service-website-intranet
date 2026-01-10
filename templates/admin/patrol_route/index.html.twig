@@ -1,0 +1,161 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Parcours de Ronde{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-route"></i>
+					Gestion des Parcours de Ronde
+				</h1>
+				<p class="header-subtitle">Configuration des itinéraires de contrôle</p>
+			</div>
+			<a href="{{ path('admin_patrol_route_new') }}" class="btn-add-key">
+				<i class="fas fa-plus"></i>
+				Créer un Parcours
+			</a>
+		</div>
+
+		<!-- Alerts Section -->
+		{% if app.flashes %}
+			<div class="alerts-container">
+				{% for label, messages in app.flashes %}
+					{% for msg in messages %}
+						<div class="alert alert-{{ label }}">
+							<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+							<span>{{ msg }}</span>
+						</div>
+					{% endfor %}
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		<!-- Routes Table Card -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="keys-table">
+					<thead>
+						<tr>
+							<th class="col-description">
+								<i class="fas fa-route"></i>
+								Nom du Parcours
+							</th>
+							<th class="col-description">
+								<i class="fas fa-info-circle"></i>
+								Description
+							</th>
+							<th class="col-status">
+								<i class="fas fa-map-marker-alt"></i>
+								Checkpoints
+							</th>
+							<th class="col-status">
+								<i class="fas fa-circle"></i>
+								Statut
+							</th>
+							<th class="col-actions">
+								<i class="fas fa-cogs"></i>
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for route in routes %}
+							<tr class="key-row">
+								<td class="cell-number">
+									<strong>{{ route.name }}</strong>
+								</td>
+								<td class="cell-description">
+									<span class="key-description">{{ route.description|default('-') }}</span>
+								</td>
+								<td class="cell-status">
+									<span class="status-badge status-available">
+										<i class="fas fa-map-marker-alt"></i>
+										{{ route.routeCheckpoints|length }} point(s)
+									</span>
+								</td>
+								<td class="cell-status">
+									{% if route.isActive %}
+										<span class="status-badge status-available">
+											<i class="fas fa-check-circle"></i>
+											Actif
+										</span>
+									{% else %}
+										<span class="status-badge status-borrowed">
+											<i class="fas fa-ban"></i>
+											Inactif
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-actions">
+									<div class="action-buttons">
+										<a href="{{ path('admin_patrol_route_checkpoints', {id: route.id}) }}"
+										   class="btn-action btn-edit"
+										   title="Gérer les checkpoints">
+											<i class="fas fa-map-marker-alt"></i>
+											<span class="btn-label">Points</span>
+										</a>
+
+										<a href="{{ path('admin_patrol_route_edit', {id: route.id}) }}"
+										   class="btn-action btn-edit"
+										   title="Modifier ce parcours">
+											<i class="fas fa-edit"></i>
+											<span class="btn-label">Modifier</span>
+										</a>
+
+										<form method="post"
+											  action="{{ path('admin_patrol_route_delete', {id: route.id}) }}"
+											  class="action-form"
+											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce parcours ?');">
+											<input type="hidden" name="_token" value="{{ csrf_token('delete_patrol_route_' ~ route.id) }}">
+											<button type="submit"
+													class="btn-action btn-delete"
+													title="Supprimer ce parcours">
+												<i class="fas fa-trash-alt"></i>
+												<span class="btn-label">Supprimer</span>
+											</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="5" class="empty-state">
+									<i class="fas fa-inbox"></i>
+									<p>Aucun parcours enregistré</p>
+									<a href="{{ path('admin_patrol_route_new') }}" class="btn-create">
+										<i class="fas fa-plus"></i>
+										Créer le premier parcours
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Table Stats -->
+			{% if routes|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-list"></i>
+						<strong>{{ routes|length }}</strong> parcours total
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-check-circle"></i>
+						<strong>{{ routes|filter(r => r.isActive)|length }}</strong> actif(s)
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

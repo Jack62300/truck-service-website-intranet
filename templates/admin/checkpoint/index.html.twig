@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Points de Contrôle{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-map-marker-alt"></i>
+					Gestion des Points de Contrôle
+				</h1>
+				<p class="header-subtitle">Configuration des checkpoints avec QR codes</p>
+			</div>
+			<a href="{{ path('admin_checkpoint_new') }}" class="btn-add-key">
+				<i class="fas fa-plus"></i>
+				Créer un Checkpoint
+			</a>
+		</div>
+
+		<!-- Alerts Section -->
+		{% if app.flashes %}
+			<div class="alerts-container">
+				{% for label, messages in app.flashes %}
+					{% for msg in messages %}
+						<div class="alert alert-{{ label }}">
+							<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+							<span>{{ msg }}</span>
+						</div>
+					{% endfor %}
+				{% endfor %}
+			</div>
+		{% endif %}
+
+		<!-- Checkpoints Table Card -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="keys-table">
+					<thead>
+						<tr>
+							<th class="col-number">
+								<i class="fas fa-barcode"></i>
+								Identifiant
+							</th>
+							<th class="col-description">
+								<i class="fas fa-tag"></i>
+								Libellé
+							</th>
+							<th class="col-status">
+								<i class="fas fa-list"></i>
+								Type
+							</th>
+							<th class="col-status">
+								<i class="fas fa-qrcode"></i>
+								QR Code
+							</th>
+							<th class="col-actions">
+								<i class="fas fa-cogs"></i>
+								Actions
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for checkpoint in checkpoints %}
+							<tr class="key-row">
+								<td class="cell-number">
+									<span class="key-number">{{ checkpoint.identifier }}</span>
+								</td>
+								<td class="cell-description">
+									<strong>{{ checkpoint.label }}</strong>
+								</td>
+								<td class="cell-status">
+									{% if checkpoint.type == 'start' %}
+										<span class="status-badge status-available">
+											<i class="fas fa-play-circle"></i>
+											Départ
+										</span>
+									{% elseif checkpoint.type == 'end' %}
+										<span class="status-badge status-borrowed">
+											<i class="fas fa-flag-checkered"></i>
+											Arrivée
+										</span>
+									{% else %}
+										<span class="status-badge">
+											<i class="fas fa-map-marker"></i>
+											Checkpoint
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-status">
+									{% if checkpoint.qrToken %}
+										<span class="status-badge status-available">
+											<i class="fas fa-check-circle"></i>
+											Généré
+										</span>
+									{% else %}
+										<span class="status-badge status-borrowed">
+											<i class="fas fa-times-circle"></i>
+											Manquant
+										</span>
+									{% endif %}
+								</td>
+								<td class="cell-actions">
+									<div class="action-buttons">
+										{% if checkpoint.qrToken %}
+											<form method="post"
+												  action="{{ path('admin_checkpoint_regenerate_qr', {id: checkpoint.id}) }}"
+												  class="action-form"
+												  style="display: inline;">
+												<input type="hidden" name="_token" value="{{ csrf_token('regenerate_qr_' ~ checkpoint.id) }}">
+												<button type="submit"
+														class="btn-action btn-edit"
+														title="Régénérer QR Code">
+													<i class="fas fa-sync-alt"></i>
+													<span class="btn-label">Régénérer QR</span>
+												</button>
+											</form>
+										{% endif %}
+
+										<a href="{{ path('admin_checkpoint_edit', {id: checkpoint.id}) }}"
+										   class="btn-action btn-edit"
+										   title="Modifier ce checkpoint">
+											<i class="fas fa-edit"></i>
+											<span class="btn-label">Modifier</span>
+										</a>
+
+										<form method="post"
+											  action="{{ path('admin_checkpoint_delete', {id: checkpoint.id}) }}"
+											  class="action-form"
+											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce checkpoint ?');">
+											<input type="hidden" name="_token" value="{{ csrf_token('delete_checkpoint_' ~ checkpoint.id) }}">
+											<button type="submit"
+													class="btn-action btn-delete"
+													title="Supprimer ce checkpoint">
+												<i class="fas fa-trash-alt"></i>
+												<span class="btn-label">Supprimer</span>
+											</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="5" class="empty-state">
+									<i class="fas fa-inbox"></i>
+									<p>Aucun checkpoint enregistré</p>
+									<a href="{{ path('admin_checkpoint_new') }}" class="btn-create">
+										<i class="fas fa-plus"></i>
+										Créer le premier checkpoint
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			<!-- Table Stats -->
+			{% if checkpoints|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-list"></i>
+						<strong>{{ checkpoints|length }}</strong> checkpoint(s) total
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-qrcode"></i>
+						<strong>{{ checkpoints|filter(c => c.qrToken)|length }}</strong> avec QR Code
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block body %}
+<div class="key-form-container">
+	<div class="key-form-main">
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div class="header-content">
+				<h1 class="form-title">
+					<i class="fas fa-route"></i>
+					{{ title }}
+				</h1>
+				<p class="form-subtitle">Configuration du parcours de contrôle</p>
+			</div>
+			<a href="{{ path('admin_patrol_routes') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { class: 'key-form', novalidate: 'novalidate' } }) }}
+
+				<!-- Name Field -->
+				<div class="form-group">
+					{{ form_label(form.name, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.name, {
+						attr: {
+							class: 'form-control',
+							placeholder: 'Ex: TWV PARK - Ronde Poubelles'
+						}
+					}) }}
+					{{ form_errors(form.name) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Nom identifiant le parcours de ronde
+					</p>
+				</div>
+
+				<!-- Description Field -->
+				<div class="form-group">
+					{{ form_label(form.description, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.description, {
+						attr: {
+							class: 'form-control form-textarea',
+							placeholder: 'Ex: Vérification des zones de tri et propreté du parc'
+						}
+					}) }}
+					{{ form_errors(form.description) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Description détaillée du parcours
+					</p>
+				</div>
+
+				<!-- IsActive Field -->
+				<div class="form-group">
+					<div class="form-checkbox">
+						{{ form_widget(form.isActive, { attr: { class: 'form-checkbox-input' } }) }}
+						{{ form_label(form.isActive, null, { label_attr: { class: 'form-checkbox-label' } }) }}
+					</div>
+					{{ form_errors(form.isActive) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Désactiver temporairement un parcours sans le supprimer
+					</p>
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-check-circle"></i>
+						Enregistrer
+					</button>
+					<a href="{{ path('admin_patrol_routes') }}" class="btn-cancel">
+						<i class="fas fa-times-circle"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

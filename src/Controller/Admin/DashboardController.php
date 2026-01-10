@@ -162,6 +162,8 @@ class DashboardController extends AbstractController
             ['label' => 'Téléphones', 'route' => 'admin_phone_index', 'icon' => 'fas fa-phone'],
             ['label' => 'Tâches', 'route' => 'admin_tasks_index', 'icon' => 'fas fa-tasks'],
             ['label' => 'Historique tâches', 'route' => 'admin_tasks_history', 'icon' => 'fas fa-history'],
+            ['label' => 'Parcours de rondes', 'route' => 'admin_patrol_routes', 'icon' => 'fas fa-route'],
+            ['label' => 'Points de contrôle', 'route' => 'admin_checkpoints', 'icon' => 'fas fa-map-marker-alt'],
             ['label' => 'Utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
             ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
             ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
