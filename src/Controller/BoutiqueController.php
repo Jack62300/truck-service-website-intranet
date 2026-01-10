@@ -7,6 +7,8 @@ use App\Entity\Commande;
 use App\Entity\CommandeItem;
 use App\Repository\ArticleRepository;
 use App\Repository\CommandeRepository;
+use App\Service\CommandePdfService;
+use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -43,8 +45,13 @@ class BoutiqueController extends AbstractController
     }
 
     #[Route('/commander', name: 'boutique_commander', methods: ['POST'])]
-    public function commander(Request $request, EntityManagerInterface $em, ArticleRepository $articleRepo): JsonResponse
-    {
+    public function commander(
+        Request $request,
+        EntityManagerInterface $em,
+        ArticleRepository $articleRepo,
+        EmailNotificationService $emailService,
+        CommandePdfService $pdfService
+    ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
         if (empty($data['items'])) {
@@ -73,6 +80,19 @@ class BoutiqueController extends AbstractController
 
         $em->persist($commande);
         $em->flush();
+
+        // Envoyer l'email de notification avec le PDF
+        try {
+            $pdfContent = $pdfService->generatePdf($commande);
+            $emailService->sendOrderValidationEmail(
+                $commande->getId(),
+                $commande->getUser()->getPrenom() . ' ' . $commande->getUser()->getNom(),
+                $pdfContent
+            );
+        } catch (\Exception $e) {
+            // Logger l'erreur mais ne pas bloquer la commande
+            error_log("Erreur lors de l'envoi de l'email de commande: " . $e->getMessage());
+        }
 
         return $this->json([
             'success' => true,

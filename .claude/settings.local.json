@@ -28,7 +28,8 @@
       "Bash(git rm:*)",
       "Bash(scalingo:*)",
       "Bash(powershell -Command:*)",
-      "Bash(where:*)"
+      "Bash(where:*)",
+      "Bash(Select-String -Pattern 'MAIL')"
     ]
   }
 }

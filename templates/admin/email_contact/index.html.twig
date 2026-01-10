@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des contacts email{% endblock %}
+
+{% block body %}
+<div class="container-fluid mt-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h1 class="h2">
+        <i class="fas fa-envelope"></i>
+        Gestion des contacts email
+      </h1>
+      <p class="text-muted">Gérez les destinataires des notifications email par type</p>
+    </div>
+    <a href="{{ path('admin_email_contact_new') }}" class="btn btn-primary">
+      <i class="fas fa-plus"></i>
+      Ajouter un contact
+    </a>
+  </div>
+
+  <!-- Alerts -->
+  {% for label, messages in app.flashes %}
+    {% for message in messages %}
+      <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endfor %}
+
+  <!-- Contacts by Type -->
+  {% if contactsByType|length > 0 %}
+    {% set typeLabels = {
+      'commandes': 'Commandes',
+      'sos': 'SOS',
+      'conges': 'Congés',
+      'clefs': 'Clefs non restituées',
+      'incidents': 'Incidents'
+    } %}
+
+    {% set typeIcons = {
+      'commandes': 'shopping-cart',
+      'sos': 'exclamation-triangle',
+      'conges': 'calendar-times',
+      'clefs': 'key',
+      'incidents': 'file-medical-alt'
+    } %}
+
+    {% for type, contacts in contactsByType %}
+      <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">
+            <i class="fas fa-{{ typeIcons[type] ?? 'envelope' }}"></i>
+            {{ typeLabels[type] ?? type }}
+            <span class="badge bg-light text-dark ms-2">{{ contacts|length }}</span>
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 25%">Nom</th>
+                  <th style="width: 30%">Email</th>
+                  <th style="width: 25%">Description</th>
+                  <th style="width: 10%" class="text-center">Statut</th>
+                  <th style="width: 10%" class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for contact in contacts %}
+                  <tr class="{{ not contact.isActive ? 'table-secondary' : '' }}">
+                    <td>
+                      {% if contact.name %}
+                        <strong>{{ contact.name }}</strong>
+                      {% else %}
+                        <em class="text-muted">Sans nom</em>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <a href="mailto:{{ contact.email }}" class="text-decoration-none">
+                        {{ contact.email }}
+                      </a>
+                    </td>
+                    <td>
+                      {% if contact.description %}
+                        <small>{{ contact.description }}</small>
+                      {% else %}
+                        <em class="text-muted">-</em>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      {% if contact.isActive %}
+                        <span class="badge bg-success">Actif</span>
+                      {% else %}
+                        <span class="badge bg-secondary">Inactif</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <!-- Toggle Active -->
+                        <form method="post"
+                              action="{{ path('admin_email_contact_toggle', {id: contact.id}) }}"
+                              class="d-inline">
+                          <input type="hidden" name="_token" value="{{ csrf_token('email_contact_toggle_' ~ contact.id) }}">
+                          <button type="submit"
+                                  class="btn btn-outline-{{ contact.isActive ? 'warning' : 'success' }}"
+                                  title="{{ contact.isActive ? 'Désactiver' : 'Activer' }}">
+                            <i class="fas fa-{{ contact.isActive ? 'toggle-on' : 'toggle-off' }}"></i>
+                          </button>
+                        </form>
+
+                        <!-- Edit -->
+                        <a href="{{ path('admin_email_contact_edit', {id: contact.id}) }}"
+                           class="btn btn-outline-primary"
+                           title="Modifier">
+                          <i class="fas fa-edit"></i>
+                        </a>
+
+                        <!-- Delete -->
+                        <form method="post"
+                              action="{{ path('admin_email_contact_delete', {id: contact.id}) }}"
+                              class="d-inline"
+                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce contact ?');">
+                          <input type="hidden" name="_token" value="{{ csrf_token('email_contact_delete_' ~ contact.id) }}">
+                          <button type="submit"
+                                  class="btn btn-outline-danger"
+                                  title="Supprimer">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="alert alert-info text-center">
+      <i class="fas fa-info-circle fa-2x mb-3"></i>
+      <p class="mb-0">Aucun contact email configuré. Commencez par en ajouter un.</p>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
