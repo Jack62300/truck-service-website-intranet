@@ -15,21 +15,17 @@
 
     {# ===== GESTION DES EMPLACEMENTS ===== #}
     <div class="parking-counters-section">
-        <h2><i class="fas fa-cogs"></i> Gestion des emplacements</h2>
+        <h2><i class="fas fa-cogs"></i> État du Parking (Calcul Automatique)</h2>
 
-        {# LES 3 COMPTEURS MANUELS #}
+        {# COMPTEURS AUTOMATIQUES BASÉS SUR OCCUPATION RÉELLE #}
         <div class="counters-grid">
-            {# PLACES GÉNÉRALES #}
-            <div class="counter-card">
-                <div class="counter-label">Places Générales</div>
+            {# PLACES GÉNÉRALES RESTANTES #}
+            <div class="counter-card {% if placesGenerales < 10 %}urgence{% endif %}">
+                <div class="counter-label">Places Générales Restantes</div>
                 <div class="counter-display">{{ placesGenerales }}</div>
-                <div class="counter-controls">
-                    <button class="counter-btn counter-minus" data-counter-key="places_generales" data-action="dec">
-                        <i class="fas fa-minus"></i>
-                    </button>
-                    <button class="counter-btn counter-plus" data-counter-key="places_generales" data-action="inc">
-                        <i class="fas fa-plus"></i>
-                    </button>
+                <div class="counter-sublabel">
+                    <i class="fas fa-info-circle"></i>
+                    {{ generalesOccupees }} / {{ capacite_generales }} occupées
                 </div>
             </div>
 
@@ -37,89 +33,51 @@
             <div class="counter-card {% if frigoRestantes < 5 %}urgence{% endif %}">
                 <div class="counter-label">Frigo Restantes</div>
                 <div class="counter-display">{{ frigoRestantes }}</div>
-                <div class="counter-controls">
-                    <button class="counter-btn counter-minus" data-counter-key="frigo_restantes" data-action="dec">
-                        <i class="fas fa-minus"></i>
-                    </button>
-                    <button class="counter-btn counter-plus" data-counter-key="frigo_restantes" data-action="inc">
-                        <i class="fas fa-plus"></i>
-                    </button>
+                <div class="counter-sublabel">
+                    <i class="fas fa-snowflake"></i>
+                    {{ frigoOccupees }} / {{ capacite_frigo }} occupées
                 </div>
             </div>
 
-            {# PLACES D'URGENCE #}
-            <div class="counter-card urgence">
-                <div class="counter-label">Places d'Urgence</div>
-                <div class="counter-display">{{ placesUrgence }}</div>
-                <div class="counter-controls">
-                    <button class="counter-btn counter-minus" data-counter-key="places_urgence" data-action="dec">
-                        <i class="fas fa-minus"></i>
-                    </button>
-                    <button class="counter-btn counter-plus" data-counter-key="places_urgence" data-action="inc">
-                        <i class="fas fa-plus"></i>
-                    </button>
-                </div>
-                <div class="counter-info">
-                    <i class="fas fa-info-circle"></i>
-                    S'ajoute aux places générales
+            {# PLACES CALLÉES (BAS-CÔTÉ) #}
+            <div class="counter-card {% if calleesOccupees > 0 %}urgence{% endif %}">
+                <div class="counter-label">Places Callées (Urgence)</div>
+                <div class="counter-display">{{ calleesOccupees }}</div>
+                <div class="counter-sublabel">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Débordement bas-côté
                 </div>
             </div>
         </div>
 
-        {# STATISTIQUES CALCULÉES AUTOMATIQUEMENT #}
+        {# STATISTIQUES GLOBALES #}
         <div class="parking-stats" style="margin-top: 24px;">
             <div class="stat-item">
-                <div class="stat-label">Total Général</div>
+                <div class="stat-label">Total Places</div>
                 <div class="stat-value">
-                    {{ totalGeneral }}
+                    {{ capacite_totale }}
                 </div>
-                <div class="counter-sublabel">Calculé automatiquement</div>
+                <div class="counter-sublabel">Capacité totale (Générales: {{ capacite_generales }} | Frigo: {{ capacite_frigo }})</div>
             </div>
             <div class="stat-item">
-                <div class="stat-label">Places Restantes</div>
-                <div class="stat-value {% if placesRestantes < 10 %}warning{% endif %}">
-                    {{ placesRestantes }}
-                </div>
-                <div class="counter-sublabel">Calculé automatiquement</div>
-            </div>
-            <div class="stat-item">
-                <div class="stat-label">Places Occupées</div>
+                <div class="stat-label">Total Occupées</div>
                 <div class="stat-value">
                     {{ placesOccupees }}
                 </div>
-                <div class="counter-sublabel">Calculé automatiquement</div>
+                <div class="counter-sublabel">
+                    Générales: {{ generalesOccupees }} | Frigo: {{ frigoOccupees }} | Callées: {{ calleesOccupees }}
+                </div>
             </div>
             <div class="stat-item">
-                <div class="stat-label">Frigo Occupées</div>
-                <div class="stat-value">
-                    {{ frigoOccupees }}
+                <div class="stat-label">Total Restantes</div>
+                <div class="stat-value {% if (placesGenerales + frigoRestantes) < 15 %}warning{% endif %}">
+                    {{ placesGenerales + frigoRestantes }}
                 </div>
-                <div class="counter-sublabel">Calculé automatiquement</div>
+                <div class="counter-sublabel">Générales + Frigo disponibles</div>
             </div>
         </div>
     </div>
 
 </div>
-
-{# SCRIPT POUR COMPTEURS #}
-<script>
-    // GESTION DES COMPTEURS
-    document.querySelectorAll('[data-counter-key]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-            const key = btn.dataset.counterKey;
-            const action = btn.dataset.action;
-
-            const res = await fetch(`/parking/counter/${key}/${action}`, {
-                method: 'POST',
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            });
-
-            const data = await res.json();
-            if (data.ok) {
-                window.location.reload();
-            }
-        });
-    });
-</script>
 
 {% endblock %}

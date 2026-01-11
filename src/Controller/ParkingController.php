@@ -6,6 +6,7 @@ use App\Entity\ParkingSpot;
 use App\Form\ParkingSpotAssignType;
 use App\Repository\ParkingCounterRepository;
 use App\Repository\ParkingSpotRepository;
+use App\Service\ParkingCounterService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -16,31 +17,27 @@ use Symfony\Component\Routing\Attribute\Route;
 class ParkingController extends AbstractController
 {
     #[Route('/parking', name: 'parking_dashboard', methods: ['GET'])]
-    public function dashboard(
-        ParkingCounterRepository $counterRepo,
-        EntityManagerInterface $em
-    ): Response {
-        // LES 3 SEULS COMPTEURS MANUELS
-        $placesGenerales = $counterRepo->getOrCreate('places_generales', 190);
-        $frigoRestantes = $counterRepo->getOrCreate('frigo_restantes', 18);
-        $placesUrgence = $counterRepo->getOrCreate('places_urgence', 0);
-
-        $em->flush();
-
-        // TOUT LE RESTE EST CALCULÉ AUTOMATIQUEMENT
-        $totalGeneral = $placesGenerales->getValue() + $placesUrgence->getValue();
-        $placesRestantes = $totalGeneral; // Pour l'instant égal au total
-        $placesOccupees = 0; // À calculer plus tard si besoin
-        $frigoOccupees = 0; // À calculer plus tard si besoin
+    public function dashboard(ParkingCounterService $parkingCounterService): Response
+    {
+        // CALCUL AUTOMATIQUE BASÉ SUR L'OCCUPATION RÉELLE
+        $counters = $parkingCounterService->calculateCounters();
+        $capacities = $parkingCounterService->getMaxCapacities();
 
         return $this->render('parking/dashboard.html.twig', [
-            'placesGenerales' => $placesGenerales->getValue(),
-            'frigoRestantes' => $frigoRestantes->getValue(),
-            'placesUrgence' => $placesUrgence->getValue(),
-            'totalGeneral' => $totalGeneral,
-            'placesRestantes' => $placesRestantes,
-            'placesOccupees' => $placesOccupees,
-            'frigoOccupees' => $frigoOccupees,
+            // CAPACITÉS MAXIMALES
+            'capacite_totale' => $capacities['total'],
+            'capacite_frigo' => $capacities['frigo'],
+            'capacite_generales' => $capacities['generales'],
+
+            // PLACES RESTANTES (CALCUL AUTO)
+            'placesGenerales' => $counters['generales_restantes'],
+            'frigoRestantes' => $counters['frigo_restantes'],
+
+            // PLACES OCCUPÉES (CALCUL AUTO)
+            'placesOccupees' => $counters['total_occupe'],
+            'frigoOccupees' => $counters['frigo_occupees'],
+            'generalesOccupees' => $counters['generales_occupees'],
+            'calleesOccupees' => $counters['callees_occupees'], // Places d'urgence (bas-côté)
         ]);
     }
 
@@ -91,29 +88,5 @@ class ParkingController extends AbstractController
         $em->flush();
 
         return new JsonResponse(['ok' => true]);
-    }
-
-    #[Route('/parking/counter/{key}/inc', name: 'parking_counter_inc', methods: ['POST'])]
-    public function counterInc(
-        string $key,
-        ParkingCounterRepository $counterRepo,
-        EntityManagerInterface $em
-    ): Response {
-        $c = $counterRepo->getOrCreate($key, 0);
-        $c->inc();
-        $em->flush();
-        return new JsonResponse(['ok' => true, 'value' => $c->getValue()]);
-    }
-
-    #[Route('/parking/counter/{key}/dec', name: 'parking_counter_dec', methods: ['POST'])]
-    public function counterDec(
-        string $key,
-        ParkingCounterRepository $counterRepo,
-        EntityManagerInterface $em
-    ): Response {
-        $c = $counterRepo->getOrCreate($key, 0);
-        $c->dec();
-        $em->flush();
-        return new JsonResponse(['ok' => true, 'value' => $c->getValue()]);
     }
 }
