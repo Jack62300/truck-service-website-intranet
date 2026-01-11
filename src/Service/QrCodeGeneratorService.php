@@ -94,15 +94,17 @@ class QrCodeGeneratorService
             throw new \RuntimeException('Checkpoint does not have a QR token');
         }
 
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($token)
-            ->encoding(new Encoding('UTF-8'))
-            ->errorCorrectionLevel(ErrorCorrectionLevel::High)
-            ->size($size)
-            ->margin(10)
-            ->roundBlockSizeMode(RoundBlockSizeMode::Margin)
-            ->build();
+        $builder = new Builder(
+            writer: new PngWriter(),
+            data: $token,
+            encoding: new Encoding('UTF-8'),
+            errorCorrectionLevel: ErrorCorrectionLevel::High,
+            size: $size,
+            margin: 10,
+            roundBlockSizeMode: RoundBlockSizeMode::Margin
+        );
+
+        $result = $builder->build();
 
         return $result->getDataUri();
     }
@@ -121,15 +123,17 @@ class QrCodeGeneratorService
             throw new \RuntimeException('Checkpoint does not have a QR token');
         }
 
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($token)
-            ->encoding(new Encoding('UTF-8'))
-            ->errorCorrectionLevel(ErrorCorrectionLevel::High)
-            ->size($size)
-            ->margin(10)
-            ->roundBlockSizeMode(RoundBlockSizeMode::Margin)
-            ->build();
+        $builder = new Builder(
+            writer: new PngWriter(),
+            data: $token,
+            encoding: new Encoding('UTF-8'),
+            errorCorrectionLevel: ErrorCorrectionLevel::High,
+            size: $size,
+            margin: 10,
+            roundBlockSizeMode: RoundBlockSizeMode::Margin
+        );
+
+        $result = $builder->build();
 
         return $result->getString();
     }
