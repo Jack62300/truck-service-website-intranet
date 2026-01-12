@@ -12,7 +12,8 @@ use Endroid\QrCode\Writer\PngWriter;
 class QrCodeGeneratorService
 {
     public function __construct(
-        private readonly string $secretKey
+        private readonly string $secretKey,
+        private readonly string $appBaseUrl
     ) {
     }
 
@@ -81,6 +82,23 @@ class QrCodeGeneratorService
     }
 
     /**
+     * Generate validation URL for checkpoint QR code
+     *
+     * @param Checkpoint $checkpoint
+     * @return string Full URL for QR code validation
+     */
+    public function generateCheckpointUrl(Checkpoint $checkpoint): string
+    {
+        $token = $checkpoint->getQrToken();
+        if (!$token) {
+            throw new \RuntimeException('Checkpoint does not have a QR token');
+        }
+
+        // URL: https://twvwebsite.osc-fr1.scalingo.io/api/patrol/checkpoint/validate/{token}
+        return rtrim($this->appBaseUrl, '/') . '/api/patrol/checkpoint/validate/' . urlencode($token);
+    }
+
+    /**
      * Generate QR code image as data URI (base64)
      *
      * @param Checkpoint $checkpoint
@@ -89,14 +107,12 @@ class QrCodeGeneratorService
      */
     public function generateQrCodeImage(Checkpoint $checkpoint, int $size = 300): string
     {
-        $token = $checkpoint->getQrToken();
-        if (!$token) {
-            throw new \RuntimeException('Checkpoint does not have a QR token');
-        }
+        // Générer l'URL complète de validation au lieu du simple token
+        $validationUrl = $this->generateCheckpointUrl($checkpoint);
 
         $builder = new Builder(
             writer: new PngWriter(),
-            data: $token,
+            data: $validationUrl,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::High,
             size: $size,
@@ -118,14 +134,12 @@ class QrCodeGeneratorService
      */
     public function generateQrCodePng(Checkpoint $checkpoint, int $size = 300): string
     {
-        $token = $checkpoint->getQrToken();
-        if (!$token) {
-            throw new \RuntimeException('Checkpoint does not have a QR token');
-        }
+        // Générer l'URL complète de validation au lieu du simple token
+        $validationUrl = $this->generateCheckpointUrl($checkpoint);
 
         $builder = new Builder(
             writer: new PngWriter(),
-            data: $token,
+            data: $validationUrl,
             encoding: new Encoding('UTF-8'),
             errorCorrectionLevel: ErrorCorrectionLevel::High,
             size: $size,
