@@ -90,6 +90,25 @@
             {{ form_errors(form.externalNumber) }}
         </div>
 
+        {# Email #}
+        <div class="form-group">
+            {{ form_label(form.email, null, {
+                'label_html': true,
+                'label': '<i class="fas fa-envelope"></i> Email'
+            }) }}
+            {{ form_widget(form.email, {
+                'attr': {
+                    'class': 'form-control',
+                    'placeholder': 'Ex: contact@service.fr'
+                }
+            }) }}
+            <small class="form-help-text">
+                <i class="fas fa-info-circle"></i>
+                Adresse email de contact (optionnel)
+            </small>
+            {{ form_errors(form.email) }}
+        </div>
+
         {# Catégorie #}
         <div class="form-group">
             {{ form_label(form.category, null, {

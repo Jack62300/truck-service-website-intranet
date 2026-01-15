@@ -25,6 +25,9 @@ class PhoneNumber
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $logo = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $email = null;
+
     #[ORM\ManyToOne(inversedBy: 'phoneNumbers')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Category $category = null;
@@ -75,6 +78,17 @@ class PhoneNumber
     public function setLogo(?string $logo): self
     {
         $this->logo = $logo;
+        return $this;
+    }
+
+    public function getEmail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function setEmail(?string $email): self
+    {
+        $this->email = $email;
         return $this;
     }
 

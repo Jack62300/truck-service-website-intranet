@@ -148,6 +148,25 @@
     margin-left: 0.5rem;
 }
 
+.phone-email {
+    font-size: 0.875rem;
+    color: var(--twv-yellow);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all var(--transition-fast);
+}
+
+.phone-email:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.phone-email i {
+    opacity: 0.8;
+}
+
 .phone-category {
     display: inline-flex;
     align-items: center;

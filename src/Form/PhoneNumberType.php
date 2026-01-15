@@ -6,6 +6,7 @@ use App\Entity\Category;
 use App\Entity\PhoneNumber;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -23,6 +24,10 @@ class PhoneNumberType extends AbstractType
             ])
             ->add('externalNumber', TextType::class, [
                 'label' => 'Numéro extérieur',
+            ])
+            ->add('email', EmailType::class, [
+                'label' => 'Email',
+                'required' => false,
             ])
             ->add('logo', FileType::class, [
                 'label' => 'Logo',

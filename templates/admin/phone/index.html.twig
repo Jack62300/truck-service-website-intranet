@@ -33,6 +33,7 @@
                 <tr>
                     <th><i class="fas fa-tag"></i> Nom</th>
                     <th><i class="fas fa-phone-alt"></i> Numéros</th>
+                    <th><i class="fas fa-envelope"></i> Email</th>
                     <th><i class="fas fa-folder"></i> Catégorie</th>
                     <th><i class="fas fa-cogs"></i> Actions</th>
                 </tr>
@@ -54,6 +55,15 @@
                         <span class="phone-number">{{ phone.externalNumber }}</span>
                         {% if phone.shortNumber %}
                             <span class="phone-short">{{ phone.shortNumber }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if phone.email %}
+                            <a href="mailto:{{ phone.email }}" class="phone-email">
+                                <i class="fas fa-envelope"></i> {{ phone.email }}
+                            </a>
+                        {% else %}
+                            <span class="text-muted">-</span>
                         {% endif %}
                     </td>
                     <td>
