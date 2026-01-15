@@ -1,0 +1,213 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Blocages de Camions{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/general.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/truck_blockage.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="truck-blockage-container">
+
+    {# Page Header #}
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="fas fa-truck"></i>
+                Blocages de Camions
+            </h1>
+            <p class="page-subtitle">Gestion des blocages de camions sur l'application Truck NB</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('truck_blockage_new') }}" class="btn-primary">
+                <i class="fas fa-plus"></i>
+                Nouveau blocage
+            </a>
+        </div>
+    </div>
+
+    {# Search Form #}
+    <div class="search-section">
+        <form method="GET" action="{{ path('truck_blockage_index') }}" class="search-form">
+            <div class="search-input-group">
+                <label for="plate" class="search-label">
+                    <i class="fas fa-search"></i>
+                    Rechercher par plaque :
+                </label>
+                <input type="text"
+                       id="plate"
+                       name="plate"
+                       value="{{ plate }}"
+                       placeholder="Ex: AB-123-CD"
+                       class="search-input"
+                       autocomplete="off">
+                <button type="submit" class="btn-search">
+                    <i class="fas fa-search"></i>
+                    Rechercher
+                </button>
+                {% if plate %}
+                    <a href="{{ path('truck_blockage_index') }}" class="btn-clear">
+                        <i class="fas fa-times"></i>
+                        Effacer
+                    </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    {# Blockages Table #}
+    <div class="table-container">
+        <table class="blockage-table">
+            <thead>
+                <tr>
+                    <th>Plaque</th>
+                    <th>Raison du blocage</th>
+                    <th>Créé par</th>
+                    <th>Date de création</th>
+                    {% if includeClosed %}
+                        <th>Statut</th>
+                        <th>Clôturé par</th>
+                        <th>Date de clôture</th>
+                    {% endif %}
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for blockage in blockages %}
+                    <tr class="{% if blockage.isClosed %}row-closed{% endif %}">
+                        <td class="plate-cell">
+                            <strong>{{ blockage.truckPlate }}</strong>
+                        </td>
+                        <td class="reason-cell">
+                            <div class="reason-text">{{ blockage.reason }}</div>
+                        </td>
+                        <td class="user-cell">
+                            {{ blockage.createdBy.nom }} {{ blockage.createdBy.prenom }}
+                        </td>
+                        <td class="date-cell">
+                            {{ blockage.createdAt|date('d/m/Y H:i') }}
+                        </td>
+                        {% if includeClosed %}
+                            <td class="status-cell">
+                                {% if blockage.isClosed %}
+                                    <span class="status-badge status-closed">
+                                        <i class="fas fa-check-circle"></i>
+                                        Clôturé
+                                    </span>
+                                {% else %}
+                                    <span class="status-badge status-open">
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                        Ouvert
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="user-cell">
+                                {% if blockage.closedBy %}
+                                    {{ blockage.closedBy.nom }} {{ blockage.closedBy.prenom }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td class="date-cell">
+                                {% if blockage.closedAt %}
+                                    {{ blockage.closedAt|date('d/m/Y H:i') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                        <td class="actions-cell">
+                            {% if not blockage.isClosed %}
+                                <form method="POST"
+                                      action="{{ path('truck_blockage_close', {id: blockage.id}) }}"
+                                      class="inline-form"
+                                      onsubmit="return confirm('Êtes-vous sûr de vouloir clôturer ce blocage ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('close_blockage_' ~ blockage.id) }}">
+                                    <button type="submit" class="btn-close" title="Clôturer le blocage">
+                                        
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{{ includeClosed ? 8 : 5 }}" class="empty-cell">
+                            <div class="empty-state">
+                                <i class="fas fa-truck"></i>
+                                <p>Aucun blocage trouvé</p>
+                                {% if plate %}
+                                    <p class="empty-subtitle">Aucun résultat pour la recherche "{{ plate }}"</p>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if totalPages > 1 %}
+        <div class="pagination">
+            {% set startPage = max(1, currentPage - 2) %}
+            {% set endPage = min(totalPages, currentPage + 2) %}
+
+            {# Previous button #}
+            {% if currentPage > 1 %}
+                <a href="{{ path('truck_blockage_index', {page: currentPage - 1, plate: plate}) }}" class="page-link page-prev">
+                    <i class="fas fa-chevron-left"></i>
+                    Précédent
+                </a>
+            {% else %}
+                <span class="page-link page-prev disabled">
+                    <i class="fas fa-chevron-left"></i>
+                    Précédent
+                </span>
+            {% endif %}
+
+            {# First page #}
+            {% if startPage > 1 %}
+                <a href="{{ path('truck_blockage_index', {page: 1, plate: plate}) }}" class="page-link">1</a>
+                {% if startPage > 2 %}
+                    <span class="page-dots">...</span>
+                {% endif %}
+            {% endif %}
+
+            {# Page numbers #}
+            {% for pageNum in startPage..endPage %}
+                {% if pageNum == currentPage %}
+                    <span class="page-link page-current">{{ pageNum }}</span>
+                {% else %}
+                    <a href="{{ path('truck_blockage_index', {page: pageNum, plate: plate}) }}" class="page-link">{{ pageNum }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {# Last page #}
+            {% if endPage < totalPages %}
+                {% if endPage < totalPages - 1 %}
+                    <span class="page-dots">...</span>
+                {% endif %}
+                <a href="{{ path('truck_blockage_index', {page: totalPages, plate: plate}) }}" class="page-link">{{ totalPages }}</a>
+            {% endif %}
+
+            {# Next button #}
+            {% if currentPage < totalPages %}
+                <a href="{{ path('truck_blockage_index', {page: currentPage + 1, plate: plate}) }}" class="page-link page-next">
+                    Suivant
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            {% else %}
+                <span class="page-link page-next disabled">
+                    Suivant
+                    <i class="fas fa-chevron-right"></i>
+                </span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}

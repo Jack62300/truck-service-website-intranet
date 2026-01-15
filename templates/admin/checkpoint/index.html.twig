@@ -2,6 +2,11 @@
 
 {% block title %}Gestion des Points de Contrôle{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+{% endblock %}
+
 {% block body %}
 <div class="keys-container">
 	<div class="keys-main">

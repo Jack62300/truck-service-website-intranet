@@ -2,6 +2,11 @@
 
 {% block title %}{{ title }}{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+{% endblock %}
+
 {% block body %}
 <div class="key-form-container">
 	<div class="key-form-main">

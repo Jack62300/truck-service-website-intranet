@@ -49,13 +49,13 @@
                 {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
                 <li class="nav-item dropdown">
                     <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-address-book"></i> Répertoire
+                        <i class="fas fa-address-book"></i> {{ 'navbar.repertoire'|trans }}
                     </a>
 
                     <ul class="dropdown-menu dropdown-menu-dark">
                         {# Header du menu #}
                         <li class="dropdown-header text-warning">
-                            <i class="fas fa-phone"></i> Numéros de téléphone
+                            <i class="fas fa-phone"></i> {{ 'navbar.phone_numbers'|trans }}
                         </li>
                         <li><hr class="dropdown-divider"></li>
 
@@ -91,7 +91,7 @@
                                     {% else %}
                                         <li class="dropdown-item-text text-center opacity-50 py-2">
                                             <i class="fas fa-inbox"></i>
-                                            <small class="d-block">Aucun numéro</small>
+                                            <small class="d-block">{{ 'navbar.no_numbers'|trans }}</small>
                                         </li>
                                     {% endfor %}
                                 </ul>
@@ -99,7 +99,7 @@
                         {% else %}
                             <li class="dropdown-item-text text-center opacity-50 py-3">
                                 <i class="fas fa-folder-open"></i>
-                                <small class="d-block mt-2">Aucune catégorie disponible</small>
+                                <small class="d-block mt-2">{{ 'navbar.no_categories'|trans({}, 'base') }}</small>
                             </li>
                         {% endfor %}
 
@@ -108,7 +108,7 @@
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-info" href="{{ path('admin_phone_index') }}">
-                                    <i class="fas fa-cog"></i> Gérer les numéros
+                                    <i class="fas fa-cog"></i> {{ 'navbar.manage_numbers'|trans({}, 'base') }}
                                 </a>
                             </li>
                         {% endif %}
@@ -125,12 +125,12 @@
                     {# ========== MENU ACTION RAPIDE ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-bolt"></i> Action Rapide
+                            <i class="fas fa-bolt"></i> {{ 'navbar.quick_action'|trans({}, 'base') }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
                             <li>
                                 <a class="dropdown-item" href="{{ path('tasks_index') }}">
-                                    <i class="fas fa-list-check text-primary"></i> Tâches Agent
+                                    <i class="fas fa-list-check text-primary"></i> {{ 'navbar.agent_tasks'|trans({}, 'base') }}
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
@@ -146,13 +146,8 @@
                             </li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item" href="{{ path('planning_calendar') }}">
-                                    <i class="fas fa-calendar-alt text-primary"></i> Planning
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('time_off_index') }}">
-                                    <i class="fas fa-umbrella-beach text-info"></i> Mes Congés
+                                <a class="dropdown-item" href="{{ path('truck_blockage_index') }}">
+                                    <i class="fas fa-lock text-primary"></i> LOCK TRUCK NB
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider"></li>

@@ -29,7 +29,9 @@
       "Bash(scalingo:*)",
       "Bash(powershell -Command:*)",
       "Bash(where:*)",
-      "Bash(Select-String -Pattern 'MAIL')"
+      "Bash(Select-String -Pattern 'MAIL')",
+      "Bash(del nul)",
+      "Bash(composer show:*)"
     ]
   }
 }

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Consignes{% endblock %}
+{% block title %}{{ 'title'|trans({}, 'home') }}{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/consignes.css') }}">
@@ -11,10 +11,10 @@
 <div class="consignes-page">
     <div class="consignes-header">
         <h1>
-            <i class="fas fa-clipboard-list"></i> Passage de consignes
+            <i class="fas fa-clipboard-list"></i> {{ 'header'|trans({}, 'home') }}
         </h1>
         <a href="{{ path('passage_consigne_new') }}" class="btn-voir">
-            <i class="fas fa-plus"></i> Ajouter
+            <i class="fas fa-plus"></i> {{ 'add'|trans({}, 'home') }}
         </a>
     </div>
 
@@ -36,7 +36,7 @@
                         type="button"
                         class="btn-voir"
                         onclick="openConsigneModal('{{ pc.id }}')">
-                        <i class="fas fa-eye"></i> Voir
+                        <i class="fas fa-eye"></i> {{ 'view'|trans({}, 'home') }}
                     </button>
                 </div>
             </div>

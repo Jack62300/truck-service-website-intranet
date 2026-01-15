@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau blocage de camion{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/general.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/truck_blockage.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="truck-blockage-container">
+
+    {# Page Header #}
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="fas fa-plus"></i>
+                Nouveau blocage de camion
+            </h1>
+            <p class="page-subtitle">Enregistrer un nouveau blocage de camion</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('truck_blockage_index') }}" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    {# Form #}
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Informations du blocage</h2>
+            </div>
+
+            {{ form_start(form, {'attr': {'class': 'blockage-form'}}) }}
+
+                <div class="form-group">
+                    {{ form_label(form.truckPlate, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.truckPlate, {'attr': {'class': 'form-input'}}) }}
+                    {{ form_errors(form.truckPlate, {'attr': {'class': 'form-error'}}) }}
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.reason, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.reason, {'attr': {'class': 'form-textarea'}}) }}
+                    {{ form_errors(form.reason, {'attr': {'class': 'form-error'}}) }}
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        Enregistrer le blocage
+                    </button>
+                    <a href="{{ path('truck_blockage_index') }}" class="btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Annuler
+                    </a>
+                </div>
+
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

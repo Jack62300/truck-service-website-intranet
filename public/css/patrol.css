@@ -1,0 +1,308 @@
+/* =====================================================
+   PATROL PAGES – TWV DESIGN SYSTEM
+   ===================================================== */
+
+.rounds-container,
+.start-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.rounds-header,
+.start-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray) 0%, var(--twv-black) 100%);
+    color: var(--text-primary);
+    padding: 30px;
+    border-radius: var(--border-radius);
+    margin-bottom: 30px;
+    box-shadow: var(--shadow-lg);
+    border-top: 4px solid var(--twv-yellow);
+}
+
+.rounds-header h1,
+.start-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.rounds-header p {
+    margin: 10px 0 0 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+.start-header .route-name {
+    font-size: 1.3rem;
+    opacity: 0.95;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.round-card,
+.info-card {
+    background: var(--bg-surface);
+    border-radius: var(--border-radius);
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    border-left: 5px solid var(--twv-yellow);
+    transition: var(--transition-fast);
+}
+
+.round-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.round-time {
+    display: inline-block;
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+}
+
+.round-time i {
+    margin-right: 8px;
+}
+
+.round-name {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--twv-dark-gray);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.round-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.round-detail-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--twv-light-gray);
+    font-size: 0.95rem;
+}
+
+.round-detail-item i {
+    color: var(--twv-yellow);
+    width: 20px;
+}
+
+.tolerance-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fef3c7;
+    color: #78350f;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+}
+
+.btn-start-round,
+.btn-start-patrol {
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    border: none;
+    padding: 15px 40px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    width: 100%;
+    transition: var(--transition-fast);
+    box-shadow: 0 5px 15px rgba(242, 195, 0, 0.3);
+}
+
+.btn-start-round:hover,
+.btn-start-patrol:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.5);
+    background: #e0b000;
+    color: var(--twv-black);
+}
+
+.btn-start-round i,
+.btn-start-patrol i {
+    margin-right: 10px;
+}
+
+.btn-start-patrol {
+    font-size: 1.3rem;
+    padding: 20px 50px;
+}
+
+.btn-start-patrol i {
+    font-size: 1.5rem;
+    margin-right: 15px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--bg-surface);
+    border-radius: var(--border-radius);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: var(--twv-light-gray);
+    margin-bottom: 20px;
+}
+
+.empty-state h3 {
+    color: var(--twv-dark-gray);
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: var(--twv-light-gray);
+}
+
+.in-window-badge {
+    background: #c6f6d5;
+    color: #22543d;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.info-card h3 {
+    color: var(--twv-dark-gray);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.checkpoint-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.checkpoint-item {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: var(--bg-muted);
+    border-radius: 10px;
+    border-left: 4px solid var(--twv-yellow);
+}
+
+.checkpoint-number {
+    width: 40px;
+    height: 40px;
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.checkpoint-info {
+    flex-grow: 1;
+}
+
+.checkpoint-label {
+    font-weight: 600;
+    color: var(--twv-dark-gray);
+    margin-bottom: 3px;
+}
+
+.checkpoint-identifier {
+    font-size: 0.85rem;
+    color: var(--twv-light-gray);
+}
+
+.checkpoint-type-badge {
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.type-start {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.type-checkpoint {
+    background: #bee3f8;
+    color: #2a4365;
+}
+
+.type-end {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.btn-cancel {
+    background: var(--twv-gray);
+    color: var(--twv-dark-gray);
+    border: none;
+    padding: 15px 30px;
+    border-radius: 30px;
+    font-weight: 600;
+    transition: var(--transition-fast);
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+}
+
+.btn-cancel:hover {
+    background: var(--twv-light-gray);
+    transform: translateY(-2px);
+}
+
+.instructions-box {
+    background: #fffaf0;
+    border-left: 4px solid #ed8936;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.instructions-box i {
+    color: #ed8936;
+    margin-right: 8px;
+}
+
+.instructions-text {
+    color: #744210;
+    margin: 5px 0 0 0;
+    line-height: 1.6;
+}
