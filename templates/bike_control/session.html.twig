@@ -78,15 +78,15 @@
 
 </div>
 
-{# Modal de contrôle #}
+{# Modal de contrôle - L'utilisateur DOIT valider (OK ou problèmes) #}
 <div class="control-modal" id="controlModal">
-    <div class="modal-backdrop" onclick="closeControlModal()"></div>
+    <div class="modal-backdrop"></div>
     <div class="modal-content">
         <div class="modal-header">
             <h2><i class="fas fa-bicycle"></i> Vélo n°<span id="modal-bike-number">1</span></h2>
-            <button type="button" class="btn-close-modal" onclick="closeControlModal()">
-                <i class="fas fa-times"></i>
-            </button>
+            <span class="modal-required-badge">
+                <i class="fas fa-exclamation-circle"></i> Validation obligatoire
+            </span>
         </div>
 
         <div class="modal-body">
@@ -94,12 +94,12 @@
 
             <div class="quick-actions">
                 <button type="button" class="btn-no-problem" onclick="validateOk()">
-                    <i class="fas fa-check-circle"></i> Aucun problème
+                    <i class="fas fa-check-circle"></i> Tout est OK
                 </button>
             </div>
 
             <div class="divider">
-                <span>ou signaler des problèmes</span>
+                <span>ou cocher les problèmes constatés</span>
             </div>
 
             <div class="parts-checklist">
@@ -119,10 +119,7 @@
         </div>
 
         <div class="modal-footer">
-            <button type="button" class="btn-cancel" onclick="closeControlModal()">
-                Annuler
-            </button>
-            <button type="button" class="btn-validate-issues" onclick="validateWithIssues()">
+            <button type="button" class="btn-validate-issues" onclick="validateWithIssues()" id="btnValidateIssues" disabled>
                 <i class="fas fa-exclamation-triangle"></i> Valider avec problèmes
             </button>
         </div>
@@ -135,6 +132,7 @@
 {{ parent() }}
 <script>
 const controlModal = document.getElementById('controlModal');
+const btnValidateIssues = document.getElementById('btnValidateIssues');
 let currentControlId = null;
 let currentBikeNumber = null;
 
@@ -148,6 +146,7 @@ function openControlModal(controlId, bikeNumber) {
     // Reset form
     document.querySelectorAll('.parts-checklist input[type="checkbox"]').forEach(cb => cb.checked = false);
     document.getElementById('control-notes').value = '';
+    btnValidateIssues.disabled = true;
 
     controlModal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -158,6 +157,12 @@ function closeControlModal() {
     document.body.style.overflow = '';
     currentControlId = null;
     currentBikeNumber = null;
+}
+
+// Active/désactive le bouton "Valider avec problèmes" selon les cases cochées
+function updateIssuesButtonState() {
+    const checkedCount = document.querySelectorAll('.parts-checklist input[type="checkbox"]:checked').length;
+    btnValidateIssues.disabled = checkedCount === 0;
 }
 
 async function validateOk() {
@@ -264,12 +269,14 @@ function updateProgress() {
     document.getElementById('progress-fill').style.width = percentage + '%';
 }
 
-// Init progress on load
-document.addEventListener('DOMContentLoaded', updateProgress);
+// Init progress on load + checkbox listeners
+document.addEventListener('DOMContentLoaded', () => {
+    updateProgress();
 
-// Close modal on escape
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeControlModal();
+    // Ajoute les listeners sur les checkboxes pour activer/désactiver le bouton
+    document.querySelectorAll('.parts-checklist input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', updateIssuesButtonState);
+    });
 });
 </script>
 {% endblock %}

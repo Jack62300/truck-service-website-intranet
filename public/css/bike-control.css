@@ -1018,6 +1018,18 @@
     border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
+.modal-required-badge {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 .modal-header h2 {
     color: var(--twv-white);
     font-size: 1.3rem;

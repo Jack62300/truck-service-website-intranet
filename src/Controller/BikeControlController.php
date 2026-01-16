@@ -6,12 +6,14 @@ use App\Entity\BikeControl;
 use App\Repository\BikeControlRepository;
 use App\Repository\ShiftConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Twig\Environment;
 
 #[Route('/bike-control')]
 #[IsGranted('ROLE_USER')]
@@ -179,6 +181,59 @@ class BikeControlController extends AbstractController
             'controls' => $controls,
             'sessionId' => $sessionId,
             'bikeParts' => BikeControl::PARTS,
+        ]);
+    }
+
+    /**
+     * Export PDF des problèmes d'une session
+     */
+    #[Route('/session/{sessionId}/pdf', name: 'bike_control_session_pdf', methods: ['GET'])]
+    public function exportPdf(string $sessionId, Environment $twig, Pdf $pdf): Response
+    {
+        $controls = $this->bikeControlRepo->findBySession($sessionId);
+
+        if (empty($controls)) {
+            $this->addFlash('danger', 'Session non trouvée.');
+            return $this->redirectToRoute('bike_control_index');
+        }
+
+        $firstControl = $controls[0];
+
+        // Filtre uniquement les vélos avec problèmes
+        $bikesWithIssues = array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_ISSUES);
+
+        // Stats
+        $okCount = count(array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_OK));
+        $issuesCount = count($bikesWithIssues);
+        $pendingCount = count(array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_PENDING));
+
+        $html = $twig->render('bike_control/pdf/issues_report.html.twig', [
+            'controls' => $controls,
+            'bikesWithIssues' => $bikesWithIssues,
+            'firstControl' => $firstControl,
+            'okCount' => $okCount,
+            'issuesCount' => $issuesCount,
+            'pendingCount' => $pendingCount,
+            'bikeParts' => BikeControl::PARTS,
+        ]);
+
+        $pdfContent = $pdf->getOutputFromHtml($html, [
+            'encoding' => 'utf-8',
+            'page-size' => 'A4',
+            'margin-top' => 15,
+            'margin-bottom' => 15,
+            'margin-left' => 15,
+            'margin-right' => 15,
+        ]);
+
+        $filename = sprintf('controle-velos-%s-%s.pdf',
+            $firstControl->getControlDate()->format('Y-m-d'),
+            $firstControl->getShift()
+        );
+
+        return new Response($pdfContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
 }

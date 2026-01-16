@@ -108,6 +108,9 @@
         <a href="{{ path('bike_control_index') }}" class="btn btn-secondary">
             <i class="fas fa-arrow-left"></i> Retour à l'historique
         </a>
+        <a href="{{ path('bike_control_session_pdf', {sessionId: sessionId}) }}" class="btn btn-danger" target="_blank">
+            <i class="fas fa-file-pdf"></i> Télécharger PDF
+        </a>
         {% if pendingCount > 0 and firstControl.controlledBy == app.user %}
         <a href="{{ path('bike_control_session', {sessionId: sessionId}) }}" class="btn btn-warning">
             <i class="fas fa-play"></i> Continuer le contrôle

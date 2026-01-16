@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport Contrôle Vélos</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1a1a2e;
+        }
+
+        .header h1 {
+            font-size: 18pt;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 12pt;
+            color: #666;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 12px 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            display: table-cell;
+            width: 33.33%;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .stat-box.ok {
+            background: #d4edda;
+            border-color: #28a745;
+        }
+
+        .stat-box.issues {
+            background: #f8d7da;
+            border-color: #dc3545;
+        }
+
+        .stat-box.pending {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .stat-value {
+            font-size: 24pt;
+            font-weight: bold;
+        }
+
+        .stat-box.ok .stat-value { color: #28a745; }
+        .stat-box.issues .stat-value { color: #dc3545; }
+        .stat-box.pending .stat-value { color: #856404; }
+
+        .stat-label {
+            font-size: 9pt;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: 14pt;
+            color: #1a1a2e;
+            margin: 20px 0 10px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .issues-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .issues-table th,
+        .issues-table td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .issues-table th {
+            background: #1a1a2e;
+            color: white;
+            font-weight: 600;
+        }
+
+        .issues-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .bike-number {
+            font-weight: bold;
+            font-size: 12pt;
+            color: #1a1a2e;
+        }
+
+        .issue-tag {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 9pt;
+            margin: 2px;
+        }
+
+        .notes {
+            font-style: italic;
+            color: #666;
+            font-size: 9pt;
+        }
+
+        .summary-grid {
+            display: table;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .summary-row {
+            display: table-row;
+        }
+
+        .summary-cell {
+            display: table-cell;
+            width: 10%;
+            text-align: center;
+            padding: 5px;
+            border: 1px solid #ddd;
+            font-size: 10pt;
+        }
+
+        .summary-cell.ok {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .summary-cell.issues {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+        .summary-cell.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 9pt;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+
+        .no-issues {
+            text-align: center;
+            padding: 20px;
+            background: #d4edda;
+            border: 1px solid #28a745;
+            border-radius: 5px;
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Rapport de Contrôle Vélos</h1>
+        <div class="subtitle">TWV - Transport et Valorisation</div>
+    </div>
+
+    <div class="info-box">
+        <table style="width: 100%;">
+            <tr>
+                <td style="width: 50%;"><strong>Date :</strong> {{ firstControl.controlDate|date('d/m/Y') }}</td>
+                <td style="width: 50%;"><strong>Poste :</strong> {{ firstControl.shiftLabel }}</td>
+            </tr>
+            <tr>
+                <td><strong>Contrôleur :</strong> {{ firstControl.controlledBy.prenom }} {{ firstControl.controlledBy.nom }}</td>
+                <td><strong>Heure du rapport :</strong> {{ "now"|date('H:i') }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box ok">
+            <div class="stat-value">{{ okCount }}</div>
+            <div class="stat-label">OK</div>
+        </div>
+        <div class="stat-box issues">
+            <div class="stat-value">{{ issuesCount }}</div>
+            <div class="stat-label">Problèmes</div>
+        </div>
+        <div class="stat-box pending">
+            <div class="stat-value">{{ pendingCount }}</div>
+            <div class="stat-label">Non contrôlés</div>
+        </div>
+    </div>
+
+    {% if bikesWithIssues|length > 0 %}
+    <h2 class="section-title">Détail des Vélos avec Problèmes</h2>
+
+    <table class="issues-table">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Vélo N°</th>
+                <th style="width: 80px;">Heure</th>
+                <th>Problèmes constatés</th>
+                <th style="width: 150px;">Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for control in bikesWithIssues %}
+            <tr>
+                <td class="bike-number">{{ control.bikeNumber }}</td>
+                <td>{{ control.controlledAt|date('H:i') }}</td>
+                <td>
+                    {% for issue in control.issuesLabels %}
+                        <span class="issue-tag">{{ issue }}</span>
+                    {% endfor %}
+                </td>
+                <td class="notes">{{ control.notes|default('—') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-issues">
+        Aucun problème signalé - Tous les vélos contrôlés sont OK
+    </div>
+    {% endif %}
+
+    <h2 class="section-title">Récapitulatif par Vélo</h2>
+
+    <table style="width: 100%; border-collapse: collapse;">
+        {% for row in controls|batch(10) %}
+        <tr>
+            {% for control in row %}
+            <td class="summary-cell {{ control.status }}">
+                <strong>{{ control.bikeNumber }}</strong><br>
+                {% if control.status == 'ok' %}
+                    OK
+                {% elseif control.status == 'issues' %}
+                    {{ control.issues|length }}pb
+                {% else %}
+                    —
+                {% endif %}
+            </td>
+            {% endfor %}
+            {% for i in row|length..9 %}
+            <td class="summary-cell"></td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="footer">
+        Document généré le {{ "now"|date('d/m/Y à H:i') }} - TWV
+    </div>
+
+</body>
+</html>
