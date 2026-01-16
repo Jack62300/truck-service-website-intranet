@@ -203,7 +203,7 @@ class DashboardController extends AbstractController
                 'color' => 'teal',
                 'items' => [
                     ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes', 'badge' => $lowStockConsumables > 0 ? $lowStockConsumables : null],
-                    ['label' => 'Caisse', 'route' => 'admin_cash_register_index', 'icon' => 'fas fa-cash-register'],
+                    ['label' => 'Caisse', 'route' => 'app_admin_cash_register_index', 'icon' => 'fas fa-cash-register'],
                 ],
             ],
             'communication' => [
