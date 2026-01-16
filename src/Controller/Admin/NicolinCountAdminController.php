@@ -178,7 +178,7 @@ class NicolinCountAdminController extends AbstractController
                 'week' => $count->getWeek(),
                 'year' => $count->getYear(),
                 'totalInternal' => $count->getTotalInternal(),
-                'validatedBy' => $this->getUser()->getFullName(),
+                'validatedBy' => $this->getUser()->getPrenom() . ' ' . $this->getUser()->getNom(),
             ])
         );
 
@@ -254,7 +254,7 @@ class NicolinCountAdminController extends AbstractController
                 'totalInternal' => $count->getTotalInternal(),
                 'totalNicolin' => $count->getTotalNicolin(),
                 'difference' => $count->getDifference(),
-                'completedBy' => $this->getUser()->getFullName(),
+                'completedBy' => $this->getUser()->getPrenom() . ' ' . $this->getUser()->getNom(),
             ])
         );
 
