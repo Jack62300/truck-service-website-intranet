@@ -154,10 +154,17 @@ class PatrolRoundController extends AbstractController
         }
 
         $data = json_decode($request->getContent(), true);
-        $qrToken = $data['qrToken'] ?? null;
+        $qrData = $data['qrToken'] ?? null;
 
-        if (!$qrToken) {
+        if (!$qrData) {
             return $this->json(['success' => false, 'error' => 'QR Code invalide'], 400);
+        }
+
+        // Le QR code peut contenir soit le token directement, soit une URL complète
+        // Format URL: https://domain.com/api/patrol/checkpoint/validate/{token}
+        $qrToken = $qrData;
+        if (preg_match('#/api/patrol/checkpoint/validate/(.+)$#', $qrData, $matches)) {
+            $qrToken = urldecode($matches[1]);
         }
 
         // Cherche le checkpoint par son token QR
