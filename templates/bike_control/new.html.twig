@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Contrôle Vélos{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/bike-control.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="bike-control-page">
+
+    {% include '_partials/_back_button.html.twig' %}
+
+    <div class="new-control-container">
+        <div class="new-control-card">
+            <div class="card-header">
+                <i class="fas fa-bicycle"></i>
+                <h1>Nouveau Contrôle</h1>
+                <p>Sélectionnez votre poste pour démarrer</p>
+            </div>
+
+            <form method="post" action="{{ path('bike_control_new') }}" class="shift-selection">
+                <label class="shift-option">
+                    <input type="radio" name="shift" value="jour" required>
+                    <div class="shift-card shift-day">
+                        <i class="fas fa-sun"></i>
+                        <span class="shift-name">Jour</span>
+                        <span class="shift-time">06:00 - 18:00</span>
+                    </div>
+                </label>
+
+                <label class="shift-option">
+                    <input type="radio" name="shift" value="nuit" required>
+                    <div class="shift-card shift-night">
+                        <i class="fas fa-moon"></i>
+                        <span class="shift-name">Nuit</span>
+                        <span class="shift-time">18:00 - 06:00</span>
+                    </div>
+                </label>
+
+                <button type="submit" class="btn-start-control">
+                    <i class="fas fa-play"></i> Démarrer le contrôle
+                </button>
+            </form>
+
+            <div class="control-info">
+                <i class="fas fa-info-circle"></i>
+                <p>Vous allez contrôler <strong>30 vélos</strong>. Pour chaque vélo, vous pourrez valider ou signaler des problèmes.</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

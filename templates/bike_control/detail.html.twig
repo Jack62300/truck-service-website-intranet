@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail Contrôle{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/bike-control.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="bike-control-page">
+
+    {% include '_partials/_back_button.html.twig' %}
+
+    {% set firstControl = controls|first %}
+
+    <div class="detail-header">
+        <div class="detail-title">
+            <h1><i class="fas fa-clipboard-check"></i> Rapport de contrôle</h1>
+            <div class="detail-meta">
+                <span class="meta-item">
+                    <i class="fas fa-calendar"></i>
+                    {{ firstControl.controlDate|date('d/m/Y') }}
+                </span>
+                <span class="meta-item shift-badge shift-{{ firstControl.shift }}">
+                    <i class="fas fa-{{ firstControl.shift == 'jour' ? 'sun' : 'moon' }}"></i>
+                    {{ firstControl.shiftLabel }}
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-user"></i>
+                    {{ firstControl.controlledBy.prenom }} {{ firstControl.controlledBy.nom }}
+                </span>
+            </div>
+        </div>
+
+        {% set okCount = controls|filter(c => c.status == 'ok')|length %}
+        {% set issuesCount = controls|filter(c => c.status == 'issues')|length %}
+        {% set pendingCount = controls|filter(c => c.status == 'pending')|length %}
+
+        <div class="detail-stats">
+            <div class="stat-box stat-ok">
+                <i class="fas fa-check-circle"></i>
+                <span class="stat-value">{{ okCount }}</span>
+                <span class="stat-label">OK</span>
+            </div>
+            <div class="stat-box stat-issues">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span class="stat-value">{{ issuesCount }}</span>
+                <span class="stat-label">Problèmes</span>
+            </div>
+            <div class="stat-box stat-pending">
+                <i class="fas fa-hourglass-half"></i>
+                <span class="stat-value">{{ pendingCount }}</span>
+                <span class="stat-label">Non contrôlés</span>
+            </div>
+        </div>
+    </div>
+
+    {# Vélos avec problèmes #}
+    {% set bikesWithIssues = controls|filter(c => c.status == 'issues') %}
+    {% if bikesWithIssues|length > 0 %}
+    <section class="issues-section">
+        <h2><i class="fas fa-exclamation-triangle text-danger"></i> Vélos avec problèmes</h2>
+        <div class="issues-list">
+            {% for control in bikesWithIssues %}
+            <div class="issue-card">
+                <div class="issue-bike">
+                    <span class="bike-num">Vélo {{ control.bikeNumber }}</span>
+                    <span class="control-time">{{ control.controlledAt|date('H:i') }}</span>
+                </div>
+                <div class="issue-details">
+                    {% for issueLabel in control.issuesLabels %}
+                    <span class="issue-tag">{{ issueLabel }}</span>
+                    {% endfor %}
+                </div>
+                {% if control.notes %}
+                <div class="issue-notes">
+                    <i class="fas fa-sticky-note"></i>
+                    {{ control.notes }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# Grille complète #}
+    <section class="full-grid-section">
+        <h2><i class="fas fa-th"></i> Tous les vélos</h2>
+        <div class="bikes-grid detail-grid">
+            {% for control in controls %}
+            <div class="bike-card-mini status-{{ control.status }}">
+                <span class="bike-num">{{ control.bikeNumber }}</span>
+                {% if control.status == 'ok' %}
+                    <i class="fas fa-check-circle text-success"></i>
+                {% elseif control.status == 'issues' %}
+                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                {% else %}
+                    <i class="fas fa-minus text-muted"></i>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="detail-actions">
+        <a href="{{ path('bike_control_index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à l'historique
+        </a>
+        {% if pendingCount > 0 and firstControl.controlledBy == app.user %}
+        <a href="{{ path('bike_control_session', {sessionId: sessionId}) }}" class="btn btn-warning">
+            <i class="fas fa-play"></i> Continuer le contrôle
+        </a>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

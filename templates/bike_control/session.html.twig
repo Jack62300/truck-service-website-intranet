@@ -1,0 +1,275 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contrôle en cours{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/bike-control.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="bike-control-page">
+
+    <div class="session-header">
+        <a href="{{ path('bike_control_index') }}" class="btn-back-session">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div class="session-title">
+            <h1><i class="fas fa-bicycle"></i> Contrôle en cours</h1>
+            <div class="session-badges">
+                <span class="shift-badge shift-{{ shift }}">
+                    <i class="fas fa-{{ shift == 'jour' ? 'sun' : 'moon' }}"></i>
+                    {{ shift|capitalize }}
+                </span>
+                <span class="date-badge">
+                    <i class="fas fa-calendar"></i>
+                    {{ "now"|date('d/m/Y') }}
+                </span>
+                <span class="user-badge">
+                    <i class="fas fa-user"></i>
+                    {{ app.user.prenom }}
+                </span>
+            </div>
+        </div>
+        <div class="session-progress">
+            <div class="progress-info">
+                <span id="progress-count">0</span> / 30
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bikes-grid">
+        {% for control in controls %}
+        <div class="bike-card"
+             data-id="{{ control.id }}"
+             data-bike="{{ control.bikeNumber }}"
+             data-status="{{ control.status }}">
+            <div class="bike-number">{{ control.bikeNumber }}</div>
+
+            <div class="bike-status" id="status-{{ control.id }}">
+                {% if control.status == 'pending' %}
+                    <button type="button" class="btn-control" onclick="openControlModal({{ control.id }}, {{ control.bikeNumber }})">
+                        <i class="fas fa-clipboard-check"></i> Contrôler
+                    </button>
+                {% elseif control.status == 'ok' %}
+                    <div class="status-result status-ok">
+                        <i class="fas fa-check-circle"></i>
+                        <span>OK</span>
+                    </div>
+                {% else %}
+                    <div class="status-result status-issues">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>{{ control.issues|length }} problème{{ control.issues|length > 1 ? 's' : '' }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="session-actions">
+        <a href="{{ path('bike_control_index') }}" class="btn-finish">
+            <i class="fas fa-check"></i> Terminer le contrôle
+        </a>
+    </div>
+
+</div>
+
+{# Modal de contrôle #}
+<div class="control-modal" id="controlModal">
+    <div class="modal-backdrop" onclick="closeControlModal()"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2><i class="fas fa-bicycle"></i> Vélo n°<span id="modal-bike-number">1</span></h2>
+            <button type="button" class="btn-close-modal" onclick="closeControlModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body">
+            <input type="hidden" id="modal-control-id">
+
+            <div class="quick-actions">
+                <button type="button" class="btn-no-problem" onclick="validateOk()">
+                    <i class="fas fa-check-circle"></i> Aucun problème
+                </button>
+            </div>
+
+            <div class="divider">
+                <span>ou signaler des problèmes</span>
+            </div>
+
+            <div class="parts-checklist">
+                {% for key, label in bikeParts %}
+                <label class="part-item">
+                    <input type="checkbox" name="issues[]" value="{{ key }}">
+                    <span class="checkmark"></span>
+                    <span class="part-label">{{ label }}</span>
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="notes-section">
+                <label for="control-notes">Notes (optionnel)</label>
+                <textarea id="control-notes" placeholder="Détails supplémentaires..."></textarea>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn-cancel" onclick="closeControlModal()">
+                Annuler
+            </button>
+            <button type="button" class="btn-validate-issues" onclick="validateWithIssues()">
+                <i class="fas fa-exclamation-triangle"></i> Valider avec problèmes
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+const controlModal = document.getElementById('controlModal');
+let currentControlId = null;
+let currentBikeNumber = null;
+
+function openControlModal(controlId, bikeNumber) {
+    currentControlId = controlId;
+    currentBikeNumber = bikeNumber;
+
+    document.getElementById('modal-control-id').value = controlId;
+    document.getElementById('modal-bike-number').textContent = bikeNumber;
+
+    // Reset form
+    document.querySelectorAll('.parts-checklist input[type="checkbox"]').forEach(cb => cb.checked = false);
+    document.getElementById('control-notes').value = '';
+
+    controlModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeControlModal() {
+    controlModal.classList.remove('active');
+    document.body.style.overflow = '';
+    currentControlId = null;
+    currentBikeNumber = null;
+}
+
+async function validateOk() {
+    if (!currentControlId) return;
+
+    try {
+        const response = await fetch(`/bike-control/api/validate/${currentControlId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                status: 'ok',
+                notes: document.getElementById('control-notes').value || null
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            updateBikeCard(data.control);
+            closeControlModal();
+            updateProgress();
+        } else {
+            alert(data.error || 'Erreur lors de la validation');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
+    }
+}
+
+async function validateWithIssues() {
+    if (!currentControlId) return;
+
+    const checkedIssues = [];
+    document.querySelectorAll('.parts-checklist input[type="checkbox"]:checked').forEach(cb => {
+        checkedIssues.push(cb.value);
+    });
+
+    if (checkedIssues.length === 0) {
+        alert('Veuillez sélectionner au moins un problème ou cliquez sur "Aucun problème"');
+        return;
+    }
+
+    try {
+        const response = await fetch(`/bike-control/api/validate/${currentControlId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                status: 'issues',
+                issues: checkedIssues,
+                notes: document.getElementById('control-notes').value || null
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            updateBikeCard(data.control);
+            closeControlModal();
+            updateProgress();
+        } else {
+            alert(data.error || 'Erreur lors de la validation');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
+    }
+}
+
+function updateBikeCard(control) {
+    const statusDiv = document.getElementById(`status-${control.id}`);
+    const card = document.querySelector(`.bike-card[data-id="${control.id}"]`);
+
+    card.dataset.status = control.status;
+
+    if (control.status === 'ok') {
+        statusDiv.innerHTML = `
+            <div class="status-result status-ok">
+                <i class="fas fa-check-circle"></i>
+                <span>OK</span>
+            </div>
+        `;
+    } else {
+        const issueCount = control.issues ? control.issues.length : 0;
+        statusDiv.innerHTML = `
+            <div class="status-result status-issues">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>${issueCount} problème${issueCount > 1 ? 's' : ''}</span>
+            </div>
+        `;
+    }
+}
+
+function updateProgress() {
+    const total = document.querySelectorAll('.bike-card').length;
+    const completed = document.querySelectorAll('.bike-card:not([data-status="pending"])').length;
+    const percentage = Math.round((completed / total) * 100);
+
+    document.getElementById('progress-count').textContent = completed;
+    document.getElementById('progress-fill').style.width = percentage + '%';
+}
+
+// Init progress on load
+document.addEventListener('DOMContentLoaded', updateProgress);
+
+// Close modal on escape
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeControlModal();
+});
+</script>
+{% endblock %}

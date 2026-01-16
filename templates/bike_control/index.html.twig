@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contrôle Vélos{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/bike-control.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="bike-control-page">
+
+    {% include '_partials/_back_button.html.twig' %}
+
+    <div class="page-header">
+        <div class="header-content">
+            <h1><i class="fas fa-bicycle"></i> Contrôle des Vélos</h1>
+            <p class="text-muted">Gérez et suivez l'état de la flotte de vélos</p>
+        </div>
+        <a href="{{ path('bike_control_new') }}" class="btn-new-control">
+            <i class="fas fa-plus"></i> Nouveau Contrôle
+        </a>
+    </div>
+
+    {# Historique des sessions #}
+    <section class="history-section">
+        <h2><i class="fas fa-history"></i> Historique des contrôles</h2>
+
+        {% if sessions is empty %}
+            <div class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <p>Aucun contrôle effectué</p>
+                <a href="{{ path('bike_control_new') }}" class="btn btn-warning">
+                    <i class="fas fa-plus"></i> Démarrer un contrôle
+                </a>
+            </div>
+        {% else %}
+            <div class="sessions-list">
+                {% for session in sessions %}
+                <a href="{{ path('bike_control_session_detail', {sessionId: session.sessionId}) }}" class="session-card">
+                    <div class="session-date">
+                        <span class="day">{{ session.controlDate|date('d') }}</span>
+                        <span class="month">{{ session.controlDate|date('M') }}</span>
+                    </div>
+                    <div class="session-info">
+                        <div class="session-user">
+                            <i class="fas fa-user"></i>
+                            {{ session.prenom }} {{ session.nom }}
+                        </div>
+                        <div class="session-meta">
+                            <span class="shift-badge shift-{{ session.shift }}">
+                                <i class="fas fa-{{ session.shift == 'jour' ? 'sun' : 'moon' }}"></i>
+                                {{ session.shift|capitalize }}
+                            </span>
+                            <span class="time">
+                                <i class="fas fa-clock"></i>
+                                {{ session.startedAt|date('H:i') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="session-stats">
+                        <div class="stat stat-ok">
+                            <i class="fas fa-check-circle"></i>
+                            <span>{{ session.okCount }}</span>
+                        </div>
+                        <div class="stat stat-issues">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>{{ session.issuesCount }}</span>
+                        </div>
+                        <div class="stat stat-total">
+                            <i class="fas fa-bicycle"></i>
+                            <span>{{ session.totalBikes }}</span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right session-arrow"></i>
+                </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}
