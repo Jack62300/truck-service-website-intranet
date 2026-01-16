@@ -1,0 +1,121 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Chauffeurs bannis{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="driver-ban-container">
+    <div class="container-lg">
+
+        {# === BOUTON RETOUR === #}
+        {% include '_partials/_back_button.html.twig' %}
+
+        {# Page Header #}
+        <div class="page-header">
+            <div class="header-left">
+                <h1 class="page-title">
+                    <i class="fas fa-ban"></i>
+                    Chauffeurs bannis
+                </h1>
+                <p class="page-subtitle">Liste des chauffeurs actuellement interdits d'accès</p>
+            </div>
+            <div class="header-actions">
+                <a href="{{ path('driver_ban_new') }}" class="btn-primary">
+                    <i class="fas fa-plus"></i>
+                    Signaler un chauffeur
+                </a>
+            </div>
+        </div>
+
+        {# Stats rapides #}
+        <div class="ban-stats">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-slash"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ bans|length }}</span>
+                    <span class="stat-label">Chauffeurs bannis</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-infinity"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ bans|filter(b => b.isIndefinite)|length }}</span>
+                    <span class="stat-label">Bans indéfinis</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hourglass-half"></i>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ bans|filter(b => not b.isIndefinite)|length }}</span>
+                    <span class="stat-label">Bans temporaires</span>
+                </div>
+            </div>
+        </div>
+
+        {# Bans Grid #}
+        <div class="public-bans-grid">
+            {% for ban in bans %}
+                <div class="public-ban-card">
+                    <div class="ban-photo">
+                        {% if ban.photoFilename %}
+                            <img src="{{ asset('uploads/driver_ban/' ~ ban.photoFilename) }}" alt="{{ ban.driverFullName }}">
+                        {% else %}
+                            <div class="default-photo">
+                                <i class="fas fa-user-slash"></i>
+                            </div>
+                        {% endif %}
+                        {% if ban.isIndefinite %}
+                            <span class="duration-badge indefinite">
+                                <i class="fas fa-infinity"></i> Indéfini
+                            </span>
+                        {% else %}
+                            <span class="duration-badge temporary">
+                                <i class="fas fa-clock"></i> {{ ban.durationLabel }}
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="ban-details">
+                        <h3 class="driver-name">{{ ban.driverFullName }}</h3>
+                        <div class="ban-info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-car"></i>
+                                <span>{{ ban.plate }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-building"></i>
+                                <span>{{ ban.company }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>Depuis le {{ ban.validatedAt|date('d/m/Y') }}</span>
+                            </div>
+                            {% if ban.expiresAt %}
+                            <div class="info-item">
+                                <i class="fas fa-calendar-times"></i>
+                                <span>Jusqu'au {{ ban.expiresAt|date('d/m/Y') }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <p>Aucun chauffeur banni actuellement</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

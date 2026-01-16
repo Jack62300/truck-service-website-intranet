@@ -944,3 +944,193 @@
 		min-width: 800px;
 	}
 }
+
+/* =====================================================
+   PUBLIC BANNED DRIVERS LIST
+   ===================================================== */
+
+/* Stats Cards */
+.ban-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 16px;
+	margin-bottom: 30px;
+}
+
+.stat-card {
+	background: var(--bg-surface);
+	border: 2px solid var(--border-color);
+	border-radius: 12px;
+	padding: 20px;
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+	border-color: var(--twv-yellow);
+	transform: translateY(-2px);
+}
+
+.stat-card .stat-icon {
+	width: 50px;
+	height: 50px;
+	background: rgba(242, 195, 0, 0.15);
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.stat-card .stat-icon i {
+	font-size: 1.4rem;
+	color: var(--twv-yellow);
+}
+
+.stat-card .stat-info {
+	display: flex;
+	flex-direction: column;
+}
+
+.stat-card .stat-value {
+	font-size: 1.8rem;
+	font-weight: 700;
+	color: var(--text-primary);
+	line-height: 1;
+}
+
+.stat-card .stat-label {
+	font-size: 0.85rem;
+	color: var(--text-secondary);
+	margin-top: 4px;
+}
+
+/* Public Bans Grid */
+.public-bans-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	gap: 20px;
+}
+
+.public-ban-card {
+	background: var(--bg-surface);
+	border: 2px solid var(--border-color);
+	border-radius: 16px;
+	overflow: hidden;
+	transition: all 0.3s ease;
+}
+
+.public-ban-card:hover {
+	border-color: var(--twv-yellow);
+	transform: translateY(-4px);
+	box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.public-ban-card .ban-photo {
+	position: relative;
+	height: 200px;
+	background: var(--bg-muted);
+	overflow: hidden;
+}
+
+.public-ban-card .ban-photo img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.public-ban-card .default-photo {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(135deg, var(--bg-muted) 0%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+.public-ban-card .default-photo i {
+	font-size: 4rem;
+	color: var(--text-secondary);
+	opacity: 0.5;
+}
+
+.public-ban-card .duration-badge {
+	position: absolute;
+	bottom: 12px;
+	left: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 14px;
+	border-radius: 20px;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.duration-badge.indefinite {
+	background: rgba(239, 68, 68, 0.9);
+	color: white;
+}
+
+.duration-badge.temporary {
+	background: rgba(245, 158, 11, 0.9);
+	color: white;
+}
+
+.public-ban-card .ban-details {
+	padding: 20px;
+}
+
+.public-ban-card .driver-name {
+	margin: 0 0 16px 0;
+	font-size: 1.3rem;
+	color: var(--text-primary);
+	font-weight: 700;
+}
+
+.public-ban-card .ban-info-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.public-ban-card .info-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 0.9rem;
+	color: var(--text-secondary);
+}
+
+.public-ban-card .info-item i {
+	width: 20px;
+	color: var(--twv-yellow);
+	text-align: center;
+}
+
+.public-bans-grid .empty-state {
+	grid-column: 1 / -1;
+	background: var(--bg-surface);
+	border: 2px solid var(--border-color);
+	border-radius: 16px;
+}
+
+.public-bans-grid .empty-state i {
+	color: #10b981;
+	opacity: 1;
+}
+
+@media (max-width: 768px) {
+	.ban-stats {
+		grid-template-columns: 1fr;
+	}
+
+	.public-bans-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.public-ban-card .ban-photo {
+		height: 180px;
+	}
+}

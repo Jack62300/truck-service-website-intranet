@@ -172,6 +172,7 @@ class DashboardController extends AbstractController
                     ['label' => 'Alertes SOS', 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle', 'badge' => $activePanicAlerts > 0 ? $activePanicAlerts : null],
                     ['label' => 'Rapports incidents', 'route' => 'admin_incident_report_index', 'icon' => 'fas fa-file-alt'],
                     ['label' => 'Contrôles véhicules', 'route' => 'admin_controle_index', 'icon' => 'fas fa-car'],
+                    ['label' => 'Contrôles vélos', 'route' => 'bike_control_index', 'icon' => 'fas fa-bicycle'],
                 ],
             ],
             'rondes' => [

@@ -18,6 +18,19 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DriverBanController extends AbstractController
 {
     /**
+     * Liste publique de tous les chauffeurs bannis (approuvés et actifs)
+     */
+    #[Route('/list', name: 'driver_ban_public_list', methods: ['GET'])]
+    public function publicList(DriverBanRepository $repo): Response
+    {
+        $activeBans = $repo->findActive();
+
+        return $this->render('driver_ban/public_list.html.twig', [
+            'bans' => $activeBans,
+        ]);
+    }
+
+    /**
      * Liste des demandes de bannissement de l'utilisateur
      */
     #[Route('', name: 'driver_ban_index', methods: ['GET'])]
