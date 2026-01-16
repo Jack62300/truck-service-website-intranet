@@ -11,313 +11,260 @@
 {% block body %}
 <div class="admin-dashboard">
 
-    {# === BOUTON RETOUR === #}
-    {% include '_partials/_back_button.html.twig' %}
+    {# === HEADER DASHBOARD === #}
+    <header class="dashboard-header">
+        <div class="header-left">
+            <h1 class="dashboard-title">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </h1>
+            <span class="dashboard-date">{{ "now"|date('l d F Y') }}</span>
+        </div>
+        <div class="header-right">
+            <div class="header-stats">
+                <div class="header-stat">
+                    <i class="fas fa-users"></i>
+                    <span>{{ connectedUsers|length }} en ligne</span>
+                </div>
+                <div class="header-stat">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ "now"|date('H:i') }}</span>
+                </div>
+            </div>
+        </div>
+    </header>
 
-    {# === TITRE PRINCIPAL === #}
-    <div class="dashboard-header">
-        <h1 class="dashboard-main-title">
-            <i class="fas fa-chart-line"></i>
-            Tableau de bord administrateur
-        </h1>
+    {# === ALERTES CRITIQUES === #}
+    {% if stats.activePanicAlerts > 0 or stats.lowStockConsumables > 0 %}
+    <div class="alerts-banner">
+        {% if stats.activePanicAlerts > 0 %}
+        <a href="{{ path('admin_panic_dashboard') }}" class="alert-item alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>{{ stats.activePanicAlerts }} alerte{{ stats.activePanicAlerts > 1 ? 's' : '' }} SOS active{{ stats.activePanicAlerts > 1 ? 's' : '' }}</span>
+        </a>
+        {% endif %}
+        {% if stats.lowStockConsumables > 0 %}
+        <a href="{{ path('consumable_index') }}" class="alert-item alert-warning">
+            <i class="fas fa-boxes"></i>
+            <span>{{ stats.lowStockConsumables }} consommable{{ stats.lowStockConsumables > 1 ? 's' : '' }} en stock bas</span>
+        </a>
+        {% endif %}
     </div>
+    {% endif %}
 
-    {# === LAYOUT 2 COLONNES === #}
+    {# === STATISTIQUES RAPIDES === #}
+    <section class="quick-stats">
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-blue">
+                <i class="fas fa-sign-in-alt"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.entries }}</span>
+                <span class="stat-label">Entrées aujourd'hui</span>
+            </div>
+        </div>
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-red">
+                <i class="fas fa-sign-out-alt"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.exits }}</span>
+                <span class="stat-label">Sorties aujourd'hui</span>
+            </div>
+        </div>
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-green">
+                <i class="fas fa-route"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.roundsToday }}</span>
+                <span class="stat-label">Rondes aujourd'hui</span>
+            </div>
+        </div>
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-yellow">
+                <i class="fas fa-key"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.keysBorrowed }}</span>
+                <span class="stat-label">Clés empruntées</span>
+            </div>
+        </div>
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-purple">
+                <i class="fas fa-tasks"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.activeTasks }}</span>
+                <span class="stat-label">Tâches en cours</span>
+            </div>
+        </div>
+        <div class="quick-stat-card">
+            <div class="stat-icon-wrapper stat-teal">
+                <i class="fas fa-parking"></i>
+            </div>
+            <div class="stat-info">
+                <span class="stat-value">{{ stats.placesRestantes }}</span>
+                <span class="stat-label">Places parking</span>
+            </div>
+        </div>
+    </section>
+
+    {# === LAYOUT PRINCIPAL === #}
     <div class="dashboard-layout">
 
-        {# === COLONNE GAUCHE (LARGE) === #}
-        <div class="dashboard-main-col">
+        {# === COLONNE PRINCIPALE === #}
+        <main class="dashboard-main">
 
-            {# STATISTIQUES #}
-            <section class="stats-section">
-                <h2 class="stats-title">Statistiques en temps réel</h2>
-                <div class="stats-grid">
-                    <div class="stat-card stat-primary">
-                        <i class="fas fa-file-alt stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.totalReports }}</div>
-                            <div class="stat-label">Rapports incidents</div>
+            {# === MENU PAR CATÉGORIES === #}
+            <div class="menu-categories">
+                {% for key, category in menuCategories %}
+                <section class="menu-category category-{{ category.color }}">
+                    <div class="category-header">
+                        <div class="category-icon">
+                            <i class="{{ category.icon }}"></i>
                         </div>
+                        <h2 class="category-title">{{ category.title }}</h2>
                     </div>
-
-                    <div class="stat-card stat-warning">
-                        <i class="fas fa-key stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.keysBorrowed }}</div>
-                            <div class="stat-label">Clés empruntées</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-success">
-                        <i class="fas fa-sign-in-alt stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.entries }}</div>
-                            <div class="stat-label">Entrées aujourd'hui</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-danger">
-                        <i class="fas fa-sign-out-alt stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.exits }}</div>
-                            <div class="stat-label">Sorties aujourd'hui</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-purple">
-                        <i class="fas fa-users stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.activeUsers }}</div>
-                            <div class="stat-label">Utilisateurs actifs</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-pink">
-                        <i class="fas fa-tasks stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.activeTasks }}</div>
-                            <div class="stat-label">Tâches en cours</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-orange">
-                        <i class="fas fa-car stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.controleThisMonth }}</div>
-                            <div class="stat-label">Contrôles ce mois</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-teal">
-                        <i class="fas fa-parking stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.totalGeneral }}</div>
-                            <div class="stat-label">Total Général Parking</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-indigo">
-                        <i class="fas fa-square-parking stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.placesRestantes }}</div>
-                            <div class="stat-label">Places Restantes</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-emerald">
-                        <i class="fas fa-car-side stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.placesOccupees }}</div>
-                            <div class="stat-label">Places Occupées</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-info">
-                        <i class="fas fa-snowflake stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.frigoRestantes }}</div>
-                            <div class="stat-label">Frigo Restantes</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card stat-rose">
-                        <i class="fas fa-ice-cream stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.frigoOccupees }}</div>
-                            <div class="stat-label">Frigo Occupées</div>
-                        </div>
-                    </div>
-
-                    <div class="stat-card {% if stats.lowStockConsumables > 0 %}stat-warning{% else %}stat-success{% endif %}">
-                        <i class="fas fa-boxes stat-icon"></i>
-                        <div class="stat-content">
-                            <div class="stat-value">{{ stats.lowStockConsumables }}</div>
-                            <div class="stat-label">Alertes consommables</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {# MENU ADMINISTRATION #}
-            <section class="menu-section">
-                <h2 class="menu-title">
-                    <i class="fas fa-shield-alt"></i>
-                    Administration
-                </h2>
-                <div class="admin-menu-grid">
-                    {% for item in menuAdmin %}
-                        <a href="{{ path(item.route) }}"
-                           class="admin-menu-btn admin-btn"
-                           title="{{ item.label }}">
+                    <div class="category-items">
+                        {% for item in category.items %}
+                        <a href="{{ path(item.route) }}" class="menu-item">
                             <i class="{{ item.icon }}"></i>
-                            <span>{{ item.label }}</span>
+                            <span class="item-label">{{ item.label }}</span>
+                            {% if item.badge is defined and item.badge %}
+                            <span class="item-badge">{{ item.badge }}</span>
+                            {% endif %}
                         </a>
-                    {% endfor %}
-                </div>
-            </section>
+                        {% endfor %}
+                    </div>
+                </section>
+                {% endfor %}
+            </div>
 
-            {# MENU GESTION #}
-            <section class="menu-section">
-                <h2 class="menu-title gestion-title">
-                    <i class="fas fa-cog"></i>
-                    Gestion & Configuration
-                </h2>
-                <div class="admin-menu-grid">
-                    {% for item in menuGestion %}
-                        <a href="{{ path(item.route) }}"
-                           class="admin-menu-btn gestion-btn"
-                           title="{{ item.label }}">
-                            <i class="{{ item.icon }}"></i>
-                            <span>{{ item.label }}</span>
-                        </a>
-                    {% endfor %}
-                </div>
-            </section>
+        </main>
 
-        </div>
-
-        {# === COLONNE DROITE (SIDEBAR) === #}
+        {# === SIDEBAR === #}
         <aside class="dashboard-sidebar">
 
-            {# UTILISATEURS CONNECTÉS #}
-            <section class="users-section">
-                <h3 class="sidebar-title">
-                    <i class="fas fa-users-cog"></i>
-                    Utilisateurs en ligne
-                </h3>
+            {# === UTILISATEURS CONNECTÉS === #}
+            <section class="sidebar-section users-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-users"></i> Équipe en ligne</h3>
+                    <span class="online-count">{{ connectedUsers|length }}</span>
+                </div>
 
-                <div class="users-container">
+                <div class="users-list-container">
                     {# Connectés #}
                     <div class="users-group">
-                        <button class="users-group-header connected" type="button" data-bs-toggle="collapse" data-bs-target="#connectedUsers">
-                            <i class="fas fa-circle status-online"></i>
-                            <span class="users-group-title">Connectés ({{ connectedUsers|length }})</span>
-                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        <button class="users-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#connectedUsers" aria-expanded="true">
+                            <span class="toggle-indicator online"></span>
+                            <span>Connectés ({{ connectedUsers|length }})</span>
+                            <i class="fas fa-chevron-down"></i>
                         </button>
                         <div id="connectedUsers" class="collapse show users-list">
                             {% for user in connectedUsers %}
-                                <div class="user-item">
-                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                                         alt="{{ user.prenom }}"
-                                         class="user-avatar">
-                                    <div class="user-info">
-                                        <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
-                                        <span class="user-fonction">{{ user.fonction ? user.fonction.label : 'N/A' }}</span>
-                                    </div>
-                                    <span class="user-time">{{ user.lastLoginAt ? user.lastLoginAt.format('H:i') : '' }}</span>
+                            <div class="user-card">
+                                <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                     alt="{{ user.prenom }}" class="user-avatar">
+                                <div class="user-details">
+                                    <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                                    <span class="user-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
                                 </div>
+                                <span class="user-time">{{ user.lastLoginAt ? user.lastLoginAt|date('H:i') : '' }}</span>
+                            </div>
                             {% else %}
-                                <div class="user-item-empty">Aucun utilisateur connecté</div>
+                            <div class="empty-message">Aucun utilisateur connecté</div>
                             {% endfor %}
                         </div>
                     </div>
 
-                    {# Non connectés #}
+                    {# Hors ligne #}
                     <div class="users-group">
-                        <button class="users-group-header disconnected" type="button" data-bs-toggle="collapse" data-bs-target="#disconnectedUsers">
-                            <i class="fas fa-circle status-offline"></i>
-                            <span class="users-group-title">Hors ligne ({{ disconnectedUsers|length }})</span>
-                            <i class="fas fa-chevron-down toggle-icon"></i>
+                        <button class="users-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#disconnectedUsers" aria-expanded="false">
+                            <span class="toggle-indicator offline"></span>
+                            <span>Hors ligne ({{ disconnectedUsers|length }})</span>
+                            <i class="fas fa-chevron-down"></i>
                         </button>
                         <div id="disconnectedUsers" class="collapse users-list">
                             {% for user in disconnectedUsers %}
-                                <div class="user-item">
-                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                                         alt="{{ user.prenom }}"
-                                         class="user-avatar">
-                                    <div class="user-info">
-                                        <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
-                                        <span class="user-fonction">{{ user.fonction ? user.fonction.label : 'N/A' }}</span>
-                                    </div>
-                                    {% if user.lastLoginAt %}
-                                        <span class="user-time text-muted">{{ user.lastLoginAt.format('d/m H:i') }}</span>
-                                    {% endif %}
+                            <div class="user-card offline">
+                                <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                     alt="{{ user.prenom }}" class="user-avatar">
+                                <div class="user-details">
+                                    <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
+                                    <span class="user-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
                                 </div>
+                                {% if user.lastLoginAt %}
+                                <span class="user-time">{{ user.lastLoginAt|date('d/m H:i') }}</span>
+                                {% endif %}
+                            </div>
                             {% else %}
-                                <div class="user-item-empty">Tous connectés</div>
+                            <div class="empty-message">Tout le monde est connecté</div>
                             {% endfor %}
                         </div>
                     </div>
                 </div>
             </section>
 
-            {# ALERTES #}
-            <section class="alerts-section">
-                <h3 class="sidebar-title">
-                    <i class="fas fa-bell"></i>
-                    Alertes
-                </h3>
-                <div class="quick-links">
-                    <a href="{{ path('app_alerts_index') }}" class="quick-link">
-                        <i class="fas fa-bell"></i>
-                        <span>Voir les alertes</span>
-                        <span id="sidebar-alert-badge" class="badge bg-danger" style="display: none;">0</span>
-                    </a>
+            {# === STATISTIQUES DÉTAILLÉES === #}
+            <section class="sidebar-section stats-section">
+                <div class="section-header">
+                    <h3><i class="fas fa-chart-bar"></i> Statistiques</h3>
+                </div>
+                <div class="stats-list">
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-file-alt"></i> Rapports incidents</span>
+                        <span class="stat-number">{{ stats.totalReports }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-car"></i> Contrôles ce mois</span>
+                        <span class="stat-number">{{ stats.controleThisMonth }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-book"></i> Main courante ouverte</span>
+                        <span class="stat-number">{{ stats.openLogs }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-snowflake"></i> Frigo restantes</span>
+                        <span class="stat-number">{{ stats.frigoRestantes }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-user-check"></i> Utilisateurs actifs</span>
+                        <span class="stat-number">{{ stats.activeUsers }}</span>
+                    </div>
                 </div>
             </section>
 
-            {# CHAT LIVE ADMIN #}
-            <section class="chat-section" style="margin-top: 2rem;">
+            {# === CHAT ADMIN === #}
+            <section class="sidebar-section chat-section">
                 <div class="admin-chat-container">
                     <div class="admin-chat-header">
                         <i class="fas fa-comments"></i>
-                        <span>Chat Admin Live</span>
+                        <span>Chat Admin</span>
                         <div class="admin-chat-status">
-                            <span class="admin-chat-status-dot"></span>
-                            <span>En ligne</span>
+                            <span class="status-dot"></span>
                         </div>
                     </div>
                     <div id="admin-chat-messages" class="admin-chat-messages">
                         <div class="chat-empty-state">
                             <i class="fas fa-comments"></i>
-                            <p>Aucun message pour le moment</p>
-                            <p style="font-size: 0.875rem;">Soyez le premier à envoyer un message!</p>
+                            <p>Aucun message</p>
                         </div>
                     </div>
                     <form id="admin-chat-form" class="admin-chat-form">
-                        <div class="admin-chat-input-wrapper">
-                            <textarea
-                                id="admin-chat-input"
-                                class="admin-chat-input"
-                                placeholder="Tapez votre message... (Ctrl+Enter pour envoyer)"
-                                rows="3"
-                                maxlength="1000"
-                            ></textarea>
+                        <div class="chat-input-wrapper">
+                            <textarea id="admin-chat-input" class="chat-input" placeholder="Message..." rows="2" maxlength="500"></textarea>
                             <div class="emoji-picker-wrapper">
-                                <button type="button" class="emoji-toggle-btn" id="emoji-toggle-btn">
-                                    😀
-                                </button>
+                                <button type="button" class="emoji-toggle-btn" id="emoji-toggle-btn">😊</button>
                                 <div class="emoji-picker" id="emoji-picker">
-                                    <button type="button" class="emoji-btn" data-emoji="😀">😀</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😊">😊</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😍">😍</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😎">😎</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🤔">🤔</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😢">😢</button>
-                                    <button type="button" class="emoji-btn" data-emoji="😡">😡</button>
-                                    <button type="button" class="emoji-btn" data-emoji="👍">👍</button>
-                                    <button type="button" class="emoji-btn" data-emoji="👎">👎</button>
-                                    <button type="button" class="emoji-btn" data-emoji="👏">👏</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🙏">🙏</button>
-                                    <button type="button" class="emoji-btn" data-emoji="✅">✅</button>
-                                    <button type="button" class="emoji-btn" data-emoji="❌">❌</button>
-                                    <button type="button" class="emoji-btn" data-emoji="⚠️">⚠️</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
-                                    <button type="button" class="emoji-btn" data-emoji="💡">💡</button>
-                                    <button type="button" class="emoji-btn" data-emoji="⭐">⭐</button>
-                                    <button type="button" class="emoji-btn" data-emoji="❤️">❤️</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🎉">🎉</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🚀">🚀</button>
-                                    <button type="button" class="emoji-btn" data-emoji="💪">💪</button>
-                                    <button type="button" class="emoji-btn" data-emoji="🎯">🎯</button>
-                                    <button type="button" class="emoji-btn" data-emoji="⚡">⚡</button>
+                                    {% for emoji in ['😀','😂','😊','😍','😎','🤔','👍','👎','👏','✅','❌','⚠️','🔥','💡','❤️','🎉','🚀','💪'] %}
+                                    <button type="button" class="emoji-btn" data-emoji="{{ emoji }}">{{ emoji }}</button>
+                                    {% endfor %}
                                 </div>
                             </div>
                         </div>
-                        <button type="submit" class="admin-chat-send-btn">
+                        <button type="submit" class="chat-send-btn">
                             <i class="fas fa-paper-plane"></i>
-                            <span>Envoyer</span>
                         </button>
                     </form>
                 </div>

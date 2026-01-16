@@ -14,6 +14,7 @@ use App\Repository\IncidentReportRepository;
 use App\Repository\ParkingCounterRepository;
 use App\Repository\ControleVehiculeRepository;
 use App\Repository\ConsumableRepository;
+use App\Repository\RoundExecutionRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -36,7 +37,8 @@ class DashboardController extends AbstractController
         PanicAlertRepository $panicRepo,
         ParkingSpotRepository $parkingRepo,
         ParkingCounterRepository $parkingCounterRepo,
-        ConsumableRepository $consumableRepo
+        ConsumableRepository $consumableRepo,
+        RoundExecutionRepository $roundExecutionRepo
     ): Response
     {
         /**
@@ -68,8 +70,8 @@ class DashboardController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult();
 
-        // Main courantes fermées
-        $closedLogs = $mainLogRepo->count(['isClosed' => true]);
+        // Main courantes ouvertes
+        $openLogs = $mainLogRepo->count(['isClosed' => false]);
 
         // Numéros de téléphone
         $phoneNumbers = $phoneRepo->count([]);
@@ -114,6 +116,17 @@ class DashboardController extends AbstractController
         // Consommables avec stock bas
         $lowStockConsumables = count($consumableRepo->findLowStock());
 
+        // Rondes en cours
+        $roundsInProgress = $roundExecutionRepo->count(['status' => 'in_progress']);
+
+        // Rondes aujourd'hui
+        $roundsToday = $roundExecutionRepo->createQueryBuilder('re')
+            ->select('COUNT(re.id)')
+            ->where('re.startedAt >= :today')
+            ->setParameter('today', $today)
+            ->getQuery()
+            ->getSingleScalarResult();
+
         // STATISTIQUES PARKING (basées sur les compteurs)
         $placesGenerales = $parkingCounterRepo->getOrCreate('places_generales', 190);
         $frigoRestantes = $parkingCounterRepo->getOrCreate('frigo_restantes', 18);
@@ -121,74 +134,124 @@ class DashboardController extends AbstractController
 
         $totalGeneral = $placesGenerales->getValue() + $placesUrgence->getValue();
         $placesRestantes = $totalGeneral;
-        $placesOccupees = 0;
-        $frigoOccupees = 0;
 
         $stats = [
             'totalReports'       => $totalReports,
             'keysBorrowed'       => $keysBorrowed,
             'entries'            => $entries,
             'exits'              => $exits,
-            'closedLogs'         => $closedLogs,
+            'openLogs'           => $openLogs,
             'phoneNumbers'       => $phoneNumbers,
             'activeUsers'        => $activeUsers,
             'activeTasks'        => $activeTasks,
             'controleThisMonth'  => $controleThisMonth,
             'activePanicAlerts'  => $activePanicAlerts,
             'lowStockConsumables' => $lowStockConsumables,
+            'roundsInProgress'   => $roundsInProgress,
+            'roundsToday'        => $roundsToday,
             // Parking stats
             'placesGenerales'    => $placesGenerales->getValue(),
             'frigoRestantes'     => $frigoRestantes->getValue(),
             'placesUrgence'      => $placesUrgence->getValue(),
             'totalGeneral'       => $totalGeneral,
             'placesRestantes'    => $placesRestantes,
-            'placesOccupees'     => $placesOccupees,
-            'frigoOccupees'      => $frigoOccupees,
         ];
 
         /**
          * ============================
-         * MENU ADMIN & GESTION
+         * MENUS ORGANISÉS PAR CATÉGORIE
          * ============================
          */
 
-        // Menu Administration (Jaune)
-        $menuAdmin = [
-            ['label' => 'Contrôles véhicules', 'route' => 'admin_controle_index', 'icon' => 'fas fa-car'],
-            ['label' => 'Entrées / Sorties', 'route' => 'admin_entry_log_index', 'icon' => 'fas fa-exchange-alt'],
-            ['label' => 'Rapports incidents', 'route' => 'admin_incident_report_index', 'icon' => 'fas fa-file-alt'],
-            ['label' => 'Gestion des clés', 'route' => 'admin_key_index', 'icon' => 'fas fa-key'],
-            ['label' => 'Main courante', 'route' => 'admin_mainlog_index', 'icon' => 'fas fa-book'],
-            ['label' => 'Téléphones', 'route' => 'admin_phone_index', 'icon' => 'fas fa-phone'],
-            ['label' => 'Tâches', 'route' => 'admin_tasks_index', 'icon' => 'fas fa-tasks'],
-            ['label' => 'Historique tâches', 'route' => 'admin_tasks_history', 'icon' => 'fas fa-history'],
-            ['label' => 'Parcours de rondes', 'route' => 'admin_patrol_routes', 'icon' => 'fas fa-route'],
-            ['label' => 'Points de contrôle', 'route' => 'admin_checkpoints', 'icon' => 'fas fa-map-marker-alt'],
-            ['label' => 'Rondes planifiées', 'route' => 'admin_scheduled_rounds', 'icon' => 'fas fa-clock'],
-            ['label' => 'Historique rondes', 'route' => 'admin_round_history', 'icon' => 'fas fa-history'],
-            ['label' => 'Utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
-            ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes'],
-            ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
-            ['label' => 'Alertes SOS', 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle'],
-            ['label' => 'Gestion Commandes', 'route' => 'admin_boutique_commandes', 'icon' => 'fas fa-clipboard-list'],
-            ['label' => 'Logs Site', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-history'],
-        ];
-
-        // Menu Gestion (Bleu)
-        $menuGestion = [
-            ['label' => 'Catégories', 'route' => 'admin_category_index', 'icon' => 'fas fa-tags'],
-            ['label' => 'Fonctions', 'route' => 'admin_fonctions_index', 'icon' => 'fas fa-user-tie'],
-            ['label' => 'Templates tâches', 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],
-            ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],
-            ['label' => 'Motifs', 'route' => 'admin_entry_motif_index', 'icon' => 'fas fa-clipboard-list'],
-            ['label' => 'Gestion Articles', 'route' => 'admin_boutique_articles', 'icon' => 'fas fa-boxes-stacked'],
-            ['label' => 'Contacts Email', 'route' => 'admin_email_contact_index', 'icon' => 'fas fa-envelope'],
+        $menuCategories = [
+            'securite' => [
+                'title' => 'Sécurité & Alertes',
+                'icon' => 'fas fa-shield-alt',
+                'color' => 'danger',
+                'items' => [
+                    ['label' => 'Alertes SOS', 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle', 'badge' => $activePanicAlerts > 0 ? $activePanicAlerts : null],
+                    ['label' => 'Rapports incidents', 'route' => 'admin_incident_report_index', 'icon' => 'fas fa-file-alt'],
+                    ['label' => 'Contrôles véhicules', 'route' => 'admin_controle_index', 'icon' => 'fas fa-car'],
+                ],
+            ],
+            'rondes' => [
+                'title' => 'Rondes de Patrouille',
+                'icon' => 'fas fa-route',
+                'color' => 'success',
+                'items' => [
+                    ['label' => 'Historique rondes', 'route' => 'admin_round_history', 'icon' => 'fas fa-clipboard-list', 'badge' => $roundsInProgress > 0 ? $roundsInProgress : null],
+                    ['label' => 'Rondes planifiées', 'route' => 'admin_scheduled_rounds', 'icon' => 'fas fa-calendar-alt'],
+                    ['label' => 'Parcours', 'route' => 'admin_patrol_routes', 'icon' => 'fas fa-map-signs'],
+                    ['label' => 'Points de contrôle', 'route' => 'admin_checkpoints', 'icon' => 'fas fa-map-marker-alt'],
+                ],
+            ],
+            'operations' => [
+                'title' => 'Opérations',
+                'icon' => 'fas fa-clipboard-check',
+                'color' => 'primary',
+                'items' => [
+                    ['label' => 'Entrées / Sorties', 'route' => 'admin_entry_log_index', 'icon' => 'fas fa-exchange-alt'],
+                    ['label' => 'Main courante', 'route' => 'admin_mainlog_index', 'icon' => 'fas fa-book', 'badge' => $openLogs > 0 ? $openLogs : null],
+                    ['label' => 'Gestion des clés', 'route' => 'admin_key_index', 'icon' => 'fas fa-key', 'badge' => $keysBorrowed > 0 ? $keysBorrowed : null],
+                    ['label' => 'Tâches', 'route' => 'admin_tasks_index', 'icon' => 'fas fa-tasks', 'badge' => $activeTasks > 0 ? $activeTasks : null],
+                    ['label' => 'Historique tâches', 'route' => 'admin_tasks_history', 'icon' => 'fas fa-history'],
+                ],
+            ],
+            'logistique' => [
+                'title' => 'Parking & Stock',
+                'icon' => 'fas fa-warehouse',
+                'color' => 'teal',
+                'items' => [
+                    ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes', 'badge' => $lowStockConsumables > 0 ? $lowStockConsumables : null],
+                    ['label' => 'Caisse', 'route' => 'admin_cash_register_index', 'icon' => 'fas fa-cash-register'],
+                ],
+            ],
+            'communication' => [
+                'title' => 'Communication',
+                'icon' => 'fas fa-comments',
+                'color' => 'purple',
+                'items' => [
+                    ['label' => 'Téléphones', 'route' => 'admin_phone_index', 'icon' => 'fas fa-phone'],
+                    ['label' => 'Notifications Push', 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
+                    ['label' => 'Contacts Email', 'route' => 'admin_email_contact_index', 'icon' => 'fas fa-envelope'],
+                ],
+            ],
+            'utilisateurs' => [
+                'title' => 'Utilisateurs',
+                'icon' => 'fas fa-users-cog',
+                'color' => 'indigo',
+                'items' => [
+                    ['label' => 'Gestion utilisateurs', 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
+                    ['label' => 'Fonctions', 'route' => 'admin_fonctions_index', 'icon' => 'fas fa-user-tie'],
+                    ['label' => 'Bannissements', 'route' => 'admin_driver_ban_index', 'icon' => 'fas fa-ban'],
+                ],
+            ],
+            'boutique' => [
+                'title' => 'Boutique',
+                'icon' => 'fas fa-store',
+                'color' => 'pink',
+                'items' => [
+                    ['label' => 'Commandes', 'route' => 'admin_boutique_commandes', 'icon' => 'fas fa-shopping-cart'],
+                    ['label' => 'Articles', 'route' => 'admin_boutique_articles', 'icon' => 'fas fa-boxes-stacked'],
+                ],
+            ],
+            'configuration' => [
+                'title' => 'Configuration',
+                'icon' => 'fas fa-cogs',
+                'color' => 'gray',
+                'items' => [
+                    ['label' => 'Catégories', 'route' => 'admin_category_index', 'icon' => 'fas fa-tags'],
+                    ['label' => 'Templates tâches', 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],
+                    ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],
+                    ['label' => 'Motifs', 'route' => 'admin_entry_motif_index', 'icon' => 'fas fa-clipboard-list'],
+                    ['label' => 'Logs système', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-server'],
+                ],
+            ],
         ];
 
         return $this->render('admin/dashboard.html.twig', [
             'stats' => $stats,
-            'menuAdmin'  => $menuAdmin,
-            'menuGestion' => $menuGestion,
+            'menuCategories' => $menuCategories,
             'connectedUsers' => $connectedUsers,
             'disconnectedUsers' => $disconnectedUsers,
         ]);
