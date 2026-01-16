@@ -1,0 +1,321 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration des Postes{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .shift-config-page {
+            padding: 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .page-header h1 i {
+            color: #6366f1;
+            margin-right: 0.5rem;
+        }
+
+        .shifts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .shift-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .shift-card.shift-jour {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .shift-card.shift-nuit {
+            border-top: 4px solid #6366f1;
+        }
+
+        .shift-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .shift-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .shift-jour .shift-icon {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #d97706;
+        }
+
+        .shift-nuit .shift-icon {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #4f46e5;
+        }
+
+        .shift-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin: 0;
+        }
+
+        .shift-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .time-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .time-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+        }
+
+        .time-group input[type="time"] {
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #1a1a2e;
+            transition: all 0.2s;
+        }
+
+        .time-group input[type="time"]:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .shift-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+        }
+
+        .btn-save-shift {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-save-shift:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-save-shift:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-save-shift.saving {
+            background: #9ca3af;
+        }
+
+        .btn-save-shift.saved {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .shift-updated {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-top: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .info-box i {
+            color: #0284c7;
+            font-size: 1.25rem;
+            margin-top: 0.125rem;
+        }
+
+        .info-box p {
+            margin: 0;
+            color: #0369a1;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="shift-config-page">
+
+    {% include '_partials/_back_button.html.twig' %}
+
+    <div class="page-header">
+        <h1><i class="fas fa-clock"></i> Configuration des Postes</h1>
+    </div>
+
+    <div class="shifts-grid">
+        {% for type, shift in shifts %}
+        <div class="shift-card shift-{{ type }}">
+            <div class="shift-header">
+                <div class="shift-icon">
+                    <i class="fas fa-{{ shift.icon }}"></i>
+                </div>
+                <h2 class="shift-title">Poste {{ shift.label }}</h2>
+            </div>
+
+            <form class="shift-form" data-shift-type="{{ type }}">
+                <div class="time-inputs">
+                    <div class="time-group">
+                        <label for="start-{{ type }}">Début</label>
+                        <input type="time" id="start-{{ type }}" name="startTime"
+                               value="{{ shift.startTimeFormatted }}" required>
+                    </div>
+                    <div class="time-group">
+                        <label for="end-{{ type }}">Fin</label>
+                        <input type="time" id="end-{{ type }}" name="endTime"
+                               value="{{ shift.endTimeFormatted }}" required>
+                    </div>
+                </div>
+
+                <div class="shift-actions">
+                    <button type="submit" class="btn-save-shift">
+                        <i class="fas fa-save"></i> Enregistrer
+                    </button>
+                </div>
+
+                {% if shift.updatedBy %}
+                <div class="shift-updated">
+                    <i class="fas fa-history"></i>
+                    Modifié le {{ shift.updatedAt|date('d/m/Y à H:i') }}
+                    par {{ shift.updatedBy.prenom }} {{ shift.updatedBy.nom }}
+                </div>
+                {% endif %}
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="info-box">
+        <i class="fas fa-info-circle"></i>
+        <p>
+            Ces horaires sont utilisés pour déterminer automatiquement le poste actuel
+            dans les différents modules (main courante, contrôle vélos, etc.).
+            <br>
+            <strong>Note :</strong> Le poste de nuit peut traverser minuit (ex: 17:00 - 05:00).
+        </p>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.querySelectorAll('.shift-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const shiftType = form.dataset.shiftType;
+        const startTime = form.querySelector('input[name="startTime"]').value;
+        const endTime = form.querySelector('input[name="endTime"]').value;
+        const btn = form.querySelector('.btn-save-shift');
+
+        btn.disabled = true;
+        btn.classList.add('saving');
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+
+        try {
+            const response = await fetch('{{ path("admin_shift_config_update") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ shiftType, startTime, endTime })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                btn.classList.remove('saving');
+                btn.classList.add('saved');
+                btn.innerHTML = '<i class="fas fa-check"></i> Enregistré';
+
+                setTimeout(() => {
+                    btn.classList.remove('saved');
+                    btn.innerHTML = '<i class="fas fa-save"></i> Enregistrer';
+                    btn.disabled = false;
+                }, 2000);
+            } else {
+                throw new Error(data.error || 'Erreur inconnue');
+            }
+        } catch (error) {
+            btn.classList.remove('saving');
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Erreur';
+            btn.disabled = false;
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-save"></i> Enregistrer';
+            }, 2000);
+
+            alert('Erreur: ' + error.message);
+        }
+    });
+});
+</script>
+{% endblock %}

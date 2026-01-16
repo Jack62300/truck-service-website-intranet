@@ -240,6 +240,7 @@ class DashboardController extends AbstractController
                 'icon' => 'fas fa-cogs',
                 'color' => 'gray',
                 'items' => [
+                    ['label' => 'Horaires postes', 'route' => 'admin_shift_config_index', 'icon' => 'fas fa-clock'],
                     ['label' => 'Catégories', 'route' => 'admin_category_index', 'icon' => 'fas fa-tags'],
                     ['label' => 'Templates tâches', 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],
                     ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],

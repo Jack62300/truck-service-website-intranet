@@ -21,23 +21,27 @@
             </div>
 
             <form method="post" action="{{ path('bike_control_new') }}" class="shift-selection">
+                {% if shifts.jour is defined %}
                 <label class="shift-option">
                     <input type="radio" name="shift" value="jour" required>
                     <div class="shift-card shift-day">
                         <i class="fas fa-sun"></i>
-                        <span class="shift-name">Jour</span>
-                        <span class="shift-time">06:00 - 18:00</span>
+                        <span class="shift-name">{{ shifts.jour.label }}</span>
+                        <span class="shift-time">{{ shifts.jour.startTimeFormatted }} - {{ shifts.jour.endTimeFormatted }}</span>
                     </div>
                 </label>
+                {% endif %}
 
+                {% if shifts.nuit is defined %}
                 <label class="shift-option">
                     <input type="radio" name="shift" value="nuit" required>
                     <div class="shift-card shift-night">
                         <i class="fas fa-moon"></i>
-                        <span class="shift-name">Nuit</span>
-                        <span class="shift-time">18:00 - 06:00</span>
+                        <span class="shift-name">{{ shifts.nuit.label }}</span>
+                        <span class="shift-time">{{ shifts.nuit.startTimeFormatted }} - {{ shifts.nuit.endTimeFormatted }}</span>
                     </div>
                 </label>
+                {% endif %}
 
                 <button type="submit" class="btn-start-control">
                     <i class="fas fa-play"></i> Démarrer le contrôle

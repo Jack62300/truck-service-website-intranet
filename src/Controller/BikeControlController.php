@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\BikeControl;
 use App\Repository\BikeControlRepository;
+use App\Repository\ShiftConfigurationRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -11,7 +12,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\Uid\Uuid;
 
 #[Route('/bike-control')]
 #[IsGranted('ROLE_USER')]
@@ -20,6 +20,7 @@ class BikeControlController extends AbstractController
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly BikeControlRepository $bikeControlRepo,
+        private readonly ShiftConfigurationRepository $shiftConfigRepo,
     ) {}
 
     /**
@@ -52,7 +53,13 @@ class BikeControlController extends AbstractController
             }
 
             // Génère un ID de session unique
-            $sessionId = Uuid::v4()->toRfc4122();
+            $sessionId = sprintf('%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+                mt_rand(0, 0xffff), mt_rand(0, 0xffff),
+                mt_rand(0, 0xffff),
+                mt_rand(0, 0x0fff) | 0x4000,
+                mt_rand(0, 0x3fff) | 0x8000,
+                mt_rand(0, 0xffff), mt_rand(0, 0xffff), mt_rand(0, 0xffff)
+            );
             $today = new \DateTime('today');
 
             // Crée les entrées pour les 30 vélos (en pending)
@@ -73,7 +80,13 @@ class BikeControlController extends AbstractController
             return $this->redirectToRoute('bike_control_session', ['sessionId' => $sessionId]);
         }
 
-        return $this->render('bike_control/new.html.twig');
+        // Initialise et récupère les configurations de postes
+        $this->shiftConfigRepo->initializeDefaults();
+        $shifts = $this->shiftConfigRepo->findAllIndexedByType();
+
+        return $this->render('bike_control/new.html.twig', [
+            'shifts' => $shifts,
+        ]);
     }
 
     /**
