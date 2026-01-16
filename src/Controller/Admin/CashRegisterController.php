@@ -56,22 +56,26 @@ class CashRegisterController extends AbstractController
         $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
         $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
 
-        // Récupère TOUTES les écritures du mois
+        // Récupère TOUTES les écritures du mois (pour affichage)
         $monthEntries = $this->accountingEntryRepo->findByDateRange($monthStart, $monthEnd);
-
-        // Calcule les totaux du MOIS
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
 
         // Récupère l'initialisation si elle existe
         $initialization = $this->cashInitRepo->findLatest();
         $initialBookAmount = 0;
+        $entriesStartDate = $monthStart;
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            // Les écritures doivent être comptées à partir de la date d'initialisation
+            // pour éviter le double comptage
+            $entriesStartDate = $initialization->getInitDate();
         }
 
-        // Le solde total = montant initial du cahier + recettes - dépenses
+        // Calcule les totaux DEPUIS l'initialisation (ou le début du mois si pas d'init)
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
+
+        // Le solde total = montant initial du cahier + recettes - dépenses (depuis init)
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
 
         return $this->render('admin/cash_register/index.html.twig', [
@@ -117,21 +121,20 @@ class CashRegisterController extends AbstractController
         // Calcule le total caisse
         $register->calculateTotalCash();
 
-        // Calcule le total cahier avec l'initialisation (MENSUEL)
+        // Calcule le total cahier avec l'initialisation
         $initialization = $this->cashInitRepo->findLatest();
         $initialBookAmount = 0;
+        $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
+        $entriesStartDate = new \DateTimeImmutable($today->format('Y-m-01'));
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            $entriesStartDate = $initialization->getInitDate();
         }
 
-        // Calcule le début et fin du mois en cours
-        $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
-        $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
-
-        // Calcule les totaux du MOIS (pas du jour)
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
+        // Calcule les totaux DEPUIS l'initialisation
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
 
         $register->setTotalBook(number_format($monthBalance, 2, '.', ''));
@@ -281,21 +284,20 @@ class CashRegisterController extends AbstractController
         // Recalcule
         $register->calculateTotalCash();
 
-        // Calcule le total cahier avec l'initialisation (MENSUEL)
+        // Calcule le total cahier avec l'initialisation
         $initialization = $this->cashInitRepo->findLatest();
         $initialBookAmount = 0;
+        $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
+        $entriesStartDate = new \DateTimeImmutable($today->format('Y-m-01'));
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            $entriesStartDate = $initialization->getInitDate();
         }
 
-        // Calcule le début et fin du mois en cours
-        $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
-        $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
-
-        // Calcule les totaux du MOIS (pas du jour)
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
+        // Calcule les totaux DEPUIS l'initialisation
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
 
         $register->setTotalBook(number_format($monthBalance, 2, '.', ''));
@@ -409,13 +411,8 @@ class CashRegisterController extends AbstractController
         $today = new \DateTimeImmutable();
         $register = $this->cashRegisterRepo->findOrCreateToday($today, $this->getUser());
 
-        // Calcule le début et fin du mois en cours (comme dans index())
-        $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
         $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
-
-        // Calcule les totaux du MOIS (pas du jour)
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
+        $entriesStartDate = new \DateTimeImmutable($today->format('Y-m-01'));
 
         // Récupère l'initialisation si elle existe
         $initialization = $this->cashInitRepo->findLatest();
@@ -423,9 +420,14 @@ class CashRegisterController extends AbstractController
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            $entriesStartDate = $initialization->getInitDate();
         }
 
-        // Le solde total = montant initial du cahier + recettes - dépenses
+        // Calcule les totaux DEPUIS l'initialisation
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
+
+        // Le solde total = montant initial du cahier + recettes - dépenses (depuis init)
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
 
         return $this->json([
@@ -447,21 +449,20 @@ class CashRegisterController extends AbstractController
         $today = new \DateTimeImmutable();
         $register = $this->cashRegisterRepo->findOrCreateToday($today, $this->getUser());
 
-        // Calcule le début et fin du mois en cours
-        $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
         $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
-
-        // Calcule les totaux du MOIS
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
+        $entriesStartDate = new \DateTimeImmutable($today->format('Y-m-01'));
 
         $initialization = $this->cashInitRepo->findLatest();
         $initialBookAmount = 0;
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            $entriesStartDate = $initialization->getInitDate();
         }
 
+        // Calcule les totaux DEPUIS l'initialisation
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
 
         $register->setTotalBook(number_format($monthBalance, 2, '.', ''));
@@ -785,6 +786,7 @@ class CashRegisterController extends AbstractController
 
         return $this->json([
             'exists' => true,
+            'id' => $init->getId(),
             'totalCash' => (float)$init->getTotalCash(),
             'bookAmount' => (float)$init->getBookAmount(),
             'date' => $init->getInitDate()->format('d/m/Y'),
@@ -810,6 +812,42 @@ class CashRegisterController extends AbstractController
         ]);
     }
 
+    /**
+     * Supprime l'initialisation de la caisse (admin seulement)
+     */
+    #[Route('/initialize/{id}/delete', name: 'app_admin_cash_register_delete_init', methods: ['DELETE'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function deleteInitialization(CashInitialization $init): JsonResponse
+    {
+        try {
+            $initDate = $init->getInitDate()->format('d/m/Y');
+            $initId = $init->getId();
+
+            // Log avant suppression
+            $this->logger->log(
+                ActionLoggerService::ACTION_DELETE,
+                sprintf('Suppression de l\'initialisation de caisse du %s', $initDate),
+                'CashInitialization',
+                $initId,
+                sprintf('Espèces: %s€, Cahier: %s€', $init->getTotalCash(), $init->getBookAmount())
+            );
+
+            $this->em->remove($init);
+            $this->em->flush();
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Initialisation supprimée avec succès'
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 400);
+        }
+    }
+
     // ========================================
     // CLÔTURES DE CAISSE (SNAPSHOTS)
     // ========================================
@@ -826,14 +864,9 @@ class CashRegisterController extends AbstractController
         $today = new \DateTimeImmutable();
         $register = $this->cashRegisterRepo->findOrCreateToday($today, $this->getUser());
 
-        // Calcule le début et fin du mois en cours
         $monthStart = new \DateTimeImmutable($today->format('Y-m-01'));
         $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
-
-        // Calcule les totaux du mois
-        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($monthStart, $monthEnd);
-        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($monthStart, $monthEnd);
-        $entriesCount = count($this->accountingEntryRepo->findByDateRange($monthStart, $monthEnd));
+        $entriesStartDate = $monthStart;
 
         // Récupère l'initialisation
         $initialization = $this->cashInitRepo->findLatest();
@@ -841,7 +874,13 @@ class CashRegisterController extends AbstractController
 
         if ($initialization && $initialization->getInitDate() <= $today) {
             $initialBookAmount = (float)$initialization->getBookAmount();
+            $entriesStartDate = $initialization->getInitDate();
         }
+
+        // Calcule les totaux DEPUIS l'initialisation
+        $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+        $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd);
+        $entriesCount = count($this->accountingEntryRepo->findByDateRange($entriesStartDate, $monthEnd));
 
         $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
         $totalCash = (float)$register->getTotalCash();
@@ -962,6 +1001,186 @@ class CashRegisterController extends AbstractController
         );
 
         return $this->file($pdfPath, 'cloture_caisse_' . $closure->getClosureDate()->format('Y-m-d_His') . '.pdf');
+    }
+
+    /**
+     * Échange carte: enregistre le paiement CB dans le cahier et retire les espèces
+     * Le client paie par carte, on lui donne l'équivalent en espèces
+     */
+    #[Route('/card-exchange', name: 'app_admin_cash_register_card_exchange', methods: ['POST'])]
+    public function cardExchange(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+
+        // Validation du montant
+        $amount = isset($data['amount']) ? (float)$data['amount'] : 0;
+        if ($amount <= 0) {
+            return $this->json([
+                'success' => false,
+                'error' => 'Montant invalide'
+            ], 400);
+        }
+
+        $today = new \DateTimeImmutable();
+        $register = $this->cashRegisterRepo->findOrCreateToday($today, $this->getUser());
+
+        // Vérifie qu'on a assez de chaque dénomination pour le retrait
+        $withdrawals = [];
+        $totalWithdraw = 0;
+
+        $denominations = [
+            'coins001' => ['getter' => 'getCoins001', 'setter' => 'setCoins001', 'value' => 0.01],
+            'coins002' => ['getter' => 'getCoins002', 'setter' => 'setCoins002', 'value' => 0.02],
+            'coins005' => ['getter' => 'getCoins005', 'setter' => 'setCoins005', 'value' => 0.05],
+            'coins010' => ['getter' => 'getCoins010', 'setter' => 'setCoins010', 'value' => 0.10],
+            'coins020' => ['getter' => 'getCoins020', 'setter' => 'setCoins020', 'value' => 0.20],
+            'coins050' => ['getter' => 'getCoins050', 'setter' => 'setCoins050', 'value' => 0.50],
+            'coins100' => ['getter' => 'getCoins100', 'setter' => 'setCoins100', 'value' => 1.00],
+            'coins200' => ['getter' => 'getCoins200', 'setter' => 'setCoins200', 'value' => 2.00],
+            'bills005' => ['getter' => 'getBills005', 'setter' => 'setBills005', 'value' => 5.00],
+            'bills010' => ['getter' => 'getBills010', 'setter' => 'setBills010', 'value' => 10.00],
+            'bills020' => ['getter' => 'getBills020', 'setter' => 'setBills020', 'value' => 20.00],
+            'bills050' => ['getter' => 'getBills050', 'setter' => 'setBills050', 'value' => 50.00],
+            'bills100' => ['getter' => 'getBills100', 'setter' => 'setBills100', 'value' => 100.00],
+            'bills200' => ['getter' => 'getBills200', 'setter' => 'setBills200', 'value' => 200.00],
+            'bills500' => ['getter' => 'getBills500', 'setter' => 'setBills500', 'value' => 500.00],
+        ];
+
+        foreach ($denominations as $field => $config) {
+            if (isset($data[$field]) && (int)$data[$field] > 0) {
+                $requested = (int)$data[$field];
+                $available = $register->{$config['getter']}();
+
+                if ($requested > $available) {
+                    return $this->json([
+                        'success' => false,
+                        'error' => sprintf(
+                            'Pas assez de %s€ en caisse. Disponible: %d, Demandé: %d',
+                            $config['value'],
+                            $available,
+                            $requested
+                        )
+                    ], 400);
+                }
+
+                $withdrawals[$field] = [
+                    'count' => $requested,
+                    'setter' => $config['setter'],
+                    'newValue' => $available - $requested
+                ];
+                $totalWithdraw += $requested * $config['value'];
+            }
+        }
+
+        if (empty($withdrawals)) {
+            return $this->json([
+                'success' => false,
+                'error' => 'Aucune espèce sélectionnée pour le retrait'
+            ], 400);
+        }
+
+        // Vérifie que le retrait ne rend pas la caisse négative
+        $newTotal = (float)$register->getTotalCash() - $totalWithdraw;
+        if ($newTotal < 0) {
+            return $this->json([
+                'success' => false,
+                'error' => 'Ce retrait rendrait la caisse négative'
+            ], 400);
+        }
+
+        try {
+            // ÉTAPE 1: Crée UNE SEULE écriture - sortie d'espèces (dépense)
+            // Le paiement CB va à la banque, pas dans la caisse - donc pas de recette ici
+            // Seule la sortie d'espèces affecte le cahier (ce qui devrait être dans la caisse)
+            $entry = new AccountingEntry();
+            $entry->setEntryNumber($this->accountingEntryRepo->generateNextEntryNumber());
+            $entry->setLabel(sprintf('Échange CB/ESP - %.2f€', $amount));
+            $entry->setAmount(number_format($totalWithdraw, 2, '.', ''));
+            $entry->setType('depense');
+            $entry->setPaymentMethod('especes');
+            $entry->setCategory('Échange CB');
+            $entry->setNotes(sprintf('Client paie %.2f€ par CB, reçoit %.2f€ en espèces. Le CB va sur le compte bancaire.', $amount, $totalWithdraw));
+            $entry->setCreatedBy($this->getUser());
+            $entry->setEntryDate($today);
+
+            $this->em->persist($entry);
+
+            // ÉTAPE 2: Retire les espèces de la caisse physique
+            foreach ($withdrawals as $field => $withdrawal) {
+                $register->{$withdrawal['setter']}($withdrawal['newValue']);
+            }
+
+            // Recalcule le total caisse
+            $register->calculateTotalCash();
+
+            // Recalcule le total cahier avec l'initialisation
+            $initialization = $this->cashInitRepo->findLatest();
+            $initialBookAmount = 0;
+            $monthEnd = new \DateTimeImmutable($today->format('Y-m-t'));
+            $entriesStartDate = new \DateTimeImmutable($today->format('Y-m-01'));
+
+            if ($initialization && $initialization->getInitDate() <= $today) {
+                $initialBookAmount = (float)$initialization->getBookAmount();
+                $entriesStartDate = $initialization->getInitDate();
+            }
+
+            // Le cahier diminue de la dépense espèces (pas de recette CB car ça va à la banque)
+            $monthRecettes = $this->accountingEntryRepo->calculateRecettes($entriesStartDate, $monthEnd);
+            $monthDepenses = $this->accountingEntryRepo->calculateDepenses($entriesStartDate, $monthEnd) + $totalWithdraw;
+            $monthBalance = $initialBookAmount + $monthRecettes - $monthDepenses;
+
+            $register->setTotalBook(number_format($monthBalance, 2, '.', ''));
+            $register->calculateDifference();
+
+            $this->em->persist($register);
+            $this->em->flush();
+
+            // Log l'échange
+            $this->logger->log(
+                ActionLoggerService::ACTION_CREATE,
+                sprintf('Échange CB/ESP: %.2f€ CB reçu (banque), %.2f€ espèces données', $amount, $totalWithdraw),
+                'AccountingEntry',
+                $entry->getId(),
+                'Échange carte - seule la sortie espèces affecte le cahier'
+            );
+
+            return $this->json([
+                'success' => true,
+                'message' => sprintf('Échange enregistré: %.2f€ CB (banque), %.2f€ espèces données', $amount, $totalWithdraw),
+                'entry' => [
+                    'id' => $entry->getId(),
+                    'entryNumber' => $entry->getEntryNumber(),
+                    'type' => 'depense',
+                ],
+                'totalCash' => $register->getTotalCash(),
+                'totalBook' => $register->getTotalBook(),
+                'difference' => $register->getDifference(),
+                'isBalanced' => $register->isBalanced(),
+                'counting' => [
+                    'coins001' => $register->getCoins001(),
+                    'coins002' => $register->getCoins002(),
+                    'coins005' => $register->getCoins005(),
+                    'coins010' => $register->getCoins010(),
+                    'coins020' => $register->getCoins020(),
+                    'coins050' => $register->getCoins050(),
+                    'coins100' => $register->getCoins100(),
+                    'coins200' => $register->getCoins200(),
+                    'bills005' => $register->getBills005(),
+                    'bills010' => $register->getBills010(),
+                    'bills020' => $register->getBills020(),
+                    'bills050' => $register->getBills050(),
+                    'bills100' => $register->getBills100(),
+                    'bills200' => $register->getBills200(),
+                    'bills500' => $register->getBills500(),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 400);
+        }
     }
 
     /**

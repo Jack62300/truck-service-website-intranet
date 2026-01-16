@@ -70,6 +70,7 @@ class TaskTemplateAdminController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/delete', name: 'admin_task_templates_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_CHEF_EQUIPE')]
     public function delete(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
     {
         if (

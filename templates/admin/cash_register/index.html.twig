@@ -34,12 +34,19 @@
 
 		{# Info initialisation si elle existe #}
 		<div id="init-info" class="init-info-box" style="display: none;">
-			<div class="init-info-content">
-				<i class="fas fa-info-circle"></i>
-				<div>
-					<strong>Caisse initialisée</strong>
-					<p id="init-details"></p>
+			<div class="init-info-content" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+				<div style="display: flex; align-items: center; gap: 1rem;">
+					<i class="fas fa-info-circle"></i>
+					<div>
+						<strong>Caisse initialisée</strong>
+						<p id="init-details"></p>
+					</div>
 				</div>
+				{% if is_granted('ROLE_ADMIN') %}
+				<button id="btn-delete-init" class="btn-danger" style="padding: 0.5rem 1rem; font-size: 0.9rem;" title="Supprimer l'initialisation">
+					<i class="fas fa-trash"></i> Supprimer
+				</button>
+				{% endif %}
 			</div>
 		</div>
 
@@ -92,10 +99,13 @@
 						</button>
 					</div>
 
-					{# Saisie manuelle - Bouton #}
-					<div class="manual-entry-button">
-						<button id="btn-open-manual-entry" class="btn-primary btn-block" style="padding: 1.5rem; font-size: 1.1rem;">
+					{# Boutons d'action #}
+					<div class="action-buttons-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.5rem;">
+						<button id="btn-open-manual-entry" class="btn-primary" style="padding: 1.5rem; font-size: 1.1rem;">
 							<i class="fas fa-edit"></i> Saisie manuelle
+						</button>
+						<button id="btn-card-exchange" class="btn-warning" style="padding: 1.5rem; font-size: 1.1rem;">
+							<i class="fas fa-credit-card"></i> Échange carte
 						</button>
 					</div>
 				</div>
@@ -294,7 +304,6 @@
 					<label>Mode de paiement *</label>
 					<select id="manual-entry-payment" class="form-control">
 						<option value="especes">Espèces</option>
-						<option value="carte">Carte bancaire</option>
 						<option value="cheque">Chèque</option>
 						<option value="virement">Virement</option>
 						<option value="autre">Autre</option>
@@ -701,6 +710,197 @@
 				<button class="btn-secondary modal-close">Annuler</button>
 				<button id="btn-confirm-closure" class="btn-warning">
 					<i class="fas fa-file-pdf"></i> Créer la clôture
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+{# Modal échange carte - retrait espèces pour paiement carte #}
+<div id="modal-card-exchange" class="modal">
+	<div class="modal-content" style="max-width: 700px;">
+		<div class="modal-header">
+			<h3><i class="fas fa-credit-card"></i> Échange carte</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div class="info-box" style="margin-bottom: 1.5rem; background: rgba(23, 162, 184, 0.1); border: 2px solid #17a2b8; padding: 1rem; border-radius: 8px;">
+				<i class="fas fa-info-circle" style="color: #17a2b8;"></i>
+				<div>
+					<strong style="color: #17a2b8;">Échange CB / Espèces</strong>
+					<p style="color: var(--twv-light-gray); margin: 0.25rem 0 0 0;">
+						Le client paie par carte, vous lui donnez l'équivalent en espèces.<br>
+						<small>Le CB va sur le compte bancaire. Seule la sortie d'espèces est enregistrée dans le cahier (l'écart reste identique).</small>
+					</p>
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label style="color: var(--twv-yellow); font-weight: 600;">
+					<i class="fas fa-euro-sign"></i> Montant de l'échange *
+				</label>
+				<input type="number" id="card-exchange-amount" class="form-control"
+					   step="0.01" min="0.01" placeholder="Ex: 10.00"
+					   style="font-size: 1.2rem; text-align: right; font-weight: 600;">
+			</div>
+
+			{# Section sélection espèces à donner #}
+			<div id="card-exchange-cash-section" style="margin-top: 1.5rem; padding: 1rem; background: rgba(242, 195, 0, 0.1); border: 2px solid var(--twv-yellow); border-radius: 8px;">
+				<h4 style="color: var(--twv-yellow); margin-bottom: 1rem;">
+					<i class="fas fa-hand-holding-usd"></i> Espèces à donner
+				</h4>
+				<p style="color: var(--twv-light-gray); font-size: 0.9rem; margin-bottom: 1rem;">
+					Sélectionnez les pièces/billets à remettre au client :
+				</p>
+
+				<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+					{# Billets #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Billets</h5>
+						<div class="denomination-list">
+							<div class="cash-input-row">
+								<label>500€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills500" data-value="500" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills500" style="color: #888; font-size: 0.8rem;">({{ register.bills500 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>200€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills200" data-value="200" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills200" style="color: #888; font-size: 0.8rem;">({{ register.bills200 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>100€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills100" data-value="100" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills100" style="color: #888; font-size: 0.8rem;">({{ register.bills100 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>50€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills050" data-value="50" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills050" style="color: #888; font-size: 0.8rem;">({{ register.bills050 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>20€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills020" data-value="20" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills020" style="color: #888; font-size: 0.8rem;">({{ register.bills020 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>10€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills010" data-value="10" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills010" style="color: #888; font-size: 0.8rem;">({{ register.bills010 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>5€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="bills005" data-value="5" min="0" step="1" value="0">
+									<span class="available-count" id="avail-bills005" style="color: #888; font-size: 0.8rem;">({{ register.bills005 }})</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					{# Pièces #}
+					<div class="denomination-section">
+						<h5 style="color: var(--twv-yellow); font-size: 1rem; margin-bottom: 0.75rem;">Pièces</h5>
+						<div class="denomination-list">
+							<div class="cash-input-row">
+								<label>2€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins200" data-value="2" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins200" style="color: #888; font-size: 0.8rem;">({{ register.coins200 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>1€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins100" data-value="1" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins100" style="color: #888; font-size: 0.8rem;">({{ register.coins100 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.50€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins050" data-value="0.5" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins050" style="color: #888; font-size: 0.8rem;">({{ register.coins050 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.20€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins020" data-value="0.2" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins020" style="color: #888; font-size: 0.8rem;">({{ register.coins020 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.10€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins010" data-value="0.1" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins010" style="color: #888; font-size: 0.8rem;">({{ register.coins010 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.05€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins005" data-value="0.05" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins005" style="color: #888; font-size: 0.8rem;">({{ register.coins005 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.02€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins002" data-value="0.02" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins002" style="color: #888; font-size: 0.8rem;">({{ register.coins002 }})</span>
+								</div>
+							</div>
+							<div class="cash-input-row">
+								<label>0.01€</label>
+								<div style="display: flex; align-items: center; gap: 0.5rem;">
+									<input type="number" class="form-control exchange-cash-input" data-field="coins001" data-value="0.01" min="0" step="1" value="0">
+									<span class="available-count" id="avail-coins001" style="color: #888; font-size: 0.8rem;">({{ register.coins001 }})</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 6px;">
+					<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+						<span style="color: var(--twv-light-gray);">Montant demandé :</span>
+						<strong style="font-size: 1.1rem; color: #17a2b8;" id="exchange-requested-amount">0.00€</strong>
+					</div>
+					<div style="display: flex; justify-content: space-between; align-items: center;">
+						<span style="color: var(--twv-light-gray);">Total sélectionné :</span>
+						<strong style="font-size: 1.3rem;" id="exchange-cash-total">0.00€</strong>
+					</div>
+					<div id="exchange-difference-row" style="display: none; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+						<div style="display: flex; justify-content: space-between; align-items: center;">
+							<span style="color: var(--twv-light-gray);">Différence :</span>
+							<strong style="font-size: 1.1rem;" id="exchange-difference">0.00€</strong>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div id="exchange-error-message" class="error-box" style="display: none; margin-top: 1rem; background: rgba(220, 53, 69, 0.1); border: 2px solid #dc3545; padding: 1rem; border-radius: 8px; color: #dc3545;">
+				<i class="fas fa-exclamation-triangle"></i>
+				<span id="exchange-error-text"></span>
+			</div>
+
+			<div class="modal-actions" style="margin-top: 1.5rem;">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-card-exchange" class="btn-warning" disabled>
+					<i class="fas fa-check"></i> Confirmer l'échange
 				</button>
 			</div>
 		</div>

@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', function() {
 	initCancelButtons();
 	initCashInitialization();
 	initCashClosure();
+	initCardExchange();
 	checkCurrentInitialization();
 	autoRefreshTotals();
 });
@@ -835,6 +836,8 @@ async function confirmCashInitialization() {
 /**
  * Vérifie et affiche l'initialisation actuelle
  */
+let currentInitializationId = null;
+
 async function checkCurrentInitialization() {
 	try {
 		const response = await fetch('/admin/caisse/api/current-initialization');
@@ -843,15 +846,23 @@ async function checkCurrentInitialization() {
 		const initInfo = document.getElementById('init-info');
 		const initDetails = document.getElementById('init-details');
 		const btnInit = document.getElementById('btn-init-cash');
+		const btnDeleteInit = document.getElementById('btn-delete-init');
 
 		if (data.exists) {
+			currentInitializationId = data.id;
 			initDetails.textContent = `Espèces: ${data.totalCash.toFixed(2)}€ | Cahier: ${data.bookAmount.toFixed(2)}€ | Date: ${data.date} | Par: ${data.createdBy}`;
 			initInfo.style.display = 'block';
 
 			if (btnInit) {
 				btnInit.style.display = 'none';
 			}
+
+			// Configure le bouton de suppression
+			if (btnDeleteInit) {
+				btnDeleteInit.addEventListener('click', deleteInitialization);
+			}
 		} else {
+			currentInitializationId = null;
 			initInfo.style.display = 'none';
 			if (btnInit) {
 				btnInit.style.display = 'inline-flex';
@@ -860,6 +871,59 @@ async function checkCurrentInitialization() {
 
 	} catch (error) {
 		console.error('Erreur lors de la récupération de l\'initialisation:', error);
+	}
+}
+
+/**
+ * Supprime l'initialisation de la caisse
+ */
+async function deleteInitialization() {
+	if (!currentInitializationId) {
+		showNotification('Aucune initialisation à supprimer', 'error');
+		return;
+	}
+
+	// Demande de confirmation
+	if (!confirm('Êtes-vous sûr de vouloir supprimer l\'initialisation de la caisse ?\n\nCette action est irréversible et affectera tous les calculs du cahier comptable.')) {
+		return;
+	}
+
+	const btn = document.getElementById('btn-delete-init');
+	if (btn) {
+		btn.disabled = true;
+		btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+	}
+
+	try {
+		const response = await fetch(`/admin/caisse/initialize/${currentInitializationId}/delete`, {
+			method: 'DELETE',
+			headers: {'Content-Type': 'application/json'}
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			showNotification('Initialisation supprimée avec succès', 'success');
+
+			// Recharge la page
+			setTimeout(() => {
+				window.location.reload();
+			}, 1000);
+		} else {
+			showNotification('Erreur: ' + result.error, 'error');
+			if (btn) {
+				btn.disabled = false;
+				btn.innerHTML = '<i class="fas fa-trash"></i> Supprimer';
+			}
+		}
+
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors de la suppression', 'error');
+		if (btn) {
+			btn.disabled = false;
+			btn.innerHTML = '<i class="fas fa-trash"></i> Supprimer';
+		}
 	}
 }
 
@@ -1226,5 +1290,298 @@ async function confirmClosure() {
 		showNotification('Erreur lors de la création de la clôture', 'error');
 		btn.disabled = false;
 		btn.innerHTML = '<i class="fas fa-file-pdf"></i> Créer la clôture';
+	}
+}
+
+// ========================================
+// ÉCHANGE CARTE (Card Exchange)
+// ========================================
+
+/**
+ * Initialise l'échange carte
+ */
+function initCardExchange() {
+	const btnCardExchange = document.getElementById('btn-card-exchange');
+	const btnConfirmExchange = document.getElementById('btn-confirm-card-exchange');
+	const amountInput = document.getElementById('card-exchange-amount');
+	const exchangeInputs = document.querySelectorAll('.exchange-cash-input');
+
+	if (btnCardExchange) {
+		btnCardExchange.addEventListener('click', function() {
+			resetCardExchangeModal();
+			document.getElementById('modal-card-exchange').classList.add('active');
+		});
+	}
+
+	if (amountInput) {
+		amountInput.addEventListener('input', function() {
+			const amount = parseFloat(amountInput.value) || 0;
+			document.getElementById('exchange-requested-amount').textContent = amount.toFixed(2) + '€';
+			validateCardExchange();
+		});
+	}
+
+	// Calcule le total quand on modifie les inputs
+	exchangeInputs.forEach(input => {
+		input.addEventListener('input', function() {
+			validateInputAgainstAvailable(this);
+			updateExchangeCashTotal();
+			validateCardExchange();
+		});
+	});
+
+	if (btnConfirmExchange) {
+		btnConfirmExchange.addEventListener('click', confirmCardExchange);
+	}
+}
+
+/**
+ * Réinitialise la modal d'échange carte
+ */
+function resetCardExchangeModal() {
+	const amountInput = document.getElementById('card-exchange-amount');
+	if (amountInput) {
+		amountInput.value = '';
+	}
+
+	document.querySelectorAll('.exchange-cash-input').forEach(input => {
+		input.value = 0;
+	});
+
+	document.getElementById('exchange-requested-amount').textContent = '0.00€';
+	document.getElementById('exchange-cash-total').textContent = '0.00€';
+	document.getElementById('exchange-cash-total').style.color = 'var(--twv-yellow)';
+	document.getElementById('exchange-difference-row').style.display = 'none';
+	document.getElementById('exchange-error-message').style.display = 'none';
+	document.getElementById('btn-confirm-card-exchange').disabled = true;
+}
+
+/**
+ * Valide que l'input ne dépasse pas la quantité disponible
+ */
+function validateInputAgainstAvailable(input) {
+	const field = input.dataset.field;
+	const availableSpan = document.getElementById('avail-' + field);
+
+	if (availableSpan) {
+		const availableMatch = availableSpan.textContent.match(/\((\d+)\)/);
+		const available = availableMatch ? parseInt(availableMatch[1]) : 0;
+		const requested = parseInt(input.value) || 0;
+
+		if (requested > available) {
+			input.value = available;
+		}
+	}
+}
+
+/**
+ * Met à jour le total des espèces sélectionnées pour l'échange
+ */
+function updateExchangeCashTotal() {
+	const denominations = {
+		bills500: 500,
+		bills200: 200,
+		bills100: 100,
+		bills050: 50,
+		bills020: 20,
+		bills010: 10,
+		bills005: 5,
+		coins200: 2,
+		coins100: 1,
+		coins050: 0.50,
+		coins020: 0.20,
+		coins010: 0.10,
+		coins005: 0.05,
+		coins002: 0.02,
+		coins001: 0.01
+	};
+
+	let total = 0;
+
+	document.querySelectorAll('.exchange-cash-input').forEach(input => {
+		const field = input.dataset.field;
+		const count = parseInt(input.value) || 0;
+		const value = denominations[field];
+
+		if (value && count > 0) {
+			total += count * value;
+		}
+	});
+
+	const totalEl = document.getElementById('exchange-cash-total');
+	totalEl.textContent = total.toFixed(2) + '€';
+
+	return total;
+}
+
+/**
+ * Valide l'échange carte
+ */
+function validateCardExchange() {
+	const requestedAmount = parseFloat(document.getElementById('card-exchange-amount').value) || 0;
+	const selectedTotal = updateExchangeCashTotal();
+	const btnConfirm = document.getElementById('btn-confirm-card-exchange');
+	const errorMessage = document.getElementById('exchange-error-message');
+	const errorText = document.getElementById('exchange-error-text');
+	const differenceRow = document.getElementById('exchange-difference-row');
+	const differenceEl = document.getElementById('exchange-difference');
+	const totalEl = document.getElementById('exchange-cash-total');
+
+	// Réinitialise
+	errorMessage.style.display = 'none';
+	btnConfirm.disabled = true;
+
+	if (requestedAmount <= 0) {
+		return;
+	}
+
+	// Affiche la différence
+	const diff = selectedTotal - requestedAmount;
+	differenceRow.style.display = 'block';
+	differenceEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(2) + '€';
+
+	if (diff === 0) {
+		differenceEl.style.color = '#28a745';
+		totalEl.style.color = '#28a745';
+		btnConfirm.disabled = false;
+	} else if (diff > 0) {
+		differenceEl.style.color = '#17a2b8';
+		totalEl.style.color = '#17a2b8';
+		// Permet de donner plus si l'utilisateur le souhaite
+		btnConfirm.disabled = false;
+	} else {
+		differenceEl.style.color = '#dc3545';
+		totalEl.style.color = '#dc3545';
+		errorMessage.style.display = 'block';
+		errorText.textContent = 'Le montant sélectionné est inférieur au montant demandé';
+	}
+
+	// Vérifie qu'il y a assez en caisse pour chaque dénomination
+	let hasError = false;
+	document.querySelectorAll('.exchange-cash-input').forEach(input => {
+		const field = input.dataset.field;
+		const requested = parseInt(input.value) || 0;
+		const availableSpan = document.getElementById('avail-' + field);
+
+		if (availableSpan && requested > 0) {
+			const availableMatch = availableSpan.textContent.match(/\((\d+)\)/);
+			const available = availableMatch ? parseInt(availableMatch[1]) : 0;
+
+			if (requested > available) {
+				hasError = true;
+				errorMessage.style.display = 'block';
+				errorText.textContent = 'Quantité insuffisante en caisse pour certaines dénominations';
+			}
+		}
+	});
+
+	if (hasError) {
+		btnConfirm.disabled = true;
+	}
+}
+
+/**
+ * Confirme l'échange carte
+ */
+async function confirmCardExchange() {
+	const btn = document.getElementById('btn-confirm-card-exchange');
+
+	// Prevent double-click
+	if (btn.disabled) {
+		return;
+	}
+
+	btn.disabled = true;
+	const originalText = btn.innerHTML;
+	btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+
+	// Récupère le montant de l'échange
+	const amount = parseFloat(document.getElementById('card-exchange-amount').value) || 0;
+
+	if (amount <= 0) {
+		showNotification('Veuillez saisir un montant valide', 'error');
+		btn.disabled = false;
+		btn.innerHTML = originalText;
+		return;
+	}
+
+	// Collecte les espèces à retirer
+	const exchangeData = { amount: amount };
+	document.querySelectorAll('.exchange-cash-input').forEach(input => {
+		const field = input.dataset.field;
+		const count = parseInt(input.value) || 0;
+		if (count > 0) {
+			exchangeData[field] = count;
+		}
+	});
+
+	// Vérifie qu'il y a des espèces sélectionnées
+	const hasCoins = Object.keys(exchangeData).some(key => key !== 'amount');
+	if (!hasCoins) {
+		showNotification('Veuillez sélectionner des espèces à donner', 'error');
+		btn.disabled = false;
+		btn.innerHTML = originalText;
+		return;
+	}
+
+	try {
+		const response = await fetch('/admin/caisse/card-exchange', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify(exchangeData)
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			showNotification(result.message, 'success');
+			closeModal('modal-card-exchange');
+
+			// Met à jour l'affichage des compteurs disponibles
+			if (result.counting) {
+				updateAvailableCounts(result.counting);
+			}
+
+			// Met à jour les totaux
+			updateResultDisplay({
+				totalCash: result.totalCash,
+				totalBook: result.totalBook,
+				difference: result.difference,
+				isBalanced: result.isBalanced
+			});
+
+			// Recharge la page après un court délai pour afficher la nouvelle écriture
+			setTimeout(() => {
+				window.location.reload();
+			}, 1500);
+		} else {
+			showNotification('Erreur: ' + result.error, 'error');
+			btn.disabled = false;
+			btn.innerHTML = originalText;
+		}
+
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors de l\'échange', 'error');
+		btn.disabled = false;
+		btn.innerHTML = originalText;
+	}
+}
+
+/**
+ * Met à jour les compteurs de quantités disponibles
+ */
+function updateAvailableCounts(counting) {
+	for (const [field, value] of Object.entries(counting)) {
+		const span = document.getElementById('avail-' + field);
+		if (span) {
+			span.textContent = '(' + value + ')';
+		}
+
+		// Met aussi à jour les inputs de comptage de la caisse principale
+		const mainInput = document.querySelector(`.cash-input[data-field="${field}"]:not(.exchange-cash-input)`);
+		if (mainInput) {
+			mainInput.value = value;
+		}
 	}
 }

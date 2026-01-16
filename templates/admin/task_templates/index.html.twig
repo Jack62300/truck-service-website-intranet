@@ -118,23 +118,25 @@
 									</td>
 									<td class="cell-actions">
 										<div class="action-buttons">
-											<a class="btn-action btn-edit" 
+											<a class="btn-action btn-edit"
 												href="{{ path('admin_task_templates_edit', {id: t.id}) }}"
 												title="Modifier la tâche">
 												<i class="fas fa-edit"></i>
 											</a>
 
+											{% if is_granted('ROLE_CHEF_EQUIPE') %}
 											<form method="post"
 												action="{{ path('admin_task_templates_delete', {id: t.id}) }}"
 												style="display: inline;"
 												onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche récurrente ?');">
 												<input type="hidden" name="_token" value="{{ csrf_token('delete_tpl_' ~ t.id) }}">
-												<button class="btn-action btn-delete" 
+												<button class="btn-action btn-delete"
 													type="submit"
 													title="Supprimer la tâche">
 													<i class="fas fa-trash"></i>
 												</button>
 											</form>
+											{% endif %}
 										</div>
 									</td>
 								</tr>
