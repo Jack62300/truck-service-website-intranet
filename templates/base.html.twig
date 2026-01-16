@@ -166,6 +166,17 @@
                                     <i class="fas fa-square-parking text-success"></i> Gestion Parking
                                 </a>
                             </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('driver_ban_new') }}">
+                                    <i class="fas fa-ban text-danger"></i> Signaler un chauffeur
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('driver_ban_index') }}">
+                                    <i class="fas fa-list text-secondary"></i> Mes signalements
+                                </a>
+                            </li>
                             {% if is_granted('ROLE_SUPPORT') %}
                             <li>
                                 <a class="dropdown-item" href="{{ path('app_admin_cash_register_index') }}">
