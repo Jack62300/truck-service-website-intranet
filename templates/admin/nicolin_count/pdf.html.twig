@@ -308,18 +308,18 @@
                     </tr>
                     <tr>
                         <td class="info-label">Créé par</td>
-                        <td class="info-value">{{ count.createdBy.fullName }} le {{ count.createdAt|date('d/m/Y à H:i') }}</td>
+                        <td class="info-value">{{ count.createdBy.prenom }} {{ count.createdBy.nom }} le {{ count.createdAt|date('d/m/Y à H:i') }}</td>
                     </tr>
                     {% if count.validatedBy %}
                     <tr>
                         <td class="info-label">Validé par</td>
-                        <td class="info-value">{{ count.validatedBy.fullName }} le {{ count.validatedAt|date('d/m/Y à H:i') }}</td>
+                        <td class="info-value">{{ count.validatedBy.prenom }} {{ count.validatedBy.nom }} le {{ count.validatedAt|date('d/m/Y à H:i') }}</td>
                     </tr>
                     {% endif %}
                     {% if count.completedBy %}
                     <tr>
                         <td class="info-label">Complété par</td>
-                        <td class="info-value">{{ count.completedBy.fullName }} le {{ count.completedAt|date('d/m/Y à H:i') }}</td>
+                        <td class="info-value">{{ count.completedBy.prenom }} {{ count.completedBy.nom }} le {{ count.completedAt|date('d/m/Y à H:i') }}</td>
                     </tr>
                     {% endif %}
                 </table>

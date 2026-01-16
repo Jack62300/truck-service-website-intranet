@@ -50,7 +50,7 @@
             </div>
             <div class="detail-item">
                 <span class="detail-label">Créé par</span>
-                <span class="detail-value">{{ count.createdBy.fullName }}</span>
+                <span class="detail-value">{{ count.createdBy.prenom }} {{ count.createdBy.nom }}</span>
             </div>
             <div class="detail-item">
                 <span class="detail-label">Créé le</span>
@@ -59,7 +59,7 @@
             {% if count.validatedBy %}
                 <div class="detail-item">
                     <span class="detail-label">Validé par</span>
-                    <span class="detail-value">{{ count.validatedBy.fullName }}</span>
+                    <span class="detail-value">{{ count.validatedBy.prenom }} {{ count.validatedBy.nom }}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Validé le</span>
@@ -69,7 +69,7 @@
             {% if count.completedBy %}
                 <div class="detail-item">
                     <span class="detail-label">Complété par</span>
-                    <span class="detail-value">{{ count.completedBy.fullName }}</span>
+                    <span class="detail-value">{{ count.completedBy.prenom }} {{ count.completedBy.nom }}</span>
                 </div>
                 <div class="detail-item">
                     <span class="detail-label">Complété le</span>
