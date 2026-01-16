@@ -87,13 +87,13 @@ class NicolinCountAdminController extends AbstractController
             $this->actionLogger->log(
                 'nicolin_count_created',
                 sprintf('Comptage Nicolin créé - Semaine %d/%d', $count->getWeek(), $count->getYear()),
+                'NicolinCount',
+                $count->getId(),
                 json_encode([
                     'week' => $count->getWeek(),
                     'year' => $count->getYear(),
                     'totalInternal' => $count->getTotalInternal(),
-                ]),
-                'NicolinCount',
-                $count->getId()
+                ])
             );
 
             $this->addFlash('success', 'Comptage créé avec succès.');
@@ -134,13 +134,13 @@ class NicolinCountAdminController extends AbstractController
             $this->actionLogger->log(
                 'nicolin_count_updated',
                 sprintf('Comptage Nicolin modifié - Semaine %d/%d', $count->getWeek(), $count->getYear()),
+                'NicolinCount',
+                $count->getId(),
                 json_encode([
                     'week' => $count->getWeek(),
                     'year' => $count->getYear(),
                     'totalInternal' => $count->getTotalInternal(),
-                ]),
-                'NicolinCount',
-                $count->getId()
+                ])
             );
 
             $this->addFlash('success', 'Comptage modifié avec succès.');
@@ -172,14 +172,14 @@ class NicolinCountAdminController extends AbstractController
         $this->actionLogger->log(
             'nicolin_count_validated',
             sprintf('Comptage Nicolin validé - Semaine %d/%d', $count->getWeek(), $count->getYear()),
+            'NicolinCount',
+            $count->getId(),
             json_encode([
                 'week' => $count->getWeek(),
                 'year' => $count->getYear(),
                 'totalInternal' => $count->getTotalInternal(),
                 'validatedBy' => $this->getUser()->getFullName(),
-            ]),
-            'NicolinCount',
-            $count->getId()
+            ])
         );
 
         $this->addFlash('success', 'Comptage validé avec succès. Vous pouvez maintenant ajouter le total Nicolin.');
@@ -206,15 +206,15 @@ class NicolinCountAdminController extends AbstractController
             $this->actionLogger->log(
                 'nicolin_count_total_added',
                 sprintf('Total Nicolin ajouté - Semaine %d/%d: %d containers', $count->getWeek(), $count->getYear(), $count->getTotalNicolin()),
+                'NicolinCount',
+                $count->getId(),
                 json_encode([
                     'week' => $count->getWeek(),
                     'year' => $count->getYear(),
                     'totalInternal' => $count->getTotalInternal(),
                     'totalNicolin' => $count->getTotalNicolin(),
                     'difference' => $count->getDifference(),
-                ]),
-                'NicolinCount',
-                $count->getId()
+                ])
             );
 
             $this->addFlash('success', 'Total Nicolin enregistré. Vous pouvez maintenant valider définitivement le comptage.');
@@ -246,6 +246,8 @@ class NicolinCountAdminController extends AbstractController
         $this->actionLogger->log(
             'nicolin_count_completed',
             sprintf('Comptage Nicolin complété - Semaine %d/%d', $count->getWeek(), $count->getYear()),
+            'NicolinCount',
+            $count->getId(),
             json_encode([
                 'week' => $count->getWeek(),
                 'year' => $count->getYear(),
@@ -253,9 +255,7 @@ class NicolinCountAdminController extends AbstractController
                 'totalNicolin' => $count->getTotalNicolin(),
                 'difference' => $count->getDifference(),
                 'completedBy' => $this->getUser()->getFullName(),
-            ]),
-            'NicolinCount',
-            $count->getId()
+            ])
         );
 
         $this->addFlash('success', 'Comptage complété et verrouillé définitivement.');
@@ -296,12 +296,12 @@ class NicolinCountAdminController extends AbstractController
         $this->actionLogger->log(
             'nicolin_count_deleted',
             sprintf('Comptage Nicolin supprimé - Semaine %d/%d', $week, $year),
+            'NicolinCount',
+            null,
             json_encode([
                 'week' => $week,
                 'year' => $year,
-            ]),
-            'NicolinCount',
-            null
+            ])
         );
 
         $this->addFlash('success', 'Comptage supprimé avec succès.');
