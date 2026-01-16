@@ -1,37 +1,75 @@
-{# Modal Consigne - Design TWV #}
+{# Modal Consigne - Design professionnel TWV #}
 
 <div class="consigne-modal-backdrop" id="modal-backdrop-{{ pc.id }}">
     <div class="consigne-modal">
+        {# Header avec infos auteur #}
         <div class="consigne-modal-header">
-            <h2 class="consigne-modal-title">{{ pc.titre }}</h2>
-            <button
-                type="button"
-                class="consigne-modal-close"
-                aria-label="Fermer"
-                onclick="closeConsigneModal('{{ pc.id }}')">
-                ×
-            </button>
+            <div class="modal-header-content">
+                <div class="modal-author">
+                    <div class="modal-author-avatar">
+                        {% if pc.createdBy.avatarName %}
+                            <img src="{{ asset('uploads/avatars/' ~ pc.createdBy.avatarName) }}" alt="{{ pc.createdBy.prenom }}">
+                        {% else %}
+                            <i class="fas fa-user"></i>
+                        {% endif %}
+                    </div>
+                    <div class="modal-author-info">
+                        <span class="modal-author-name">{{ pc.createdBy.prenom }} {{ pc.createdBy.nom }}</span>
+                        <span class="modal-author-date">
+                            <i class="fas fa-calendar-alt"></i>
+                            {{ pc.createdAt|date('d/m/Y') }} a {{ pc.createdAt|date('H:i') }}
+                        </span>
+                    </div>
+                </div>
+                <button type="button" class="consigne-modal-close" aria-label="Fermer" onclick="closeConsigneModal('{{ pc.id }}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
         </div>
 
+        {# Titre #}
+        <div class="modal-title-section">
+            <h2 class="consigne-modal-title">{{ pc.titre }}</h2>
+        </div>
+
+        {# Corps #}
         <div class="consigne-modal-body">
-            <p>{{ pc.description|nl2br|raw }}</p>
+            <div class="modal-description">
+                {{ pc.description|nl2br }}
+            </div>
 
             {% if pc.photos is not empty %}
+            <div class="modal-photos-section">
+                <div class="photos-header">
+                    <i class="fas fa-images"></i>
+                    <span>Photos jointes ({{ pc.photos|length }})</span>
+                </div>
                 <div class="consigne-photos">
                     {% for photo in pc.photos %}
-                        <div class="consigne-photo">
-                            <img
-                                src="{{ asset('uploads/consignes/' ~ photo) }}"
-                                alt="Photo consigne - {{ pc.titre }}"
-                                loading="lazy">
-                        </div>
+                        <a href="{{ asset('uploads/consignes/' ~ photo) }}" target="_blank" class="consigne-photo">
+                            <img src="{{ asset('uploads/consignes/' ~ photo) }}" alt="Photo - {{ pc.titre }}" loading="lazy">
+                            <div class="photo-overlay">
+                                <i class="fas fa-expand"></i>
+                            </div>
+                        </a>
                     {% endfor %}
                 </div>
+            </div>
             {% endif %}
         </div>
 
+        {# Footer #}
         <div class="consigne-modal-footer">
-            <i class="fas fa-calendar"></i> Créé le {{ pc.createdAt|date('d/m/Y à H:i') }}
+            <div class="modal-footer-info">
+                <span class="footer-badge">
+                    <i class="fas fa-info-circle"></i>
+                    Consigne #{{ pc.id }}
+                </span>
+            </div>
+            <button type="button" class="btn-close-modal" onclick="closeConsigneModal('{{ pc.id }}')">
+                <i class="fas fa-check"></i>
+                <span>J'ai lu</span>
+            </button>
         </div>
     </div>
 </div>

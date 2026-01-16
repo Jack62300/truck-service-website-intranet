@@ -3,49 +3,139 @@
 {% block title %}{{ 'title'|trans({}, 'home') }}{% endblock %}
 
 {% block stylesheets %}
+    {{ parent() }}
     <link rel="stylesheet" href="{{ asset('css/consignes.css') }}">
 {% endblock %}
 
 {% block body %}
 
-<div class="consignes-page">
-    <div class="consignes-header">
-        <h1>
-            <i class="fas fa-clipboard-list"></i> {{ 'header'|trans({}, 'home') }}
-        </h1>
-        <a href="{{ path('passage_consigne_new') }}" class="btn-voir">
-            <i class="fas fa-plus"></i> {{ 'add'|trans({}, 'home') }}
-        </a>
-    </div>
+<div class="consignes-dashboard">
 
-    <div class="consignes-grid">
-        {% for pc in consignes %}
-            <div class="consigne-card">
-                <div class="consigne-header">
-                    <h2 class="consigne-title">{{ pc.titre }}</h2>
-                    <time class="consigne-date">{{ pc.createdAt|date('d/m/Y') }}</time>
+    {# === HEADER SECTION === #}
+    <header class="dashboard-header">
+        <div class="header-content">
+            <div class="header-title-section">
+                <div class="header-icon">
+                    <i class="fas fa-clipboard-list"></i>
                 </div>
-
-                <p class="consigne-description">
-                    {{ pc.description|slice(0, 150)|raw }}
-                    {% if pc.description|length > 150 %}…{% endif %}
-                </p>
-
-                <div class="consigne-actions">
-                    <button
-                        type="button"
-                        class="btn-voir"
-                        onclick="openConsigneModal('{{ pc.id }}')">
-                        <i class="fas fa-eye"></i> {{ 'view'|trans({}, 'home') }}
-                    </button>
+                <div class="header-text">
+                    <h1>Passage de Consignes</h1>
+                    <p class="header-subtitle">Informations importantes pour la prise de poste</p>
                 </div>
             </div>
+            <div class="header-actions">
+                <a href="{{ path('passage_consigne_new') }}" class="btn-new-consigne">
+                    <i class="fas fa-plus"></i>
+                    <span>Nouvelle consigne</span>
+                </a>
+            </div>
+        </div>
 
-            {# Modal rattaché à chaque consigne #}
-            {% include 'home/modal.html.twig' with { pc: pc } %}
-        {% endfor %}
+        {# Stats rapides #}
+        <div class="quick-stats">
+            <div class="stat-item">
+                <div class="stat-icon">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div class="stat-data">
+                    <span class="stat-number">{{ consignes|length }}</span>
+                    <span class="stat-label">Total consignes</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon today">
+                    <i class="fas fa-calendar-day"></i>
+                </div>
+                <div class="stat-data">
+                    <span class="stat-number">{{ consignes|filter(c => c.createdAt|date('Y-m-d') == 'now'|date('Y-m-d'))|length }}</span>
+                    <span class="stat-label">Aujourd'hui</span>
+                </div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-icon week">
+                    <i class="fas fa-calendar-week"></i>
+                </div>
+                <div class="stat-data">
+                    {% set weekAgo = 'now'|date_modify('-7 days')|date('Y-m-d') %}
+                    <span class="stat-number">{{ consignes|filter(c => c.createdAt|date('Y-m-d') >= weekAgo)|length }}</span>
+                    <span class="stat-label">Cette semaine</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    {# === CONSIGNES RECENTES (dernières 24h) === #}
+    {% set todayConsignes = consignes|filter(c => c.createdAt|date('Y-m-d') == 'now'|date('Y-m-d')) %}
+    {% if todayConsignes|length > 0 %}
+    <section class="consignes-section recent-section">
+        <div class="section-header">
+            <div class="section-title">
+                <span class="section-badge urgent">
+                    <i class="fas fa-exclamation-circle"></i>
+                </span>
+                <h2>Consignes du jour</h2>
+                <span class="count-badge">{{ todayConsignes|length }}</span>
+            </div>
+            <p class="section-description">A lire en priorité lors de la prise de poste</p>
+        </div>
+
+        <div class="consignes-list">
+            {% for pc in todayConsignes %}
+                {{ include('home/_consigne_card.html.twig', {pc: pc, isRecent: true}) }}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {# === TOUTES LES CONSIGNES === #}
+    {% set olderConsignes = consignes|filter(c => c.createdAt|date('Y-m-d') != 'now'|date('Y-m-d')) %}
+    <section class="consignes-section all-section">
+        <div class="section-header">
+            <div class="section-title">
+                <span class="section-badge archive">
+                    <i class="fas fa-history"></i>
+                </span>
+                <h2>Historique des consignes</h2>
+                <span class="count-badge">{{ olderConsignes|length }}</span>
+            </div>
+            <p class="section-description">Consignes précédentes classées par date</p>
+        </div>
+
+        {% if olderConsignes|length > 0 %}
+        <div class="consignes-list archive-list">
+            {% for pc in olderConsignes %}
+                {{ include('home/_consigne_card.html.twig', {pc: pc, isRecent: false}) }}
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-archive">
+            <i class="fas fa-inbox"></i>
+            <p>Aucune consigne archivée</p>
+        </div>
+        {% endif %}
+    </section>
+
+    {# === ETAT VIDE === #}
+    {% if consignes|length == 0 %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h2>Aucune consigne</h2>
+        <p>Il n'y a pas encore de consigne de passage. Soyez le premier a en creer une !</p>
+        <a href="{{ path('passage_consigne_new') }}" class="btn-new-consigne large">
+            <i class="fas fa-plus"></i>
+            <span>Creer une consigne</span>
+        </a>
     </div>
+    {% endif %}
+
 </div>
+
+{# === MODALS === #}
+{% for pc in consignes %}
+    {% include 'home/modal.html.twig' with { pc: pc } %}
+{% endfor %}
 
 {# Scripts #}
 <script>
@@ -53,6 +143,7 @@
         const modal = document.getElementById(`modal-backdrop-${id}`);
         if (modal) {
             modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
         }
     }
 
@@ -60,6 +151,7 @@
         const modal = document.getElementById(`modal-backdrop-${id}`);
         if (modal) {
             modal.classList.remove('active');
+            document.body.style.overflow = '';
         }
     }
 
@@ -73,15 +165,14 @@
         });
     });
 
-    // Fermer modal au clic sur le bouton close
-    document.querySelectorAll('.consigne-modal-close').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const modal = btn.closest('.consigne-modal-backdrop');
-            if (modal) {
+    // Fermer modal avec Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.consigne-modal-backdrop.active').forEach(modal => {
                 const id = modal.id.replace('modal-backdrop-', '');
                 closeConsigneModal(id);
-            }
-        });
+            });
+        }
     });
 </script>
 

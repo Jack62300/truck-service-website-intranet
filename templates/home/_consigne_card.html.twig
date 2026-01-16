@@ -1,0 +1,80 @@
+{# Carte de consigne - Design professionnel #}
+<article class="consigne-card {{ isRecent ? 'recent' : '' }}">
+    {# Indicateur de temps #}
+    <div class="card-time-indicator">
+        {% set diff = date('now').diff(pc.createdAt) %}
+        {% if diff.days == 0 %}
+            {% if diff.h == 0 %}
+                <span class="time-badge very-recent">
+                    <i class="fas fa-clock"></i>
+                    Il y a {{ diff.i }} min
+                </span>
+            {% else %}
+                <span class="time-badge recent">
+                    <i class="fas fa-clock"></i>
+                    Il y a {{ diff.h }}h{{ diff.i > 0 ? diff.i : '' }}
+                </span>
+            {% endif %}
+        {% elseif diff.days == 1 %}
+            <span class="time-badge yesterday">
+                <i class="fas fa-calendar-minus"></i>
+                Hier
+            </span>
+        {% elseif diff.days < 7 %}
+            <span class="time-badge this-week">
+                <i class="fas fa-calendar-week"></i>
+                Il y a {{ diff.days }} jours
+            </span>
+        {% else %}
+            <span class="time-badge older">
+                <i class="fas fa-calendar"></i>
+                {{ pc.createdAt|date('d/m/Y') }}
+            </span>
+        {% endif %}
+    </div>
+
+    {# Contenu principal #}
+    <div class="card-content">
+        <div class="card-header">
+            <h3 class="card-title">{{ pc.titre }}</h3>
+            {% if pc.photos|length > 0 %}
+                <span class="photos-indicator" title="{{ pc.photos|length }} photo(s)">
+                    <i class="fas fa-images"></i>
+                    {{ pc.photos|length }}
+                </span>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+            <p class="card-description">
+                {{ pc.description|striptags|slice(0, 180) }}{% if pc.description|length > 180 %}...{% endif %}
+            </p>
+        </div>
+
+        <div class="card-footer">
+            <div class="card-author">
+                <div class="author-avatar">
+                    {% if pc.createdBy.avatarName %}
+                        <img src="{{ asset('uploads/avatars/' ~ pc.createdBy.avatarName) }}" alt="{{ pc.createdBy.prenom }}">
+                    {% else %}
+                        <i class="fas fa-user"></i>
+                    {% endif %}
+                </div>
+                <div class="author-info">
+                    <span class="author-name">{{ pc.createdBy.prenom }} {{ pc.createdBy.nom }}</span>
+                    <span class="author-role">{{ pc.createdBy.fonction ? pc.createdBy.fonction.label : 'Agent' }}</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn-read-more" onclick="openConsigneModal('{{ pc.id }}')">
+                <span>Lire</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    {# Barre de priorite visuelle pour les consignes du jour #}
+    {% if isRecent %}
+    <div class="priority-bar"></div>
+    {% endif %}
+</article>
