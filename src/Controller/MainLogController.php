@@ -2,9 +2,11 @@
 
 namespace App\Controller;
 
+use App\Entity\ShiftConfiguration;
 use App\Form\MainLogEntryType;
 use App\Service\ActionLoggerService;
 use App\Service\MainLogManager;
+use App\Service\ShiftResolver;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,8 +17,12 @@ class MainLogController extends AbstractController
 {
     #[Route('/main-courante', name: 'mainlog_current', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function current(Request $request, MainLogManager $manager, ActionLoggerService $actionLogger): Response
-    {
+    public function current(
+        Request $request,
+        MainLogManager $manager,
+        ShiftResolver $shiftResolver,
+        ActionLoggerService $actionLogger
+    ): Response {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
 
@@ -24,8 +30,17 @@ class MainLogController extends AbstractController
             throw $this->createAccessDeniedException('Utilisateur non authentifié.');
         }
 
-        // ✅ CORRECTION ICI : $manager au lieu de $mainLogManager
-        $mainLog = $manager->getOrCreateCurrentMainLog($user);
+        // Vérifie s'il y a un log actif non clôturé
+        $mainLog = $manager->getActiveMainLog($user);
+
+        // Si pas de log actif, affiche la sélection du poste
+        if (!$mainLog) {
+            $shifts = $shiftResolver->getAllShifts();
+
+            return $this->render('mainlog/select_shift.html.twig', [
+                'shifts' => $shifts,
+            ]);
+        }
 
         // Formulaire nouvelle entrée (manuel)
         $entry = new \App\Entity\MainLogEntry();
@@ -37,10 +52,11 @@ class MainLogController extends AbstractController
         $form->handleRequest($request);
 
         if ($mainLog->isClosed()) {
-            return $this->render('mainlog/current.html.twig', [
-                'mainLog' => $mainLog,
-                'form' => null,
-                'now' => new \DateTimeImmutable(),
+            // Log clôturé -> affiche la sélection du poste
+            $shifts = $shiftResolver->getAllShifts();
+
+            return $this->render('mainlog/select_shift.html.twig', [
+                'shifts' => $shifts,
             ]);
         }
 
@@ -72,6 +88,40 @@ class MainLogController extends AbstractController
         ]);
     }
 
+    #[Route('/main-courante/start', name: 'mainlog_start', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function start(Request $request, MainLogManager $manager, ActionLoggerService $actionLogger): Response
+    {
+        /** @var \App\Entity\User $user */
+        $user = $this->getUser();
+
+        if (!$user instanceof \App\Entity\User) {
+            throw $this->createAccessDeniedException('Utilisateur non authentifié.');
+        }
+
+        $shiftType = $request->request->get('shift');
+
+        if (!in_array($shiftType, [ShiftConfiguration::SHIFT_DAY, ShiftConfiguration::SHIFT_NIGHT])) {
+            $this->addFlash('danger', 'Poste invalide.');
+            return $this->redirectToRoute('mainlog_current');
+        }
+
+        // Crée le log pour le poste choisi
+        $mainLog = $manager->createMainLogForShift($user, $shiftType);
+
+        // Logger l'action
+        $actionLogger->log(
+            ActionLoggerService::ACTION_CREATE,
+            "Ouverture de la main courante - Poste " . $mainLog->getShiftName(),
+            'MainLog',
+            $mainLog->getId()
+        );
+
+        $this->addFlash('success', 'Main courante ouverte pour le poste ' . $mainLog->getShiftName());
+
+        return $this->redirectToRoute('mainlog_current');
+    }
+
     #[Route('/main-courante/cloturer', name: 'mainlog_close', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function close(MainLogManager $manager, ActionLoggerService $actionLogger): Response
@@ -83,8 +133,13 @@ class MainLogController extends AbstractController
             throw $this->createAccessDeniedException('Utilisateur non authentifié.');
         }
 
-        // ✅ CORRECTION ICI AUSSI
-        $mainLog = $manager->getOrCreateCurrentMainLog($user);
+        $mainLog = $manager->getActiveMainLog($user);
+
+        if (!$mainLog) {
+            $this->addFlash('warning', 'Aucune main courante active.');
+            return $this->redirectToRoute('mainlog_current');
+        }
+
         $manager->close($mainLog, $user);
 
         // Logger l'action
@@ -94,6 +149,8 @@ class MainLogController extends AbstractController
             'MainLog',
             $mainLog->getId()
         );
+
+        $this->addFlash('success', 'Main courante clôturée avec succès.');
 
         return $this->redirectToRoute('mainlog_current');
     }

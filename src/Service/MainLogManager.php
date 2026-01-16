@@ -17,6 +17,63 @@ class MainLogManager
         private readonly MainLogRepository $repo
     ) {}
 
+    /**
+     * Récupère le log actif non clôturé de l'utilisateur (tous postes confondus)
+     */
+    public function getActiveMainLog(User $user): ?MainLog
+    {
+        $openLogs = $this->repo->findAllOpen();
+
+        foreach ($openLogs as $log) {
+            // On retourne le premier log ouvert (il ne devrait y en avoir qu'un)
+            if (!$log->isClosed()) {
+                return $log;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Crée un nouveau log pour un poste spécifique choisi par l'utilisateur
+     */
+    public function createMainLogForShift(User $user, string $shiftType): MainLog
+    {
+        $now = new \DateTimeImmutable();
+
+        // Ferme tous les logs ouverts existants
+        $openLogs = $this->repo->findAllOpen();
+        foreach ($openLogs as $log) {
+            if (!$log->isClosed()) {
+                $log->close($user);
+            }
+        }
+        $this->em->flush();
+
+        // Résout la fenêtre pour le poste choisi
+        $window = $this->shiftResolver->resolveWindowForShift($shiftType, $now);
+
+        $shiftName    = (string) ($window['name'] ?? '');
+        $shiftStartAt = $this->normalizeToMinute($window['shiftStartAt'] ?? null);
+        $shiftEndAt   = $this->normalizeToMinute($window['shiftEndAt'] ?? null);
+
+        if (!$shiftName || !$shiftStartAt || !$shiftEndAt) {
+            throw new \RuntimeException('ShiftResolver::resolveWindowForShift() doit retourner name, shiftStartAt, shiftEndAt.');
+        }
+
+        // Crée le nouveau log
+        $log = new MainLog();
+        $log->setShiftName($shiftName);
+        $log->setShiftStartAt($shiftStartAt);
+        $log->setShiftEndAt($shiftEndAt);
+        $log->setCreatedBy($user);
+
+        $this->em->persist($log);
+        $this->em->flush();
+
+        return $log;
+    }
+
     public function getOrCreateCurrentMainLog(User $user): MainLog
     {
         $now = new \DateTimeImmutable();

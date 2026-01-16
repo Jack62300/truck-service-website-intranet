@@ -89,7 +89,6 @@ services:
     App\Service\ShiftResolver:
         arguments:
             $settings: '@App\Service\WorkShiftSettings'
-            $mainLogShifts: '%mainlog_shifts%'
 
     App\EventSubscriber\MainLogImmutabilitySubscriber: ~
 

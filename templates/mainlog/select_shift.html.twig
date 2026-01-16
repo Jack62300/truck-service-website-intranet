@@ -1,0 +1,285 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Main Courante - Sélection du Poste{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/mainlog-agent.css') }}">
+    <style>
+        .shift-selection-container {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .shift-selection-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .shift-selection-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 0.5rem;
+        }
+
+        .shift-selection-header h1 i {
+            color: #6366f1;
+            margin-right: 0.5rem;
+        }
+
+        .shift-selection-header p {
+            color: #6b7280;
+            font-size: 1rem;
+        }
+
+        .shift-selection-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+
+        .shift-selection-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .shift-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .shift-option {
+            position: relative;
+        }
+
+        .shift-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .shift-option-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .shift-option-card:hover {
+            border-color: #6366f1;
+            background: #f5f3ff;
+        }
+
+        .shift-option input[type="radio"]:checked + .shift-option-card {
+            border-color: #6366f1;
+            background: #eef2ff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .shift-option-card.shift-jour {
+            border-top: 4px solid #f59e0b;
+        }
+
+        .shift-option-card.shift-nuit {
+            border-top: 4px solid #6366f1;
+        }
+
+        .shift-option-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .shift-jour .shift-option-icon {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #d97706;
+        }
+
+        .shift-nuit .shift-option-icon {
+            background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+            color: #4f46e5;
+        }
+
+        .shift-option-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 0.5rem;
+        }
+
+        .shift-option-time {
+            font-size: 0.9rem;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .shift-option-time i {
+            color: #9ca3af;
+        }
+
+        .btn-start-mainlog {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .btn-start-mainlog:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-start-mainlog:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .mainlog-info-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .mainlog-info-box i {
+            color: #0284c7;
+            font-size: 1.1rem;
+            margin-top: 0.125rem;
+        }
+
+        .mainlog-info-box p {
+            margin: 0;
+            color: #0369a1;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .history-link {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        .history-link a {
+            color: #6366f1;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+
+        .history-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="shift-selection-container">
+
+    <div class="shift-selection-header">
+        <h1><i class="fas fa-book-open"></i> Main Courante</h1>
+        <p>Sélectionnez votre poste pour ouvrir la main courante</p>
+    </div>
+
+    <div class="shift-selection-card">
+        <form method="post" action="{{ path('mainlog_start') }}" class="shift-selection-form" id="shiftForm">
+
+            <div class="shift-options">
+                {% if shifts.jour is defined %}
+                <label class="shift-option">
+                    <input type="radio" name="shift" value="jour" required>
+                    <div class="shift-option-card shift-jour">
+                        <div class="shift-option-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <span class="shift-option-name">{{ shifts.jour.label }}</span>
+                        <span class="shift-option-time">
+                            <i class="fas fa-clock"></i>
+                            {{ shifts.jour.startTimeFormatted }} - {{ shifts.jour.endTimeFormatted }}
+                        </span>
+                    </div>
+                </label>
+                {% endif %}
+
+                {% if shifts.nuit is defined %}
+                <label class="shift-option">
+                    <input type="radio" name="shift" value="nuit" required>
+                    <div class="shift-option-card shift-nuit">
+                        <div class="shift-option-icon">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <span class="shift-option-name">{{ shifts.nuit.label }}</span>
+                        <span class="shift-option-time">
+                            <i class="fas fa-clock"></i>
+                            {{ shifts.nuit.startTimeFormatted }} - {{ shifts.nuit.endTimeFormatted }}
+                        </span>
+                    </div>
+                </label>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn-start-mainlog" id="startBtn" disabled>
+                <i class="fas fa-play"></i> Ouvrir la Main Courante
+            </button>
+
+        </form>
+
+        <div class="mainlog-info-box">
+            <i class="fas fa-info-circle"></i>
+            <p>
+                Une fois ouverte, la main courante ne peut plus changer de poste.
+                Elle sera automatiquement associée à la date du jour avec les horaires configurés.
+                Pour changer de poste, clôturez d'abord la main courante en cours.
+            </p>
+        </div>
+    </div>
+
+    <div class="history-link">
+        <a href="{{ path('admin_mainlog_index') }}">
+            <i class="fas fa-history"></i> Consulter l'historique des mains courantes
+        </a>
+    </div>
+
+</div>
+
+<script>
+document.querySelectorAll('input[name="shift"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+        document.getElementById('startBtn').disabled = false;
+    });
+});
+</script>
+{% endblock %}
