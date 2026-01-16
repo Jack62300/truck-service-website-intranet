@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Comptage Nicolin - Semaine {{ count.week }} / {{ count.year }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            color: #333;
+            background: #fff;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e1e1e, #111111);
+            color: #fff;
+            padding: 25px 20px;
+            border-bottom: 4px solid #f2c300;
+            margin-bottom: 25px;
+        }
+
+        .header-title {
+            font-size: 22pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .header-subtitle {
+            font-size: 14pt;
+            color: #f2c300;
+        }
+
+        /* Info Section */
+        .info-section {
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .info-header {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 12pt;
+        }
+
+        .info-content {
+            padding: 15px;
+        }
+
+        .info-grid {
+            width: 100%;
+        }
+
+        .info-grid td {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-grid tr:last-child td {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: bold;
+            width: 40%;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        /* Counting Table */
+        .count-section {
+            margin-bottom: 25px;
+        }
+
+        .count-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .count-table th {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 12px 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+
+        .count-table td {
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+            font-size: 12pt;
+        }
+
+        .count-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .count-table .zone-name {
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .count-table .count-value {
+            font-weight: bold;
+            font-size: 14pt;
+        }
+
+        /* Totals Section */
+        .totals-section {
+            margin-bottom: 25px;
+        }
+
+        .totals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .totals-table th {
+            background: #1e1e1e;
+            color: #fff;
+            padding: 15px;
+            text-align: center;
+            font-size: 12pt;
+        }
+
+        .totals-table td {
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #ddd;
+        }
+
+        .total-label {
+            font-size: 10pt;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .total-value {
+            font-size: 24pt;
+            font-weight: bold;
+        }
+
+        .total-internal {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+
+        .total-nicolin {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .total-difference {
+            font-size: 18pt;
+        }
+
+        .difference-positive {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .difference-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .difference-zero {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        /* Notes Section */
+        .notes-section {
+            margin-bottom: 25px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .notes-header {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 12pt;
+        }
+
+        .notes-content {
+            padding: 15px;
+            background: #fafafa;
+            min-height: 60px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #f2c300;
+        }
+
+        .signatures {
+            width: 100%;
+        }
+
+        .signatures td {
+            width: 50%;
+            padding: 20px;
+            vertical-align: top;
+        }
+
+        .signature-box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            min-height: 100px;
+        }
+
+        .signature-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #999;
+            margin-top: 50px;
+        }
+
+        .document-info {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 9pt;
+            color: #999;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-validated {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">Rapport de Comptage Containers</div>
+            <div class="header-subtitle">Semaine {{ count.week }} - Année {{ count.year }}</div>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-section">
+            <div class="info-header">Informations générales</div>
+            <div class="info-content">
+                <table class="info-grid">
+                    <tr>
+                        <td class="info-label">Date du comptage</td>
+                        <td class="info-value">{{ count.countDate|date('d/m/Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="info-label">Semaine</td>
+                        <td class="info-value">Semaine {{ count.week }} / {{ count.year }}</td>
+                    </tr>
+                    <tr>
+                        <td class="info-label">Statut</td>
+                        <td class="info-value">
+                            <span class="status-badge status-{{ count.status }}">{{ count.statusLabel }}</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="info-label">Créé par</td>
+                        <td class="info-value">{{ count.createdBy.fullName }} le {{ count.createdAt|date('d/m/Y à H:i') }}</td>
+                    </tr>
+                    {% if count.validatedBy %}
+                    <tr>
+                        <td class="info-label">Validé par</td>
+                        <td class="info-value">{{ count.validatedBy.fullName }} le {{ count.validatedAt|date('d/m/Y à H:i') }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if count.completedBy %}
+                    <tr>
+                        <td class="info-label">Complété par</td>
+                        <td class="info-value">{{ count.completedBy.fullName }} le {{ count.completedAt|date('d/m/Y à H:i') }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        <!-- Counting Section -->
+        <div class="count-section">
+            <table class="count-table">
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Zone</th>
+                        <th>Nombre de containers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="zone-name">P1 (Parking 1)</td>
+                        <td class="count-value">{{ count.countP1 }}</td>
+                    </tr>
+                    <tr>
+                        <td class="zone-name">P2 (Parking 2)</td>
+                        <td class="count-value">{{ count.countP2 }}</td>
+                    </tr>
+                    <tr>
+                        <td class="zone-name">LOG (Logistique)</td>
+                        <td class="count-value">{{ count.countLog }}</td>
+                    </tr>
+                    <tr>
+                        <td class="zone-name">Station de lavage</td>
+                        <td class="count-value">{{ count.countWashStation }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="totals-section">
+            <table class="totals-table">
+                <thead>
+                    <tr>
+                        <th>Total Interne</th>
+                        <th>Total Nicolin</th>
+                        <th>Écart</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="total-internal">
+                            <span class="total-label">Comptage TWV</span>
+                            <span class="total-value">{{ count.totalInternal }}</span>
+                        </td>
+                        <td class="total-nicolin">
+                            <span class="total-label">Comptage Nicolin</span>
+                            <span class="total-value">
+                                {% if count.totalNicolin is not null %}
+                                    {{ count.totalNicolin }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td class="total-difference {% if count.difference is null %}{% elseif count.difference == 0 %}difference-zero{% elseif count.difference > 0 %}difference-positive{% else %}difference-negative{% endif %}">
+                            <span class="total-label">Différence</span>
+                            <span class="total-value">
+                                {% if count.difference is not null %}
+                                    {% if count.difference > 0 %}+{% endif %}{{ count.difference }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="notes-section">
+            <div class="notes-header">Observations</div>
+            <div class="notes-content">
+                {% if count.notes %}
+                    {{ count.notes|nl2br }}
+                {% else %}
+                    <em style="color: #999;">Aucune observation</em>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Footer with Signatures -->
+        <div class="footer">
+            <table class="signatures">
+                <tr>
+                    <td>
+                        <div class="signature-box">
+                            <div class="signature-title">Signature Agent TWV</div>
+                            <div class="signature-line"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="signature-box">
+                            <div class="signature-title">Signature Nicolin</div>
+                            <div class="signature-line"></div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="document-info">
+                Document généré le {{ "now"|date('d/m/Y à H:i') }} - TWV Comptage Nicolin
+            </div>
+        </div>
+    </div>
+</body>
+</html>

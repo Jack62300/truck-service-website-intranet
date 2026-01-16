@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin-nicolin-count.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="nicolin-container">
+    {% include '_partials/_back_button.html.twig' with {'route': 'admin_nicolin_count_show', 'params': {id: count.id}} %}
+
+    <div class="nicolin-header">
+        <div class="nicolin-header-content">
+            <h1 class="nicolin-title">
+                <i class="fas fa-edit"></i>
+                Modifier le comptage - {{ count.weekLabel }}
+            </h1>
+        </div>
+    </div>
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="form-card">
+        {{ form_start(form, {'attr': {'class': 'nicolin-form'}}) }}
+
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="fas fa-calendar-alt"></i>
+                Informations générales
+            </h3>
+            <div class="form-row">
+                <div class="form-group">
+                    {{ form_label(form.countDate) }}
+                    {{ form_widget(form.countDate) }}
+                    {{ form_errors(form.countDate) }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="fas fa-boxes"></i>
+                Comptage par zone
+            </h3>
+            <div class="count-grid">
+                <div class="count-card">
+                    <div class="count-icon"><i class="fas fa-parking"></i></div>
+                    <div class="count-label">P1</div>
+                    {{ form_widget(form.countP1) }}
+                    {{ form_errors(form.countP1) }}
+                </div>
+                <div class="count-card">
+                    <div class="count-icon"><i class="fas fa-parking"></i></div>
+                    <div class="count-label">P2</div>
+                    {{ form_widget(form.countP2) }}
+                    {{ form_errors(form.countP2) }}
+                </div>
+                <div class="count-card">
+                    <div class="count-icon"><i class="fas fa-warehouse"></i></div>
+                    <div class="count-label">LOG</div>
+                    {{ form_widget(form.countLog) }}
+                    {{ form_errors(form.countLog) }}
+                </div>
+                <div class="count-card">
+                    <div class="count-icon"><i class="fas fa-shower"></i></div>
+                    <div class="count-label">Station de lavage</div>
+                    {{ form_widget(form.countWashStation) }}
+                    {{ form_errors(form.countWashStation) }}
+                </div>
+            </div>
+            <div class="total-preview">
+                <span class="total-label">Total calculé :</span>
+                <span class="total-value" id="totalPreview">{{ count.totalInternal }}</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="fas fa-sticky-note"></i>
+                Observations
+            </h3>
+            <div class="form-group">
+                {{ form_widget(form.notes) }}
+                {{ form_errors(form.notes) }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ path('admin_nicolin_count_show', {id: count.id}) }}" class="btn-cancel">
+                <i class="fas fa-times"></i>
+                Annuler
+            </a>
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-save"></i>
+                Enregistrer les modifications
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.count-input');
+    const totalPreview = document.getElementById('totalPreview');
+
+    function updateTotal() {
+        let total = 0;
+        inputs.forEach(input => {
+            total += parseInt(input.value) || 0;
+        });
+        totalPreview.textContent = total;
+    }
+
+    inputs.forEach(input => {
+        input.addEventListener('input', updateTotal);
+    });
+});
+</script>
+{% endblock %}

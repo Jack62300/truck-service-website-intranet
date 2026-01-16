@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin-nicolin-count.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="nicolin-container">
+    {% include '_partials/_back_button.html.twig' with {'route': 'admin_nicolin_count_show', 'params': {id: count.id}} %}
+
+    <div class="nicolin-header">
+        <div class="nicolin-header-content">
+            <h1 class="nicolin-title">
+                <i class="fas fa-truck"></i>
+                Total Nicolin - {{ count.weekLabel }}
+            </h1>
+        </div>
+    </div>
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Recap Section -->
+    <div class="detail-card recap-card">
+        <div class="detail-header">
+            <h3><i class="fas fa-clipboard-list"></i> Récapitulatif du comptage interne</h3>
+        </div>
+        <div class="recap-grid">
+            <div class="recap-item">
+                <span class="recap-label">P1</span>
+                <span class="recap-value">{{ count.countP1 }}</span>
+            </div>
+            <div class="recap-item">
+                <span class="recap-label">P2</span>
+                <span class="recap-value">{{ count.countP2 }}</span>
+            </div>
+            <div class="recap-item">
+                <span class="recap-label">LOG</span>
+                <span class="recap-value">{{ count.countLog }}</span>
+            </div>
+            <div class="recap-item">
+                <span class="recap-label">Lavage</span>
+                <span class="recap-value">{{ count.countWashStation }}</span>
+            </div>
+            <div class="recap-item recap-total">
+                <span class="recap-label">Total Interne</span>
+                <span class="recap-value">{{ count.totalInternal }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="form-card nicolin-total-form-card">
+        {{ form_start(form, {'attr': {'class': 'nicolin-form'}}) }}
+
+        <div class="form-section nicolin-input-section">
+            <h3 class="section-title">
+                <i class="fas fa-truck"></i>
+                Comptage Nicolin (Mercredi matin)
+            </h3>
+            <p class="section-description">
+                Entrez le nombre total de containers comptés par Nicolin lors du vidage du mercredi matin.
+            </p>
+            <div class="nicolin-input-wrapper">
+                {{ form_widget(form.totalNicolin) }}
+                {{ form_errors(form.totalNicolin) }}
+            </div>
+            <div class="difference-preview">
+                <span class="difference-label">Écart prévu :</span>
+                <span class="difference-value" id="differencePreview">—</span>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3 class="section-title">
+                <i class="fas fa-sticky-note"></i>
+                Observations complémentaires
+            </h3>
+            <div class="form-group">
+                {{ form_widget(form.notes) }}
+                {{ form_errors(form.notes) }}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ path('admin_nicolin_count_show', {id: count.id}) }}" class="btn-cancel">
+                <i class="fas fa-times"></i>
+                Annuler
+            </a>
+            <button type="submit" class="btn-submit btn-nicolin-submit">
+                <i class="fas fa-save"></i>
+                Enregistrer le total Nicolin
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const totalInternal = {{ count.totalInternal }};
+    const nicolinInput = document.getElementById('nicolin_total_totalNicolin');
+    const differencePreview = document.getElementById('differencePreview');
+
+    function updateDifference() {
+        const nicolinValue = parseInt(nicolinInput.value) || 0;
+        if (nicolinInput.value === '') {
+            differencePreview.textContent = '—';
+            differencePreview.className = 'difference-value';
+        } else {
+            const diff = totalInternal - nicolinValue;
+            const sign = diff > 0 ? '+' : '';
+            differencePreview.textContent = sign + diff + ' container(s)';
+
+            if (diff === 0) {
+                differencePreview.className = 'difference-value text-success';
+            } else if (diff > 0) {
+                differencePreview.className = 'difference-value text-warning';
+            } else {
+                differencePreview.className = 'difference-value text-danger';
+            }
+        }
+    }
+
+    nicolinInput.addEventListener('input', updateDifference);
+    updateDifference();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin-nicolin-count.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="nicolin-container">
+    {% include '_partials/_back_button.html.twig' with {'route': 'admin_dashboard'} %}
+
+    <div class="nicolin-header">
+        <div class="nicolin-header-content">
+            <h1 class="nicolin-title">
+                <i class="fas fa-boxes"></i>
+                Comptage Nicolin
+            </h1>
+            <a href="{{ path('admin_nicolin_count_new') }}" class="btn-add">
+                <i class="fas fa-plus"></i>
+                Nouveau comptage
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Stats Cards -->
+    <div class="stats-row">
+        <div class="stat-card stat-total">
+            <div class="stat-icon"><i class="fas fa-database"></i></div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.total }}</div>
+                <div class="stat-label">Total comptages</div>
+            </div>
+        </div>
+        <div class="stat-card stat-draft">
+            <div class="stat-icon"><i class="fas fa-edit"></i></div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.drafts }}</div>
+                <div class="stat-label">Brouillons</div>
+            </div>
+        </div>
+        <div class="stat-card stat-validated">
+            <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.validated }}</div>
+                <div class="stat-label">En attente Nicolin</div>
+            </div>
+        </div>
+        <div class="stat-card stat-completed">
+            <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+            <div class="stat-content">
+                <div class="stat-number">{{ stats.completed }}</div>
+                <div class="stat-label">Complétés</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filters-section">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label for="year">Année</label>
+                <select name="year" id="year" class="form-control" onchange="this.form.submit()">
+                    {% for year in availableYears %}
+                        <option value="{{ year }}" {% if year == currentYear %}selected{% endif %}>{{ year }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="week">Semaine</label>
+                <select name="week" id="week" class="form-control" onchange="this.form.submit()">
+                    <option value="">Toutes</option>
+                    {% for w in 1..53 %}
+                        <option value="{{ w }}" {% if w == currentWeek %}selected{% endif %}>Semaine {{ w }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label for="status">Statut</label>
+                <select name="status" id="status" class="form-control" onchange="this.form.submit()">
+                    <option value="">Tous</option>
+                    <option value="draft" {% if currentStatus == 'draft' %}selected{% endif %}>Brouillon</option>
+                    <option value="validated" {% if currentStatus == 'validated' %}selected{% endif %}>Validé</option>
+                    <option value="completed" {% if currentStatus == 'completed' %}selected{% endif %}>Complété</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <a href="{{ path('admin_nicolin_count_index') }}" class="btn-reset">
+                    <i class="fas fa-times"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        {% if counts|length > 0 %}
+            <table class="nicolin-table">
+                <thead>
+                    <tr>
+                        <th>Semaine</th>
+                        <th>Date</th>
+                        <th class="text-center">P1</th>
+                        <th class="text-center">P2</th>
+                        <th class="text-center">LOG</th>
+                        <th class="text-center">Lavage</th>
+                        <th class="text-center">Total Interne</th>
+                        <th class="text-center">Total Nicolin</th>
+                        <th class="text-center">Écart</th>
+                        <th class="text-center">Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for count in counts %}
+                        <tr class="status-{{ count.status }}">
+                            <td class="week-cell">
+                                <strong>S{{ '%02d'|format(count.week) }}</strong>
+                                <small>{{ count.year }}</small>
+                            </td>
+                            <td>{{ count.countDate|date('d/m/Y') }}</td>
+                            <td class="text-center">{{ count.countP1 }}</td>
+                            <td class="text-center">{{ count.countP2 }}</td>
+                            <td class="text-center">{{ count.countLog }}</td>
+                            <td class="text-center">{{ count.countWashStation }}</td>
+                            <td class="text-center"><strong>{{ count.totalInternal }}</strong></td>
+                            <td class="text-center">
+                                {% if count.totalNicolin is not null %}
+                                    <strong>{{ count.totalNicolin }}</strong>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center {{ count.differenceClass }}">
+                                {% if count.difference is not null %}
+                                    {% if count.difference > 0 %}+{% endif %}{{ count.difference }}
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                <span class="status-badge {{ count.statusBadgeClass }}">
+                                    {{ count.statusLabel }}
+                                </span>
+                            </td>
+                            <td class="text-center actions-cell">
+                                <a href="{{ path('admin_nicolin_count_show', {id: count.id}) }}" class="btn-action btn-view" title="Voir">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                {% if count.canEdit %}
+                                    <a href="{{ path('admin_nicolin_count_edit', {id: count.id}) }}" class="btn-action btn-edit" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                {% endif %}
+                                {% if count.canAddNicolinTotal %}
+                                    <a href="{{ path('admin_nicolin_count_nicolin_total', {id: count.id}) }}" class="btn-action btn-nicolin" title="Ajouter total Nicolin">
+                                        <i class="fas fa-truck"></i>
+                                    </a>
+                                {% endif %}
+                                {% if count.isCompleted %}
+                                    <a href="{{ path('admin_nicolin_count_pdf', {id: count.id}) }}" class="btn-action btn-pdf" title="Télécharger PDF">
+                                        <i class="fas fa-file-pdf"></i>
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>Aucun comptage trouvé</h3>
+                <p>Il n'y a pas de comptage pour les critères sélectionnés.</p>
+                <a href="{{ path('admin_nicolin_count_new') }}" class="btn-add">
+                    <i class="fas fa-plus"></i>
+                    Créer un comptage
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

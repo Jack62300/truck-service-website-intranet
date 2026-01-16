@@ -1,0 +1,222 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/admin-nicolin-count.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="nicolin-container">
+    {% include '_partials/_back_button.html.twig' with {'route': 'admin_nicolin_count_index'} %}
+
+    <div class="nicolin-header">
+        <div class="nicolin-header-content">
+            <h1 class="nicolin-title">
+                <i class="fas fa-boxes"></i>
+                Comptage {{ count.weekLabel }}
+            </h1>
+            <span class="status-badge {{ count.statusBadgeClass }} status-large">
+                {{ count.statusLabel }}
+            </span>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">
+            <i class="fas fa-check-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Info Section -->
+    <div class="detail-card">
+        <div class="detail-header">
+            <h3><i class="fas fa-info-circle"></i> Informations générales</h3>
+        </div>
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="detail-label">Date du comptage</span>
+                <span class="detail-value">{{ count.countDate|date('d/m/Y') }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Semaine</span>
+                <span class="detail-value">Semaine {{ count.week }} - {{ count.year }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Créé par</span>
+                <span class="detail-value">{{ count.createdBy.fullName }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Créé le</span>
+                <span class="detail-value">{{ count.createdAt|date('d/m/Y H:i') }}</span>
+            </div>
+            {% if count.validatedBy %}
+                <div class="detail-item">
+                    <span class="detail-label">Validé par</span>
+                    <span class="detail-value">{{ count.validatedBy.fullName }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Validé le</span>
+                    <span class="detail-value">{{ count.validatedAt|date('d/m/Y H:i') }}</span>
+                </div>
+            {% endif %}
+            {% if count.completedBy %}
+                <div class="detail-item">
+                    <span class="detail-label">Complété par</span>
+                    <span class="detail-value">{{ count.completedBy.fullName }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Complété le</span>
+                    <span class="detail-value">{{ count.completedAt|date('d/m/Y H:i') }}</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Counting Section -->
+    <div class="detail-card">
+        <div class="detail-header">
+            <h3><i class="fas fa-boxes"></i> Comptage par zone</h3>
+        </div>
+        <div class="count-display-grid">
+            <div class="count-display-card">
+                <div class="count-display-icon"><i class="fas fa-parking"></i></div>
+                <div class="count-display-label">P1</div>
+                <div class="count-display-value">{{ count.countP1 }}</div>
+            </div>
+            <div class="count-display-card">
+                <div class="count-display-icon"><i class="fas fa-parking"></i></div>
+                <div class="count-display-label">P2</div>
+                <div class="count-display-value">{{ count.countP2 }}</div>
+            </div>
+            <div class="count-display-card">
+                <div class="count-display-icon"><i class="fas fa-warehouse"></i></div>
+                <div class="count-display-label">LOG</div>
+                <div class="count-display-value">{{ count.countLog }}</div>
+            </div>
+            <div class="count-display-card">
+                <div class="count-display-icon"><i class="fas fa-shower"></i></div>
+                <div class="count-display-label">Station de lavage</div>
+                <div class="count-display-value">{{ count.countWashStation }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Totals Section -->
+    <div class="detail-card totals-card">
+        <div class="detail-header">
+            <h3><i class="fas fa-calculator"></i> Totaux et écart</h3>
+        </div>
+        <div class="totals-grid">
+            <div class="total-box total-internal">
+                <div class="total-box-label">Total Interne</div>
+                <div class="total-box-value">{{ count.totalInternal }}</div>
+                <div class="total-box-sub">containers</div>
+            </div>
+            <div class="total-box total-nicolin {% if count.totalNicolin is null %}total-pending{% endif %}">
+                <div class="total-box-label">Total Nicolin</div>
+                <div class="total-box-value">
+                    {% if count.totalNicolin is not null %}
+                        {{ count.totalNicolin }}
+                    {% else %}
+                        <i class="fas fa-hourglass-half"></i>
+                    {% endif %}
+                </div>
+                <div class="total-box-sub">
+                    {% if count.totalNicolin is not null %}
+                        containers
+                    {% else %}
+                        En attente
+                    {% endif %}
+                </div>
+            </div>
+            <div class="total-box total-difference {{ count.differenceClass }}">
+                <div class="total-box-label">Écart</div>
+                <div class="total-box-value">
+                    {% if count.difference is not null %}
+                        {% if count.difference > 0 %}+{% endif %}{{ count.difference }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </div>
+                <div class="total-box-sub">
+                    {% if count.difference is not null %}
+                        {{ count.differenceLabel }}
+                    {% else %}
+                        Non calculé
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notes Section -->
+    {% if count.notes %}
+        <div class="detail-card">
+            <div class="detail-header">
+                <h3><i class="fas fa-sticky-note"></i> Observations</h3>
+            </div>
+            <div class="notes-content">
+                {{ count.notes|nl2br }}
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Actions Section -->
+    <div class="actions-card">
+        {% if count.isDraft %}
+            <a href="{{ path('admin_nicolin_count_edit', {id: count.id}) }}" class="btn-action-large btn-edit">
+                <i class="fas fa-edit"></i>
+                Modifier
+            </a>
+            <form action="{{ path('admin_nicolin_count_validate', {id: count.id}) }}" method="post" class="action-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('validate_' ~ count.id) }}">
+                <button type="submit" class="btn-action-large btn-validate" onclick="return confirm('Êtes-vous sûr de vouloir valider ce comptage ?')">
+                    <i class="fas fa-check"></i>
+                    Valider le comptage
+                </button>
+            </form>
+        {% endif %}
+
+        {% if count.canAddNicolinTotal %}
+            <a href="{{ path('admin_nicolin_count_nicolin_total', {id: count.id}) }}" class="btn-action-large btn-nicolin">
+                <i class="fas fa-truck"></i>
+                Ajouter Total Nicolin
+            </a>
+        {% endif %}
+
+        {% if count.canComplete %}
+            <form action="{{ path('admin_nicolin_count_complete', {id: count.id}) }}" method="post" class="action-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('complete_' ~ count.id) }}">
+                <button type="submit" class="btn-action-large btn-complete" onclick="return confirm('Êtes-vous sûr de vouloir compléter ce comptage ? Cette action est irréversible.')">
+                    <i class="fas fa-lock"></i>
+                    Valider et verrouiller
+                </button>
+            </form>
+        {% endif %}
+
+        {% if count.isCompleted or count.totalNicolin is not null %}
+            <a href="{{ path('admin_nicolin_count_pdf', {id: count.id}) }}" class="btn-action-large btn-pdf">
+                <i class="fas fa-file-pdf"></i>
+                Télécharger PDF
+            </a>
+        {% endif %}
+
+        {% if not count.isCompleted %}
+            <form action="{{ path('admin_nicolin_count_delete', {id: count.id}) }}" method="post" class="action-form">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ count.id) }}">
+                <button type="submit" class="btn-action-large btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce comptage ?')">
+                    <i class="fas fa-trash"></i>
+                    Supprimer
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -15,6 +15,7 @@ use App\Repository\ParkingCounterRepository;
 use App\Repository\ControleVehiculeRepository;
 use App\Repository\ConsumableRepository;
 use App\Repository\RoundExecutionRepository;
+use App\Repository\NicolinCountRepository;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -38,7 +39,8 @@ class DashboardController extends AbstractController
         ParkingSpotRepository $parkingRepo,
         ParkingCounterRepository $parkingCounterRepo,
         ConsumableRepository $consumableRepo,
-        RoundExecutionRepository $roundExecutionRepo
+        RoundExecutionRepository $roundExecutionRepo,
+        NicolinCountRepository $nicolinCountRepo
     ): Response
     {
         /**
@@ -127,6 +129,9 @@ class DashboardController extends AbstractController
             ->getQuery()
             ->getSingleScalarResult();
 
+        // Comptages Nicolin en attente
+        $pendingNicolinCount = $nicolinCountRepo->countPending();
+
         // STATISTIQUES PARKING (basées sur les compteurs)
         $placesGenerales = $parkingCounterRepo->getOrCreate('places_generales', 190);
         $frigoRestantes = $parkingCounterRepo->getOrCreate('frigo_restantes', 18);
@@ -205,6 +210,7 @@ class DashboardController extends AbstractController
                 'items' => [
                     ['label' => 'Consommables', 'route' => 'consumable_index', 'icon' => 'fas fa-boxes', 'badge' => $lowStockConsumables > 0 ? $lowStockConsumables : null],
                     ['label' => 'Caisse', 'route' => 'app_admin_cash_register_index', 'icon' => 'fas fa-cash-register'],
+                    ['label' => 'Comptage Nicolin', 'route' => 'admin_nicolin_count_index', 'icon' => 'fas fa-cube', 'badge' => $pendingNicolinCount > 0 ? $pendingNicolinCount : null],
                 ],
             ],
             'communication' => [
