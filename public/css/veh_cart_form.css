@@ -497,6 +497,54 @@
 }
 
 /* =====================================================
+   PHOTOS UPLOAD SECTION
+   ===================================================== */
+
+.golf-form-help {
+    margin: 0 0 12px 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.golf-existing-photos {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border-color);
+}
+
+.golf-existing-photos h4 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.golf-photos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 12px;
+}
+
+.golf-photo-thumb {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--border-color);
+    transition: all var(--transition-smooth);
+}
+
+.golf-photo-thumb:hover {
+    border-color: var(--twv-yellow);
+    transform: scale(1.05);
+}
+
+.golf-photo-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* =====================================================
    IMPRESSION (Media Print)
    ===================================================== */
 

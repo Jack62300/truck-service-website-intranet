@@ -52,6 +52,10 @@ class ControleVehicule
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imageName = null;
 
+    /** @var string[] */
+    #[ORM\Column(type: 'json', nullable: true)]
+    private array $photos = [];
+
     public function __construct()
     {
         $this->dateControle = new \DateTimeImmutable();
@@ -119,5 +123,39 @@ class ControleVehicule
     {
         $this->imageName = $imageName;
         return $this;
+    }
+
+    /** @return string[] */
+    public function getPhotos(): array
+    {
+        return $this->photos ?? [];
+    }
+
+    /** @param string[] $photos */
+    public function setPhotos(array $photos): self
+    {
+        $this->photos = $photos;
+        return $this;
+    }
+
+    public function addPhoto(string $filename): self
+    {
+        if (!in_array($filename, $this->photos, true)) {
+            $this->photos[] = $filename;
+        }
+        return $this;
+    }
+
+    /**
+     * Get all images (both legacy imageName and new photos array)
+     * @return string[]
+     */
+    public function getAllPhotos(): array
+    {
+        $all = $this->photos ?? [];
+        if ($this->imageName && !in_array($this->imageName, $all, true)) {
+            array_unshift($all, $this->imageName);
+        }
+        return $all;
     }
 }

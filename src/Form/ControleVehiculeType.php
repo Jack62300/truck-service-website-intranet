@@ -14,6 +14,8 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\All;
+use Symfony\Component\Validator\Constraints\Count;
 
 class ControleVehiculeType extends AbstractType
 {
@@ -42,19 +44,32 @@ class ControleVehiculeType extends AbstractType
                 'required' => false,
                 'attr' => ['rows' => 3],
             ])
-            ->add('image', FileType::class, [
+            ->add('photos', FileType::class, [
                 'mapped' => false,
                 'required' => false,
-                'label' => 'Photo du véhicule',
+                'multiple' => true,
+                'label' => 'Photos du véhicule (max 10)',
+                'attr' => [
+                    'accept' => 'image/jpeg,image/png,image/webp',
+                    'multiple' => 'multiple',
+                ],
                 'constraints' => [
-                    new File([
-                        'maxSize' => '5M',
-                        'mimeTypes' => [
-                            'image/jpeg',
-                            'image/png',
-                            'image/webp',
+                    new Count([
+                        'max' => 10,
+                        'maxMessage' => 'Vous ne pouvez pas télécharger plus de {{ limit }} photos.',
+                    ]),
+                    new All([
+                        'constraints' => [
+                            new File([
+                                'maxSize' => '5M',
+                                'mimeTypes' => [
+                                    'image/jpeg',
+                                    'image/png',
+                                    'image/webp',
+                                ],
+                                'mimeTypesMessage' => 'Image JPG, PNG ou WEBP uniquement',
+                            ]),
                         ],
-                        'mimeTypesMessage' => 'Image JPG, PNG ou WEBP uniquement',
                     ]),
                 ],
             ]);

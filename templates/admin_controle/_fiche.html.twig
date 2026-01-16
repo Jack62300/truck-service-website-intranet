@@ -47,26 +47,32 @@
   </table>
 </div>
 
-<!-- ===== SECTION: Photo du véhicule ===== -->
-{% if controle.imageName %}
+<!-- ===== SECTION: Photos du véhicule ===== -->
+{% set allPhotos = controle.allPhotos %}
+{% if allPhotos|length > 0 %}
   <div class="fiche-section">
-    <h3 class="fiche-section-title">Photo du véhicule</h3>
+    <h3 class="fiche-section-title">Photos du véhicule ({{ allPhotos|length }})</h3>
 
-    <div class="fiche-image-container">
-     {% if mode == 'pdf' %}
-    {# PDF → URL ABSOLUE #}
-    <img
-        src="{{ baseUrl }}/uploads/controle/{{ controle.imageName }}"
-        style="max-width:250px;border:1px solid #ccc;"
-        >
-    {% else %}
-        {# WEB → asset() #}
-        <img
-            src="{{ asset('uploads/controle/' ~ controle.imageName) }}"
-            style="max-width:250px;border:1px solid #ccc;"
-        >
-    {% endif %}
+    <div class="fiche-photos-grid">
+      {% for photo in allPhotos %}
+        {% if mode == 'pdf' %}
+          {# PDF → URL ABSOLUE #}
+          <img
+              src="{{ baseUrl }}/uploads/controle/{{ photo }}"
+              style="max-width:200px;border:1px solid #ccc;margin:5px;"
+          >
+        {% else %}
+          {# WEB → asset() #}
+          <a href="{{ asset('uploads/controle/' ~ photo) }}" target="_blank" class="fiche-photo-link">
+            <img
+                src="{{ asset('uploads/controle/' ~ photo) }}"
+                style="max-width:200px;border:1px solid #ccc;margin:5px;"
+                alt="Photo {{ loop.index }}"
+            >
+          </a>
+        {% endif %}
+      {% endfor %}
     </div>
   </div>
-  </div>
 {% endif %}
+</div>

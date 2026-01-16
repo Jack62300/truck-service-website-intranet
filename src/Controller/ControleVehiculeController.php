@@ -46,19 +46,28 @@ class ControleVehiculeController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
-            /** @var UploadedFile|null $image */
-            $image = $form->get('image')->getData();
+            /** @var UploadedFile[] $photos */
+            $photos = $form->get('photos')->getData();
 
-            if ($image) {
-                $safeName = $slugger->slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME));
-                $fileName = $safeName.'-'.uniqid().'.'.$image->guessExtension();
+            if ($photos) {
+                $uploadedPhotos = [];
+                foreach ($photos as $photo) {
+                    if ($photo instanceof UploadedFile) {
+                        $safeName = $slugger->slug(pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME));
+                        $fileName = $safeName.'-'.uniqid().'.'.$photo->guessExtension();
 
-                $image->move(
-                    $this->getParameter('controle_images_directory'),
-                    $fileName
-                );
+                        $photo->move(
+                            $this->getParameter('controle_images_directory'),
+                            $fileName
+                        );
 
-                $controle->setImageName($fileName);
+                        $uploadedPhotos[] = $fileName;
+                    }
+                }
+
+                // Merge with existing photos
+                $existingPhotos = $controle->getPhotos();
+                $controle->setPhotos(array_merge($existingPhotos, $uploadedPhotos));
             }
 
             $em->persist($controle);
@@ -99,19 +108,29 @@ class ControleVehiculeController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
 
-            /** @var UploadedFile|null $image */
-            $image = $form->get('image')->getData();
+            /** @var UploadedFile[] $photos */
+            $photos = $form->get('photos')->getData();
 
-            if ($image) {
-                $safeName = $slugger->slug(pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME));
-                $fileName = $safeName.'-'.uniqid().'.'.$image->guessExtension();
+            if ($photos) {
+                $uploadedPhotos = [];
+                foreach ($photos as $photo) {
+                    if ($photo instanceof UploadedFile) {
+                        $safeName = $slugger->slug(pathinfo($photo->getClientOriginalName(), PATHINFO_FILENAME));
+                        $fileName = $safeName.'-'.uniqid().'.'.$photo->guessExtension();
 
-                $image->move(
-                    $this->getParameter('controle_images_directory'),
-                    $fileName
-                );
+                        $photo->move(
+                            $this->getParameter('controle_images_directory'),
+                            $fileName
+                        );
 
-                $controle->setImageName($fileName);
+                        $uploadedPhotos[] = $fileName;
+                    }
+                }
+
+                // Merge with existing photos (max 10 total)
+                $existingPhotos = $controle->getPhotos();
+                $allPhotos = array_merge($existingPhotos, $uploadedPhotos);
+                $controle->setPhotos(array_slice($allPhotos, 0, 10));
             }
 
             $em->flush();

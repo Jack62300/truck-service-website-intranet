@@ -93,13 +93,27 @@
       </div>
     </div>
 
-    <!-- ===== SECTION: Photo du véhicule ===== -->
+    <!-- ===== SECTION: Photos du véhicule ===== -->
     <div class="golf-form-section">
-      <h2 class="golf-form-section-title">Photo du véhicule</h2>
-      
+      <h2 class="golf-form-section-title">Photos du véhicule</h2>
+
       <div class="golf-form-group">
-        {{ form_row(form.image, { 'attr': { 'class': 'golf-form-file-input' } }) }}
+        <p class="golf-form-help">Vous pouvez ajouter jusqu'a 10 photos (JPG, PNG ou WEBP, max 5Mo chacune)</p>
+        {{ form_row(form.photos, { 'attr': { 'class': 'golf-form-file-input' } }) }}
       </div>
+
+      {% if controle.allPhotos|length > 0 %}
+      <div class="golf-existing-photos">
+        <h4>Photos existantes ({{ controle.allPhotos|length }})</h4>
+        <div class="golf-photos-grid">
+          {% for photo in controle.allPhotos %}
+            <div class="golf-photo-thumb">
+              <img src="{{ asset('uploads/controle/' ~ photo) }}" alt="Photo {{ loop.index }}">
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
     </div>
 
     <!-- ===== SUBMIT BUTTON ===== -->
