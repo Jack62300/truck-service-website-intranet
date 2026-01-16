@@ -3,6 +3,8 @@
 namespace App\Form;
 
 use App\Entity\Checkpoint;
+use App\Entity\PatrolRoute;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
@@ -47,6 +49,17 @@ class CheckpointType extends AbstractType
                 'required' => false,
                 'attr' => ['rows' => 6],
                 'help' => 'Instructions détaillées pour ce point de contrôle',
+            ])
+            ->add('routes', EntityType::class, [
+                'class' => PatrolRoute::class,
+                'choice_label' => 'name',
+                'multiple' => true,
+                'expanded' => true,
+                'required' => false,
+                'mapped' => false,
+                'label' => 'Parcours de ronde',
+                'help' => 'Sélectionnez les parcours auxquels ce point sera assigné',
+                'data' => $options['assigned_routes'] ?? [],
             ]);
     }
 
@@ -54,6 +67,7 @@ class CheckpointType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Checkpoint::class,
+            'assigned_routes' => [],
         ]);
     }
 }

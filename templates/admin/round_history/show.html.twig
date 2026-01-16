@@ -1,0 +1,649 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails de la ronde - {{ execution.route.name }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+	<style>
+		.execution-detail-header {
+			background: linear-gradient(135deg, var(--twv-dark-gray) 0%, var(--twv-black) 100%);
+			border-radius: 12px;
+			padding: 30px;
+			margin-bottom: 25px;
+			border-top: 4px solid var(--twv-yellow);
+		}
+
+		.execution-detail-header h1 {
+			color: var(--twv-white);
+			font-size: 1.8rem;
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			gap: 15px;
+		}
+
+		.execution-detail-header h1 i {
+			color: var(--twv-yellow);
+		}
+
+		.detail-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+		}
+
+		.detail-item {
+			background: rgba(255,255,255,0.05);
+			padding: 15px;
+			border-radius: 8px;
+		}
+
+		.detail-item .label {
+			color: var(--twv-light-gray);
+			font-size: 0.85rem;
+			margin-bottom: 5px;
+		}
+
+		.detail-item .value {
+			color: var(--twv-white);
+			font-size: 1.1rem;
+			font-weight: 600;
+		}
+
+		.detail-item .value i {
+			margin-right: 8px;
+			color: var(--twv-yellow);
+		}
+
+		.status-badge {
+			display: inline-block;
+			padding: 6px 15px;
+			border-radius: 20px;
+			font-size: 0.9rem;
+			font-weight: 600;
+		}
+
+		.status-completed {
+			background: rgba(40, 167, 69, 0.2);
+			color: #28a745;
+		}
+
+		.status-abandoned {
+			background: rgba(220, 53, 69, 0.2);
+			color: #dc3545;
+		}
+
+		.status-in_progress {
+			background: rgba(245, 158, 11, 0.2);
+			color: #f59e0b;
+		}
+
+		.section-title {
+			color: var(--twv-white);
+			font-size: 1.3rem;
+			margin-bottom: 20px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.section-title i {
+			color: var(--twv-yellow);
+		}
+
+		.scans-timeline {
+			position: relative;
+		}
+
+		.scan-card {
+			background: var(--twv-dark-gray);
+			border-radius: 12px;
+			margin-bottom: 15px;
+			overflow: hidden;
+			position: relative;
+		}
+
+		.scan-card::before {
+			content: '';
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 4px;
+			background: var(--twv-yellow);
+		}
+
+		.scan-card.has-anomaly::before {
+			background: #f59e0b;
+		}
+
+		.scan-header {
+			padding: 20px;
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 15px;
+			flex-wrap: wrap;
+		}
+
+		.scan-checkpoint-info {
+			flex: 1;
+		}
+
+		.scan-checkpoint-name {
+			font-size: 1.1rem;
+			font-weight: 600;
+			color: var(--twv-white);
+			margin-bottom: 8px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.scan-checkpoint-name .order-badge {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 0.85rem;
+			font-weight: 700;
+		}
+
+		.scan-meta {
+			display: flex;
+			gap: 20px;
+			flex-wrap: wrap;
+			color: var(--twv-light-gray);
+			font-size: 0.9rem;
+		}
+
+		.scan-meta span {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.scan-meta i {
+			color: var(--twv-yellow);
+		}
+
+		.scan-badges {
+			display: flex;
+			gap: 10px;
+		}
+
+		.badge-anomaly {
+			background: rgba(245, 158, 11, 0.2);
+			color: #f59e0b;
+			padding: 5px 12px;
+			border-radius: 15px;
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+
+		.badge-photo {
+			background: rgba(59, 130, 246, 0.2);
+			color: #3b82f6;
+			padding: 5px 12px;
+			border-radius: 15px;
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+
+		.scan-details {
+			padding: 0 20px 20px;
+		}
+
+		.anomaly-box {
+			background: rgba(245, 158, 11, 0.1);
+			border: 1px solid rgba(245, 158, 11, 0.3);
+			border-radius: 8px;
+			padding: 15px;
+			margin-bottom: 15px;
+		}
+
+		.anomaly-box .anomaly-title {
+			color: #f59e0b;
+			font-weight: 600;
+			margin-bottom: 8px;
+			display: flex;
+			align-items: center;
+			gap: 8px;
+		}
+
+		.anomaly-box .anomaly-description {
+			color: var(--twv-light-gray);
+			line-height: 1.6;
+		}
+
+		.scan-photo {
+			margin-top: 15px;
+		}
+
+		.scan-photo img {
+			max-width: 100%;
+			max-height: 300px;
+			border-radius: 8px;
+			cursor: pointer;
+			transition: transform 0.3s ease;
+		}
+
+		.scan-photo img:hover {
+			transform: scale(1.02);
+		}
+
+		.location-info {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			color: var(--twv-light-gray);
+			font-size: 0.85rem;
+			margin-top: 10px;
+		}
+
+		.location-info i {
+			color: var(--twv-yellow);
+		}
+
+		.location-info a {
+			color: var(--twv-yellow);
+			text-decoration: none;
+		}
+
+		.location-info a:hover {
+			text-decoration: underline;
+		}
+
+		.missing-checkpoints {
+			background: var(--twv-dark-gray);
+			border-radius: 12px;
+			padding: 20px;
+			margin-top: 20px;
+		}
+
+		.missing-checkpoints h3 {
+			color: #dc3545;
+			font-size: 1.1rem;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.missing-list {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.missing-item {
+			background: rgba(220, 53, 69, 0.1);
+			border: 1px solid rgba(220, 53, 69, 0.3);
+			color: var(--twv-light-gray);
+			padding: 8px 15px;
+			border-radius: 8px;
+			font-size: 0.9rem;
+		}
+
+		.notes-section {
+			background: var(--twv-dark-gray);
+			border-radius: 12px;
+			padding: 20px;
+			margin-top: 20px;
+		}
+
+		.notes-section h3 {
+			color: var(--twv-white);
+			font-size: 1.1rem;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.notes-section h3 i {
+			color: var(--twv-yellow);
+		}
+
+		.notes-content {
+			color: var(--twv-light-gray);
+			line-height: 1.6;
+			white-space: pre-wrap;
+		}
+
+		.signature-section {
+			background: var(--twv-dark-gray);
+			border-radius: 12px;
+			padding: 20px;
+			margin-top: 20px;
+		}
+
+		.signature-section h3 {
+			color: var(--twv-white);
+			font-size: 1.1rem;
+			margin-bottom: 15px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.signature-section h3 i {
+			color: var(--twv-yellow);
+		}
+
+		.signature-image {
+			background: #fff;
+			border-radius: 8px;
+			padding: 10px;
+			display: inline-block;
+		}
+
+		.signature-image img {
+			max-width: 300px;
+			max-height: 150px;
+		}
+
+		.empty-scans {
+			text-align: center;
+			padding: 40px;
+			color: var(--twv-light-gray);
+		}
+
+		.empty-scans i {
+			font-size: 3rem;
+			margin-bottom: 15px;
+			opacity: 0.5;
+		}
+
+		/* Modal pour agrandir les photos */
+		.photo-modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.9);
+			z-index: 9999;
+			justify-content: center;
+			align-items: center;
+		}
+
+		.photo-modal.active {
+			display: flex;
+		}
+
+		.photo-modal img {
+			max-width: 90%;
+			max-height: 90%;
+			border-radius: 8px;
+		}
+
+		.photo-modal-close {
+			position: absolute;
+			top: 20px;
+			right: 30px;
+			color: white;
+			font-size: 2rem;
+			cursor: pointer;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header avec infos générales -->
+		<div class="execution-detail-header">
+			<h1>
+				<i class="fas fa-route"></i>
+				{{ execution.route.name }}
+			</h1>
+
+			<div class="detail-grid">
+				<div class="detail-item">
+					<div class="label">Agent</div>
+					<div class="value">
+						<i class="fas fa-user"></i>
+						{{ execution.agentFullName }}
+					</div>
+				</div>
+				<div class="detail-item">
+					<div class="label">Date</div>
+					<div class="value">
+						<i class="fas fa-calendar"></i>
+						{{ execution.startedAt|date('d/m/Y') }}
+					</div>
+				</div>
+				<div class="detail-item">
+					<div class="label">Horaires</div>
+					<div class="value">
+						<i class="fas fa-clock"></i>
+						{{ execution.startedAt|date('H:i') }}
+						{% if execution.completedAt %}
+							- {{ execution.completedAt|date('H:i') }}
+						{% endif %}
+					</div>
+				</div>
+				<div class="detail-item">
+					<div class="label">Durée</div>
+					<div class="value">
+						<i class="fas fa-stopwatch"></i>
+						{% if execution.durationMinutes %}
+							{{ execution.durationMinutes }} min
+						{% else %}
+							En cours...
+						{% endif %}
+					</div>
+				</div>
+				<div class="detail-item">
+					<div class="label">Progression</div>
+					<div class="value">
+						<i class="fas fa-tasks"></i>
+						{{ execution.scannedCheckpointCount }} / {{ execution.totalCheckpointCount }} points
+						({{ execution.completionPercentage }}%)
+					</div>
+				</div>
+				<div class="detail-item">
+					<div class="label">Statut</div>
+					<div class="value">
+						<span class="status-badge status-{{ execution.status }}">
+							{% if execution.isCompleted %}
+								<i class="fas fa-check"></i> Terminée
+							{% elseif execution.isAbandoned %}
+								<i class="fas fa-times"></i> Abandonnée
+							{% else %}
+								<i class="fas fa-spinner fa-spin"></i> En cours
+							{% endif %}
+						</span>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Timeline des scans -->
+		<h2 class="section-title">
+			<i class="fas fa-qrcode"></i>
+			Points de contrôle scannés ({{ execution.scans|length }})
+		</h2>
+
+		{% if execution.scans|length > 0 %}
+			<div class="scans-timeline">
+				{% for scan in execution.scans %}
+					<div class="scan-card {{ scan.hasAnomaly ? 'has-anomaly' : '' }}">
+						<div class="scan-header">
+							<div class="scan-checkpoint-info">
+								<div class="scan-checkpoint-name">
+									{% if scan.routeCheckpoint %}
+										<span class="order-badge">{{ scan.routeCheckpoint.sequenceOrder }}</span>
+									{% endif %}
+									{{ scan.checkpoint.label }}
+								</div>
+								<div class="scan-meta">
+									<span>
+										<i class="fas fa-fingerprint"></i>
+										{{ scan.checkpoint.identifier }}
+									</span>
+									<span>
+										<i class="fas fa-clock"></i>
+										{{ scan.scannedAt|date('H:i:s') }}
+									</span>
+									{% if scan.checkpoint.type %}
+										<span>
+											<i class="fas fa-tag"></i>
+											{{ scan.checkpoint.typeLabel }}
+										</span>
+									{% endif %}
+								</div>
+							</div>
+							<div class="scan-badges">
+								{% if scan.hasAnomaly %}
+									<span class="badge-anomaly">
+										<i class="fas fa-exclamation-triangle"></i> Anomalie
+									</span>
+								{% endif %}
+								{% if scan.photoFilename %}
+									<span class="badge-photo">
+										<i class="fas fa-camera"></i> Photo
+									</span>
+								{% endif %}
+							</div>
+						</div>
+
+						{% if scan.hasAnomaly or scan.photoFilename or scan.latitude %}
+							<div class="scan-details">
+								{% if scan.hasAnomaly and scan.anomalyDescription %}
+									<div class="anomaly-box">
+										<div class="anomaly-title">
+											<i class="fas fa-exclamation-triangle"></i>
+											Description de l'anomalie
+										</div>
+										<div class="anomaly-description">{{ scan.anomalyDescription }}</div>
+									</div>
+								{% endif %}
+
+								{% if scan.photoFilename %}
+									<div class="scan-photo">
+										<img src="{{ asset('uploads/patrol_scans/' ~ scan.photoFilename) }}"
+											 alt="Photo du scan"
+											 onclick="openPhotoModal(this.src)">
+									</div>
+								{% endif %}
+
+								{% if scan.latitude and scan.longitude %}
+									<div class="location-info">
+										<i class="fas fa-map-marker-alt"></i>
+										Position GPS:
+										<a href="https://www.google.com/maps?q={{ scan.latitude }},{{ scan.longitude }}" target="_blank">
+											{{ scan.latitude|number_format(6) }}, {{ scan.longitude|number_format(6) }}
+										</a>
+										{% if scan.accuracy %}
+											(±{{ scan.accuracy }}m)
+										{% endif %}
+									</div>
+								{% endif %}
+							</div>
+						{% endif %}
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="empty-scans">
+				<i class="fas fa-qrcode"></i>
+				<p>Aucun point de contrôle n'a été scanné pour cette ronde.</p>
+			</div>
+		{% endif %}
+
+		<!-- Points manquants -->
+		{% set scannedIds = [] %}
+		{% for scan in execution.scans %}
+			{% if scan.isValid %}
+				{% set scannedIds = scannedIds|merge([scan.checkpoint.id]) %}
+			{% endif %}
+		{% endfor %}
+
+		{% set missingCheckpoints = [] %}
+		{% for rc in execution.route.routeCheckpoints %}
+			{% if rc.checkpoint.id not in scannedIds %}
+				{% set missingCheckpoints = missingCheckpoints|merge([rc]) %}
+			{% endif %}
+		{% endfor %}
+
+		{% if missingCheckpoints|length > 0 %}
+			<div class="missing-checkpoints">
+				<h3>
+					<i class="fas fa-times-circle"></i>
+					Points non scannés ({{ missingCheckpoints|length }})
+				</h3>
+				<div class="missing-list">
+					{% for rc in missingCheckpoints %}
+						<span class="missing-item">
+							#{{ rc.sequenceOrder }} - {{ rc.checkpoint.label }}
+						</span>
+					{% endfor %}
+				</div>
+			</div>
+		{% endif %}
+
+		<!-- Notes -->
+		{% if execution.notes %}
+			<div class="notes-section">
+				<h3>
+					<i class="fas fa-sticky-note"></i>
+					Notes de l'agent
+				</h3>
+				<div class="notes-content">{{ execution.notes }}</div>
+			</div>
+		{% endif %}
+
+		<!-- Signature -->
+		{% if execution.signatureData %}
+			<div class="signature-section">
+				<h3>
+					<i class="fas fa-signature"></i>
+					Signature
+				</h3>
+				<div class="signature-image">
+					<img src="{{ execution.signatureData }}" alt="Signature de l'agent">
+				</div>
+			</div>
+		{% endif %}
+
+	</div>
+</div>
+
+<!-- Modal pour agrandir les photos -->
+<div class="photo-modal" id="photoModal" onclick="closePhotoModal()">
+	<span class="photo-modal-close">&times;</span>
+	<img id="modalImage" src="" alt="Photo agrandie">
+</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+		function openPhotoModal(src) {
+			document.getElementById('modalImage').src = src;
+			document.getElementById('photoModal').classList.add('active');
+		}
+
+		function closePhotoModal() {
+			document.getElementById('photoModal').classList.remove('active');
+		}
+
+		document.addEventListener('keydown', function(e) {
+			if (e.key === 'Escape') {
+				closePhotoModal();
+			}
+		});
+	</script>
+{% endblock %}

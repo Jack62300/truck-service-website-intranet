@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Entity\Checkpoint;
+use App\Entity\PatrolRoute;
+use App\Entity\RouteCheckpoint;
 use App\Form\CheckpointType;
 use App\Repository\CheckpointRepository;
 use App\Service\PatrolPdfGeneratorService;
@@ -46,6 +48,25 @@ class CheckpointAdminController extends AbstractController
             $em->persist($checkpoint);
             $em->flush();
 
+            // Handle route assignments
+            $selectedRoutes = $form->get('routes')->getData();
+            foreach ($selectedRoutes as $route) {
+                // Calculate next order for this route
+                $maxOrder = 0;
+                foreach ($route->getRouteCheckpoints() as $rc) {
+                    if ($rc->getSequenceOrder() > $maxOrder) {
+                        $maxOrder = $rc->getSequenceOrder();
+                    }
+                }
+
+                $routeCheckpoint = new RouteCheckpoint();
+                $routeCheckpoint->setRoute($route);
+                $routeCheckpoint->setCheckpoint($checkpoint);
+                $routeCheckpoint->setSequenceOrder($maxOrder + 1);
+                $em->persist($routeCheckpoint);
+            }
+            $em->flush();
+
             $this->addFlash('success', 'Le point de contrôle a été créé avec succès.');
 
             return $this->redirectToRoute('admin_checkpoints');
@@ -60,10 +81,50 @@ class CheckpointAdminController extends AbstractController
     #[Route('/{id}/edit', name: 'admin_checkpoint_edit')]
     public function edit(Checkpoint $checkpoint, Request $request, EntityManagerInterface $em): Response
     {
-        $form = $this->createForm(CheckpointType::class, $checkpoint);
+        // Get currently assigned routes
+        $assignedRoutes = [];
+        foreach ($checkpoint->getRouteCheckpoints() as $rc) {
+            $assignedRoutes[] = $rc->getRoute();
+        }
+
+        $form = $this->createForm(CheckpointType::class, $checkpoint, [
+            'assigned_routes' => $assignedRoutes,
+        ]);
 
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
+            // Handle route assignments changes
+            $selectedRoutes = $form->get('routes')->getData();
+            $selectedRoutesArray = is_array($selectedRoutes) ? $selectedRoutes : $selectedRoutes->toArray();
+            $selectedRouteIds = array_map(fn($r) => $r->getId(), $selectedRoutesArray);
+            $currentRouteIds = array_map(fn($r) => $r->getId(), $assignedRoutes);
+
+            // Remove from routes that are no longer selected
+            foreach ($checkpoint->getRouteCheckpoints() as $rc) {
+                if (!in_array($rc->getRoute()->getId(), $selectedRouteIds)) {
+                    $em->remove($rc);
+                }
+            }
+
+            // Add to newly selected routes
+            foreach ($selectedRoutesArray as $route) {
+                if (!in_array($route->getId(), $currentRouteIds)) {
+                    // Calculate next order for this route
+                    $maxOrder = 0;
+                    foreach ($route->getRouteCheckpoints() as $rc) {
+                        if ($rc->getSequenceOrder() > $maxOrder) {
+                            $maxOrder = $rc->getSequenceOrder();
+                        }
+                    }
+
+                    $routeCheckpoint = new RouteCheckpoint();
+                    $routeCheckpoint->setRoute($route);
+                    $routeCheckpoint->setCheckpoint($checkpoint);
+                    $routeCheckpoint->setSequenceOrder($maxOrder + 1);
+                    $em->persist($routeCheckpoint);
+                }
+            }
+
             $em->flush();
 
             $this->addFlash('success', 'Point de contrôle modifié.');

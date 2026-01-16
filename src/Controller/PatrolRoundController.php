@@ -2,64 +2,365 @@
 
 namespace App\Controller;
 
+use App\Entity\Checkpoint;
+use App\Entity\CheckpointScan;
+use App\Entity\RoundExecution;
 use App\Entity\ScheduledRound;
+use App\Repository\CheckpointRepository;
+use App\Repository\RoundExecutionRepository;
 use App\Repository\ScheduledRoundRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/patrol')]
 #[IsGranted('ROLE_USER')]
 class PatrolRoundController extends AbstractController
 {
-    #[Route('/rounds', name: 'patrol_rounds_list')]
-    public function list(ScheduledRoundRepository $scheduledRoundRepo): Response
-    {
-        $user = $this->getUser();
+    public function __construct(
+        private readonly string $projectDir
+    ) {
+    }
 
-        // Get all active scheduled rounds assigned to this user
+    #[Route('/rounds', name: 'patrol_rounds_list')]
+    public function list(ScheduledRoundRepository $scheduledRoundRepo, RoundExecutionRepository $executionRepo): Response
+    {
+        // Récupère toutes les rondes actives (accessibles à tous les utilisateurs)
         $scheduledRounds = $scheduledRoundRepo->createQueryBuilder('sr')
-            ->leftJoin('sr.agents', 'a')
             ->leftJoin('sr.route', 'r')
-            ->addSelect('a', 'r')
+            ->addSelect('r')
             ->where('sr.isActive = :active')
-            ->andWhere('a = :user')
             ->andWhere('r.isActive = :routeActive')
             ->setParameter('active', true)
-            ->setParameter('user', $user)
             ->setParameter('routeActive', true)
             ->orderBy('sr.scheduledTime', 'ASC')
             ->getQuery()
             ->getResult();
 
+        // Vérifie si l'utilisateur a une ronde en cours
+        $ongoingExecution = $executionRepo->findOneBy([
+            'agent' => $this->getUser(),
+            'status' => RoundExecution::STATUS_IN_PROGRESS,
+        ]);
+
         return $this->render('patrol/rounds_list.html.twig', [
             'scheduledRounds' => $scheduledRounds,
+            'ongoingExecution' => $ongoingExecution,
         ]);
     }
 
     #[Route('/rounds/{id}/start', name: 'patrol_round_start')]
-    public function start(ScheduledRound $scheduledRound): Response
+    public function start(ScheduledRound $scheduledRound, RoundExecutionRepository $executionRepo): Response
     {
-        // Verify user is assigned to this round
-        if (!$scheduledRound->getAgents()->contains($this->getUser())) {
-            $this->addFlash('danger', 'Vous n\'êtes pas assigné à cette ronde.');
-            return $this->redirectToRoute('patrol_rounds_list');
-        }
-
-        // Check if round is active
+        // Vérifie si la ronde est active
         if (!$scheduledRound->isActive() || !$scheduledRound->getRoute()->isActive()) {
             $this->addFlash('danger', 'Cette ronde n\'est pas active.');
             return $this->redirectToRoute('patrol_rounds_list');
         }
 
-        // TODO: Create RoundExecution in Phase 3
-        // For now, just show a placeholder
+        // Vérifie si l'utilisateur a déjà une ronde en cours (n'importe laquelle)
+        $existingExecution = $executionRepo->findOneBy([
+            'agent' => $this->getUser(),
+            'status' => RoundExecution::STATUS_IN_PROGRESS,
+        ]);
 
         return $this->render('patrol/start.html.twig', [
             'scheduledRound' => $scheduledRound,
             'route' => $scheduledRound->getRoute(),
+            'existingExecution' => $existingExecution,
+        ]);
+    }
+
+    #[Route('/rounds/{id}/execute', name: 'patrol_round_execute', methods: ['POST'])]
+    public function execute(ScheduledRound $scheduledRound, EntityManagerInterface $em, RoundExecutionRepository $executionRepo): Response
+    {
+        // Vérifie si la ronde est active
+        if (!$scheduledRound->isActive() || !$scheduledRound->getRoute()->isActive()) {
+            $this->addFlash('danger', 'Cette ronde n\'est pas active.');
+            return $this->redirectToRoute('patrol_rounds_list');
+        }
+
+        // Vérifie si l'utilisateur a déjà une ronde en cours
+        $existingExecution = $executionRepo->findOneBy([
+            'agent' => $this->getUser(),
+            'status' => RoundExecution::STATUS_IN_PROGRESS,
+        ]);
+
+        if ($existingExecution) {
+            // Abandonne la ronde précédente
+            $existingExecution->setStatus(RoundExecution::STATUS_ABANDONED);
+            $existingExecution->setCompletedAt(new \DateTimeImmutable());
+            $existingExecution->setNotes('Abandonnée automatiquement - Nouvelle ronde démarrée');
+        }
+
+        // Crée une nouvelle exécution de ronde
+        $execution = new RoundExecution();
+        $execution->setScheduledRound($scheduledRound);
+        $execution->setRoute($scheduledRound->getRoute());
+        $execution->setAgent($this->getUser());
+
+        $em->persist($execution);
+        $em->flush();
+
+        return $this->redirectToRoute('patrol_round_scan', ['id' => $execution->getId()]);
+    }
+
+    #[Route('/execution/{id}/scan', name: 'patrol_round_scan')]
+    public function scan(RoundExecution $execution): Response
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            $this->addFlash('danger', 'Vous n\'êtes pas autorisé à accéder à cette ronde.');
+            return $this->redirectToRoute('patrol_rounds_list');
+        }
+
+        // Vérifie que la ronde est en cours
+        if (!$execution->isInProgress()) {
+            $this->addFlash('info', 'Cette ronde est déjà terminée.');
+            return $this->redirectToRoute('patrol_round_summary', ['id' => $execution->getId()]);
+        }
+
+        // Récupère les checkpoints déjà scannés
+        $scannedCheckpointIds = [];
+        foreach ($execution->getScans() as $scan) {
+            if ($scan->isValid()) {
+                $scannedCheckpointIds[] = $scan->getCheckpoint()->getId();
+            }
+        }
+
+        return $this->render('patrol/scan.html.twig', [
+            'execution' => $execution,
+            'route' => $execution->getRoute(),
+            'scannedCheckpointIds' => $scannedCheckpointIds,
+        ]);
+    }
+
+    #[Route('/execution/{id}/validate-qr', name: 'patrol_round_validate_qr', methods: ['POST'])]
+    public function validateQr(RoundExecution $execution, Request $request, CheckpointRepository $checkpointRepo): JsonResponse
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            return $this->json(['success' => false, 'error' => 'Non autorisé'], 403);
+        }
+
+        // Vérifie que la ronde est en cours
+        if (!$execution->isInProgress()) {
+            return $this->json(['success' => false, 'error' => 'Ronde terminée'], 400);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $qrToken = $data['qrToken'] ?? null;
+
+        if (!$qrToken) {
+            return $this->json(['success' => false, 'error' => 'QR Code invalide'], 400);
+        }
+
+        // Cherche le checkpoint par son token QR
+        $checkpoint = $checkpointRepo->findOneBy(['qrToken' => $qrToken]);
+
+        if (!$checkpoint) {
+            return $this->json(['success' => false, 'error' => 'QR Code non reconnu'], 404);
+        }
+
+        // Vérifie que ce checkpoint fait partie du parcours
+        $routeCheckpoint = null;
+        foreach ($execution->getRoute()->getRouteCheckpoints() as $rc) {
+            if ($rc->getCheckpoint()->getId() === $checkpoint->getId()) {
+                $routeCheckpoint = $rc;
+                break;
+            }
+        }
+
+        if (!$routeCheckpoint) {
+            return $this->json([
+                'success' => false,
+                'error' => 'Ce point de contrôle ne fait pas partie de ce parcours'
+            ], 400);
+        }
+
+        // Vérifie si déjà scanné
+        foreach ($execution->getScans() as $scan) {
+            if ($scan->getCheckpoint()->getId() === $checkpoint->getId() && $scan->isValid()) {
+                return $this->json([
+                    'success' => false,
+                    'error' => 'Ce point a déjà été scanné',
+                    'alreadyScanned' => true
+                ], 400);
+            }
+        }
+
+        return $this->json([
+            'success' => true,
+            'checkpoint' => [
+                'id' => $checkpoint->getId(),
+                'label' => $checkpoint->getLabel(),
+                'identifier' => $checkpoint->getIdentifier(),
+                'type' => $checkpoint->getType(),
+                'typeLabel' => $checkpoint->getTypeLabel(),
+                'instructions' => $checkpoint->getInstructions(),
+                'sequenceOrder' => $routeCheckpoint->getSequenceOrder(),
+            ],
+            'routeCheckpointId' => $routeCheckpoint->getId(),
+        ]);
+    }
+
+    #[Route('/execution/{id}/save-scan', name: 'patrol_round_save_scan', methods: ['POST'])]
+    public function saveScan(RoundExecution $execution, Request $request, EntityManagerInterface $em, CheckpointRepository $checkpointRepo): JsonResponse
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            return $this->json(['success' => false, 'error' => 'Non autorisé'], 403);
+        }
+
+        // Vérifie que la ronde est en cours
+        if (!$execution->isInProgress()) {
+            return $this->json(['success' => false, 'error' => 'Ronde terminée'], 400);
+        }
+
+        $checkpointId = $request->request->get('checkpointId');
+        $routeCheckpointId = $request->request->get('routeCheckpointId');
+        $hasAnomaly = $request->request->get('hasAnomaly') === 'true';
+        $anomalyDescription = $request->request->get('anomalyDescription');
+        $latitude = $request->request->get('latitude');
+        $longitude = $request->request->get('longitude');
+        $accuracy = $request->request->get('accuracy');
+        $photo = $request->files->get('photo');
+
+        $checkpoint = $checkpointRepo->find($checkpointId);
+        if (!$checkpoint) {
+            return $this->json(['success' => false, 'error' => 'Checkpoint non trouvé'], 404);
+        }
+
+        // Trouve le RouteCheckpoint
+        $routeCheckpoint = null;
+        foreach ($execution->getRoute()->getRouteCheckpoints() as $rc) {
+            if ($rc->getId() == $routeCheckpointId) {
+                $routeCheckpoint = $rc;
+                break;
+            }
+        }
+
+        // Crée le scan
+        $scan = new CheckpointScan();
+        $scan->setRoundExecution($execution);
+        $scan->setCheckpoint($checkpoint);
+        $scan->setRouteCheckpoint($routeCheckpoint);
+        $scan->setHasAnomaly($hasAnomaly);
+        $scan->setAnomalyDescription($anomalyDescription);
+
+        if ($latitude && $longitude) {
+            $scan->setLatitude($latitude);
+            $scan->setLongitude($longitude);
+            $scan->setAccuracy($accuracy ? (int)$accuracy : null);
+        }
+
+        // Gère l'upload de la photo
+        if ($photo) {
+            $uploadDir = $this->projectDir . '/public/uploads/patrol_scans';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $filename = sprintf(
+                'scan_%d_%d_%s.%s',
+                $execution->getId(),
+                $checkpoint->getId(),
+                uniqid(),
+                $photo->guessExtension() ?: 'jpg'
+            );
+
+            $photo->move($uploadDir, $filename);
+            $scan->setPhotoFilename($filename);
+        }
+
+        $em->persist($scan);
+        $em->flush();
+
+        // Calcule la progression
+        $scannedCount = $execution->getScannedCheckpointCount();
+        $totalCount = $execution->getTotalCheckpointCount();
+        $percentage = $execution->getCompletionPercentage();
+        $isComplete = $scannedCount >= $totalCount;
+
+        return $this->json([
+            'success' => true,
+            'scanId' => $scan->getId(),
+            'progress' => [
+                'scanned' => $scannedCount,
+                'total' => $totalCount,
+                'percentage' => $percentage,
+                'isComplete' => $isComplete,
+            ],
+        ]);
+    }
+
+    #[Route('/execution/{id}/complete', name: 'patrol_round_complete', methods: ['POST'])]
+    public function complete(RoundExecution $execution, Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            return $this->json(['success' => false, 'error' => 'Non autorisé'], 403);
+        }
+
+        // Vérifie que la ronde est en cours
+        if (!$execution->isInProgress()) {
+            return $this->json(['success' => false, 'error' => 'Ronde déjà terminée'], 400);
+        }
+
+        $data = json_decode($request->getContent(), true);
+        $notes = $data['notes'] ?? null;
+        $signatureData = $data['signature'] ?? null;
+
+        $execution->setStatus(RoundExecution::STATUS_COMPLETED);
+        $execution->setCompletedAt(new \DateTimeImmutable());
+        $execution->setNotes($notes);
+        $execution->setSignatureData($signatureData);
+
+        $em->flush();
+
+        return $this->json([
+            'success' => true,
+            'redirectUrl' => $this->generateUrl('patrol_round_summary', ['id' => $execution->getId()]),
+        ]);
+    }
+
+    #[Route('/execution/{id}/abandon', name: 'patrol_round_abandon', methods: ['POST'])]
+    public function abandon(RoundExecution $execution, Request $request, EntityManagerInterface $em): Response
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            $this->addFlash('danger', 'Non autorisé');
+            return $this->redirectToRoute('patrol_rounds_list');
+        }
+
+        if ($execution->isInProgress()) {
+            $execution->setStatus(RoundExecution::STATUS_ABANDONED);
+            $execution->setCompletedAt(new \DateTimeImmutable());
+            $em->flush();
+
+            $this->addFlash('warning', 'La ronde a été abandonnée.');
+        }
+
+        return $this->redirectToRoute('patrol_rounds_list');
+    }
+
+    #[Route('/execution/{id}/summary', name: 'patrol_round_summary')]
+    public function summary(RoundExecution $execution): Response
+    {
+        // Vérifie que l'utilisateur est l'agent de cette exécution
+        if ($execution->getAgent() !== $this->getUser()) {
+            $this->addFlash('danger', 'Non autorisé');
+            return $this->redirectToRoute('patrol_rounds_list');
+        }
+
+        return $this->render('patrol/summary.html.twig', [
+            'execution' => $execution,
+            'route' => $execution->getRoute(),
         ]);
     }
 }

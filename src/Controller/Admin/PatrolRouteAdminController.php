@@ -2,10 +2,13 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\Checkpoint;
 use App\Entity\PatrolRoute;
+use App\Entity\RouteCheckpoint;
 use App\Form\PatrolRouteType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -18,8 +21,17 @@ class PatrolRouteAdminController extends AbstractController
     #[Route('', name: 'admin_patrol_routes')]
     public function index(EntityManagerInterface $em): Response
     {
+        // Charge les routes avec leurs checkpoints pour éviter les problèmes de lazy loading
+        $routes = $em->createQueryBuilder()
+            ->select('pr', 'rc')
+            ->from(PatrolRoute::class, 'pr')
+            ->leftJoin('pr.routeCheckpoints', 'rc')
+            ->orderBy('pr.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+
         return $this->render('admin/patrol_route/index.html.twig', [
-            'routes' => $em->getRepository(PatrolRoute::class)->findBy([], ['name' => 'ASC']),
+            'routes' => $routes,
         ]);
     }
 
@@ -68,10 +80,137 @@ class PatrolRouteAdminController extends AbstractController
     public function checkpoints(PatrolRoute $route, EntityManagerInterface $em): Response
     {
         $routeWithCheckpoints = $em->getRepository(PatrolRoute::class)->findWithCheckpoints($route->getId());
+        $availableCheckpoints = $em->getRepository(Checkpoint::class)->findBy([], ['label' => 'ASC']);
 
         return $this->render('admin/patrol_route/checkpoints.html.twig', [
             'route' => $routeWithCheckpoints,
+            'available_checkpoints' => $availableCheckpoints,
         ]);
+    }
+
+    /**
+     * Ajoute un checkpoint au parcours
+     */
+    #[Route('/{id}/checkpoint/add', name: 'admin_patrol_route_add_checkpoint', methods: ['POST'])]
+    public function addCheckpoint(PatrolRoute $route, Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $checkpointId = $data['checkpointId'] ?? null;
+
+        if (!$checkpointId) {
+            return $this->json(['success' => false, 'error' => 'ID du checkpoint manquant'], 400);
+        }
+
+        $checkpoint = $em->getRepository(Checkpoint::class)->find($checkpointId);
+        if (!$checkpoint) {
+            return $this->json(['success' => false, 'error' => 'Checkpoint non trouvé'], 404);
+        }
+
+        // Vérifie si déjà assigné
+        foreach ($route->getRouteCheckpoints() as $rc) {
+            if ($rc->getCheckpoint()->getId() === $checkpoint->getId()) {
+                return $this->json(['success' => false, 'error' => 'Ce point est déjà dans le parcours'], 400);
+            }
+        }
+
+        // Calcule le prochain ordre
+        $maxOrder = 0;
+        foreach ($route->getRouteCheckpoints() as $rc) {
+            if ($rc->getSequenceOrder() > $maxOrder) {
+                $maxOrder = $rc->getSequenceOrder();
+            }
+        }
+
+        // Crée la liaison
+        $routeCheckpoint = new RouteCheckpoint();
+        $routeCheckpoint->setRoute($route);
+        $routeCheckpoint->setCheckpoint($checkpoint);
+        $routeCheckpoint->setSequenceOrder($maxOrder + 1);
+
+        $em->persist($routeCheckpoint);
+        $em->flush();
+
+        return $this->json([
+            'success' => true,
+            'message' => 'Point ajouté au parcours',
+            'routeCheckpointId' => $routeCheckpoint->getId(),
+            'order' => $routeCheckpoint->getSequenceOrder()
+        ]);
+    }
+
+    /**
+     * Retire un checkpoint du parcours
+     */
+    #[Route('/{id}/checkpoint/{rcId}/remove', name: 'admin_patrol_route_remove_checkpoint', methods: ['POST'])]
+    public function removeCheckpoint(PatrolRoute $route, int $rcId, EntityManagerInterface $em): JsonResponse
+    {
+        $routeCheckpoint = $em->getRepository(RouteCheckpoint::class)->find($rcId);
+
+        if (!$routeCheckpoint || $routeCheckpoint->getRoute()->getId() !== $route->getId()) {
+            return $this->json(['success' => false, 'error' => 'Point non trouvé dans ce parcours'], 404);
+        }
+
+        $removedOrder = $routeCheckpoint->getSequenceOrder();
+        $em->remove($routeCheckpoint);
+
+        // Réorganise les ordres
+        foreach ($route->getRouteCheckpoints() as $rc) {
+            if ($rc->getId() !== $rcId && $rc->getSequenceOrder() > $removedOrder) {
+                $rc->setSequenceOrder($rc->getSequenceOrder() - 1);
+            }
+        }
+
+        $em->flush();
+
+        return $this->json(['success' => true, 'message' => 'Point retiré du parcours']);
+    }
+
+    /**
+     * Déplace un checkpoint (monter/descendre)
+     */
+    #[Route('/{id}/checkpoint/{rcId}/move', name: 'admin_patrol_route_move_checkpoint', methods: ['POST'])]
+    public function moveCheckpoint(PatrolRoute $route, int $rcId, Request $request, EntityManagerInterface $em): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $direction = $data['direction'] ?? null;
+
+        if (!in_array($direction, ['up', 'down'])) {
+            return $this->json(['success' => false, 'error' => 'Direction invalide'], 400);
+        }
+
+        $routeCheckpoint = $em->getRepository(RouteCheckpoint::class)->find($rcId);
+
+        if (!$routeCheckpoint || $routeCheckpoint->getRoute()->getId() !== $route->getId()) {
+            return $this->json(['success' => false, 'error' => 'Point non trouvé dans ce parcours'], 404);
+        }
+
+        $currentOrder = $routeCheckpoint->getSequenceOrder();
+        $targetOrder = $direction === 'up' ? $currentOrder - 1 : $currentOrder + 1;
+
+        if ($targetOrder < 1) {
+            return $this->json(['success' => false, 'error' => 'Déjà en première position'], 400);
+        }
+
+        // Trouve le checkpoint à échanger
+        $swapCheckpoint = null;
+        foreach ($route->getRouteCheckpoints() as $rc) {
+            if ($rc->getSequenceOrder() === $targetOrder) {
+                $swapCheckpoint = $rc;
+                break;
+            }
+        }
+
+        if (!$swapCheckpoint) {
+            return $this->json(['success' => false, 'error' => 'Position cible invalide'], 400);
+        }
+
+        // Échange les positions
+        $routeCheckpoint->setSequenceOrder($targetOrder);
+        $swapCheckpoint->setSequenceOrder($currentOrder);
+
+        $em->flush();
+
+        return $this->json(['success' => true, 'message' => 'Position mise à jour']);
     }
 
     #[Route('/{id}/delete', name: 'admin_patrol_route_delete', methods: ['POST'])]

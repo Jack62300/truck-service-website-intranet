@@ -510,73 +510,216 @@ textarea.form-control {
 }
 
 /* ===================================
-   COMPTAGE CAISSE
+   COMPTAGE CAISSE - Design Pro
    =================================== */
 
 .cash-counting-card {
 	background: var(--twv-gray);
 	border: 2px solid var(--twv-yellow);
 	border-radius: 12px;
-	padding: 1.5rem;
+	padding: 1.25rem;
 	margin-bottom: 2rem;
 }
 
 .cash-counting-card h2 {
 	color: var(--twv-yellow);
-	font-size: 1.3rem;
+	font-size: 1.1rem;
 	margin: 0 0 0.5rem 0;
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
-}
-
-.denomination-section {
-	margin-bottom: 1.5rem;
-}
-
-.denomination-section h3 {
-	color: var(--twv-white);
-	font-size: 1.1rem;
-	margin: 0 0 1rem 0;
-	padding-bottom: 0.5rem;
-	border-bottom: 1px solid rgba(242, 195, 0, 0.3);
-}
-
-.denomination-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-	gap: 0rem;
-}
-
-.denomination-item {
-	display: flex;
-	flex-direction: column;
 	gap: 0.5rem;
 }
 
-.denomination-item label {
-	color: var(--twv-light-gray);
+.cash-counting-card > .section-desc {
+	margin-bottom: 1rem;
 	font-size: 0.85rem;
+	color: var(--twv-light-gray);
+}
+
+/* Container principal avec 2 colonnes */
+.cash-counting-grid-compact {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+}
+
+/* Sections Billets/Pièces */
+.cash-counting-grid-compact .denomination-section {
+	background: var(--twv-dark-gray);
+	border-radius: 8px;
+	padding: 0.75rem;
+	margin-bottom: 0;
+}
+
+.cash-counting-grid-compact .denomination-section h3 {
+	color: var(--twv-yellow);
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	margin: 0 0 0.5rem 0;
+	padding-bottom: 0.4rem;
+	border-bottom: 1px solid rgba(242, 195, 0, 0.25);
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.cash-counting-grid-compact .denomination-section h3 i {
+	font-size: 0.75rem;
+	opacity: 0.8;
+}
+
+/* Grille des dénominations - Style tableau compact */
+.denomination-grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 0.3rem;
+}
+
+.denomination-item {
+	display: grid;
+	grid-template-columns: 45px 1fr;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.2rem 0;
+}
+
+.denomination-item label {
+	color: var(--twv-yellow);
+	font-size: 0.8rem;
 	font-weight: 600;
-	text-align: center;
+	text-align: right;
+	font-family: 'Roboto Mono', monospace;
 }
 
 .cash-input {
 	width: 100%;
-	padding: 0.5rem;
-	background: var(--twv-dark-gray);
-	border: 1px solid rgba(242, 195, 0, 0.3);
-	border-radius: 6px;
+	padding: 0.35rem 0.5rem;
+	background: rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(242, 195, 0, 0.2);
+	border-radius: 4px;
 	color: var(--twv-white);
 	text-align: center;
-	font-size: 1rem;
+	font-size: 0.9rem;
 	font-weight: 600;
+	font-family: 'Roboto Mono', monospace;
+	transition: all 0.15s ease;
+}
+
+.cash-input:hover {
+	border-color: rgba(242, 195, 0, 0.4);
 }
 
 .cash-input:focus {
 	outline: none;
 	border-color: var(--twv-yellow);
-	box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.2);
+	background: rgba(242, 195, 0, 0.1);
+	box-shadow: 0 0 0 2px rgba(242, 195, 0, 0.15);
+}
+
+/* Input avec valeur > 0 */
+.cash-input:not([value="0"]):not(:placeholder-shown) {
+	background: rgba(242, 195, 0, 0.08);
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+	.cash-counting-grid-compact {
+		grid-template-columns: 1fr;
+		gap: 0.75rem;
+	}
+}
+
+/* Styles par défaut pour les modales (hors card principale) */
+.modal .denomination-section {
+	margin-bottom: 1rem;
+}
+
+.modal .denomination-section h3,
+.modal .denomination-section h5 {
+	color: var(--twv-yellow);
+	font-size: 0.9rem;
+	margin: 0 0 0.75rem 0;
+}
+
+.modal .denomination-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.modal .denomination-item,
+.modal .cash-input-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.modal .denomination-item label,
+.modal .cash-input-row label {
+	min-width: 50px;
+	color: var(--twv-yellow);
+	font-weight: 600;
+	font-size: 0.85rem;
+}
+
+.modal .denomination-item input,
+.modal .cash-input-row input {
+	flex: 1;
+	max-width: 80px;
+}
+
+/* ===================================
+   CLÔTURE MENSUELLE
+   =================================== */
+
+.monthly-closure-section {
+	background: var(--twv-gray);
+	border-radius: 8px;
+	padding: 1rem;
+	margin-top: 1rem;
+	border-left: 4px solid #ffc107;
+}
+
+.monthly-closure-section h3 {
+	color: #ffc107;
+	font-size: 1rem;
+	margin: 0 0 0.5rem 0;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.monthly-closure-section .section-hint {
+	color: var(--twv-light-gray);
+	font-size: 0.85rem;
+	margin: 0 0 1rem 0;
+}
+
+.btn-warning {
+	background: linear-gradient(135deg, #ffc107, #e0a800);
+	color: #1a1a1a;
+	border: none;
+	padding: 0.75rem 1.25rem;
+	border-radius: 6px;
+	cursor: pointer;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	transition: all 0.2s ease;
+}
+
+.btn-warning:hover {
+	background: linear-gradient(135deg, #e0a800, #c99700);
+	transform: translateY(-1px);
+}
+
+.btn-warning:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+	transform: none;
 }
 
 /* ===================================
@@ -1114,10 +1257,6 @@ textarea.form-control {
 		flex-direction: column;
 	}
 
-	.denomination-grid {
-		grid-template-columns: repeat(4, 1fr);
-	}
-
 	.totals-summary {
 		grid-template-columns: 1fr;
 	}
@@ -1128,10 +1267,6 @@ textarea.form-control {
 		grid-template-columns: repeat(2, 1fr);
 	}
 
-	.denomination-grid {
-		grid-template-columns: repeat(3, 1fr);
-	}
-
 	.entries-table {
 		font-size: 0.85rem;
 	}
@@ -1139,6 +1274,10 @@ textarea.form-control {
 	.entries-table th,
 	.entries-table td {
 		padding: 0.5rem;
+	}
+
+	.cash-counting-card {
+		padding: 1rem;
 	}
 }
 

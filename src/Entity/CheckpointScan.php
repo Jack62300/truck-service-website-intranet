@@ -48,6 +48,15 @@ class CheckpointScan
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $errorMessage = null;
 
+    #[ORM\Column(type: Types::BOOLEAN, options: ['default' => false])]
+    private bool $hasAnomaly = false;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $anomalyDescription = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $photoFilename = null;
+
     public function __construct()
     {
         $this->scannedAt = new \DateTimeImmutable();
@@ -179,5 +188,41 @@ class CheckpointScan
     public function getSequenceOrder(): ?int
     {
         return $this->routeCheckpoint ? $this->routeCheckpoint->getSequenceOrder() : null;
+    }
+
+    public function hasAnomaly(): bool
+    {
+        return $this->hasAnomaly;
+    }
+
+    public function setHasAnomaly(bool $hasAnomaly): static
+    {
+        $this->hasAnomaly = $hasAnomaly;
+
+        return $this;
+    }
+
+    public function getAnomalyDescription(): ?string
+    {
+        return $this->anomalyDescription;
+    }
+
+    public function setAnomalyDescription(?string $anomalyDescription): static
+    {
+        $this->anomalyDescription = $anomalyDescription;
+
+        return $this;
+    }
+
+    public function getPhotoFilename(): ?string
+    {
+        return $this->photoFilename;
+    }
+
+    public function setPhotoFilename(?string $photoFilename): static
+    {
+        $this->photoFilename = $photoFilename;
+
+        return $this;
     }
 }

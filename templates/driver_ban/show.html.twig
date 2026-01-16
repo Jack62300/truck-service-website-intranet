@@ -1,0 +1,123 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détails du bannissement{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="driver-ban-container">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		{# Page Header #}
+		<div class="page-header">
+			<div class="header-left">
+				<h1 class="page-title">
+					<i class="fas fa-ban"></i>
+					Détails du bannissement
+				</h1>
+			</div>
+		</div>
+
+		{# Ban Detail Card #}
+		<div class="detail-card">
+			<div class="detail-header">
+				<div class="detail-title">
+					<h2>{{ ban.driverFullName }}</h2>
+					<span class="status-badge status-{{ ban.status }}">
+						{% if ban.status == 'pending' %}
+							<i class="fas fa-clock"></i>
+						{% elseif ban.status == 'approved' %}
+							<i class="fas fa-check-circle"></i>
+						{% elseif ban.status == 'rejected' %}
+							<i class="fas fa-times-circle"></i>
+						{% else %}
+							<i class="fas fa-archive"></i>
+						{% endif %}
+						{{ ban.statusLabel }}
+					</span>
+				</div>
+			</div>
+
+			<div class="detail-sections">
+				{# Driver Information #}
+				<div class="detail-section">
+					<h3><i class="fas fa-user"></i> Informations chauffeur</h3>
+					<dl>
+						<dt>Nom complet</dt>
+						<dd>{{ ban.driverFullName }}</dd>
+
+						<dt>Plaque</dt>
+						<dd><strong class="plate">{{ ban.plate }}</strong></dd>
+
+						<dt>Compagnie</dt>
+						<dd>{{ ban.company }}</dd>
+					</dl>
+				</div>
+
+				{# Ban Details #}
+				<div class="detail-section">
+					<h3><i class="fas fa-clock"></i> Détails du bannissement</h3>
+					<dl>
+						<dt>Durée</dt>
+						<dd>{{ ban.durationLabel }}</dd>
+
+						{% if ban.isApproved and ban.expiresAt %}
+							<dt>Date d'expiration</dt>
+							<dd>{{ ban.expiresAt|date('d/m/Y à H:i') }}</dd>
+						{% endif %}
+
+						<dt>Raison</dt>
+						<dd>{{ ban.reason|nl2br }}</dd>
+					</dl>
+				</div>
+
+				{# Photo if exists #}
+				{% if ban.photoFilename %}
+					<div class="detail-section">
+						<h3><i class="fas fa-image"></i> Photo</h3>
+						<div class="photo-container">
+							<img src="{{ asset('uploads/driver_bans/' ~ ban.photoFilename) }}" alt="Photo du chauffeur">
+						</div>
+					</div>
+				{% endif %}
+
+				{# Audit Information #}
+				<div class="detail-section">
+					<h3><i class="fas fa-history"></i> Historique</h3>
+					<dl>
+						<dt>Demandé par</dt>
+						<dd>{{ ban.createdBy.prenom }} {{ ban.createdBy.nom }}</dd>
+
+						<dt>Date de demande</dt>
+						<dd>{{ ban.createdAt|date('d/m/Y à H:i') }}</dd>
+
+						{% if ban.validatedBy %}
+							<dt>Traité par</dt>
+							<dd>{{ ban.validatedBy.prenom }} {{ ban.validatedBy.nom }}</dd>
+
+							<dt>Date de traitement</dt>
+							<dd>{{ ban.validatedAt|date('d/m/Y à H:i') }}</dd>
+						{% endif %}
+					</dl>
+				</div>
+
+				{# Rejection Reason if rejected #}
+				{% if ban.isRejected and ban.rejectionReason %}
+					<div class="detail-section rejection-section">
+						<h3><i class="fas fa-times-circle"></i> Motif du refus</h3>
+						<div class="rejection-content">
+							{{ ban.rejectionReason|nl2br }}
+						</div>
+					</div>
+				{% endif %}
+			</div>
+		</div>
+
+	</div>
+</div>
+{% endblock %}

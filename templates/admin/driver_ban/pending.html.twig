@@ -1,0 +1,111 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bannissements en attente{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-page">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<div class="admin-header">
+			<h1><i class="fas fa-clock"></i> Bannissements en attente de validation</h1>
+			<a href="{{ path('admin_driver_ban_index') }}" class="btn-secondary">
+				<i class="fas fa-list"></i> Tous les bannissements
+			</a>
+		</div>
+
+		{# Flash Messages #}
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{% if label == 'success' %}<i class="fas fa-check-circle"></i>{% endif %}
+					{% if label == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% endif %}
+					{% if label == 'warning' %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{% if bans|length > 0 %}
+			<div class="pending-list">
+				{% for ban in bans %}
+					<div class="pending-card">
+						<div class="pending-header">
+							<div class="pending-info">
+								<h3>{{ ban.driverFullName }}</h3>
+								<div class="pending-meta">
+									<span><i class="fas fa-car"></i> {{ ban.plate }}</span>
+									<span><i class="fas fa-building"></i> {{ ban.company }}</span>
+									<span><i class="fas fa-hourglass-half"></i> {{ ban.durationLabel }}</span>
+								</div>
+								<p class="pending-author">
+									Demandé par <strong>{{ ban.createdBy.prenom }} {{ ban.createdBy.nom }}</strong>
+									le {{ ban.createdAt|date('d/m/Y à H:i') }}
+								</p>
+							</div>
+							{% if ban.photoFilename %}
+								<div class="pending-photo">
+									<img src="{{ asset('uploads/driver_bans/' ~ ban.photoFilename) }}" alt="Photo">
+								</div>
+							{% endif %}
+						</div>
+
+						<div class="pending-reason">
+							<h4>Motif:</h4>
+							<p>{{ ban.reason|nl2br }}</p>
+						</div>
+
+						<div class="pending-actions">
+							<form method="post" action="{{ path('admin_driver_ban_approve', {id: ban.id}) }}">
+								<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_approve_' ~ ban.id) }}">
+								<button type="submit" class="btn-approve" onclick="return confirm('Approuver ce bannissement ?')">
+									<i class="fas fa-check"></i> Approuver
+								</button>
+							</form>
+							<button type="button" class="btn-reject" onclick="rejectBan({{ ban.id }})">
+								<i class="fas fa-times"></i> Refuser
+							</button>
+							<a href="{{ path('admin_driver_ban_show', {id: ban.id}) }}" class="btn-view">
+								<i class="fas fa-eye"></i> Détails
+							</a>
+
+							<form id="form-reject-{{ ban.id }}" method="post"
+								  action="{{ path('admin_driver_ban_reject', {id: ban.id}) }}" style="display:none;">
+								<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_reject_' ~ ban.id) }}">
+								<input type="hidden" name="rejection_reason" id="rejection-reason-{{ ban.id }}">
+							</form>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="empty-state-large">
+				<i class="fas fa-check-circle"></i>
+				<h2>Aucune demande en attente</h2>
+				<p>Toutes les demandes de bannissement ont été traitées.</p>
+				<a href="{{ path('admin_driver_ban_index') }}" class="btn-primary">
+					<i class="fas fa-list"></i> Voir tous les bannissements
+				</a>
+			</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function rejectBan(id) {
+	const reason = prompt('Motif du refus (facultatif):');
+	if (reason !== null) {
+		document.getElementById('rejection-reason-' + id).value = reason;
+		document.getElementById('form-reject-' + id).submit();
+	}
+}
+</script>
+{% endblock %}

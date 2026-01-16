@@ -24,6 +24,7 @@ parameters:
     key_alert_recipients: '%env(csv:KEY_ALERT_RECIPIENTS)%'
     consignes_photos_dir: '%kernel.project_dir%/public/uploads/consignes'
     rounds_photo_directory: '%kernel.project_dir%/public/uploads/rounds'
+    driver_ban_photos_dir: '%kernel.project_dir%/public/uploads/driver_bans'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
@@ -152,6 +153,14 @@ services:
     App\Service\RoundPhotoUploader:
         arguments:
             $targetDir: '%rounds_photo_directory%'
+
+    App\Service\DriverBanPhotoUploader:
+        arguments:
+            $targetDir: '%driver_ban_photos_dir%'
+
+    App\Controller\PatrolRoundController:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

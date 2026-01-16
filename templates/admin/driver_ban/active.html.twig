@@ -1,0 +1,86 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bannissements actifs{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-page">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<div class="admin-header">
+			<h1><i class="fas fa-ban"></i> Bannissements actifs</h1>
+			<a href="{{ path('admin_driver_ban_index') }}" class="btn-secondary">
+				<i class="fas fa-list"></i> Tous les bannissements
+			</a>
+		</div>
+
+		{# Flash Messages #}
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{% if label == 'success' %}<i class="fas fa-check-circle"></i>{% endif %}
+					{% if label == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% endif %}
+					{% if label == 'warning' %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{% if bans|length > 0 %}
+			<div class="table-container">
+				<table class="bans-table">
+					<thead>
+						<tr>
+							<th>Chauffeur</th>
+							<th>Plaque</th>
+							<th>Compagnie</th>
+							<th>Durée</th>
+							<th>Expire le</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for ban in bans %}
+							<tr>
+								<td>
+									<strong>{{ ban.driverFullName }}</strong>
+								</td>
+								<td class="plate-cell">{{ ban.plate }}</td>
+								<td>{{ ban.company }}</td>
+								<td>{{ ban.durationLabel }}</td>
+								<td class="date-cell">
+									{% if ban.expiresAt %}
+										{{ ban.expiresAt|date('d/m/Y') }}
+									{% else %}
+										<span class="text-muted">Jamais</span>
+									{% endif %}
+								</td>
+								<td class="actions-cell">
+									<a href="{{ path('admin_driver_ban_show', {id: ban.id}) }}" class="btn-view" title="Voir">
+										<i class="fas fa-eye"></i>
+									</a>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+		{% else %}
+			<div class="empty-state-large">
+				<i class="fas fa-check-circle"></i>
+				<h2>Aucun bannissement actif</h2>
+				<p>Il n'y a actuellement aucun chauffeur banni.</p>
+				<a href="{{ path('admin_driver_ban_index') }}" class="btn-primary">
+					<i class="fas fa-list"></i> Voir tous les bannissements
+				</a>
+			</div>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}

@@ -1,0 +1,215 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Scan - {{ route.name }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/patrol.css') }}">
+	<link rel="stylesheet" href="{{ asset('css/patrol-scan.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="scan-container">
+
+	{# Header avec progression #}
+	<div class="scan-header">
+		<div class="scan-header-top">
+			<h1><i class="fas fa-qrcode"></i> Scan en cours</h1>
+			<span class="route-badge">{{ route.name }}</span>
+		</div>
+		<div class="progress-bar-container">
+			<div class="progress-bar" id="progressBar" style="width: {{ (scannedCheckpointIds|length / route.routeCheckpoints|length * 100)|round }}%"></div>
+		</div>
+		<div class="progress-text">
+			<span id="progressText">{{ scannedCheckpointIds|length }} / {{ route.routeCheckpoints|length }} points scannés</span>
+		</div>
+	</div>
+
+	{# Zone de scan QR #}
+	<div class="qr-scanner-section">
+		<div id="qr-reader"></div>
+		<div class="scanner-instructions">
+			<i class="fas fa-camera"></i>
+			<p>Pointez la caméra vers le QR code du point de contrôle</p>
+		</div>
+	</div>
+
+	{# Liste des checkpoints #}
+	<div class="checkpoints-section">
+		<h3><i class="fas fa-list-ol"></i> Points de contrôle</h3>
+		<div class="checkpoint-cards" id="checkpointCards">
+			{% for rc in route.routeCheckpoints|sort((a, b) => a.sequenceOrder <=> b.sequenceOrder) %}
+				{% set checkpoint = rc.checkpoint %}
+				{% set isScanned = checkpoint.id in scannedCheckpointIds %}
+				<div class="checkpoint-card {{ isScanned ? 'scanned' : '' }}"
+					 data-checkpoint-id="{{ checkpoint.id }}"
+					 data-route-checkpoint-id="{{ rc.id }}">
+					<div class="checkpoint-card-order">{{ rc.sequenceOrder }}</div>
+					<div class="checkpoint-card-info">
+						<div class="checkpoint-card-label">{{ checkpoint.label }}</div>
+						<div class="checkpoint-card-type type-{{ checkpoint.type }}">
+							{{ checkpoint.typeLabel }}
+						</div>
+					</div>
+					<div class="checkpoint-card-status">
+						{% if isScanned %}
+							<i class="fas fa-check-circle text-success"></i>
+						{% else %}
+							<i class="fas fa-circle text-muted"></i>
+						{% endif %}
+					</div>
+				</div>
+			{% endfor %}
+		</div>
+	</div>
+
+	{# Actions #}
+	<div class="scan-actions">
+		<button type="button" class="btn-complete" id="btnComplete" {% if scannedCheckpointIds|length < route.routeCheckpoints|length %}disabled{% endif %}>
+			<i class="fas fa-check-double"></i>
+			Terminer la ronde
+		</button>
+		<form method="post" action="{{ path('patrol_round_abandon', {id: execution.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir abandonner cette ronde ?');">
+			<button type="submit" class="btn-abandon">
+				<i class="fas fa-times"></i>
+				Abandonner
+			</button>
+		</form>
+	</div>
+
+</div>
+
+{# Modal checkpoint scanné #}
+<div class="modal-overlay" id="checkpointModal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2><i class="fas fa-map-marker-alt"></i> Point de contrôle</h2>
+			<button type="button" class="modal-close" id="modalClose">&times;</button>
+		</div>
+		<div class="modal-body">
+			{# Info checkpoint #}
+			<div class="checkpoint-info-modal">
+				<div class="checkpoint-order-badge" id="modalOrder">1</div>
+				<div class="checkpoint-details">
+					<h3 id="modalLabel">Nom du checkpoint</h3>
+					<p class="checkpoint-type" id="modalType">Type</p>
+				</div>
+			</div>
+
+			{# Instructions #}
+			<div class="instructions-section" id="instructionsSection" style="display: none;">
+				<h4><i class="fas fa-clipboard-list"></i> Instructions</h4>
+				<p id="modalInstructions"></p>
+			</div>
+
+			{# Anomalie #}
+			<div class="anomaly-section">
+				<h4><i class="fas fa-exclamation-triangle"></i> Signaler une anomalie</h4>
+				<div class="anomaly-toggle">
+					<label class="toggle-switch">
+						<input type="checkbox" id="hasAnomaly">
+						<span class="toggle-slider"></span>
+					</label>
+					<span>Anomalie détectée</span>
+				</div>
+				<div class="anomaly-details" id="anomalyDetails" style="display: none;">
+					<textarea id="anomalyDescription" placeholder="Décrivez l'anomalie..." rows="3"></textarea>
+				</div>
+			</div>
+
+			{# Photo #}
+			<div class="photo-section">
+				<h4><i class="fas fa-camera"></i> Photo de la zone</h4>
+				<div class="photo-capture">
+					<video id="photoPreview" autoplay playsinline style="display: none;"></video>
+					<canvas id="photoCanvas" style="display: none;"></canvas>
+					<img id="capturedPhoto" src="" alt="Photo capturée" style="display: none;">
+					<div class="photo-placeholder" id="photoPlaceholder">
+						<i class="fas fa-camera"></i>
+						<p>Aucune photo</p>
+					</div>
+				</div>
+				<div class="photo-buttons">
+					<button type="button" class="btn-capture" id="btnStartCamera">
+						<i class="fas fa-camera"></i> Ouvrir caméra
+					</button>
+					<button type="button" class="btn-capture" id="btnCapture" style="display: none;">
+						<i class="fas fa-circle"></i> Prendre photo
+					</button>
+					<button type="button" class="btn-retake" id="btnRetake" style="display: none;">
+						<i class="fas fa-redo"></i> Reprendre
+					</button>
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn-cancel-modal" id="btnCancelScan">
+				Annuler
+			</button>
+			<button type="button" class="btn-validate" id="btnValidateScan">
+				<i class="fas fa-check"></i> Valider le pointage
+			</button>
+		</div>
+	</div>
+</div>
+
+{# Modal de fin de ronde #}
+<div class="modal-overlay" id="completeModal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h2><i class="fas fa-flag-checkered"></i> Terminer la ronde</h2>
+		</div>
+		<div class="modal-body">
+			<div class="completion-summary">
+				<div class="summary-icon">
+					<i class="fas fa-check-circle"></i>
+				</div>
+				<h3>Ronde complète !</h3>
+				<p>Tous les points de contrôle ont été scannés.</p>
+			</div>
+
+			<div class="notes-section">
+				<h4><i class="fas fa-sticky-note"></i> Notes (optionnel)</h4>
+				<textarea id="roundNotes" placeholder="Ajoutez des observations générales..." rows="3"></textarea>
+			</div>
+
+			<div class="signature-section-modal">
+				<h4><i class="fas fa-signature"></i> Signature</h4>
+				<p class="signature-hint">Signez ci-dessous pour valider la ronde</p>
+				<div class="signature-pad-container">
+					<canvas id="signaturePad" width="400" height="150"></canvas>
+				</div>
+				<button type="button" class="btn-clear-signature" id="btnClearSignature">
+					<i class="fas fa-eraser"></i> Effacer
+				</button>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="btn-cancel-modal" id="btnCancelComplete">
+				Continuer
+			</button>
+			<button type="button" class="btn-validate" id="btnConfirmComplete">
+				<i class="fas fa-check"></i> Clôturer la ronde
+			</button>
+		</div>
+	</div>
+</div>
+
+{# Toast notification #}
+<div class="toast-container" id="toastContainer"></div>
+
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+	<script>
+		const executionId = {{ execution.id }};
+		const validateQrUrl = '{{ path('patrol_round_validate_qr', {id: execution.id}) }}';
+		const saveScanUrl = '{{ path('patrol_round_save_scan', {id: execution.id}) }}';
+		const completeUrl = '{{ path('patrol_round_complete', {id: execution.id}) }}';
+		const totalCheckpoints = {{ route.routeCheckpoints|length }};
+		let scannedCount = {{ scannedCheckpointIds|length }};
+	</script>
+	<script src="{{ asset('js/patrol-scan.js') }}"></script>
+{% endblock %}

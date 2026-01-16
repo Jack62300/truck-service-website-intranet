@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mes Rondes{% endblock %}
+{% block title %}Rondes de patrouille{% endblock %}
 
 {% block stylesheets %}
 	{{ parent() }}
@@ -17,10 +17,27 @@
 	<div class="rounds-header">
 		<h1>
 			<i class="fas fa-route"></i>
-			Mes Rondes
+			Rondes de patrouille
 		</h1>
 		<p>Sélectionnez une ronde à effectuer</p>
 	</div>
+
+	{# Ronde en cours #}
+	{% if ongoingExecution %}
+		<div class="ongoing-round-banner">
+			<div class="ongoing-round-info">
+				<i class="fas fa-play-circle"></i>
+				<div>
+					<strong>Ronde en cours</strong>
+					<span>{{ ongoingExecution.route.name }} - Commencée à {{ ongoingExecution.startedAt|date('H:i') }}</span>
+					<span class="progress-badge">{{ ongoingExecution.scannedCheckpointCount }} / {{ ongoingExecution.totalCheckpointCount }} points</span>
+				</div>
+			</div>
+			<a href="{{ path('patrol_round_scan', {id: ongoingExecution.id}) }}" class="btn-continue">
+				<i class="fas fa-arrow-right"></i> Continuer
+			</a>
+		</div>
+	{% endif %}
 
 	{# Flash Messages #}
 	{% for label, messages in app.flashes %}
@@ -91,8 +108,8 @@
 	{% else %}
 		<div class="empty-state">
 			<i class="fas fa-calendar-times"></i>
-			<h3>Aucune ronde assignée</h3>
-			<p>Vous n'avez pas de ronde planifiée pour le moment.</p>
+			<h3>Aucune ronde disponible</h3>
+			<p>Il n'y a pas de ronde planifiée pour le moment.</p>
 		</div>
 	{% endif %}
 

@@ -1,0 +1,151 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="key-form-container">
+	<div class="key-form-main">
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Header Section -->
+		<div class="form-header">
+			<div class="header-content">
+				<h1 class="form-title">
+					<i class="fas fa-clock"></i>
+					{{ title }}
+				</h1>
+				<p class="form-subtitle">Planifiez une ronde de patrouille</p>
+			</div>
+			<a href="{{ path('admin_scheduled_rounds') }}" class="btn-back">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
+		</div>
+
+		<!-- Form Card -->
+		<div class="form-card">
+			{{ form_start(form, { attr: { class: 'key-form', novalidate: 'novalidate' } }) }}
+
+				<!-- Route Field -->
+				<div class="form-group">
+					{{ form_label(form.route, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.route, {
+						attr: {
+							class: 'form-control'
+						}
+					}) }}
+					{{ form_errors(form.route) }}
+				</div>
+
+				<!-- Scheduled Time Field -->
+				<div class="form-group">
+					{{ form_label(form.scheduledTime, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.scheduledTime, {
+						attr: {
+							class: 'form-control'
+						}
+					}) }}
+					{{ form_errors(form.scheduledTime) }}
+				</div>
+
+				<!-- Tolerance Field -->
+				<div class="form-group">
+					{{ form_label(form.toleranceMinutes, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.toleranceMinutes, {
+						attr: {
+							class: 'form-control',
+							min: 0,
+							max: 480
+						}
+					}) }}
+					{{ form_errors(form.toleranceMinutes) }}
+					{% if form.toleranceMinutes.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.toleranceMinutes.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
+				<!-- Recurring Pattern Field -->
+				<div class="form-group">
+					{{ form_label(form.recurringPattern, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.recurringPattern, {
+						attr: {
+							class: 'form-control',
+							placeholder: 'Ex: daily, mon,wed,fri'
+						}
+					}) }}
+					{{ form_errors(form.recurringPattern) }}
+					{% if form.recurringPattern.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.recurringPattern.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
+				<!-- Agents Field (optional) -->
+				<div class="form-group">
+					{{ form_label(form.agents, null, { label_attr: { class: 'form-label' } }) }}
+					<div class="routes-checkboxes">
+						{% for child in form.agents %}
+							<label class="route-checkbox">
+								{{ form_widget(child) }}
+								<span class="route-name">{{ child.vars.label }}</span>
+							</label>
+						{% else %}
+							<p class="no-routes">Aucun utilisateur disponible</p>
+						{% endfor %}
+					</div>
+					{{ form_errors(form.agents) }}
+					{% if form.agents.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.agents.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
+				<!-- Active Checkbox -->
+				<div class="form-group">
+					<div class="form-checkbox">
+						{{ form_widget(form.isActive, {
+							attr: {
+								class: 'form-checkbox-input'
+							}
+						}) }}
+						{{ form_label(form.isActive, null, { label_attr: { class: 'form-checkbox-label' } }) }}
+					</div>
+					{{ form_errors(form.isActive) }}
+				</div>
+
+				<!-- Form Actions -->
+				<div class="form-actions">
+					<button class="btn-submit" type="submit">
+						<i class="fas fa-check-circle"></i>
+						Enregistrer
+					</button>
+					<a href="{{ path('admin_scheduled_rounds') }}" class="btn-cancel">
+						<i class="fas fa-times-circle"></i>
+						Annuler
+					</a>
+				</div>
+
+			{{ form_end(form) }}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

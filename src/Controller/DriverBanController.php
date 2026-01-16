@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\DriverBan;
+use App\Form\DriverBanType;
+use App\Repository\DriverBanRepository;
+use App\Service\DriverBanPhotoUploader;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/driver-ban')]
+#[IsGranted('ROLE_USER')]
+class DriverBanController extends AbstractController
+{
+    /**
+     * Liste des demandes de bannissement de l'utilisateur
+     */
+    #[Route('', name: 'driver_ban_index', methods: ['GET'])]
+    public function index(DriverBanRepository $repo): Response
+    {
+        $user = $this->getUser();
+        $bans = $repo->findByUser($user);
+
+        return $this->render('driver_ban/index.html.twig', [
+            'bans' => $bans,
+        ]);
+    }
+
+    /**
+     * Soumettre une nouvelle demande de bannissement
+     */
+    #[Route('/new', name: 'driver_ban_new', methods: ['GET', 'POST'])]
+    public function new(
+        Request $request,
+        EntityManagerInterface $em,
+        DriverBanPhotoUploader $photoUploader
+    ): Response {
+        $ban = new DriverBan();
+        $form = $this->createForm(DriverBanType::class, $ban);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $ban->setCreatedBy($this->getUser());
+
+            // Validation: si durée est définie, l'unité doit aussi l'être
+            if ($ban->getDuration() !== null && $ban->getDurationUnit() === null) {
+                $this->addFlash('danger', 'Veuillez sélectionner une unité de durée (mois ou années).');
+                return $this->render('driver_ban/new.html.twig', [
+                    'form' => $form,
+                ]);
+            }
+
+            // Gestion de l'upload photo
+            $photoFile = $form->get('photo')->getData();
+            if ($photoFile) {
+                $filename = $photoUploader->upload($photoFile);
+                $ban->setPhotoFilename($filename);
+            }
+
+            $em->persist($ban);
+            $em->flush();
+
+            $this->addFlash('success', 'Votre demande de bannissement a été soumise et est en attente de validation.');
+            return $this->redirectToRoute('driver_ban_index');
+        }
+
+        return $this->render('driver_ban/new.html.twig', [
+            'form' => $form,
+        ]);
+    }
+
+    /**
+     * Voir les détails d'un bannissement
+     */
+    #[Route('/{id}', name: 'driver_ban_show', methods: ['GET'])]
+    public function show(DriverBan $ban): Response
+    {
+        // Vérifier que l'utilisateur est le créateur ou un admin
+        if ($ban->getCreatedBy() !== $this->getUser() && !$this->isGranted('ROLE_CHEF_EQUIPE')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('driver_ban/show.html.twig', [
+            'ban' => $ban,
+        ]);
+    }
+}

@@ -1,0 +1,416 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des rondes{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+	<style>
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 15px;
+			margin-bottom: 25px;
+		}
+
+		.stat-box {
+			background: var(--twv-dark-gray);
+			border-radius: 10px;
+			padding: 20px;
+			text-align: center;
+		}
+
+		.stat-box .stat-value {
+			font-size: 2rem;
+			font-weight: 700;
+			color: var(--twv-white);
+		}
+
+		.stat-box .stat-label {
+			color: var(--twv-light-gray);
+			font-size: 0.85rem;
+			margin-top: 5px;
+		}
+
+		.stat-box.completed .stat-value { color: #28a745; }
+		.stat-box.abandoned .stat-value { color: #dc3545; }
+		.stat-box.in-progress .stat-value { color: #f59e0b; }
+		.stat-box.anomalies .stat-value { color: #f59e0b; }
+
+		.filters-bar {
+			display: flex;
+			gap: 15px;
+			margin-bottom: 20px;
+			flex-wrap: wrap;
+		}
+
+		.filter-group {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.filter-group label {
+			color: var(--twv-light-gray);
+			font-size: 0.9rem;
+		}
+
+		.filter-group select,
+		.filter-group input {
+			background: var(--twv-dark-gray);
+			border: 1px solid var(--twv-dark-gray);
+			color: var(--twv-white);
+			padding: 8px 12px;
+			border-radius: 6px;
+			font-size: 0.9rem;
+		}
+
+		.filter-group select:focus,
+		.filter-group input:focus {
+			outline: none;
+			border-color: var(--twv-yellow);
+		}
+
+		.btn-filter {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			border: none;
+			padding: 8px 20px;
+			border-radius: 6px;
+			font-weight: 600;
+			cursor: pointer;
+		}
+
+		.btn-reset {
+			background: var(--twv-gray);
+			color: var(--twv-white);
+			border: none;
+			padding: 8px 20px;
+			border-radius: 6px;
+			cursor: pointer;
+			text-decoration: none;
+		}
+
+		.execution-card {
+			background: var(--twv-dark-gray);
+			border-radius: 12px;
+			margin-bottom: 15px;
+			overflow: hidden;
+			transition: all 0.3s ease;
+		}
+
+		.execution-card:hover {
+			transform: translateX(5px);
+			box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+		}
+
+		.execution-header {
+			padding: 20px;
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 15px;
+			flex-wrap: wrap;
+		}
+
+		.execution-main-info {
+			flex: 1;
+		}
+
+		.execution-route {
+			font-size: 1.1rem;
+			font-weight: 600;
+			color: var(--twv-white);
+			margin-bottom: 8px;
+		}
+
+		.execution-meta {
+			display: flex;
+			gap: 20px;
+			flex-wrap: wrap;
+			color: var(--twv-light-gray);
+			font-size: 0.9rem;
+		}
+
+		.execution-meta span {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+		}
+
+		.execution-meta i {
+			color: var(--twv-yellow);
+		}
+
+		.execution-status {
+			padding: 6px 15px;
+			border-radius: 20px;
+			font-size: 0.85rem;
+			font-weight: 600;
+		}
+
+		.status-completed {
+			background: rgba(40, 167, 69, 0.2);
+			color: #28a745;
+		}
+
+		.status-abandoned {
+			background: rgba(220, 53, 69, 0.2);
+			color: #dc3545;
+		}
+
+		.status-in_progress {
+			background: rgba(245, 158, 11, 0.2);
+			color: #f59e0b;
+		}
+
+		.execution-progress {
+			padding: 0 20px 15px;
+		}
+
+		.progress-container {
+			background: var(--twv-gray);
+			border-radius: 8px;
+			height: 8px;
+			overflow: hidden;
+		}
+
+		.progress-fill {
+			height: 100%;
+			background: var(--twv-yellow);
+			border-radius: 8px;
+			transition: width 0.3s ease;
+		}
+
+		.progress-fill.complete {
+			background: #28a745;
+		}
+
+		.progress-text {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 8px;
+			font-size: 0.85rem;
+			color: var(--twv-light-gray);
+		}
+
+		.execution-footer {
+			padding: 15px 20px;
+			background: var(--twv-gray);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 15px;
+			flex-wrap: wrap;
+		}
+
+		.execution-badges {
+			display: flex;
+			gap: 10px;
+		}
+
+		.badge {
+			padding: 4px 10px;
+			border-radius: 15px;
+			font-size: 0.8rem;
+			font-weight: 600;
+		}
+
+		.badge-anomaly {
+			background: rgba(245, 158, 11, 0.2);
+			color: #f59e0b;
+		}
+
+		.badge-photos {
+			background: rgba(59, 130, 246, 0.2);
+			color: #3b82f6;
+		}
+
+		.btn-view {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			padding: 8px 20px;
+			border-radius: 6px;
+			text-decoration: none;
+			font-weight: 600;
+			font-size: 0.9rem;
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			transition: all 0.3s ease;
+		}
+
+		.btn-view:hover {
+			background: #e0b000;
+		}
+
+		.empty-state {
+			text-align: center;
+			padding: 60px 20px;
+			color: var(--twv-light-gray);
+		}
+
+		.empty-state i {
+			font-size: 4rem;
+			margin-bottom: 20px;
+			opacity: 0.5;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-history"></i>
+					Historique des rondes
+				</h1>
+				<p class="header-subtitle">Consultez toutes les rondes effectuées</p>
+			</div>
+		</div>
+
+		<!-- Stats -->
+		<div class="stats-grid">
+			<div class="stat-box">
+				<div class="stat-value">{{ stats.total }}</div>
+				<div class="stat-label">Total</div>
+			</div>
+			<div class="stat-box completed">
+				<div class="stat-value">{{ stats.completed }}</div>
+				<div class="stat-label">Terminées</div>
+			</div>
+			<div class="stat-box abandoned">
+				<div class="stat-value">{{ stats.abandoned }}</div>
+				<div class="stat-label">Abandonnées</div>
+			</div>
+			<div class="stat-box in-progress">
+				<div class="stat-value">{{ stats.inProgress }}</div>
+				<div class="stat-label">En cours</div>
+			</div>
+			<div class="stat-box anomalies">
+				<div class="stat-value">{{ stats.withAnomalies }}</div>
+				<div class="stat-label">Avec anomalies</div>
+			</div>
+		</div>
+
+		<!-- Filters -->
+		<form method="get" class="filters-bar">
+			<div class="filter-group">
+				<label>Statut:</label>
+				<select name="status">
+					<option value="">Tous</option>
+					<option value="completed" {{ currentStatus == 'completed' ? 'selected' : '' }}>Terminées</option>
+					<option value="abandoned" {{ currentStatus == 'abandoned' ? 'selected' : '' }}>Abandonnées</option>
+					<option value="in_progress" {{ currentStatus == 'in_progress' ? 'selected' : '' }}>En cours</option>
+				</select>
+			</div>
+			<div class="filter-group">
+				<label>Date:</label>
+				<input type="date" name="date" value="{{ currentDate }}">
+			</div>
+			<button type="submit" class="btn-filter">
+				<i class="fas fa-filter"></i> Filtrer
+			</button>
+			<a href="{{ path('admin_round_history') }}" class="btn-reset">
+				<i class="fas fa-times"></i> Reset
+			</a>
+		</form>
+
+		<!-- Executions List -->
+		{% for execution in executions %}
+			{% set anomalyCount = 0 %}
+			{% set photoCount = 0 %}
+			{% for scan in execution.scans %}
+				{% if scan.hasAnomaly %}{% set anomalyCount = anomalyCount + 1 %}{% endif %}
+				{% if scan.photoFilename %}{% set photoCount = photoCount + 1 %}{% endif %}
+			{% endfor %}
+
+			<div class="execution-card">
+				<div class="execution-header">
+					<div class="execution-main-info">
+						<div class="execution-route">
+							<i class="fas fa-route" style="color: var(--twv-yellow);"></i>
+							{{ execution.route.name }}
+						</div>
+						<div class="execution-meta">
+							<span>
+								<i class="fas fa-user"></i>
+								{{ execution.agentFullName }}
+							</span>
+							<span>
+								<i class="fas fa-calendar"></i>
+								{{ execution.startedAt|date('d/m/Y') }}
+							</span>
+							<span>
+								<i class="fas fa-clock"></i>
+								{{ execution.startedAt|date('H:i') }}
+								{% if execution.completedAt %}
+									- {{ execution.completedAt|date('H:i') }}
+								{% endif %}
+							</span>
+							{% if execution.durationMinutes %}
+								<span>
+									<i class="fas fa-stopwatch"></i>
+									{{ execution.durationMinutes }} min
+								</span>
+							{% endif %}
+						</div>
+					</div>
+					<span class="execution-status status-{{ execution.status }}">
+						{% if execution.isCompleted %}
+							<i class="fas fa-check"></i> Terminée
+						{% elseif execution.isAbandoned %}
+							<i class="fas fa-times"></i> Abandonnée
+						{% else %}
+							<i class="fas fa-spinner fa-spin"></i> En cours
+						{% endif %}
+					</span>
+				</div>
+
+				<div class="execution-progress">
+					<div class="progress-container">
+						<div class="progress-fill {{ execution.completionPercentage == 100 ? 'complete' : '' }}"
+							 style="width: {{ execution.completionPercentage }}%"></div>
+					</div>
+					<div class="progress-text">
+						<span>{{ execution.scannedCheckpointCount }} / {{ execution.totalCheckpointCount }} points</span>
+						<span>{{ execution.completionPercentage }}%</span>
+					</div>
+				</div>
+
+				<div class="execution-footer">
+					<div class="execution-badges">
+						{% if anomalyCount > 0 %}
+							<span class="badge badge-anomaly">
+								<i class="fas fa-exclamation-triangle"></i> {{ anomalyCount }} anomalie{{ anomalyCount > 1 ? 's' : '' }}
+							</span>
+						{% endif %}
+						{% if photoCount > 0 %}
+							<span class="badge badge-photos">
+								<i class="fas fa-camera"></i> {{ photoCount }} photo{{ photoCount > 1 ? 's' : '' }}
+							</span>
+						{% endif %}
+					</div>
+					<a href="{{ path('admin_round_history_show', {id: execution.id}) }}" class="btn-view">
+						<i class="fas fa-eye"></i> Voir détails
+					</a>
+				</div>
+			</div>
+		{% else %}
+			<div class="empty-state">
+				<i class="fas fa-search"></i>
+				<h3>Aucune ronde trouvée</h3>
+				<p>Aucune ronde ne correspond aux critères de recherche.</p>
+			</div>
+		{% endfor %}
+
+	</div>
+</div>
+{% endblock %}

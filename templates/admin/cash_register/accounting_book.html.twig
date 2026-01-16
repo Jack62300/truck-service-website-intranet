@@ -66,6 +66,17 @@
 					<i class="fas fa-file-pdf"></i> Export annuel PDF
 				</a>
 			</div>
+
+			{# Clôture mensuelle #}
+			{% if is_granted('ROLE_SUPPORT') %}
+			<div class="monthly-closure-section">
+				<h3><i class="fas fa-calendar-check"></i> Clôture mensuelle</h3>
+				<p class="section-hint">Clôturer le mois et démarrer le suivant avec un nouveau solde</p>
+				<button id="btn-monthly-closure" class="btn-warning">
+					<i class="fas fa-lock"></i> Clôturer le mois
+				</button>
+			</div>
+			{% endif %}
 		</div>
 
 		{# Totaux #}
@@ -190,6 +201,64 @@
 			</div>
 		</div>
 
+	</div>
+</div>
+
+{# Modal clôture mensuelle #}
+<div id="modal-monthly-closure" class="modal">
+	<div class="modal-content">
+		<div class="modal-header">
+			<h3><i class="fas fa-calendar-check"></i> Clôture mensuelle</h3>
+			<button class="modal-close">&times;</button>
+		</div>
+		<div class="modal-body">
+			<div class="info-box" style="background: rgba(242, 195, 0, 0.1); border-left: 4px solid var(--twv-yellow); padding: 1rem; margin-bottom: 1.5rem; border-radius: 4px;">
+				<p style="margin: 0; color: var(--twv-light-gray);">
+					<i class="fas fa-info-circle" style="color: var(--twv-yellow);"></i>
+					Cette action va créer une nouvelle initialisation de caisse avec le montant que vous indiquez.
+					Le cahier comptable du mois suivant démarrera avec ce solde.
+				</p>
+			</div>
+
+			<div class="form-group">
+				<label><i class="fas fa-book"></i> Solde actuel du cahier</label>
+				<div class="current-balance-display" style="font-size: 1.5rem; color: var(--twv-yellow); font-weight: bold; margin-bottom: 1rem;">
+					{{ balance|number_format(2, '.', ' ') }} €
+				</div>
+			</div>
+
+			<div class="form-group">
+				<label for="closure-book-amount"><i class="fas fa-euro-sign"></i> Montant de report *</label>
+				<input type="number" id="closure-book-amount" class="form-control" step="0.01" min="0"
+					   value="{{ balance|abs|number_format(2, '.', '') }}" placeholder="Ex: 1500.00" required>
+				<small class="form-hint">Montant à reporter comme solde initial du mois suivant</small>
+			</div>
+
+			<div class="form-group">
+				<label for="closure-date"><i class="fas fa-calendar"></i> Date d'effet</label>
+				<input type="date" id="closure-date" class="form-control" value="{{ 'now'|date('Y-m-d') }}">
+				<small class="form-hint">Date à partir de laquelle le nouveau solde sera effectif</small>
+			</div>
+
+			<div class="form-group">
+				<label for="closure-notes"><i class="fas fa-comment"></i> Notes (optionnel)</label>
+				<textarea id="closure-notes" class="form-control" rows="2" placeholder="Ex: Clôture du mois de janvier 2026..."></textarea>
+			</div>
+
+			<div class="warning-box" style="background: rgba(220, 53, 69, 0.1); border-left: 4px solid #dc3545; padding: 1rem; margin: 1rem 0; border-radius: 4px;">
+				<i class="fas fa-exclamation-triangle" style="color: #dc3545;"></i>
+				<div style="margin-left: 0.5rem; display: inline;">
+					<strong>Attention :</strong> Cette action remplacera l'initialisation actuelle de la caisse.
+				</div>
+			</div>
+
+			<div class="modal-actions">
+				<button class="btn-secondary modal-close">Annuler</button>
+				<button id="btn-confirm-monthly-closure" class="btn-warning">
+					<i class="fas fa-lock"></i> Confirmer la clôture
+				</button>
+			</div>
+		</div>
 	</div>
 </div>
 

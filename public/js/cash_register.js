@@ -1280,14 +1280,15 @@ async function confirmClosure() {
 				window.location.reload();
 			}, 1000);
 		} else {
-			showNotification('Erreur: ' + result.error, 'error');
+			showNotification('Erreur: ' + (result.error || 'Erreur inconnue'), 'error');
+			console.error('Erreur clôture:', result);
 			btn.disabled = false;
 			btn.innerHTML = '<i class="fas fa-file-pdf"></i> Créer la clôture';
 		}
 
 	} catch (error) {
 		console.error('Erreur:', error);
-		showNotification('Erreur lors de la création de la clôture', 'error');
+		showNotification('Erreur lors de la création de la clôture: ' + error.message, 'error');
 		btn.disabled = false;
 		btn.innerHTML = '<i class="fas fa-file-pdf"></i> Créer la clôture';
 	}

@@ -24,6 +24,12 @@ class ScheduledRoundType extends AbstractType
                 'class' => PatrolRoute::class,
                 'choice_label' => 'name',
                 'label' => 'Parcours de ronde',
+                'query_builder' => function (\Doctrine\ORM\EntityRepository $er) {
+                    return $er->createQueryBuilder('r')
+                        ->where('r.isActive = :active')
+                        ->setParameter('active', true)
+                        ->orderBy('r.name', 'ASC');
+                },
                 'constraints' => [
                     new Assert\NotBlank(),
                 ],
@@ -52,14 +58,13 @@ class ScheduledRoundType extends AbstractType
             ->add('agents', EntityType::class, [
                 'class' => User::class,
                 'choice_label' => function (User $user) {
-                    return $user->getFirstname() . ' ' . $user->getLastname();
+                    return $user->getPrenom() . ' ' . $user->getNom();
                 },
-                'label' => 'Agents assignés',
+                'label' => 'Agents assignés (optionnel)',
                 'multiple' => true,
                 'expanded' => true,
-                'constraints' => [
-                    new Assert\Count(min: 1, minMessage: 'Au moins un agent doit être assigné'),
-                ],
+                'required' => false,
+                'help' => 'Laissez vide pour que tous les utilisateurs puissent effectuer cette ronde',
             ])
             ->add('isActive', CheckboxType::class, [
                 'label' => 'Active',

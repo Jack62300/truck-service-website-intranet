@@ -164,7 +164,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>📄 CLÔTURE DE CAISSE</h1>
+        <h1>CLOTURE DE CAISSE</h1>
         <div class="subtitle">Snapshot de fin de poste</div>
         <div class="subtitle">{{ closure.closureDate|date('d/m/Y à H:i') }}</div>
     </div>
@@ -185,7 +185,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">📊 TOTAUX</div>
+        <div class="section-title">TOTAUX</div>
         <div class="totals-box">
             <div class="total-row">
                 <span>Total espèces comptées :</span>
@@ -205,7 +205,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">💶 DÉTAIL DU COMPTAGE</div>
+        <div class="section-title">DETAIL DU COMPTAGE</div>
         <table>
             <thead>
                 <tr>
@@ -343,7 +343,7 @@
     </div>
 
     <div class="section">
-        <div class="section-title">📈 STATISTIQUES DU MOIS</div>
+        <div class="section-title">STATISTIQUES DU MOIS</div>
         <div class="totals-box">
             <div class="total-row">
                 <span>Total recettes :</span>
@@ -362,7 +362,7 @@
 
     {% if closure.notes %}
     <div class="section">
-        <div class="section-title">📝 NOTES</div>
+        <div class="section-title">NOTES</div>
         <div class="notes">
             {{ closure.notes|nl2br }}
         </div>

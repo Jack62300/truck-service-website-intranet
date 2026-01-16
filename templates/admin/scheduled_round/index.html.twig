@@ -1,0 +1,150 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rondes planifiées{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-clock"></i>
+					Rondes planifiées
+				</h1>
+				<p class="header-subtitle">Gérez les horaires de rondes de patrouille</p>
+			</div>
+			<a href="{{ path('admin_scheduled_round_new') }}" class="btn-add-key">
+				<i class="fas fa-plus"></i>
+				Nouvelle ronde
+			</a>
+		</div>
+
+		<!-- Alerts Section -->
+		{% for label, messages in app.flashes %}
+			{% for msg in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+					<span>{{ msg }}</span>
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Table -->
+		<div class="table-card">
+			<div class="table-responsive">
+				<table class="keys-table">
+					<thead>
+						<tr>
+							<th>Heure</th>
+							<th>Parcours</th>
+							<th>Tolérance</th>
+							<th>Récurrence</th>
+							<th>Statut</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for sr in scheduledRounds %}
+							<tr class="key-row">
+								<td>
+									<span class="key-number">{{ sr.scheduledTime|date('H:i') }}</span>
+								</td>
+								<td>
+									<strong>{{ sr.route.name }}</strong>
+									<br>
+									<small style="color: var(--text-secondary);">
+										{{ sr.route.routeCheckpoints|length }} points
+									</small>
+								</td>
+								<td>
+									<i class="fas fa-hourglass-half"></i>
+									± {{ sr.toleranceMinutes }} min
+								</td>
+								<td>
+									{% if sr.recurringPattern %}
+										<span class="status-badge">
+											<i class="fas fa-redo"></i>
+											{{ sr.recurringPattern }}
+										</span>
+									{% else %}
+										<span style="color: var(--text-secondary);">-</span>
+									{% endif %}
+								</td>
+								<td>
+									{% if sr.isActive %}
+										<span class="status-badge status-available">
+											<i class="fas fa-check"></i> Actif
+										</span>
+									{% else %}
+										<span class="status-badge status-borrowed">
+											<i class="fas fa-times"></i> Inactif
+										</span>
+									{% endif %}
+								</td>
+								<td>
+									<div class="action-buttons">
+										<a href="{{ path('admin_scheduled_round_edit', {id: sr.id}) }}" class="btn-action btn-edit" title="Modifier">
+											<i class="fas fa-edit"></i>
+										</a>
+										<form method="post" action="{{ path('admin_scheduled_round_toggle', {id: sr.id}) }}" style="display: inline;">
+											<input type="hidden" name="_token" value="{{ csrf_token('toggle_scheduled_round_' ~ sr.id) }}">
+											<button type="submit" class="btn-action" title="{{ sr.isActive ? 'Désactiver' : 'Activer' }}">
+												<i class="fas fa-{{ sr.isActive ? 'toggle-on' : 'toggle-off' }}"></i>
+											</button>
+										</form>
+										<form method="post" action="{{ path('admin_scheduled_round_delete', {id: sr.id}) }}" style="display: inline;" onsubmit="return confirm('Supprimer cette ronde planifiée ?');">
+											<input type="hidden" name="_token" value="{{ csrf_token('delete_scheduled_round_' ~ sr.id) }}">
+											<button type="submit" class="btn-action btn-delete" title="Supprimer">
+												<i class="fas fa-trash"></i>
+											</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						{% else %}
+							<tr class="empty-state-row">
+								<td colspan="6">
+									<div class="empty-state">
+										<i class="fas fa-calendar-times"></i>
+										<p>Aucune ronde planifiée</p>
+										<a href="{{ path('admin_scheduled_round_new') }}" class="btn-create">
+											<i class="fas fa-plus"></i>
+											Créer une ronde
+										</a>
+									</div>
+								</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+
+			{% if scheduledRounds|length > 0 %}
+				<div class="table-stats">
+					<div class="stat-item">
+						<i class="fas fa-clock"></i>
+						<span>Total:</span>
+						<strong>{{ scheduledRounds|length }}</strong> rondes
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-check-circle"></i>
+						<span>Actives:</span>
+						<strong>{{ scheduledRounds|filter(sr => sr.isActive)|length }}</strong>
+					</div>
+				</div>
+			{% endif %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

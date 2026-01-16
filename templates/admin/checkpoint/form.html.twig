@@ -96,6 +96,28 @@
 					{% endif %}
 				</div>
 
+				<!-- Routes Field -->
+				<div class="form-group">
+					{{ form_label(form.routes, null, { label_attr: { class: 'form-label' } }) }}
+					<div class="routes-checkboxes">
+						{% for child in form.routes %}
+							<label class="route-checkbox">
+								{{ form_widget(child) }}
+								<span class="route-name">{{ child.vars.label }}</span>
+							</label>
+						{% else %}
+							<p class="no-routes">Aucun parcours de ronde disponible</p>
+						{% endfor %}
+					</div>
+					{{ form_errors(form.routes) }}
+					{% if form.routes.vars.help %}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							{{ form.routes.vars.help }}
+						</p>
+					{% endif %}
+				</div>
+
 				<!-- Form Actions -->
 				<div class="form-actions">
 					<button class="btn-submit" type="submit">

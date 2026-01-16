@@ -9,6 +9,7 @@ let currentEntryId = null;
 document.addEventListener('DOMContentLoaded', function() {
 	initCancelButtons();
 	initModals();
+	initMonthlyClosure();
 });
 
 /**
@@ -59,6 +60,12 @@ function initModals() {
 	if (btnConfirmCancel) {
 		btnConfirmCancel.addEventListener('click', confirmCancelEntry);
 	}
+
+	// Bouton confirmation clôture mensuelle
+	const btnConfirmMonthlyClosure = document.getElementById('btn-confirm-monthly-closure');
+	if (btnConfirmMonthlyClosure) {
+		btnConfirmMonthlyClosure.addEventListener('click', confirmMonthlyClosure);
+	}
 }
 
 /**
@@ -107,6 +114,78 @@ async function confirmCancelEntry() {
 	} catch (error) {
 		console.error('Erreur:', error);
 		showNotification('Erreur lors de l\'annulation', 'error');
+	}
+}
+
+/**
+ * Initialise la clôture mensuelle
+ */
+function initMonthlyClosure() {
+	const btnMonthlyClosure = document.getElementById('btn-monthly-closure');
+
+	if (btnMonthlyClosure) {
+		btnMonthlyClosure.addEventListener('click', function() {
+			document.getElementById('modal-monthly-closure').classList.add('active');
+		});
+	}
+}
+
+/**
+ * Confirme la clôture mensuelle
+ */
+async function confirmMonthlyClosure() {
+	const bookAmount = parseFloat(document.getElementById('closure-book-amount').value);
+	const closureDate = document.getElementById('closure-date').value;
+	const notes = document.getElementById('closure-notes').value.trim();
+	const btn = document.getElementById('btn-confirm-monthly-closure');
+
+	if (!bookAmount || bookAmount < 0) {
+		showNotification('Veuillez saisir un montant valide', 'error');
+		return;
+	}
+
+	// Confirmation supplémentaire
+	if (!confirm('Êtes-vous sûr de vouloir effectuer la clôture mensuelle ?\n\nCette action va remplacer l\'initialisation actuelle et démarrer un nouveau mois avec le solde indiqué.')) {
+		return;
+	}
+
+	// Disable button
+	btn.disabled = true;
+	const originalText = btn.innerHTML;
+	btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+
+	try {
+		const response = await fetch('/admin/caisse/monthly-closure', {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({
+				bookAmount: bookAmount,
+				closureDate: closureDate,
+				notes: notes || null
+			})
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			showNotification('Clôture mensuelle effectuée avec succès !', 'success');
+			closeModal('modal-monthly-closure');
+
+			// Recharge la page
+			setTimeout(() => {
+				window.location.reload();
+			}, 1500);
+		} else {
+			showNotification('Erreur: ' + (result.error || 'Erreur inconnue'), 'error');
+			btn.disabled = false;
+			btn.innerHTML = originalText;
+		}
+
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors de la clôture mensuelle', 'error');
+		btn.disabled = false;
+		btn.innerHTML = originalText;
 	}
 }
 

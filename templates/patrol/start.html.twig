@@ -68,13 +68,39 @@
 
 	{# Actions #}
 	<div class="info-card">
-		<div class="action-buttons">
-			<button type="button" class="btn-start-patrol" onclick="alert('Fonctionnalité en développement - Phase 3')">
-				<i class="fas fa-qrcode"></i>
-				Commencer le scan des QR codes
-			</button>
-		</div>
-		<div class="action-buttons">
+		{% if existingExecution %}
+			{# Ronde en cours existante #}
+			<div class="alert alert-warning" style="margin-bottom: 15px;">
+				<i class="fas fa-exclamation-triangle"></i>
+				<strong>Ronde en cours !</strong><br>
+				Vous avez une ronde commencée le {{ existingExecution.startedAt|date('d/m à H:i') }}.
+				<br>{{ existingExecution.scannedCheckpointCount }} / {{ existingExecution.totalCheckpointCount }} points scannés.
+			</div>
+			<div class="action-buttons">
+				<a href="{{ path('patrol_round_scan', {id: existingExecution.id}) }}" class="btn-start-patrol" style="text-decoration: none;">
+					<i class="fas fa-play-circle"></i>
+					Reprendre la ronde en cours
+				</a>
+			</div>
+			<div class="action-buttons" style="margin-top: 10px;">
+				<form method="post" action="{{ path('patrol_round_execute', {id: scheduledRound.id}) }}" style="width: 100%;">
+					<button type="submit" class="btn-cancel" style="width: 100%; background: rgba(220, 53, 69, 0.2); color: #dc3545; border: 1px solid #dc3545;">
+						<i class="fas fa-redo"></i>
+						Abandonner et recommencer
+					</button>
+				</form>
+			</div>
+		{% else %}
+			<form method="post" action="{{ path('patrol_round_execute', {id: scheduledRound.id}) }}">
+				<div class="action-buttons">
+					<button type="submit" class="btn-start-patrol">
+						<i class="fas fa-qrcode"></i>
+						Commencer le scan des QR codes
+					</button>
+				</div>
+			</form>
+		{% endif %}
+		<div class="action-buttons" style="margin-top: 15px;">
 			<a href="{{ path('patrol_rounds_list') }}" class="btn-cancel" style="width: 100%; text-align: center; display: block; text-decoration: none;">
 				<i class="fas fa-arrow-left"></i> Retour à la liste
 			</a>

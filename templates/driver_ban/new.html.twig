@@ -1,0 +1,195 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvelle demande de bannissement{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="driver-ban-container">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		{# Page Header #}
+		<div class="page-header">
+			<div class="header-left">
+				<h1 class="page-title">
+					<i class="fas fa-plus"></i>
+					Nouvelle demande de bannissement
+				</h1>
+				<p class="page-subtitle">Soumettre une demande de bannissement de chauffeur</p>
+			</div>
+		</div>
+
+		{# Flash Messages #}
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">{{ message }}</div>
+			{% endfor %}
+		{% endfor %}
+
+		{# Form #}
+		<div class="form-container">
+			<div class="form-card">
+				<div class="form-header">
+					<h2><i class="fas fa-user-slash"></i> Informations du chauffeur à bannir</h2>
+				</div>
+
+				{{ form_start(form, {'attr': {'class': 'ban-form', 'enctype': 'multipart/form-data'}}) }}
+
+					{# Driver Info Section #}
+					<div class="form-section">
+						<h3 class="section-title">Identité du chauffeur</h3>
+
+						<div class="form-row">
+							<div class="form-group">
+								{{ form_label(form.lastName) }}
+								{{ form_widget(form.lastName) }}
+								{{ form_errors(form.lastName) }}
+							</div>
+							<div class="form-group">
+								{{ form_label(form.firstName) }}
+								{{ form_widget(form.firstName) }}
+								{{ form_errors(form.firstName) }}
+							</div>
+						</div>
+					</div>
+
+					{# Vehicle Info Section #}
+					<div class="form-section">
+						<h3 class="section-title">Informations véhicule</h3>
+
+						<div class="form-row">
+							<div class="form-group">
+								{{ form_label(form.plate) }}
+								{{ form_widget(form.plate) }}
+								{{ form_errors(form.plate) }}
+							</div>
+							<div class="form-group">
+								{{ form_label(form.company) }}
+								{{ form_widget(form.company) }}
+								{{ form_errors(form.company) }}
+							</div>
+						</div>
+					</div>
+
+					{# Duration Section #}
+					<div class="form-section">
+						<h3 class="section-title">Durée du bannissement</h3>
+
+						<div class="form-row duration-row">
+							<div class="form-group">
+								{{ form_label(form.duration) }}
+								{{ form_widget(form.duration) }}
+								{{ form_errors(form.duration) }}
+								<p class="form-help">Laisser vide pour un bannissement indéfini</p>
+							</div>
+							<div class="form-group">
+								{{ form_label(form.durationUnit) }}
+								{{ form_widget(form.durationUnit) }}
+								{{ form_errors(form.durationUnit) }}
+							</div>
+						</div>
+					</div>
+
+					{# Reason Section #}
+					<div class="form-section">
+						<h3 class="section-title">Motif du bannissement</h3>
+
+						<div class="form-group">
+							{{ form_label(form.reason) }}
+							{{ form_widget(form.reason) }}
+							{{ form_errors(form.reason) }}
+						</div>
+					</div>
+
+					{# Photo Section #}
+					<div class="form-section">
+						<h3 class="section-title">Photo (optionnel)</h3>
+
+						<div class="form-group">
+							<div class="file-upload-wrapper">
+								{{ form_widget(form.photo) }}
+								<div class="file-upload-area">
+									<i class="fas fa-cloud-upload-alt"></i>
+									<p>Glissez-déposez ou <span class="file-link">cliquez pour sélectionner</span></p>
+									<small>JPG, PNG, WebP • 10 MB max</small>
+								</div>
+							</div>
+							{{ form_errors(form.photo) }}
+						</div>
+						<div id="photo-preview" class="photo-preview"></div>
+					</div>
+
+					{# Form Actions #}
+					<div class="form-actions">
+						<button type="submit" class="btn-primary">
+							<i class="fas fa-paper-plane"></i>
+							Soumettre la demande
+						</button>
+						<a href="{{ path('driver_ban_index') }}" class="btn-secondary">
+							<i class="fas fa-times"></i>
+							Annuler
+						</a>
+					</div>
+
+				{{ form_end(form) }}
+			</div>
+		</div>
+
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+(function() {
+	const input = document.getElementById('{{ form.photo.vars.id }}');
+	const preview = document.getElementById('photo-preview');
+	const uploadWrapper = document.querySelector('.file-upload-wrapper');
+
+	if (!input || !uploadWrapper || !preview) return;
+
+	input.addEventListener('change', function() {
+		preview.innerHTML = '';
+		if (this.files && this.files[0]) {
+			const img = document.createElement('img');
+			img.src = URL.createObjectURL(this.files[0]);
+			img.alt = 'Aperçu';
+			preview.appendChild(img);
+			preview.style.display = 'block';
+		} else {
+			preview.style.display = 'none';
+		}
+	});
+
+	// Drag & drop support
+	['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+		uploadWrapper.addEventListener(eventName, e => {
+			e.preventDefault();
+			e.stopPropagation();
+		});
+	});
+
+	['dragenter', 'dragover'].forEach(eventName => {
+		uploadWrapper.addEventListener(eventName, () => uploadWrapper.classList.add('drag-over'));
+	});
+
+	['dragleave', 'drop'].forEach(eventName => {
+		uploadWrapper.addEventListener(eventName, () => uploadWrapper.classList.remove('drag-over'));
+	});
+
+	uploadWrapper.addEventListener('drop', (e) => {
+		const dt = new DataTransfer();
+		if (e.dataTransfer.files.length > 0) {
+			dt.items.add(e.dataTransfer.files[0]);
+			input.files = dt.files;
+			input.dispatchEvent(new Event('change'));
+		}
+	});
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,356 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Résumé - {{ route.name }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/patrol.css') }}">
+	<style>
+		.summary-container {
+			max-width: 700px;
+			margin: 0 auto;
+			padding: 20px;
+		}
+
+		.summary-header {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 25px;
+			text-align: center;
+			margin-bottom: 20px;
+		}
+
+		.status-icon {
+			font-size: 4rem;
+			margin-bottom: 15px;
+		}
+
+		.status-icon.completed {
+			color: #28a745;
+		}
+
+		.status-icon.abandoned {
+			color: #dc3545;
+		}
+
+		.summary-header h1 {
+			color: var(--twv-white);
+			margin: 0 0 10px 0;
+			font-size: 1.5rem;
+		}
+
+		.summary-header p {
+			color: var(--twv-light-gray);
+			margin: 0;
+		}
+
+		.summary-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+			gap: 15px;
+			margin-bottom: 20px;
+		}
+
+		.stat-card {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 20px;
+			text-align: center;
+		}
+
+		.stat-card i {
+			font-size: 1.5rem;
+			color: var(--twv-yellow);
+			margin-bottom: 10px;
+		}
+
+		.stat-value {
+			font-size: 1.8rem;
+			font-weight: 700;
+			color: var(--twv-white);
+		}
+
+		.stat-label {
+			color: var(--twv-light-gray);
+			font-size: 0.85rem;
+			margin-top: 5px;
+		}
+
+		.scans-section {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 20px;
+		}
+
+		.scans-section h2 {
+			color: var(--twv-yellow);
+			font-size: 1.1rem;
+			margin: 0 0 15px 0;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.scan-item {
+			background: var(--twv-dark-gray);
+			border-radius: 10px;
+			padding: 15px;
+			margin-bottom: 10px;
+			border-left: 4px solid #28a745;
+		}
+
+		.scan-item.has-anomaly {
+			border-left-color: #f59e0b;
+		}
+
+		.scan-item-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 10px;
+		}
+
+		.scan-item-label {
+			color: var(--twv-white);
+			font-weight: 600;
+		}
+
+		.scan-item-time {
+			color: var(--twv-light-gray);
+			font-size: 0.85rem;
+		}
+
+		.scan-item-details {
+			display: flex;
+			gap: 15px;
+			flex-wrap: wrap;
+			font-size: 0.85rem;
+			color: var(--twv-light-gray);
+		}
+
+		.scan-detail {
+			display: flex;
+			align-items: center;
+			gap: 5px;
+		}
+
+		.anomaly-badge {
+			background: rgba(245, 158, 11, 0.2);
+			color: #f59e0b;
+			padding: 3px 10px;
+			border-radius: 4px;
+			font-size: 0.8rem;
+			font-weight: 600;
+		}
+
+		.anomaly-text {
+			margin-top: 10px;
+			padding: 10px;
+			background: rgba(245, 158, 11, 0.1);
+			border-radius: 8px;
+			color: var(--twv-white);
+			font-size: 0.9rem;
+		}
+
+		.scan-photo {
+			margin-top: 10px;
+		}
+
+		.scan-photo img {
+			width: 100%;
+			max-width: 200px;
+			border-radius: 8px;
+		}
+
+		.notes-section {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 20px;
+		}
+
+		.notes-section h2 {
+			color: var(--twv-yellow);
+			font-size: 1.1rem;
+			margin: 0 0 15px 0;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.notes-content {
+			color: var(--twv-white);
+			line-height: 1.6;
+		}
+
+		.action-buttons {
+			display: flex;
+			justify-content: center;
+			gap: 15px;
+		}
+
+		.btn-back {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			padding: 15px 30px;
+			border-radius: 10px;
+			text-decoration: none;
+			font-weight: 700;
+			display: inline-flex;
+			align-items: center;
+			gap: 10px;
+			transition: all 0.3s ease;
+		}
+
+		.btn-back:hover {
+			background: #e0b000;
+			transform: translateY(-2px);
+		}
+
+		.signature-display {
+			background: #fff;
+			border-radius: 10px;
+			padding: 15px;
+			display: inline-block;
+		}
+
+		.signature-display img {
+			max-width: 100%;
+			max-height: 150px;
+		}
+
+		@media (max-width: 480px) {
+			.summary-stats {
+				grid-template-columns: repeat(2, 1fr);
+			}
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="summary-container">
+
+	{# === BOUTON RETOUR === #}
+	{% include '_partials/_back_button.html.twig' %}
+
+	{# Header #}
+	<div class="summary-header">
+		{% if execution.isCompleted %}
+			<div class="status-icon completed">
+				<i class="fas fa-check-circle"></i>
+			</div>
+			<h1>Ronde terminée</h1>
+			<p>{{ route.name }}</p>
+		{% else %}
+			<div class="status-icon abandoned">
+				<i class="fas fa-times-circle"></i>
+			</div>
+			<h1>Ronde abandonnée</h1>
+			<p>{{ route.name }}</p>
+		{% endif %}
+	</div>
+
+	{# Stats #}
+	<div class="summary-stats">
+		<div class="stat-card">
+			<i class="fas fa-map-marker-alt"></i>
+			<div class="stat-value">{{ execution.scannedCheckpointCount }} / {{ execution.totalCheckpointCount }}</div>
+			<div class="stat-label">Points scannés</div>
+		</div>
+		<div class="stat-card">
+			<i class="fas fa-clock"></i>
+			<div class="stat-value">{{ execution.durationMinutes ?? '—' }} min</div>
+			<div class="stat-label">Durée</div>
+		</div>
+		<div class="stat-card">
+			<i class="fas fa-play"></i>
+			<div class="stat-value">{{ execution.startedAt|date('H:i') }}</div>
+			<div class="stat-label">Début</div>
+		</div>
+		<div class="stat-card">
+			<i class="fas fa-flag-checkered"></i>
+			<div class="stat-value">{{ execution.completedAt ? execution.completedAt|date('H:i') : '—' }}</div>
+			<div class="stat-label">Fin</div>
+		</div>
+	</div>
+
+	{# Scans #}
+	<div class="scans-section">
+		<h2><i class="fas fa-list-check"></i> Points de contrôle scannés</h2>
+
+		{% for scan in execution.scans %}
+			<div class="scan-item {{ scan.hasAnomaly ? 'has-anomaly' : '' }}">
+				<div class="scan-item-header">
+					<div class="scan-item-label">
+						{{ scan.sequenceOrder }}. {{ scan.checkpointLabel }}
+					</div>
+					<div class="scan-item-time">
+						{{ scan.scannedAt|date('H:i:s') }}
+					</div>
+				</div>
+				<div class="scan-item-details">
+					{% if scan.hasLocation %}
+						<div class="scan-detail">
+							<i class="fas fa-location-dot"></i>
+							GPS enregistré
+						</div>
+					{% endif %}
+					{% if scan.photoFilename %}
+						<div class="scan-detail">
+							<i class="fas fa-camera"></i>
+							Photo prise
+						</div>
+					{% endif %}
+					{% if scan.hasAnomaly %}
+						<span class="anomaly-badge">
+							<i class="fas fa-exclamation-triangle"></i> Anomalie
+						</span>
+					{% endif %}
+				</div>
+
+				{% if scan.hasAnomaly and scan.anomalyDescription %}
+					<div class="anomaly-text">
+						<strong>Anomalie :</strong> {{ scan.anomalyDescription }}
+					</div>
+				{% endif %}
+
+				{% if scan.photoFilename %}
+					<div class="scan-photo">
+						<img src="{{ asset('uploads/patrol_scans/' ~ scan.photoFilename) }}" alt="Photo du point de contrôle">
+					</div>
+				{% endif %}
+			</div>
+		{% else %}
+			<p style="color: var(--twv-light-gray); text-align: center;">Aucun point scanné</p>
+		{% endfor %}
+	</div>
+
+	{# Notes #}
+	{% if execution.notes %}
+		<div class="notes-section">
+			<h2><i class="fas fa-sticky-note"></i> Notes</h2>
+			<div class="notes-content">{{ execution.notes }}</div>
+		</div>
+	{% endif %}
+
+	{# Signature #}
+	{% if execution.signatureData %}
+		<div class="notes-section">
+			<h2><i class="fas fa-signature"></i> Signature</h2>
+			<div class="signature-display">
+				<img src="{{ execution.signatureData }}" alt="Signature de l'agent">
+			</div>
+		</div>
+	{% endif %}
+
+	{# Action #}
+	<div class="action-buttons">
+		<a href="{{ path('patrol_rounds_list') }}" class="btn-back">
+			<i class="fas fa-arrow-left"></i>
+			Retour aux rondes
+		</a>
+	</div>
+
+</div>
+{% endblock %}

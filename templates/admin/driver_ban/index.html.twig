@@ -1,0 +1,170 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion Bannissements{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-page">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<div class="admin-header">
+			<h1><i class="fas fa-ban"></i> Gestion des bannissements</h1>
+			<a href="{{ path('admin_driver_ban_pending') }}" class="btn-primary">
+				<i class="fas fa-clock"></i> En attente ({{ counts['pending'] ?? 0 }})
+			</a>
+		</div>
+
+		{# Flash Messages #}
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{% if label == 'success' %}<i class="fas fa-check-circle"></i>{% endif %}
+					{% if label == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% endif %}
+					{% if label == 'warning' %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{# Filters #}
+		<div class="filters-section">
+			<div class="filter-tabs">
+				<a href="{{ path('admin_driver_ban_index') }}"
+				   class="filter-btn {% if currentStatus is null %}active{% endif %}">
+					Tous <span class="count">{{ bans|length }}</span>
+				</a>
+				<a href="{{ path('admin_driver_ban_index', {status: 'pending'}) }}"
+				   class="filter-btn {% if currentStatus == 'pending' %}active{% endif %}">
+					<i class="fas fa-clock"></i> En attente <span class="count">{{ counts['pending'] ?? 0 }}</span>
+				</a>
+				<a href="{{ path('admin_driver_ban_index', {status: 'approved'}) }}"
+				   class="filter-btn {% if currentStatus == 'approved' %}active{% endif %}">
+					<i class="fas fa-check"></i> Approuvés <span class="count">{{ counts['approved'] ?? 0 }}</span>
+				</a>
+				<a href="{{ path('admin_driver_ban_index', {status: 'rejected'}) }}"
+				   class="filter-btn {% if currentStatus == 'rejected' %}active{% endif %}">
+					<i class="fas fa-times"></i> Refusés <span class="count">{{ counts['rejected'] ?? 0 }}</span>
+				</a>
+				<a href="{{ path('admin_driver_ban_index', {status: 'archived'}) }}"
+				   class="filter-btn {% if currentStatus == 'archived' %}active{% endif %}">
+					<i class="fas fa-archive"></i> Archivés <span class="count">{{ counts['archived'] ?? 0 }}</span>
+				</a>
+			</div>
+
+			{# Search Form #}
+			<form method="GET" action="{{ path('admin_driver_ban_index') }}" class="search-form">
+				{% if currentStatus %}<input type="hidden" name="status" value="{{ currentStatus }}">{% endif %}
+				<input type="text" name="plate" value="{{ currentPlate }}" placeholder="Rechercher par plaque..." class="search-input">
+				<button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+				{% if currentPlate %}
+					<a href="{{ path('admin_driver_ban_index', {status: currentStatus}) }}" class="btn-clear">
+						<i class="fas fa-times"></i>
+					</a>
+				{% endif %}
+			</form>
+		</div>
+
+		{# Bans Table #}
+		<div class="table-container">
+			<table class="bans-table">
+				<thead>
+					<tr>
+						<th>Chauffeur</th>
+						<th>Plaque</th>
+						<th>Compagnie</th>
+						<th>Durée</th>
+						<th>Statut</th>
+						<th>Demandé le</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{% for ban in bans %}
+						<tr class="{% if ban.isExpired %}row-expired{% endif %}">
+							<td>
+								<strong>{{ ban.driverFullName }}</strong>
+								<br><small class="text-muted">par {{ ban.createdBy.prenom }} {{ ban.createdBy.nom }}</small>
+							</td>
+							<td class="plate-cell">{{ ban.plate }}</td>
+							<td>{{ ban.company }}</td>
+							<td>
+								{{ ban.durationLabel }}
+								{% if ban.expiresAt %}
+									<br><small class="text-muted">jusqu'au {{ ban.expiresAt|date('d/m/Y') }}</small>
+								{% endif %}
+							</td>
+							<td>
+								<span class="status-badge status-{{ ban.status }}">
+									{% if ban.status == 'pending' %}<i class="fas fa-clock"></i>{% endif %}
+									{% if ban.status == 'approved' %}<i class="fas fa-check-circle"></i>{% endif %}
+									{% if ban.status == 'rejected' %}<i class="fas fa-times-circle"></i>{% endif %}
+									{% if ban.status == 'archived' %}<i class="fas fa-archive"></i>{% endif %}
+									{{ ban.statusLabel }}
+								</span>
+							</td>
+							<td class="date-cell">{{ ban.createdAt|date('d/m/Y H:i') }}</td>
+							<td class="actions-cell">
+								<a href="{{ path('admin_driver_ban_show', {id: ban.id}) }}" class="btn-view" title="Voir">
+									<i class="fas fa-eye"></i>
+								</a>
+								{% if ban.isPending %}
+									<button type="button" class="btn-approve" onclick="approveBan({{ ban.id }})" title="Approuver">
+										<i class="fas fa-check"></i>
+									</button>
+									<button type="button" class="btn-reject" onclick="rejectBan({{ ban.id }})" title="Refuser">
+										<i class="fas fa-times"></i>
+									</button>
+
+									{# Hidden forms #}
+									<form id="form-approve-{{ ban.id }}" method="post"
+										  action="{{ path('admin_driver_ban_approve', {id: ban.id}) }}" style="display:none;">
+										<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_approve_' ~ ban.id) }}">
+									</form>
+									<form id="form-reject-{{ ban.id }}" method="post"
+										  action="{{ path('admin_driver_ban_reject', {id: ban.id}) }}" style="display:none;">
+										<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_reject_' ~ ban.id) }}">
+										<input type="hidden" name="rejection_reason" id="rejection-reason-{{ ban.id }}">
+									</form>
+								{% endif %}
+							</td>
+						</tr>
+					{% else %}
+						<tr>
+							<td colspan="7" class="empty-cell">
+								<div class="empty-state">
+									<i class="fas fa-ban"></i>
+									<p>Aucun bannissement trouvé</p>
+								</div>
+							</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+function approveBan(id) {
+	if (confirm('Approuver ce bannissement ?')) {
+		document.getElementById('form-approve-' + id).submit();
+	}
+}
+
+function rejectBan(id) {
+	const reason = prompt('Motif du refus (facultatif):');
+	if (reason !== null) {
+		document.getElementById('rejection-reason-' + id).value = reason;
+		document.getElementById('form-reject-' + id).submit();
+	}
+}
+</script>
+{% endblock %}

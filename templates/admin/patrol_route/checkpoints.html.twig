@@ -1,0 +1,479 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Points de passage - {{ route.name }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-checkpoint.css') }}">
+	<style>
+		.checkpoint-manager {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1.5rem;
+			margin-top: 1.5rem;
+		}
+
+		@media (max-width: 992px) {
+			.checkpoint-manager {
+				grid-template-columns: 1fr;
+			}
+		}
+
+		.checkpoint-panel {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 1.25rem;
+		}
+
+		.checkpoint-panel h3 {
+			color: var(--twv-yellow);
+			font-size: 1rem;
+			margin: 0 0 1rem 0;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.checkpoint-list {
+			display: flex;
+			flex-direction: column;
+			gap: 0.5rem;
+			max-height: 500px;
+			overflow-y: auto;
+		}
+
+		.checkpoint-item {
+			background: var(--twv-dark-gray);
+			border-radius: 8px;
+			padding: 0.75rem 1rem;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 0.75rem;
+			transition: all 0.2s ease;
+		}
+
+		.checkpoint-item:hover {
+			background: rgba(242, 195, 0, 0.1);
+		}
+
+		.checkpoint-item.assigned {
+			border-left: 3px solid var(--twv-yellow);
+		}
+
+		.checkpoint-info {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.checkpoint-label {
+			font-weight: 600;
+			color: var(--twv-white);
+			display: block;
+		}
+
+		.checkpoint-meta {
+			font-size: 0.8rem;
+			color: var(--twv-light-gray);
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			margin-top: 0.25rem;
+		}
+
+		.checkpoint-order {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+			width: 28px;
+			height: 28px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: bold;
+			font-size: 0.85rem;
+			flex-shrink: 0;
+		}
+
+		.checkpoint-actions {
+			display: flex;
+			gap: 0.5rem;
+		}
+
+		.btn-add-checkpoint,
+		.btn-remove-checkpoint {
+			padding: 0.4rem 0.75rem;
+			border-radius: 6px;
+			border: none;
+			cursor: pointer;
+			font-size: 0.85rem;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.35rem;
+			transition: all 0.2s ease;
+		}
+
+		.btn-add-checkpoint {
+			background: rgba(40, 167, 69, 0.2);
+			color: #28a745;
+		}
+
+		.btn-add-checkpoint:hover {
+			background: #28a745;
+			color: white;
+		}
+
+		.btn-remove-checkpoint {
+			background: rgba(220, 53, 69, 0.2);
+			color: #dc3545;
+		}
+
+		.btn-remove-checkpoint:hover {
+			background: #dc3545;
+			color: white;
+		}
+
+		.btn-move {
+			padding: 0.35rem;
+			border-radius: 4px;
+			border: none;
+			background: rgba(255, 255, 255, 0.1);
+			color: var(--twv-light-gray);
+			cursor: pointer;
+		}
+
+		.btn-move:hover {
+			background: var(--twv-yellow);
+			color: var(--twv-dark);
+		}
+
+		.btn-move:disabled {
+			opacity: 0.3;
+			cursor: not-allowed;
+		}
+
+		.type-badge {
+			font-size: 0.7rem;
+			padding: 0.15rem 0.4rem;
+			border-radius: 4px;
+			font-weight: 600;
+			text-transform: uppercase;
+		}
+
+		.type-badge.start {
+			background: rgba(40, 167, 69, 0.2);
+			color: #28a745;
+		}
+
+		.type-badge.checkpoint {
+			background: rgba(23, 162, 184, 0.2);
+			color: #17a2b8;
+		}
+
+		.type-badge.end {
+			background: rgba(220, 53, 69, 0.2);
+			color: #dc3545;
+		}
+
+		.empty-list {
+			text-align: center;
+			padding: 2rem;
+			color: var(--twv-light-gray);
+		}
+
+		.empty-list i {
+			font-size: 2rem;
+			margin-bottom: 0.5rem;
+			display: block;
+			opacity: 0.5;
+		}
+
+		.route-summary {
+			background: var(--twv-gray);
+			border-radius: 12px;
+			padding: 1rem 1.25rem;
+			display: flex;
+			align-items: center;
+			gap: 1.5rem;
+			flex-wrap: wrap;
+		}
+
+		.summary-item {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.summary-item i {
+			color: var(--twv-yellow);
+		}
+
+		.summary-item strong {
+			color: var(--twv-white);
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="keys-container">
+	<div class="keys-main">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		<!-- Header Section -->
+		<div class="keys-header">
+			<div class="header-content">
+				<h1 class="header-title">
+					<i class="fas fa-map-marker-alt"></i>
+					Points de passage
+				</h1>
+				<p class="header-subtitle">Parcours : <strong>{{ route.name }}</strong></p>
+			</div>
+			<a href="{{ path('admin_patrol_routes') }}" class="btn-add-key" style="background: var(--twv-gray);">
+				<i class="fas fa-arrow-left"></i>
+				Retour aux parcours
+			</a>
+		</div>
+
+		<!-- Alerts Section -->
+		{% for label, messages in app.flashes %}
+			{% for msg in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-circle' }}"></i>
+					<span>{{ msg }}</span>
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		<!-- Route Summary -->
+		<div class="route-summary">
+			<div class="summary-item">
+				<i class="fas fa-route"></i>
+				<span>Parcours :</span>
+				<strong>{{ route.name }}</strong>
+			</div>
+			<div class="summary-item">
+				<i class="fas fa-map-marker-alt"></i>
+				<span>Points assignés :</span>
+				<strong id="assigned-count">{{ route.routeCheckpoints|length }}</strong>
+			</div>
+			<div class="summary-item">
+				<i class="fas fa-circle {% if route.isActive %}text-success{% else %}text-danger{% endif %}"></i>
+				<span>Statut :</span>
+				<strong>{{ route.isActive ? 'Actif' : 'Inactif' }}</strong>
+			</div>
+		</div>
+
+		<!-- Checkpoint Manager -->
+		<div class="checkpoint-manager">
+			<!-- Points assignés au parcours -->
+			<div class="checkpoint-panel">
+				<h3><i class="fas fa-list-ol"></i> Points du parcours (ordre de passage)</h3>
+				<div class="checkpoint-list" id="assigned-checkpoints">
+					{% set orderedCheckpoints = route.routeCheckpoints|sort((a, b) => a.sequenceOrder <=> b.sequenceOrder) %}
+					{% for rc in orderedCheckpoints %}
+						<div class="checkpoint-item assigned" data-id="{{ rc.id }}" data-order="{{ rc.sequenceOrder }}">
+							<span class="checkpoint-order">{{ rc.sequenceOrder }}</span>
+							<div class="checkpoint-info">
+								<span class="checkpoint-label">{{ rc.checkpoint.label }}</span>
+								<div class="checkpoint-meta">
+									<span class="type-badge {{ rc.checkpoint.type }}">{{ rc.checkpoint.typeLabel }}</span>
+									<span>{{ rc.checkpoint.identifier }}</span>
+								</div>
+							</div>
+							<div class="checkpoint-actions">
+								<button class="btn-move btn-move-up" data-id="{{ rc.id }}" title="Monter" {% if loop.first %}disabled{% endif %}>
+									<i class="fas fa-chevron-up"></i>
+								</button>
+								<button class="btn-move btn-move-down" data-id="{{ rc.id }}" title="Descendre" {% if loop.last %}disabled{% endif %}>
+									<i class="fas fa-chevron-down"></i>
+								</button>
+								<button class="btn-remove-checkpoint" data-id="{{ rc.id }}" title="Retirer du parcours">
+									<i class="fas fa-times"></i>
+								</button>
+							</div>
+						</div>
+					{% else %}
+						<div class="empty-list" id="empty-assigned">
+							<i class="fas fa-inbox"></i>
+							<p>Aucun point assigné</p>
+							<small>Ajoutez des points depuis la liste de droite</small>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+
+			<!-- Points disponibles -->
+			<div class="checkpoint-panel">
+				<h3><i class="fas fa-plus-circle"></i> Points disponibles</h3>
+				<div class="checkpoint-list" id="available-checkpoints">
+					{% set assignedIds = [] %}
+					{% for rc in route.routeCheckpoints %}
+						{% set assignedIds = assignedIds|merge([rc.checkpoint.id]) %}
+					{% endfor %}
+
+					{% for checkpoint in available_checkpoints %}
+						{% if checkpoint.id not in assignedIds %}
+							<div class="checkpoint-item" data-checkpoint-id="{{ checkpoint.id }}">
+								<div class="checkpoint-info">
+									<span class="checkpoint-label">{{ checkpoint.label }}</span>
+									<div class="checkpoint-meta">
+										<span class="type-badge {{ checkpoint.type }}">{{ checkpoint.typeLabel }}</span>
+										<span>{{ checkpoint.identifier }}</span>
+									</div>
+								</div>
+								<div class="checkpoint-actions">
+									<button class="btn-add-checkpoint" data-checkpoint-id="{{ checkpoint.id }}" title="Ajouter au parcours">
+										<i class="fas fa-plus"></i> Ajouter
+									</button>
+								</div>
+							</div>
+						{% endif %}
+					{% else %}
+						<div class="empty-list">
+							<i class="fas fa-check-circle"></i>
+							<p>Tous les points sont assignés</p>
+						</div>
+					{% endfor %}
+				</div>
+			</div>
+		</div>
+
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+const routeId = {{ route.id }};
+
+document.addEventListener('DOMContentLoaded', function() {
+	initCheckpointActions();
+});
+
+function initCheckpointActions() {
+	// Ajouter un checkpoint
+	document.querySelectorAll('.btn-add-checkpoint').forEach(btn => {
+		btn.addEventListener('click', function() {
+			const checkpointId = this.dataset.checkpointId;
+			addCheckpoint(checkpointId, this);
+		});
+	});
+
+	// Retirer un checkpoint
+	document.querySelectorAll('.btn-remove-checkpoint').forEach(btn => {
+		btn.addEventListener('click', function() {
+			const rcId = this.dataset.id;
+			removeCheckpoint(rcId, this);
+		});
+	});
+
+	// Monter un checkpoint
+	document.querySelectorAll('.btn-move-up').forEach(btn => {
+		btn.addEventListener('click', function() {
+			const rcId = this.dataset.id;
+			moveCheckpoint(rcId, 'up');
+		});
+	});
+
+	// Descendre un checkpoint
+	document.querySelectorAll('.btn-move-down').forEach(btn => {
+		btn.addEventListener('click', function() {
+			const rcId = this.dataset.id;
+			moveCheckpoint(rcId, 'down');
+		});
+	});
+}
+
+async function addCheckpoint(checkpointId, btn) {
+	btn.disabled = true;
+	btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+	try {
+		const response = await fetch(`/admin/patrol-routes/${routeId}/checkpoint/add`, {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({ checkpointId: checkpointId })
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			showNotification('Point ajouté au parcours', 'success');
+			setTimeout(() => window.location.reload(), 500);
+		} else {
+			showNotification('Erreur: ' + result.error, 'error');
+			btn.disabled = false;
+			btn.innerHTML = '<i class="fas fa-plus"></i> Ajouter';
+		}
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors de l\'ajout', 'error');
+		btn.disabled = false;
+		btn.innerHTML = '<i class="fas fa-plus"></i> Ajouter';
+	}
+}
+
+async function removeCheckpoint(rcId, btn) {
+	if (!confirm('Retirer ce point du parcours ?')) return;
+
+	btn.disabled = true;
+
+	try {
+		const response = await fetch(`/admin/patrol-routes/${routeId}/checkpoint/${rcId}/remove`, {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'}
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			showNotification('Point retiré du parcours', 'success');
+			setTimeout(() => window.location.reload(), 500);
+		} else {
+			showNotification('Erreur: ' + result.error, 'error');
+			btn.disabled = false;
+		}
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors de la suppression', 'error');
+		btn.disabled = false;
+	}
+}
+
+async function moveCheckpoint(rcId, direction) {
+	try {
+		const response = await fetch(`/admin/patrol-routes/${routeId}/checkpoint/${rcId}/move`, {
+			method: 'POST',
+			headers: {'Content-Type': 'application/json'},
+			body: JSON.stringify({ direction: direction })
+		});
+
+		const result = await response.json();
+
+		if (result.success) {
+			window.location.reload();
+		} else {
+			showNotification('Erreur: ' + result.error, 'error');
+		}
+	} catch (error) {
+		console.error('Erreur:', error);
+		showNotification('Erreur lors du déplacement', 'error');
+	}
+}
+
+function showNotification(message, type) {
+	const notification = document.createElement('div');
+	notification.style.cssText = `
+		position: fixed; top: 20px; right: 20px; padding: 1rem 1.5rem;
+		background: ${type === 'success' ? '#28a745' : '#dc3545'};
+		color: white; border-radius: 8px; z-index: 9999;
+		box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+	`;
+	notification.innerHTML = `<i class="fas fa-${type === 'success' ? 'check' : 'times'}-circle"></i> ${message}`;
+	document.body.appendChild(notification);
+	setTimeout(() => notification.remove(), 3000);
+}
+</script>
+{% endblock %}

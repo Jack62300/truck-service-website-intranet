@@ -1,0 +1,107 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes demandes de bannissement{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/admin-driver-ban.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="driver-ban-container">
+	<div class="container-lg">
+
+		{# === BOUTON RETOUR === #}
+		{% include '_partials/_back_button.html.twig' %}
+
+		{# Page Header #}
+		<div class="page-header">
+			<div class="header-left">
+				<h1 class="page-title">
+					<i class="fas fa-ban"></i>
+					Mes demandes de bannissement
+				</h1>
+				<p class="page-subtitle">Suivi de vos demandes de bannissement de chauffeurs</p>
+			</div>
+			<div class="header-actions">
+				<a href="{{ path('driver_ban_new') }}" class="btn-primary">
+					<i class="fas fa-plus"></i>
+					Nouvelle demande
+				</a>
+			</div>
+		</div>
+
+		{# Flash Messages #}
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{% if label == 'success' %}<i class="fas fa-check-circle"></i>{% endif %}
+					{% if label == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% endif %}
+					{% if label == 'warning' %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{# Bans List #}
+		<div class="bans-list">
+			{% for ban in bans %}
+				<div class="ban-card" data-status="{{ ban.status }}">
+					<div class="ban-header">
+						<div class="ban-info">
+							<h3>
+								{{ ban.driverFullName }}
+								<span class="status-badge status-{{ ban.status }}">
+									{% if ban.status == 'pending' %}
+										<i class="fas fa-clock"></i> En attente
+									{% elseif ban.status == 'approved' %}
+										<i class="fas fa-check-circle"></i> Approuvé
+									{% elseif ban.status == 'rejected' %}
+										<i class="fas fa-times-circle"></i> Refusé
+									{% else %}
+										<i class="fas fa-archive"></i> Archivé
+									{% endif %}
+								</span>
+							</h3>
+							<div class="ban-meta">
+								<span><i class="fas fa-car"></i> {{ ban.plate }}</span>
+								<span><i class="fas fa-building"></i> {{ ban.company }}</span>
+								<span><i class="fas fa-calendar"></i> {{ ban.createdAt|date('d/m/Y') }}</span>
+								<span><i class="fas fa-hourglass-half"></i> {{ ban.durationLabel }}</span>
+							</div>
+						</div>
+					</div>
+
+					<div class="ban-reason">
+						<p>{{ ban.reason|nl2br|slice(0, 200) }}{% if ban.reason|length > 200 %}...{% endif %}</p>
+					</div>
+
+					{% if ban.isRejected and ban.rejectionReason %}
+						<div class="rejection-box">
+							<i class="fas fa-comment-slash"></i>
+							<div>
+								<strong>Motif du refus:</strong>
+								<p>{{ ban.rejectionReason }}</p>
+							</div>
+						</div>
+					{% endif %}
+
+					<div class="ban-actions">
+						<a href="{{ path('driver_ban_show', {id: ban.id}) }}" class="btn-detail">
+							<i class="fas fa-eye"></i> Détails
+						</a>
+					</div>
+				</div>
+			{% else %}
+				<div class="empty-state">
+					<i class="fas fa-ban"></i>
+					<p>Vous n'avez pas encore soumis de demande de bannissement</p>
+					<a href="{{ path('driver_ban_new') }}" class="btn-primary">
+						<i class="fas fa-plus"></i> Soumettre une demande
+					</a>
+				</div>
+			{% endfor %}
+		</div>
+
+	</div>
+</div>
+{% endblock %}

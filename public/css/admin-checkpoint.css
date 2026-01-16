@@ -505,3 +505,57 @@
         justify-content: center;
     }
 }
+
+/* Routes Checkboxes */
+.routes-checkboxes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--bg-muted);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius);
+    padding: 15px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.route-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    background: var(--bg-main);
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition-fast);
+    border: 2px solid transparent;
+}
+
+.route-checkbox:hover {
+    border-color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.route-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--twv-yellow);
+    cursor: pointer;
+}
+
+.route-checkbox input[type="checkbox"]:checked + .route-name {
+    color: var(--twv-yellow);
+    font-weight: 600;
+}
+
+.route-name {
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.no-routes {
+    color: var(--text-secondary);
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+}

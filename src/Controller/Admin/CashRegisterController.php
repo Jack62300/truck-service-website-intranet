@@ -143,6 +143,20 @@ class CashRegisterController extends AbstractController
         $this->em->persist($register);
         $this->em->flush();
 
+        // Log la modification du comptage
+        $this->logger->log(
+            ActionLoggerService::ACTION_UPDATE,
+            'Mise à jour du comptage de caisse',
+            'CashRegister',
+            $register->getId(),
+            sprintf(
+                'Total espèces: %s€, Total cahier: %s€, Écart: %s€',
+                $register->getTotalCash(),
+                $register->getTotalBook(),
+                $register->getDifference()
+            )
+        );
+
         return $this->json([
             'success' => true,
             'totalCash' => $register->getTotalCash(),
@@ -195,6 +209,20 @@ class CashRegisterController extends AbstractController
 
         $this->em->persist($entry);
         $this->em->flush();
+
+        // Log l'écriture comptable
+        $this->logger->log(
+            ActionLoggerService::ACTION_CREATE,
+            sprintf('Nouvelle écriture comptable: %s (%s)', $entry->getLabel(), $entry->getType()),
+            'AccountingEntry',
+            $entry->getId(),
+            sprintf(
+                'Montant: %s€, Mode: %s, Catégorie: %s',
+                $entry->getAmount(),
+                $entry->getPaymentMethodLabel(),
+                $entry->getCategory() ?? 'Aucune'
+            )
+        );
 
         // Si paiement en espèces, retourne les infos pour validation caisse
         $needsCashValidation = $data['paymentMethod'] === 'especes' && $data['type'] === 'recette';
@@ -305,6 +333,19 @@ class CashRegisterController extends AbstractController
 
         $this->em->persist($register);
         $this->em->flush();
+
+        // Log l'ajout d'espèces en caisse
+        $this->logger->log(
+            ActionLoggerService::ACTION_UPDATE,
+            'Ajout d\'espèces en caisse (paiement reçu)',
+            'CashRegister',
+            $register->getId(),
+            sprintf(
+                'Nouveau total espèces: %s€, Écart: %s€',
+                $register->getTotalCash(),
+                $register->getDifference()
+            )
+        );
 
         return $this->json([
             'success' => true,
@@ -753,11 +794,123 @@ class CashRegisterController extends AbstractController
             $this->em->persist($register);
             $this->em->flush();
 
+            // Log l'initialisation
+            $this->logger->log(
+                ActionLoggerService::ACTION_CREATE,
+                'Initialisation de la caisse',
+                'CashInitialization',
+                $initialization->getId(),
+                sprintf(
+                    'Date: %s, Espèces: %s€, Cahier: %s€',
+                    $initialization->getInitDate()->format('d/m/Y'),
+                    $initialization->getTotalCash(),
+                    $initialization->getBookAmount()
+                )
+            );
+
             return $this->json([
                 'success' => true,
                 'message' => 'Caisse initialisée avec succès',
                 'totalCash' => $initialization->getTotalCash(),
                 'bookAmount' => $initialization->getBookAmount()
+            ]);
+
+        } catch (\Exception $e) {
+            return $this->json([
+                'success' => false,
+                'error' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    /**
+     * Clôture mensuelle - Crée une nouvelle initialisation pour démarrer un nouveau mois
+     */
+    #[Route('/monthly-closure', name: 'app_admin_cash_register_monthly_closure', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPPORT')]
+    public function monthlyClosure(Request $request): JsonResponse
+    {
+        $data = json_decode($request->getContent(), true);
+        $bookAmount = $data['bookAmount'] ?? null;
+        $closureDate = $data['closureDate'] ?? null;
+        $notes = $data['notes'] ?? null;
+
+        if ($bookAmount === null || $bookAmount < 0) {
+            return $this->json([
+                'success' => false,
+                'error' => 'Montant du cahier invalide'
+            ], 400);
+        }
+
+        $date = $closureDate ? new \DateTimeImmutable($closureDate) : new \DateTimeImmutable();
+
+        try {
+            // Supprime l'ancienne initialisation si elle existe
+            $oldInit = $this->cashInitRepo->findLatest();
+            if ($oldInit) {
+                // Log la suppression de l'ancienne initialisation
+                $this->logger->log(
+                    ActionLoggerService::ACTION_DELETE,
+                    sprintf('Suppression de l\'ancienne initialisation (clôture mensuelle)'),
+                    'CashInitialization',
+                    $oldInit->getId(),
+                    sprintf('Ancien montant: %s€', $oldInit->getBookAmount())
+                );
+                $this->em->remove($oldInit);
+            }
+
+            // Crée la nouvelle initialisation
+            $initialization = new CashInitialization();
+            $initialization->setInitDate($date);
+            $initialization->setBookAmount(number_format((float)$bookAmount, 2, '.', ''));
+            $initialization->setNotes($notes ? 'Clôture mensuelle: ' . $notes : 'Clôture mensuelle');
+            $initialization->setCreatedBy($this->getUser());
+
+            // Récupère le comptage actuel de la caisse
+            $today = new \DateTimeImmutable();
+            $currentRegister = $this->cashRegisterRepo->findOrCreateToday($today, $this->getUser());
+
+            // Copie le comptage actuel vers l'initialisation
+            $initialization->setCoins001($currentRegister->getCoins001());
+            $initialization->setCoins002($currentRegister->getCoins002());
+            $initialization->setCoins005($currentRegister->getCoins005());
+            $initialization->setCoins010($currentRegister->getCoins010());
+            $initialization->setCoins020($currentRegister->getCoins020());
+            $initialization->setCoins050($currentRegister->getCoins050());
+            $initialization->setCoins100($currentRegister->getCoins100());
+            $initialization->setCoins200($currentRegister->getCoins200());
+            $initialization->setBills005($currentRegister->getBills005());
+            $initialization->setBills010($currentRegister->getBills010());
+            $initialization->setBills020($currentRegister->getBills020());
+            $initialization->setBills050($currentRegister->getBills050());
+            $initialization->setBills100($currentRegister->getBills100());
+            $initialization->setBills200($currentRegister->getBills200());
+            $initialization->setBills500($currentRegister->getBills500());
+            $initialization->calculateTotalCash();
+
+            $this->em->persist($initialization);
+            $this->em->flush();
+
+            // Log la nouvelle initialisation
+            $this->logger->log(
+                ActionLoggerService::ACTION_CREATE,
+                'Clôture mensuelle - Nouvelle initialisation créée',
+                'CashInitialization',
+                $initialization->getId(),
+                sprintf(
+                    'Date: %s, Montant cahier: %s€, Espèces: %s€',
+                    $date->format('d/m/Y'),
+                    $initialization->getBookAmount(),
+                    $initialization->getTotalCash()
+                )
+            );
+
+            return $this->json([
+                'success' => true,
+                'message' => 'Clôture mensuelle effectuée avec succès',
+                'newInitId' => $initialization->getId(),
+                'bookAmount' => $initialization->getBookAmount(),
+                'totalCash' => $initialization->getTotalCash()
             ]);
 
         } catch (\Exception $e) {

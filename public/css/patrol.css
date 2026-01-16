@@ -306,3 +306,102 @@
     margin: 5px 0 0 0;
     line-height: 1.6;
 }
+
+/* Ongoing Round Banner */
+.ongoing-round-banner {
+    background: linear-gradient(135deg, rgba(40, 167, 69, 0.15) 0%, rgba(40, 167, 69, 0.05) 100%);
+    border: 2px solid #28a745;
+    border-radius: var(--border-radius);
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.ongoing-round-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.ongoing-round-info > i {
+    font-size: 2.5rem;
+    color: #28a745;
+}
+
+.ongoing-round-info strong {
+    display: block;
+    color: #28a745;
+    font-size: 1.1rem;
+    margin-bottom: 5px;
+}
+
+.ongoing-round-info span {
+    display: block;
+    color: var(--twv-light-gray);
+    font-size: 0.9rem;
+}
+
+.progress-badge {
+    display: inline-block;
+    background: rgba(40, 167, 69, 0.2);
+    color: #28a745;
+    padding: 3px 10px;
+    border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.btn-continue {
+    background: #28a745;
+    color: white;
+    padding: 12px 25px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all 0.3s ease;
+}
+
+.btn-continue:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+    color: white;
+}
+
+/* Alert warning for start page */
+.alert-warning {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid #f59e0b;
+    border-radius: var(--border-radius);
+    padding: 15px;
+    color: var(--twv-dark-gray);
+}
+
+.alert-warning i {
+    color: #f59e0b;
+    margin-right: 8px;
+}
+
+@media (max-width: 600px) {
+    .ongoing-round-banner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .ongoing-round-info {
+        flex-direction: column;
+    }
+
+    .btn-continue {
+        width: 100%;
+        justify-content: center;
+    }
+}
