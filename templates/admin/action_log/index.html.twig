@@ -69,19 +69,43 @@
                         <span class="legend-badge action-upload"></span>
                         <span>Upload / Import</span>
                     </div>
+                    <div class="legend-item">
+                        <span class="legend-badge action-nicolin"></span>
+                        <span>Containers Nicolin</span>
+                    </div>
                 </div>
             </div>
 
-            {# Types d'utilisateurs #}
+            {# Rôles utilisateurs #}
             <div class="legend-category">
-                <h4>Types d'utilisateurs</h4>
+                <h4>Rôles utilisateurs</h4>
                 <div class="legend-items">
                     <div class="legend-item">
-                        <span class="legend-badge user-admin"></span>
+                        <span class="legend-badge role-dev"></span>
+                        <span>Développeur</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge role-admin"></span>
                         <span>Administrateur</span>
                     </div>
                     <div class="legend-item">
-                        <span class="legend-badge user-normal"></span>
+                        <span class="legend-badge role-bureau"></span>
+                        <span>Bureau</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge role-chef-equipe"></span>
+                        <span>Chef d'équipe</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge role-compta"></span>
+                        <span>Comptabilité</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge role-support"></span>
+                        <span>Support</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge role-user"></span>
                         <span>Utilisateur</span>
                     </div>
                 </div>
@@ -108,6 +132,7 @@
                     <option value="view" {% if filters.actionType == 'view' %}selected{% endif %}>Consultation</option>
                     <option value="export" {% if filters.actionType == 'export' %}selected{% endif %}>Export</option>
                     <option value="upload" {% if filters.actionType == 'upload' %}selected{% endif %}>Upload</option>
+                    <option value="nicolin" {% if filters.actionType == 'nicolin' %}selected{% endif %}>Containers Nicolin</option>
                 </select>
             </div>
 
@@ -153,9 +178,50 @@
         </h3>
         <div class="stats-grid">
             {% for stat in statsByType %}
-                <div class="stat-card action-{{ stat.actionType }}">
+                {# Traduction des types d'actions #}
+                {% set statClass = stat.actionType %}
+                {% set statLabel = stat.actionType|upper %}
+
+                {# Actions standard #}
+                {% if stat.actionType == 'login' %}
+                    {% set statLabel = 'Connexion' %}
+                {% elseif stat.actionType == 'logout' %}
+                    {% set statLabel = 'Déconnexion' %}
+                {% elseif stat.actionType == 'create' %}
+                    {% set statLabel = 'Création' %}
+                {% elseif stat.actionType == 'update' %}
+                    {% set statLabel = 'Modification' %}
+                {% elseif stat.actionType == 'delete' %}
+                    {% set statLabel = 'Suppression' %}
+                {% elseif stat.actionType == 'view' %}
+                    {% set statLabel = 'Consultation' %}
+                {% elseif stat.actionType == 'export' or stat.actionType == 'download' %}
+                    {% set statLabel = 'Export' %}
+                {% elseif stat.actionType == 'upload' or stat.actionType == 'import' %}
+                    {% set statLabel = 'Import' %}
+                {# Actions Nicolin #}
+                {% elseif stat.actionType starts with 'nicolin_count' %}
+                    {% set statClass = 'nicolin' %}
+                    {% if stat.actionType == 'nicolin_count_created' %}
+                        {% set statLabel = 'Container créé' %}
+                    {% elseif stat.actionType == 'nicolin_count_updated' %}
+                        {% set statLabel = 'Container modifié' %}
+                    {% elseif stat.actionType == 'nicolin_count_validated' %}
+                        {% set statLabel = 'Container validé' %}
+                    {% elseif stat.actionType == 'nicolin_count_total_added' %}
+                        {% set statLabel = 'Total Nicolin' %}
+                    {% elseif stat.actionType == 'nicolin_count_completed' %}
+                        {% set statLabel = 'Container complété' %}
+                    {% elseif stat.actionType == 'nicolin_count_deleted' %}
+                        {% set statLabel = 'Container supprimé' %}
+                    {% else %}
+                        {% set statLabel = 'Containers' %}
+                    {% endif %}
+                {% endif %}
+
+                <div class="stat-card action-{{ statClass }}">
                     <div class="stat-value">{{ stat.count }}</div>
-                    <div class="stat-label">{{ stat.actionType|upper }}</div>
+                    <div class="stat-label">{{ statLabel }}</div>
                 </div>
             {% endfor %}
         </div>
@@ -164,19 +230,64 @@
     {# === LISTE DES LOGS === #}
     <div class="logs-list">
         {% for log in logs %}
-            <div class="log-item action-{{ log.actionType }}">
+            {# Déterminer la classe et le label pour le type d'action #}
+            {% set actionClass = log.actionType %}
+            {% set actionLabel = log.actionType|upper %}
+            {% if log.actionType starts with 'nicolin_count' %}
+                {% set actionClass = 'nicolin' %}
+                {% if log.actionType == 'nicolin_count_created' %}
+                    {% set actionLabel = 'CRÉÉ' %}
+                {% elseif log.actionType == 'nicolin_count_updated' %}
+                    {% set actionLabel = 'MODIFIÉ' %}
+                {% elseif log.actionType == 'nicolin_count_validated' %}
+                    {% set actionLabel = 'VALIDÉ' %}
+                {% elseif log.actionType == 'nicolin_count_total_added' %}
+                    {% set actionLabel = 'TOTAL' %}
+                {% elseif log.actionType == 'nicolin_count_completed' %}
+                    {% set actionLabel = 'COMPLÉTÉ' %}
+                {% elseif log.actionType == 'nicolin_count_deleted' %}
+                    {% set actionLabel = 'SUPPRIMÉ' %}
+                {% else %}
+                    {% set actionLabel = 'NICOLIN' %}
+                {% endif %}
+            {% endif %}
+            <div class="log-item action-{{ actionClass }}">
                 <div class="log-header" onclick="this.parentElement.classList.toggle('expanded')">
                     <div class="log-main-info">
-                        <div class="log-method action-{{ log.actionType }}">
-                            {{ log.actionType|upper }}
+                        <div class="log-method action-{{ actionClass }}">
+                            {{ actionLabel }}
                         </div>
                         <div class="log-title">
                             {{ log.description }}
                         </div>
                     </div>
                     <div class="log-meta">
-                        <span class="log-user-badge {% if log.isAdmin %}admin-badge{% else %}user-badge-normal{% endif %}">
+                        {# Déterminer le rôle principal (priorité: DEV > ADMIN > BUREAU > CHEF_EQUIPE > COMPTA > SUPPORT > USER) #}
+                        {% set userRoles = log.user.roles %}
+                        {% set roleClass = 'role-user' %}
+                        {% set roleLabel = 'USER' %}
+                        {% if 'ROLE_DEV' in userRoles %}
+                            {% set roleClass = 'role-dev' %}
+                            {% set roleLabel = 'DEV' %}
+                        {% elseif 'ROLE_ADMIN' in userRoles %}
+                            {% set roleClass = 'role-admin' %}
+                            {% set roleLabel = 'ADMIN' %}
+                        {% elseif 'ROLE_BUREAU' in userRoles %}
+                            {% set roleClass = 'role-bureau' %}
+                            {% set roleLabel = 'BUREAU' %}
+                        {% elseif 'ROLE_CHEF_EQUIPE' in userRoles %}
+                            {% set roleClass = 'role-chef-equipe' %}
+                            {% set roleLabel = 'CHEF' %}
+                        {% elseif 'ROLE_COMPTA' in userRoles %}
+                            {% set roleClass = 'role-compta' %}
+                            {% set roleLabel = 'COMPTA' %}
+                        {% elseif 'ROLE_SUPPORT' in userRoles %}
+                            {% set roleClass = 'role-support' %}
+                            {% set roleLabel = 'SUPPORT' %}
+                        {% endif %}
+                        <span class="log-user-badge {{ roleClass }}">
                             {{ log.user.prenom }} {{ log.user.nom }}
+                            <span class="role-tag">{{ roleLabel }}</span>
                         </span>
                         <span class="log-time">{{ log.createdAt.format('d/m/Y à H:i') }}</span>
                         <i class="fas fa-chevron-down expand-icon"></i>
@@ -196,8 +307,21 @@
                             <span class="detail-label">Utilisateur</span>
                             <span class="detail-value">
                                 {{ log.user.prenom }} {{ log.user.nom }}
-                                {% if log.isAdmin %}
-                                    <span class="admin-badge-small">ADMIN</span>
+                                {% set detailRoles = log.user.roles %}
+                                {% if 'ROLE_DEV' in detailRoles %}
+                                    <span class="role-badge-small role-dev">DEV</span>
+                                {% elseif 'ROLE_ADMIN' in detailRoles %}
+                                    <span class="role-badge-small role-admin">ADMIN</span>
+                                {% elseif 'ROLE_BUREAU' in detailRoles %}
+                                    <span class="role-badge-small role-bureau">BUREAU</span>
+                                {% elseif 'ROLE_CHEF_EQUIPE' in detailRoles %}
+                                    <span class="role-badge-small role-chef-equipe">CHEF</span>
+                                {% elseif 'ROLE_COMPTA' in detailRoles %}
+                                    <span class="role-badge-small role-compta">COMPTA</span>
+                                {% elseif 'ROLE_SUPPORT' in detailRoles %}
+                                    <span class="role-badge-small role-support">SUPPORT</span>
+                                {% else %}
+                                    <span class="role-badge-small role-user">USER</span>
                                 {% endif %}
                             </span>
                         </div>

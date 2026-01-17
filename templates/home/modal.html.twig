@@ -58,6 +58,32 @@
             {% endif %}
         </div>
 
+        {# Section Validations #}
+        <div class="consigne-validations-section">
+            <div class="validations-header">
+                <i class="fas fa-user-check"></i>
+                <span>Validé par</span>
+                <span class="validations-count" id="validations-count-{{ pc.id }}">{{ pc.validations|length }}</span>
+            </div>
+            <div class="validations-list" id="validations-list-{{ pc.id }}">
+                {% if pc.validations|length > 0 %}
+                    {% for validation in pc.validations %}
+                        <div class="validation-badge" title="Validé le {{ validation.validatedAt|date('d/m/Y à H:i') }}">
+                            {% if validation.user.avatarName %}
+                                <img src="{{ asset('uploads/avatars/' ~ validation.user.avatarName) }}" alt="{{ validation.user.prenom }}" class="validation-avatar">
+                            {% else %}
+                                <span class="validation-avatar-placeholder">{{ validation.user.prenom|first }}</span>
+                            {% endif %}
+                            <span class="validation-name">{{ validation.user.prenom }}</span>
+                            <i class="fas fa-check-circle validation-check"></i>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <span class="no-validations">Aucune validation</span>
+                {% endif %}
+            </div>
+        </div>
+
         {# Footer #}
         <div class="consigne-modal-footer">
             <div class="modal-footer-info">
@@ -66,10 +92,17 @@
                     Consigne #{{ pc.id }}
                 </span>
             </div>
-            <button type="button" class="btn-close-modal" onclick="closeConsigneModal('{{ pc.id }}')">
-                <i class="fas fa-check"></i>
-                <span>J'ai lu</span>
-            </button>
+            {% if app.user and not pc.isValidatedBy(app.user) %}
+                <button type="button" class="btn-validate-consigne" id="btn-validate-{{ pc.id }}" onclick="validateConsigne('{{ pc.id }}')">
+                    <i class="fas fa-check"></i>
+                    <span>Valider la lecture</span>
+                </button>
+            {% else %}
+                <button type="button" class="btn-already-validated" disabled>
+                    <i class="fas fa-check-double"></i>
+                    <span>Déjà validé</span>
+                </button>
+            {% endif %}
         </div>
     </div>
 </div>

@@ -273,12 +273,15 @@
 }
 
 /* ===============================
-   MODAL
+   MODAL - CONTENEUR
    =============================== */
 .key-modal-content {
     background: var(--bg-surface);
-    border: 1px solid var(--border-color);
+    border: 2px solid var(--twv-yellow);
+    border-radius: 12px;
     color: var(--text-primary);
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
 }
 
 .key-modal-loading {
@@ -287,14 +290,14 @@
     align-items: center;
     justify-content: center;
     gap: 16px;
-    padding: 40px;
+    padding: 60px 40px;
     color: var(--text-secondary);
 }
 
 .key-modal-spinner {
-    width: 40px;
-    height: 40px;
-    border: 3px solid var(--border-color);
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border-color);
     border-top-color: var(--twv-yellow);
     border-radius: 50%;
     animation: key-spinner 0.8s linear infinite;
@@ -306,72 +309,208 @@
     }
 }
 
-/* Style Bootstrap Modal Override */
-.modal-content.key-modal-content .modal-header {
-    background: var(--twv-gray);
-    border-bottom: 2px solid var(--border-color);
+/* ===============================
+   MODAL - HEADER
+   =============================== */
+.key-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--twv-gray), var(--bg-muted));
+    border-bottom: 2px solid var(--twv-yellow);
 }
 
-.modal-content.key-modal-content .modal-title {
-    color: var(--twv-yellow);
+.key-modal-title-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.key-modal-icon {
+    font-size: 28px;
+}
+
+.key-modal-title {
+    margin: 0;
+    font-size: 18px;
     font-weight: 600;
+    color: var(--text-primary);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
-.modal-content.key-modal-content .modal-body {
-    background: var(--bg-surface);
+.key-modal-number {
+    color: var(--twv-yellow);
+    font-weight: 700;
 }
 
-.modal-content.key-modal-content .modal-footer {
+.key-modal-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: transparent;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.key-modal-close:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+/* ===============================
+   MODAL - BODY
+   =============================== */
+.key-modal-body {
+    padding: 24px;
+}
+
+.key-modal-info {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    background: var(--twv-gray);
+    border-radius: 8px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--twv-yellow);
+}
+
+.key-modal-info-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.key-modal-info-label {
+    min-width: 60px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.key-modal-info-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+/* ===============================
+   MODAL - FORMULAIRE
+   =============================== */
+.key-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.key-modal-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.key-modal-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.key-modal-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--twv-gray);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: inherit;
+    transition: all var(--transition-fast);
+}
+
+.key-modal-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.6;
+}
+
+.key-modal-input:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
     background: var(--bg-surface);
+    box-shadow: 0 0 0 4px rgba(242, 195, 0, 0.15);
+}
+
+/* ===============================
+   MODAL - FOOTER
+   =============================== */
+.key-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 20px;
     border-top: 1px solid var(--border-color);
 }
 
-.modal-content.key-modal-content .btn-close {
-    filter: invert(1);
-}
-
-.modal-content.key-modal-content .form-label {
-    color: var(--text-primary);
+.key-modal-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
     font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
 }
 
-.modal-content.key-modal-content .form-control {
+.key-modal-btn-icon {
+    font-size: 16px;
+}
+
+.key-modal-btn-cancel {
     background: var(--twv-gray);
-    border: 1px solid var(--border-color);
-    color: var(--text-primary);
-}
-
-.modal-content.key-modal-content .form-control:focus {
-    background: var(--twv-gray);
-    border-color: var(--twv-yellow);
-    color: var(--text-primary);
-    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.1);
-}
-
-.modal-content.key-modal-content .btn-primary {
-    background: var(--twv-yellow);
-    border-color: var(--twv-yellow);
-    color: var(--text-inverse);
-    font-weight: 600;
-}
-
-.modal-content.key-modal-content .btn-primary:hover {
-    background: #e0b000;
-    border-color: #e0b000;
-}
-
-.modal-content.key-modal-content .btn-secondary {
-    background: var(--bg-muted);
-    border-color: var(--border-color);
     color: var(--text-secondary);
+    border: 2px solid var(--border-color);
 }
 
-.modal-content.key-modal-content .btn-secondary:hover {
-    background: var(--twv-gray);
-    border-color: var(--border-color);
+.key-modal-btn-cancel:hover {
+    background: var(--bg-muted);
     color: var(--text-primary);
+    border-color: var(--text-secondary);
+}
+
+.key-modal-btn-submit {
+    background: var(--twv-yellow);
+    color: var(--text-inverse);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+}
+
+.key-modal-btn-submit:hover {
+    background: #e0b000;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(242, 195, 0, 0.4);
+}
+
+.key-modal-btn-submit:active {
+    transform: translateY(0);
 }
 
 /* ===============================

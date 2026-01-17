@@ -81,21 +81,21 @@ class DashboardController extends AbstractController
         // Utilisateurs actifs
         $activeUsers = $userRepo->count(['isActive' => true]);
 
-        // Utilisateurs connectés (dernière connexion dans les 15 dernières minutes)
-        $fifteenMinutesAgo = new \DateTimeImmutable('-15 minutes');
+        // Utilisateurs connectés (dernière activité dans les 5 dernières minutes)
+        $fiveMinutesAgo = new \DateTimeImmutable('-5 minutes');
         $connectedUsers = $userRepo->createQueryBuilder('u')
-            ->where('u.lastLoginAt >= :fifteenMinutes')
+            ->where('u.lastActivityAt >= :fiveMinutes')
             ->andWhere('u.isActive = true')
-            ->setParameter('fifteenMinutes', $fifteenMinutesAgo)
-            ->orderBy('u.lastLoginAt', 'DESC')
+            ->setParameter('fiveMinutes', $fiveMinutesAgo)
+            ->orderBy('u.lastActivityAt', 'DESC')
             ->getQuery()
             ->getResult();
 
-        // Utilisateurs non connectés (actifs mais pas connectés récemment)
+        // Utilisateurs non connectés (actifs mais pas d'activité récente)
         $disconnectedUsers = $userRepo->createQueryBuilder('u')
             ->where('u.isActive = true')
-            ->andWhere('u.lastLoginAt IS NULL OR u.lastLoginAt < :fifteenMinutes')
-            ->setParameter('fifteenMinutes', $fifteenMinutesAgo)
+            ->andWhere('u.lastActivityAt IS NULL OR u.lastActivityAt < :fiveMinutes')
+            ->setParameter('fiveMinutes', $fiveMinutesAgo)
             ->orderBy('u.prenom', 'ASC')
             ->getQuery()
             ->getResult();

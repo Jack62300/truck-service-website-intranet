@@ -157,13 +157,53 @@
     border: 2px solid #fb923c;
 }
 
-/* Couleurs des utilisateurs */
-.legend-badge.user-admin {
+.legend-badge.action-nicolin {
+    background: rgba(20, 184, 166, 0.2);
+    border: 2px solid #14b8a6;
+}
+
+/* =====================================================
+   COULEURS DES RÔLES
+   ===================================================== */
+
+/* ROLE_DEV - Magenta/Rose */
+.legend-badge.role-dev {
+    background: rgba(236, 72, 153, 0.2);
+    border: 2px solid #ec4899;
+}
+
+/* ROLE_ADMIN - Rouge */
+.legend-badge.role-admin {
     background: rgba(220, 38, 38, 0.2);
     border: 2px solid #dc2626;
 }
 
-.legend-badge.user-normal {
+/* ROLE_BUREAU - Violet */
+.legend-badge.role-bureau {
+    background: rgba(139, 92, 246, 0.2);
+    border: 2px solid #8b5cf6;
+}
+
+/* ROLE_CHEF_EQUIPE - Vert */
+.legend-badge.role-chef-equipe {
+    background: rgba(34, 197, 94, 0.2);
+    border: 2px solid #22c55e;
+}
+
+/* ROLE_COMPTA - Orange */
+.legend-badge.role-compta {
+    background: rgba(249, 115, 22, 0.2);
+    border: 2px solid #f97316;
+}
+
+/* ROLE_SUPPORT - Cyan */
+.legend-badge.role-support {
+    background: rgba(6, 182, 212, 0.2);
+    border: 2px solid #06b6d4;
+}
+
+/* ROLE_USER - Bleu */
+.legend-badge.role-user {
     background: rgba(59, 130, 246, 0.2);
     border: 2px solid #3b82f6;
 }
@@ -337,6 +377,16 @@
     border-left-color: #fb923c;
 }
 
+.stat-card.action-nicolin,
+.stat-card.action-nicolin_count_created,
+.stat-card.action-nicolin_count_updated,
+.stat-card.action-nicolin_count_validated,
+.stat-card.action-nicolin_count_total_added,
+.stat-card.action-nicolin_count_completed,
+.stat-card.action-nicolin_count_deleted {
+    border-left-color: #14b8a6;
+}
+
 .stat-value {
     font-size: 32px;
     font-weight: 700;
@@ -446,6 +496,17 @@
     color: #fff;
 }
 
+.log-method.action-nicolin,
+.log-method.action-nicolin_count_created,
+.log-method.action-nicolin_count_updated,
+.log-method.action-nicolin_count_validated,
+.log-method.action-nicolin_count_total_added,
+.log-method.action-nicolin_count_completed,
+.log-method.action-nicolin_count_deleted {
+    background: #14b8a6;
+    color: #fff;
+}
+
 .log-title {
     font-size: 16px;
     font-weight: 500;
@@ -468,15 +529,58 @@
     padding: 4px 10px;
     border-radius: 4px;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
 }
 
-.log-user-badge.admin-badge {
+.role-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.3);
+    letter-spacing: 0.5px;
+}
+
+/* Badges rôles dans la liste */
+.log-user-badge.role-dev {
+    background: rgba(236, 72, 153, 0.2);
+    color: #f9a8d4;
+    border: 1px solid #ec4899;
+}
+
+.log-user-badge.role-admin {
     background: rgba(220, 38, 38, 0.2);
     color: #fca5a5;
     border: 1px solid #dc2626;
 }
 
-.log-user-badge.user-badge-normal {
+.log-user-badge.role-bureau {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+    border: 1px solid #8b5cf6;
+}
+
+.log-user-badge.role-chef-equipe {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid #22c55e;
+}
+
+.log-user-badge.role-compta {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid #f97316;
+}
+
+.log-user-badge.role-support {
+    background: rgba(6, 182, 212, 0.2);
+    color: #67e8f9;
+    border: 1px solid #06b6d4;
+}
+
+.log-user-badge.role-user {
     background: rgba(59, 130, 246, 0.2);
     color: #93c5fd;
     border: 1px solid #3b82f6;
@@ -553,16 +657,57 @@
     border-left: 3px solid var(--twv-yellow);
 }
 
-.admin-badge-small {
+/* Petits badges de rôle dans les détails */
+.role-badge-small {
     display: inline-block;
     font-size: 10px;
     font-weight: 700;
     padding: 2px 6px;
     border-radius: 3px;
+    margin-left: 8px;
+    letter-spacing: 0.5px;
+}
+
+.role-badge-small.role-dev {
+    background: rgba(236, 72, 153, 0.2);
+    color: #f9a8d4;
+    border: 1px solid #ec4899;
+}
+
+.role-badge-small.role-admin {
     background: rgba(220, 38, 38, 0.2);
     color: #fca5a5;
     border: 1px solid #dc2626;
-    margin-left: 8px;
+}
+
+.role-badge-small.role-bureau {
+    background: rgba(139, 92, 246, 0.2);
+    color: #c4b5fd;
+    border: 1px solid #8b5cf6;
+}
+
+.role-badge-small.role-chef-equipe {
+    background: rgba(34, 197, 94, 0.2);
+    color: #86efac;
+    border: 1px solid #22c55e;
+}
+
+.role-badge-small.role-compta {
+    background: rgba(249, 115, 22, 0.2);
+    color: #fdba74;
+    border: 1px solid #f97316;
+}
+
+.role-badge-small.role-support {
+    background: rgba(6, 182, 212, 0.2);
+    color: #67e8f9;
+    border: 1px solid #06b6d4;
+}
+
+.role-badge-small.role-user {
+    background: rgba(59, 130, 246, 0.2);
+    color: #93c5fd;
+    border: 1px solid #3b82f6;
 }
 
 /* Message vide */

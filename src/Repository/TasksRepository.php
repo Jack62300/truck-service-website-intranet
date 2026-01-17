@@ -210,7 +210,7 @@ public function findVisibleForUsers(string $shift, \DateTimeImmutable $now): arr
             ->andWhere('t.shift = :shift')
             ->andWhere('t.runDate = :runDate')
             ->setParameter('shift', $shift)
-            ->setParameter('runDate', $runDate->format('Y-m-d'))
+            ->setParameter('runDate', $runDate)
             ->getQuery()
             ->getSingleScalarResult();
     }

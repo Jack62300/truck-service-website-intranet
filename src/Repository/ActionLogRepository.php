@@ -40,8 +40,14 @@ class ActionLogRepository extends ServiceEntityRepository
             ->setFirstResult($offset);
 
         if ($actionType) {
-            $qb->andWhere('a.actionType = :actionType')
-               ->setParameter('actionType', $actionType);
+            // Support pour le filtre "nicolin" qui matche tous les types nicolin_count_*
+            if ($actionType === 'nicolin') {
+                $qb->andWhere('a.actionType LIKE :actionType')
+                   ->setParameter('actionType', 'nicolin_count_%');
+            } else {
+                $qb->andWhere('a.actionType = :actionType')
+                   ->setParameter('actionType', $actionType);
+            }
         }
 
         if ($isAdmin !== null) {
@@ -69,8 +75,14 @@ class ActionLogRepository extends ServiceEntityRepository
             ->select('COUNT(a.id)');
 
         if ($actionType) {
-            $qb->andWhere('a.actionType = :actionType')
-               ->setParameter('actionType', $actionType);
+            // Support pour le filtre "nicolin" qui matche tous les types nicolin_count_*
+            if ($actionType === 'nicolin') {
+                $qb->andWhere('a.actionType LIKE :actionType')
+                   ->setParameter('actionType', 'nicolin_count_%');
+            } else {
+                $qb->andWhere('a.actionType = :actionType')
+                   ->setParameter('actionType', $actionType);
+            }
         }
 
         if ($isAdmin !== null) {

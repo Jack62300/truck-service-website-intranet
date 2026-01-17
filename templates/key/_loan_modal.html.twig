@@ -1,22 +1,46 @@
-<div class="modal-header">
-  <h5 class="modal-title">Prêt de clé {{ key.number }}</h5>
-  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+<div class="key-modal-header">
+  <div class="key-modal-title-wrapper">
+    <span class="key-modal-icon">🔑</span>
+    <h5 class="key-modal-title">Prêt de clé <span class="key-modal-number">{{ key.number }}</span></h5>
+  </div>
+  <button type="button" class="key-modal-close" data-bs-dismiss="modal" aria-label="Fermer">
+    <span>&times;</span>
+  </button>
 </div>
 
-<div class="modal-body">
-  <p><strong>Agent :</strong> {{ app.user.prenom }} {{ app.user.nom }}</p>
-  <p><strong>Date :</strong> {{ "now"|date("d/m/Y H:i") }}</p>
+<div class="key-modal-body">
+  <div class="key-modal-info">
+    <div class="key-modal-info-row">
+      <span class="key-modal-info-label">Agent</span>
+      <span class="key-modal-info-value">{{ app.user.prenom }} {{ app.user.nom }}</span>
+    </div>
+    <div class="key-modal-info-row">
+      <span class="key-modal-info-label">Date</span>
+      <span class="key-modal-info-value">{{ "now"|date("d/m/Y H:i") }}</span>
+    </div>
+  </div>
 
   {{ form_start(form, {
     action: path('key_loan', {id: key.id}),
-    attr: { id: 'loanForm' }
+    attr: { id: 'loanForm', class: 'key-modal-form' }
   }) }}
 
-    {{ form_row(form.borrowerName) }}
-    {{ form_row(form.plateOrService) }}
+    <div class="key-modal-form-group">
+      <label class="key-modal-label" for="{{ form.borrowerName.vars.id }}">Nom de l'emprunteur</label>
+      {{ form_widget(form.borrowerName, { attr: { class: 'key-modal-input', placeholder: 'Ex: Jean Dupont' } }) }}
+    </div>
 
-    <div class="mt-3 text-end">
-      <button type="submit" class="btn btn-primary">
+    <div class="key-modal-form-group">
+      <label class="key-modal-label" for="{{ form.plateOrService.vars.id }}">Plaque ou Service</label>
+      {{ form_widget(form.plateOrService, { attr: { class: 'key-modal-input', placeholder: 'Ex: AB-123-CD ou Maintenance' } }) }}
+    </div>
+
+    <div class="key-modal-footer">
+      <button type="button" class="key-modal-btn key-modal-btn-cancel" data-bs-dismiss="modal">
+        Annuler
+      </button>
+      <button type="submit" class="key-modal-btn key-modal-btn-submit">
+        <span class="key-modal-btn-icon">✓</span>
         Valider le prêt
       </button>
     </div>

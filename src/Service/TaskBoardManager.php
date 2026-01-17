@@ -106,6 +106,7 @@ class TaskBoardManager
         // Générer des alertes pour les tâches NON FAITES
         foreach ($tasks as $task) {
             $task->setBoard($board);
+            $board->getTasks()->add($task);
 
             // Si la tâche est NON FAITE, créer une alerte
             if ($task->getTechnicalSummary() === Tasks::TECH_NON_FAIT) {

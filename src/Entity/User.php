@@ -72,6 +72,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $lastLoginAt = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $lastActivityAt = null;
+
     #[ORM\Column(length: 255)]
     private ?string $prenom = null;
 
@@ -212,6 +215,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
 
     public function getLastLoginAt(): ?\DateTimeImmutable { return $this->lastLoginAt; }
     public function setLastLoginAt(?\DateTimeImmutable $dt): self { $this->lastLoginAt = $dt; return $this; }
+
+    public function getLastActivityAt(): ?\DateTimeImmutable { return $this->lastActivityAt; }
+    public function setLastActivityAt(?\DateTimeImmutable $dt): self { $this->lastActivityAt = $dt; return $this; }
 
     public function getMatricule(): ?string { return $this->matricule; }
     public function setMatricule(?string $matricule): self { $this->matricule = $matricule; return $this; }

@@ -170,7 +170,7 @@
                                     <span class="user-name">{{ user.prenom }} {{ user.nom }}</span>
                                     <span class="user-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
                                 </div>
-                                <span class="user-time">{{ user.lastLoginAt ? user.lastLoginAt|date('H:i') : '' }}</span>
+                                <span class="user-time">{{ user.lastActivityAt ? user.lastActivityAt|date('H:i') : '' }}</span>
                             </div>
                             {% else %}
                             <div class="empty-message">Aucun utilisateur connecté</div>
