@@ -32,9 +32,14 @@
     <div class="container-fluid">
 
         {# ================= BRAND (LOGO) ================= #}
-        <a class="navbar-brand d-flex align-items-center gap-2" href="{{ path('app_home') }}">
-            <span class="fw-bold">TWV</span>
-            <span class="opacity-75 small">Platform</span>
+        <a class="navbar-brand twv-brand" href="{{ path('app_home') }}">
+            <span class="twv-brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </span>
+            <span class="twv-brand-text">
+                <span class="twv-brand-main">TWV</span>
+                <span class="twv-brand-sub">CORE</span>
+            </span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
@@ -160,11 +165,11 @@
                                     <i class="fas fa-lock text-primary"></i> LOCK TRUCK NB
                                 </a>
                             </li>
-                            <li>
+                            {# <li>
                                 <a class="dropdown-item" href="{{ path('parking_dashboard') }}">
                                     <i class="fas fa-square-parking text-success"></i> Gestion Parking
                                 </a>
-                            </li>
+                            </li> #}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item" href="{{ path('driver_ban_public_list') }}">

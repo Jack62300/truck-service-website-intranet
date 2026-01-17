@@ -46,52 +46,102 @@
 }
 
 /* =====================================================
-   NAVBAR PRINCIPALE
+   NAVBAR PRINCIPALE - Design Compact & Spacieux
    ===================================================== */
 
 .navbar {
     background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-muted) 100%) !important;
-    border-bottom: 2px solid var(--twv-yellow) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4) !important;
-    padding: 12px 0 !important;
+    border-bottom: 1px solid var(--twv-yellow) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3) !important;
+    padding: 6px 0 !important;
+    min-height: auto;
 }
 
 /* =====================================================
-   BRAND (Logo)
+   BRAND (Logo) - TWV CORE Professional Design
    ===================================================== */
 
-.navbar-brand {
-    font-size: 20px;
-    font-weight: 900 !important;
-    letter-spacing: 2px;
-    color: var(--text-primary) !important;
-    transition: all var(--transition-smooth);
-    padding: 8px 16px !important;
-    border-radius: 8px;
-    border: 2px solid transparent;
+.navbar-brand.twv-brand {
     display: flex !important;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    padding: 6px 14px !important;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.08) 0%, rgba(242, 195, 0, 0.02) 100%);
+    border: 1px solid rgba(242, 195, 0, 0.2);
+    transition: all var(--transition-smooth);
+    text-decoration: none;
 }
 
-.navbar-brand:hover {
-    background-color: rgba(242, 195, 0, 0.1);
+.navbar-brand.twv-brand:hover {
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.15) 0%, rgba(242, 195, 0, 0.05) 100%);
     border-color: var(--twv-yellow);
-    color: var(--twv-yellow) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(242, 195, 0, 0.2);
 }
 
-.navbar-brand span:first-of-type {
-    color: var(--twv-yellow);
-    font-size: 24px;
+/* Brand Icon */
+.twv-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, var(--twv-yellow) 0%, #e0a800 100%);
+    border-radius: 6px;
+    box-shadow: 0 3px 10px rgba(242, 195, 0, 0.3);
+    transition: all var(--transition-smooth);
 }
 
-.navbar-brand span.opacity-75 {
+.twv-brand-icon i {
+    font-size: 15px;
+    color: var(--twv-black);
+}
+
+.navbar-brand.twv-brand:hover .twv-brand-icon {
+    transform: scale(1.05) rotate(-3deg);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.4);
+}
+
+/* Brand Text Container */
+.twv-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+}
+
+/* Main Title - TWV */
+.twv-brand-main {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--twv-yellow) 0%, #ffd700 50%, var(--twv-yellow) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    transition: all var(--transition-smooth);
+}
+
+.navbar-brand.twv-brand:hover .twv-brand-main {
+    letter-spacing: 3px;
+}
+
+/* Subtitle - CORE */
+.twv-brand-sub {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 4px;
     color: var(--text-secondary);
-    font-size: 11px !important;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    font-weight: 600;
-    margin: 0;
+    margin-top: 1px;
+    padding-left: 1px;
+    transition: all var(--transition-smooth);
+}
+
+.navbar-brand.twv-brand:hover .twv-brand-sub {
+    color: var(--twv-yellow);
+    letter-spacing: 5px;
 }
 
 /* =====================================================
@@ -114,46 +164,48 @@
 }
 
 /* =====================================================
-   NAV ITEMS (Liens principaux)
+   NAV ITEMS (Liens principaux) - Design Compact
    ===================================================== */
 
 .navbar-nav {
-    gap: 4px;
+    gap: 2px;
     align-items: center;
 }
 
 .nav-link {
     color: var(--text-primary) !important;
     font-weight: 500;
-    font-size: 14px;
-    padding: 10px 16px !important;
-    margin: 0 4px;
-    border-radius: 6px;
+    font-size: 11px;
+    padding: 6px 10px !important;
+    margin: 0 1px;
+    border-radius: 5px;
     transition: all var(--transition-smooth);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
     position: relative;
+    white-space: nowrap;
 }
 
 .nav-link i {
-    margin-right: 6px;
+    margin-right: 4px;
     transition: transform var(--transition-smooth);
-    font-size: 15px;
+    font-size: 12px;
 }
 
 .nav-link:hover {
-    background-color: var(--bg-muted);
+    background-color: rgba(242, 195, 0, 0.1);
     color: var(--twv-yellow) !important;
 }
 
 .nav-link:hover i {
-    transform: scale(1.15);
+    transform: scale(1.1);
 }
 
 .nav-link.dropdown-toggle::after {
     border-color: var(--twv-yellow) transparent transparent !important;
     transition: transform var(--transition-smooth);
-    margin-left: 8px;
+    margin-left: 4px;
+    border-width: 4px 4px 0;
 }
 
 .nav-link.dropdown-toggle[aria-expanded="true"]::after {
@@ -167,11 +219,12 @@
 .dropdown-menu {
     background-color: var(--bg-muted) !important;
     border: 1px solid var(--border-color) !important;
-    border-radius: 12px !important;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4) !important;
     animation: slideDown 0.2s ease-out;
-    padding: 12px 0 !important;
-    min-width: 220px !important;
+    padding: 8px 0 !important;
+    min-width: 200px !important;
+    margin-top: 4px !important;
 }
 
 @keyframes slideDown {
@@ -191,20 +244,20 @@
 
 .dropdown-menu .dropdown-item {
     color: var(--text-primary) !important;
-    font-size: 14px;
-    padding: 12px 16px !important;
+    font-size: 12px;
+    padding: 8px 12px !important;
     transition: all var(--transition-smooth);
     border-radius: 0;
-    margin: 2px 4px;
-    border-left: 3px solid transparent;
+    margin: 1px 4px;
+    border-left: 2px solid transparent;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
 }
 
 .dropdown-menu .dropdown-item i {
-    font-size: 15px;
-    width: 20px;
+    font-size: 12px;
+    width: 16px;
     text-align: center;
     flex-shrink: 0;
 }
@@ -212,7 +265,7 @@
 .dropdown-menu .dropdown-item:hover {
     background-color: var(--bg-main) !important;
     color: var(--twv-yellow) !important;
-    padding-left: 20px !important;
+    padding-left: 14px !important;
     border-left-color: var(--twv-yellow);
 }
 
@@ -234,25 +287,26 @@
 
 .dropdown-menu .dropdown-item-text {
     color: var(--text-primary) !important;
-    padding: 12px 16px !important;
-    font-size: 14px;
+    padding: 8px 12px !important;
+    font-size: 12px;
 }
 
 .dropdown-menu .dropdown-item-text strong {
     color: var(--twv-yellow);
     display: block;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
+    font-size: 12px;
 }
 
 .dropdown-menu .dropdown-item-text small {
     color: var(--text-secondary);
     display: block;
-    font-size: 11px;
+    font-size: 10px;
 }
 
 .dropdown-divider {
     border-color: var(--border-color) !important;
-    margin: 8px 0 !important;
+    margin: 4px 0 !important;
 }
 
 /* =====================================================
@@ -347,36 +401,50 @@
 }
 
 /* =====================================================
-   ADMIN MENU (Spécifique)
+   ADMIN MENU (Spécifique) - Compact Style
    ===================================================== */
 
 .nav-link.text-warning {
     color: var(--twv-yellow) !important;
-    font-weight: 700 !important;
-    background-color: rgba(242, 195, 0, 0.1);
-    border: 1px solid rgba(242, 195, 0, 0.2);
+    font-weight: 600 !important;
+    background-color: rgba(242, 195, 0, 0.08);
+    border: 1px solid rgba(242, 195, 0, 0.15);
+    padding: 5px 8px !important;
+    font-size: 10px;
 }
 
 .nav-link.text-warning:hover {
-    background-color: rgba(242, 195, 0, 0.2);
+    background-color: rgba(242, 195, 0, 0.15);
     color: var(--twv-yellow) !important;
     border-color: var(--twv-yellow);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(242, 195, 0, 0.25);
 }
 
 .nav-link.text-warning i {
     color: var(--twv-yellow);
+    font-size: 11px;
 }
 
 .nav-link.text-info {
-    color: #e0b000 !important;
-    font-weight: 700 !important;
+    color: #06b6d4 !important;
+    font-weight: 600 !important;
+    background-color: rgba(6, 182, 212, 0.08);
+    border: 1px solid rgba(6, 182, 212, 0.15);
+    padding: 5px 8px !important;
+    font-size: 10px;
 }
 
 .nav-link.text-info:hover {
-    background-color: rgba(223, 201, 8, 0.1);
-    color: #e0b000 !important;
+    background-color: rgba(6, 182, 212, 0.15);
+    color: #06b6d4 !important;
+    border-color: #06b6d4;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(6, 182, 212, 0.25);
+}
+
+.nav-link.text-info i {
+    font-size: 11px;
 }
 
 /* =====================================================
@@ -423,15 +491,16 @@
 .dropdown-header {
     color: var(--text-primary) !important;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 9px;
     text-transform: uppercase;
-    letter-spacing: 1px;
-    padding: 12px 16px 8px !important;
+    letter-spacing: 0.8px;
+    padding: 8px 12px 4px !important;
     opacity: 0.9;
 }
 
 .dropdown-header i {
-    margin-right: 6px;
+    margin-right: 4px;
+    font-size: 10px;
 }
 
 .dropdown-header.text-warning {
@@ -473,41 +542,62 @@
 }
 
 /* =====================================================
-   USER PROFILE SECTION
+   SOS BUTTON - Compact
+   ===================================================== */
+
+#panicBtn {
+    padding: 4px 10px !important;
+    font-size: 10px !important;
+    border-radius: 4px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0 6px !important;
+}
+
+#panicBtn i {
+    font-size: 10px;
+    margin-right: 3px;
+}
+
+/* =====================================================
+   USER PROFILE SECTION - Compact
    ===================================================== */
 
 .navbar-nav.ms-auto {
-    gap: 8px;
+    gap: 4px;
 }
 
 .dropdown-toggle.d-flex {
-    gap: 8px !important;
-    padding: 6px 12px !important;
-    border-radius: 20px;
+    gap: 6px !important;
+    padding: 4px 10px !important;
+    border-radius: 16px;
     background-color: var(--bg-muted);
     transition: all var(--transition-smooth);
-    border: 2px solid transparent;
+    border: 1px solid transparent;
 }
 
 .dropdown-toggle.d-flex:hover {
     background-color: var(--twv-gray);
     color: var(--twv-yellow) !important;
+    border-color: rgba(242, 195, 0, 0.3);
 }
 
 .dropdown-toggle.d-flex img {
     border: 2px solid var(--twv-yellow);
     transition: transform var(--transition-smooth);
     border-radius: 50%;
+    width: 26px !important;
+    height: 26px !important;
 }
 
 .dropdown-toggle.d-flex:hover img {
-    transform: scale(1.1);
+    transform: scale(1.05);
     border-color: #e0b000;
 }
 
 .dropdown-toggle.d-flex span {
     font-weight: 600;
-    font-size: 14px;
+    font-size: 11px;
 }
 
 /* =====================================================
@@ -643,27 +733,47 @@
 
 @media (max-width: 768px) {
     .navbar {
-        padding: 10px 0 !important;
+        padding: 6px 0 !important;
     }
 
-    .navbar-brand {
+    .navbar-brand.twv-brand {
+        padding: 4px 10px !important;
+        gap: 6px;
+    }
+
+    .twv-brand-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .twv-brand-icon i {
+        font-size: 12px;
+    }
+
+    .twv-brand-main {
         font-size: 16px;
-        padding: 6px 12px !important;
+        letter-spacing: 1px;
     }
 
-    .navbar-brand span.opacity-75 {
-        display: none;
+    .twv-brand-sub {
+        font-size: 7px;
+        letter-spacing: 2px;
     }
 
     .nav-link {
-        padding: 8px 12px !important;
-        font-size: 12px;
+        padding: 6px 10px !important;
+        font-size: 11px;
         margin: 1px 0;
     }
 
     .nav-link i {
-        margin-right: 4px;
-        font-size: 14px;
+        margin-right: 3px;
+        font-size: 11px;
+    }
+
+    #panicBtn {
+        padding: 3px 8px !important;
+        font-size: 9px !important;
     }
 
     .dropdown-toggle.d-flex {
@@ -706,24 +816,45 @@
 }
 
 @media (max-width: 480px) {
-    .navbar-brand {
-        font-size: 14px;
-        padding: 5px 8px !important;
-        gap: 4px;
+    .navbar-brand.twv-brand {
+        padding: 4px 8px !important;
+        gap: 5px;
     }
 
-    .navbar-brand span:first-of-type {
-        font-size: 18px;
+    .twv-brand-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 5px;
+    }
+
+    .twv-brand-icon i {
+        font-size: 10px;
+    }
+
+    .twv-brand-main {
+        font-size: 14px;
+        letter-spacing: 1px;
+    }
+
+    .twv-brand-sub {
+        font-size: 6px;
+        letter-spacing: 1px;
     }
 
     .nav-link {
-        padding: 6px 10px !important;
-        font-size: 11px;
-        gap: 3px;
+        padding: 5px 8px !important;
+        font-size: 10px;
+        gap: 2px;
     }
 
     .nav-link i {
-        font-size: 12px;
+        font-size: 10px;
+    }
+
+    #panicBtn {
+        padding: 3px 6px !important;
+        font-size: 8px !important;
+        margin: 0 4px !important;
     }
 
     .dropdown-toggle.d-flex {
