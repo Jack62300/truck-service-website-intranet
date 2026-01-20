@@ -27,16 +27,25 @@ final class HomeController extends AbstractController
         /** @var User|null $user */
         $user = $this->getUser();
 
-        // Si l'utilisateur est connecté et n'a pas accès à l'exploitation, rediriger vers la sécurité
-        if ($user && !$user->canAccessSector(User::SECTOR_EXPLOITATION)) {
-            if ($user->canAccessSector(User::SECTOR_SECURITE)) {
-                return $this->redirectToRoute('app_home_security');
-            }
-        }
-
-        // Stocker le secteur actuel en session
+        // Stocker le secteur exploitation en session (toujours, même avant la redirection)
         if ($user) {
             $this->requestStack->getSession()->set('current_sector', User::SECTOR_EXPLOITATION);
+        }
+
+        // Seuls les utilisateurs avec UNIQUEMENT le secteur sécurité (rondiers sans accès exploitation) sont redirigés
+        // Les admins et utilisateurs avec accès exploitation restent sur app_home
+        if ($user) {
+            $allowedSectors = $user->getAllowedSectors();
+
+            // Si l'utilisateur n'a QUE le secteur sécurité (pas exploitation, pas administration)
+            $hasOnlySecurite = in_array(User::SECTOR_SECURITE, $allowedSectors)
+                && !in_array(User::SECTOR_EXPLOITATION, $allowedSectors)
+                && !in_array(User::SECTOR_ADMINISTRATION, $allowedSectors);
+
+            if ($hasOnlySecurite) {
+                $this->requestStack->getSession()->set('current_sector', User::SECTOR_SECURITE);
+                return $this->redirectToRoute('app_home_security');
+            }
         }
 
         return $this->render('home/index.html.twig');
