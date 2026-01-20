@@ -4,16 +4,19 @@ namespace App\Command;
 
 use App\Entity\User;
 use App\Repository\FonctionRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:user:create-admin',
-    description: 'Création automatique de l’utilisateur administrateur par défaut'
+    description: 'Création d\'un utilisateur administrateur avec toutes les permissions'
 )]
 final class CreateAdminUserCommand extends Command
 {
@@ -25,48 +28,96 @@ final class CreateAdminUserCommand extends Command
         parent::__construct();
     }
 
+    protected function configure(): void
+    {
+        $this
+            ->addOption('email', null, InputOption::VALUE_OPTIONAL, 'Email de l\'admin', 'admin@twv.fr')
+            ->addOption('password', null, InputOption::VALUE_OPTIONAL, 'Mot de passe', 'admin123')
+            ->addOption('prenom', null, InputOption::VALUE_OPTIONAL, 'Prénom', 'Admin')
+            ->addOption('nom', null, InputOption::VALUE_OPTIONAL, 'Nom', 'TWV')
+            ->addOption('matricule', null, InputOption::VALUE_OPTIONAL, 'Matricule', 'ADMIN001')
+            ->addOption('role', null, InputOption::VALUE_OPTIONAL, 'Rôle (ROLE_DEV, ROLE_ADMIN, etc.)', 'ROLE_DEV')
+            ->addOption('all-permissions', null, InputOption::VALUE_NONE, 'Attribuer toutes les permissions explicitement')
+            ->addOption('force', 'f', InputOption::VALUE_NONE, 'Mettre à jour l\'utilisateur s\'il existe déjà')
+        ;
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $email = 'devunity62400@gmail.com';
-        $prenom = 'Benoit';
-        $nom = 'Delobel';
-        $matricule = 'ADMIN001';
-        $plainPassword = '@_TonyBenoit62300';
-        $role = 'ROLE_ADMIN';
-        $fonctionLabel = 'Agent de sécurité';
+        $io = new SymfonyStyle($input, $output);
 
-        if ($this->em->getRepository(User::class)->findOneBy(['email' => $email])) {
-            $output->writeln('<comment>Admin déjà existant.</comment>');
+        $email = $input->getOption('email');
+        $password = $input->getOption('password');
+        $prenom = $input->getOption('prenom');
+        $nom = $input->getOption('nom');
+        $matricule = $input->getOption('matricule');
+        $role = $input->getOption('role');
+        $allPermissions = $input->getOption('all-permissions');
+        $force = $input->getOption('force');
+
+        $existingUser = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
+
+        if ($existingUser && !$force) {
+            $io->warning(sprintf('L\'utilisateur "%s" existe déjà. Utilisez --force pour le mettre à jour.', $email));
             return Command::SUCCESS;
         }
 
-        $fonction = $this->fonctionRepository->findOneBy([
-            'label' => $fonctionLabel,
-            'active' => true,
-        ]);
+        // Chercher une fonction par défaut (optionnel)
+        $fonction = $this->fonctionRepository->findOneBy(['active' => true]);
 
-        if (!$fonction) {
-            $output->writeln('<error>Fonction inexistante.</error>');
-            return Command::FAILURE;
-        }
-
-        $user = new User();
+        $user = $existingUser ?? new User();
         $user->setEmail($email);
         $user->setPrenom($prenom);
         $user->setNom($nom);
         $user->setMatricule($matricule);
-        $user->setFonction($fonction);
         $user->setRoles([$role]);
+        $user->setIsActive(true);
         $user->setIsTwoFactorEnabled(false);
         $user->setTwoFactorRequired(false);
-        $user->setPassword(
-            $this->passwordHasher->hashPassword($user, $plainPassword)
-        );
 
-        $this->em->persist($user);
+        // Tous les secteurs autorisés
+        $user->setAllowedSectors([
+            User::SECTOR_EXPLOITATION,
+            User::SECTOR_SECURITE,
+            User::SECTOR_ADMINISTRATION,
+        ]);
+
+        // Permissions explicites si demandé
+        if ($allPermissions) {
+            $user->setPermissions(Permission::getAll());
+            $io->note('Toutes les permissions ont été attribuées explicitement.');
+        } else {
+            // Avec ROLE_DEV, les permissions sont dérivées automatiquement via RolePermissionMapper
+            $user->setPermissions([]);
+        }
+
+        if ($fonction) {
+            $user->setFonction($fonction);
+        }
+
+        // Hasher le mot de passe seulement si c'est un nouvel utilisateur ou si --force
+        if (!$existingUser || $force) {
+            $user->setPassword(
+                $this->passwordHasher->hashPassword($user, $password)
+            );
+        }
+
+        if (!$existingUser) {
+            $this->em->persist($user);
+        }
+
         $this->em->flush();
 
-        $output->writeln('<info>Administrateur créé avec succès.</info>');
+        $io->success([
+            $existingUser ? 'Administrateur mis à jour avec succès!' : 'Administrateur créé avec succès!',
+            sprintf('  Email: %s', $email),
+            sprintf('  Mot de passe: %s', $password),
+            sprintf('  Rôle: %s', $role),
+            sprintf('  Secteurs: exploitation, securite, administration'),
+            $allPermissions
+                ? sprintf('  Permissions: %d permissions explicites', count(Permission::getAll()))
+                : '  Permissions: dérivées du rôle',
+        ]);
 
         return Command::SUCCESS;
     }
