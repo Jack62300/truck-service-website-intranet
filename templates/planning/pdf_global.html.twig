@@ -261,12 +261,12 @@
       <div class="filters-title">🔍 Filtres appliqués</div>
       <div class="filters-content">
         {% set parts = [] %}
-        {% if filters.agent %}{% set parts = parts|merge(['<strong>Agent:</strong> ' ~ filters.agent.userIdentifier]) %}{% endif %}
+        {% if filters.agent %}{% set parts = parts|merge(['<strong>Agent:</strong> ' ~ filters.agent.userIdentifier|e]) %}{% endif %}
         {% if filters.from %}{% set parts = parts|merge(['<strong>Du:</strong> ' ~ filters.from|date('d/m/Y')]) %}{% endif %}
         {% if filters.to %}{% set parts = parts|merge(['<strong>Au:</strong> ' ~ filters.to|date('d/m/Y')]) %}{% endif %}
-        {% if filters.site %}{% set parts = parts|merge(['<strong>Site:</strong> ' ~ filters.site]) %}{% endif %}
-        {% if filters.poste %}{% set parts = parts|merge(['<strong>Poste:</strong> ' ~ filters.poste]) %}{% endif %}
-        {% if filters.statut %}{% set parts = parts|merge(['<strong>Statut:</strong> ' ~ filters.statut]) %}{% endif %}
+        {% if filters.site %}{% set parts = parts|merge(['<strong>Site:</strong> ' ~ filters.site|e]) %}{% endif %}
+        {% if filters.poste %}{% set parts = parts|merge(['<strong>Poste:</strong> ' ~ filters.poste|e]) %}{% endif %}
+        {% if filters.statut %}{% set parts = parts|merge(['<strong>Statut:</strong> ' ~ filters.statut|e]) %}{% endif %}
         {{ parts|join(' • ')|raw }}
       </div>
     </div>

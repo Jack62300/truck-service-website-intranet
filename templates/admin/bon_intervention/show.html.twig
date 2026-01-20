@@ -1,0 +1,362 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ bon.reference }} - Bon d'intervention{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-sent { background: #cce5ff; color: #004085; }
+        .type-ronde { background: #e3f2fd; color: #1565c0; }
+        .type-levee_doute { background: #fff3e0; color: #e65100; }
+        .type-alarme { background: #fce4ec; color: #c2185b; }
+        .type-ouverture_fermeture { background: #e8f5e9; color: #2e7d32; }
+        .type-gardiennage { background: #f3e5f5; color: #7b1fa2; }
+        .type-controle_acces { background: #e0f7fa; color: #00838f; }
+        .type-incident { background: #ffebee; color: #c62828; }
+        .type-autre { background: #eceff1; color: #546e7a; }
+        .signature-image {
+            max-width: 200px;
+            max-height: 100px;
+            border: 1px solid var(--twv-dark-gray);
+            border-radius: 6px;
+            padding: 10px;
+            background: #fff;
+        }
+        .description-text {
+            background: var(--twv-dark-gray);
+            padding: 15px;
+            border-radius: 6px;
+            white-space: pre-wrap;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('admin_bon_intervention_index') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>
+                <i class="fas fa-file-signature"></i>
+                {{ bon.reference }}
+            </h1>
+            <span class="badge status-{{ bon.status }}">{{ bon.statusLabel }}</span>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('admin_bon_intervention_pdf', {id: bon.id}) }}" class="btn btn-outline-light" target="_blank">
+                <i class="fas fa-file-pdf"></i> PDF
+            </a>
+            <a href="{{ path('admin_bon_intervention_pdf_download', {id: bon.id}) }}" class="btn btn-outline-light">
+                <i class="fas fa-download"></i> Télécharger
+            </a>
+            <a href="{{ path('admin_bon_intervention_edit', {id: bon.id}) }}" class="btn btn-outline-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            {% if not bon.isSent %}
+                <button type="button" class="btn btn-twv" data-bs-toggle="modal" data-bs-target="#sendModal">
+                    <i class="fas fa-paper-plane"></i> Envoyer
+                </button>
+            {% endif %}
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-md-8">
+            {# Intervention Info #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Intervention</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="text-muted small">Date</label>
+                            <p class="mb-2"><strong>{{ bon.date|date('d/m/Y') }}</strong></p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Horaires</label>
+                            <p class="mb-2">
+                                <strong>{{ bon.timeStart|date('H:i') }}</strong>
+                                {% if bon.timeEnd %} - <strong>{{ bon.timeEnd|date('H:i') }}</strong>{% endif %}
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="text-muted small">Durée</label>
+                            <p class="mb-2"><strong>{{ bon.formattedDuration }}</strong></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="text-muted small">Type d'intervention</label>
+                            <p class="mb-0">
+                                <span class="badge type-{{ bon.interventionType }}">{{ bon.interventionTypeLabel }}</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Site Info #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Site d'intervention</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Site</label>
+                            <p class="mb-2"><strong>{{ bon.site.name }}</strong></p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Client</label>
+                            <p class="mb-2">
+                                {{ bon.site.client.name }}
+                                <span class="badge {{ bon.site.client.type == 'telesurveillance' ? 'bg-info' : 'bg-primary' }} badge-sm">
+                                    {{ bon.site.clientTypeLabel }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    {% if bon.site.fullAddress %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <label class="text-muted small">Adresse</label>
+                            <p class="mb-0">{{ bon.site.fullAddress }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Description #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-align-left"></i>
+                    <span>Description des travaux</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="description-text">{{ bon.description|nl2br }}</div>
+                </div>
+            </div>
+
+            {# Materials and Observations #}
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-card mb-3">
+                        <div class="form-card-header">
+                            <i class="fas fa-tools"></i>
+                            <span>Matériels utilisés</span>
+                        </div>
+                        <div class="form-card-body">
+                            {% if bon.materialsUsed %}
+                                <div class="description-text">{{ bon.materialsUsed|nl2br }}</div>
+                            {% else %}
+                                <p class="text-muted mb-0"><em>Aucun matériel spécifié</em></p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-card mb-3">
+                        <div class="form-card-header">
+                            <i class="fas fa-comment-alt"></i>
+                            <span>Observations</span>
+                        </div>
+                        <div class="form-card-body">
+                            {% if bon.observations %}
+                                <div class="description-text">{{ bon.observations|nl2br }}</div>
+                            {% else %}
+                                <p class="text-muted mb-0"><em>Aucune observation</em></p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Signatures #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-signature"></i>
+                    <span>Signatures</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Signature Agent</label>
+                            {% if bon.agentSignature %}
+                                <div class="mt-2">
+                                    <img src="{{ bon.agentSignature }}" alt="Signature agent" class="signature-image">
+                                    <p class="mt-2 mb-0">{{ bon.agent.prenom }} {{ bon.agent.nom }}</p>
+                                </div>
+                            {% else %}
+                                <p class="text-muted"><em>Non signé</em></p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Signature Client</label>
+                            {% if bon.clientSignature %}
+                                <div class="mt-2">
+                                    <img src="{{ bon.clientSignature }}" alt="Signature client" class="signature-image">
+                                    {% if bon.clientSignerName %}
+                                        <p class="mt-2 mb-0">{{ bon.clientSignerName }}</p>
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted"><em>Non signé par le client</em></p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            {# Agent Info #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-user"></i>
+                    <span>Agent intervenant</span>
+                </div>
+                <div class="form-card-body">
+                    <p class="mb-1"><strong>{{ bon.agent.prenom }} {{ bon.agent.nom }}</strong></p>
+                    {% if bon.agent.email %}
+                        <p class="mb-1 small text-muted">{{ bon.agent.email }}</p>
+                    {% endif %}
+                    {% if bon.agent.telephone %}
+                        <p class="mb-0 small text-muted">{{ bon.agent.telephone }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Meta Info #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Informations</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="mb-2">
+                        <label class="text-muted small">Créé par</label>
+                        <p class="mb-0">{{ bon.createdBy.prenom }} {{ bon.createdBy.nom }}</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-muted small">Créé le</label>
+                        <p class="mb-0">{{ bon.createdAt|date('d/m/Y à H:i') }}</p>
+                    </div>
+                    <div class="mb-2">
+                        <label class="text-muted small">Mis à jour</label>
+                        <p class="mb-0">{{ bon.updatedAt|date('d/m/Y à H:i') }}</p>
+                    </div>
+                    {% if bon.sentAt %}
+                    <div class="mb-0">
+                        <label class="text-muted small">Envoyé le</label>
+                        <p class="mb-0">{{ bon.sentAt|date('d/m/Y à H:i') }}</p>
+                        {% if bon.recipientEmail %}
+                            <p class="mb-0 small text-muted">À: {{ bon.recipientEmail }}</p>
+                        {% endif %}
+                        {% if bon.ccEmails %}
+                            <p class="mb-0 small text-muted">CC: {{ bon.ccEmails }}</p>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Actions #}
+            <div class="form-card">
+                <div class="form-card-header">
+                    <i class="fas fa-cog"></i>
+                    <span>Actions</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('admin_bon_intervention_pdf', {id: bon.id}) }}" class="btn btn-outline-secondary" target="_blank">
+                            <i class="fas fa-file-pdf"></i> Voir le PDF
+                        </a>
+                        <a href="{{ path('admin_bon_intervention_pdf_download', {id: bon.id}) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-download"></i> Télécharger PDF
+                        </a>
+                        {% if not bon.isSent %}
+                            <button type="button" class="btn btn-twv" data-bs-toggle="modal" data-bs-target="#sendModal">
+                                <i class="fas fa-paper-plane"></i> Envoyer par email
+                            </button>
+                        {% else %}
+                            <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#sendModal">
+                                <i class="fas fa-redo"></i> Renvoyer par email
+                            </button>
+                        {% endif %}
+                        {% if is_granted('BON_INTERVENTION_ADMIN') %}
+                            <form action="{{ path('admin_bon_intervention_delete', {id: bon.id}) }}" method="post" onsubmit="return confirm('Supprimer ce bon d\'intervention ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_bon_' ~ bon.id) }}">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    <i class="fas fa-trash"></i> Supprimer
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Send Modal #}
+<div class="modal fade" id="sendModal" tabindex="-1" aria-labelledby="sendModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-white">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="sendModalLabel">
+                    <i class="fas fa-paper-plane text-warning"></i> Envoyer le bon d'intervention
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ path('admin_bon_intervention_send', {id: bon.id}) }}" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="_token" value="{{ csrf_token('send_bon_' ~ bon.id) }}">
+
+                    <div class="mb-3">
+                        <label for="recipient_email" class="form-label">Destinataire principal *</label>
+                        <input type="email" name="recipient_email" id="recipient_email" class="form-control bg-dark text-white border-secondary"
+                               value="{{ bon.site.client.contactEmail ?? bon.site.contactEmail ?? '' }}" required
+                               placeholder="email@exemple.com">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cc_emails" class="form-label">Copies (CC)</label>
+                        <input type="text" name="cc_emails" id="cc_emails" class="form-control bg-dark text-white border-secondary"
+                               placeholder="email1@exemple.com, email2@exemple.com">
+                        <small class="text-muted">Séparez les adresses par des virgules</small>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Le PDF du bon d'intervention sera joint à l'email.
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-twv">
+                        <i class="fas fa-paper-plane"></i> Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

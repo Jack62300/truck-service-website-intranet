@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\EntryLog;
 use App\Form\EntryLogType;
 use App\Repository\EntryLogRepository;
+use App\Security\Permission;
 use App\Service\EntryLogService;
 use App\Service\MainLogManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -12,8 +13,10 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/entry-log')]
+#[IsGranted(Permission::ENTRY_LOG_VIEW)]
 final class EntryLogController extends AbstractController
 {
     #[Route('', name: 'entry_log_index', methods: ['GET'])]

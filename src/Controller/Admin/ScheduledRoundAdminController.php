@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\ScheduledRound;
 use App\Form\ScheduledRoundType;
 use App\Repository\ScheduledRoundRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/scheduled-rounds')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PATROL_ADMIN_EDIT)]
 class ScheduledRoundAdminController extends AbstractController
 {
     #[Route('', name: 'admin_scheduled_rounds')]

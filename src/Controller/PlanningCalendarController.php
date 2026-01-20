@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\PlanningShiftRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,7 @@ class PlanningCalendarController extends AbstractController
      * ===========================
      */
     #[Route('/update', name: 'planning_calendar_update', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::PLANNING_CREATE)]
     public function update(
         Request $request,
         PlanningShiftRepository $repo,
@@ -69,7 +70,7 @@ class PlanningCalendarController extends AbstractController
      * ===========================
      */
     #[Route('/pdf', name: 'planning_calendar_pdf', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::PLANNING_CREATE)]
     public function pdf(
         Request $request,
         PlanningShiftRepository $repo,

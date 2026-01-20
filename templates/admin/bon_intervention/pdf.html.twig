@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bon d'intervention - {{ bon.reference }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', Arial, sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+            background: #fff;
+        }
+
+        .container {
+            padding: 20px 30px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e1e1e, #111111);
+            color: #fff;
+            padding: 20px;
+            border-bottom: 4px solid #f2c300;
+            margin-bottom: 20px;
+        }
+
+        .header-content {
+            width: 100%;
+        }
+
+        .header-content td {
+            vertical-align: top;
+        }
+
+        .header-left {
+            width: 70%;
+        }
+
+        .header-right {
+            width: 30%;
+            text-align: right;
+        }
+
+        .header-title {
+            font-size: 18pt;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .header-subtitle {
+            font-size: 11pt;
+            color: #f2c300;
+        }
+
+        .reference-box {
+            background: #f2c300;
+            color: #1e1e1e;
+            padding: 10px 15px;
+            font-weight: bold;
+            font-size: 12pt;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        /* Info Section */
+        .info-section {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .info-header {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+
+        .info-content {
+            padding: 12px 15px;
+        }
+
+        .info-grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .info-grid td {
+            padding: 6px 10px 6px 0;
+            vertical-align: top;
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: bold;
+            width: 30%;
+            font-size: 9pt;
+        }
+
+        .info-value {
+            color: #333;
+            font-size: 10pt;
+        }
+
+        /* Two column layout */
+        .two-columns {
+            width: 100%;
+        }
+
+        .two-columns td {
+            width: 50%;
+            vertical-align: top;
+            padding-right: 10px;
+        }
+
+        .two-columns td:last-child {
+            padding-right: 0;
+            padding-left: 10px;
+        }
+
+        /* Description Section */
+        .description-section {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .description-header {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 11pt;
+        }
+
+        .description-content {
+            padding: 12px 15px;
+            background: #fafafa;
+            min-height: 60px;
+        }
+
+        /* Type Badge */
+        .type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 9pt;
+            text-transform: uppercase;
+        }
+
+        .type-ronde { background: #e3f2fd; color: #1565c0; }
+        .type-levee_doute { background: #fff3e0; color: #e65100; }
+        .type-alarme { background: #fce4ec; color: #c2185b; }
+        .type-ouverture_fermeture { background: #e8f5e9; color: #2e7d32; }
+        .type-gardiennage { background: #f3e5f5; color: #7b1fa2; }
+        .type-controle_acces { background: #e0f7fa; color: #00838f; }
+        .type-incident { background: #ffebee; color: #c62828; }
+        .type-autre { background: #eceff1; color: #546e7a; }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 9pt;
+        }
+
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-sent { background: #cce5ff; color: #004085; }
+
+        /* Signatures Section */
+        .signatures-section {
+            margin-top: 30px;
+            page-break-inside: avoid;
+        }
+
+        .signatures-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .signatures-table td {
+            width: 50%;
+            padding: 10px;
+            vertical-align: top;
+        }
+
+        .signature-box {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .signature-header {
+            background: #2b2b2b;
+            color: #f2c300;
+            padding: 8px 15px;
+            font-weight: bold;
+            font-size: 10pt;
+        }
+
+        .signature-content {
+            padding: 15px;
+            min-height: 100px;
+            background: #fafafa;
+            text-align: center;
+        }
+
+        .signature-image {
+            max-width: 200px;
+            max-height: 80px;
+        }
+
+        .signature-name {
+            margin-top: 10px;
+            font-size: 9pt;
+            color: #666;
+        }
+
+        .signature-placeholder {
+            color: #999;
+            font-style: italic;
+            font-size: 9pt;
+            padding-top: 40px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px solid #f2c300;
+        }
+
+        .document-info {
+            text-align: center;
+            font-size: 8pt;
+            color: #999;
+        }
+
+        /* Materials/Observations */
+        .notes-box {
+            background: #f9f9f9;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 8px;
+            font-size: 9pt;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <table class="header-content">
+                <tr>
+                    <td class="header-left">
+                        <div class="header-title">BON D'INTERVENTION</div>
+                        <div class="header-subtitle">TWV Security Services</div>
+                    </td>
+                    <td class="header-right">
+                        <div class="reference-box">{{ bon.reference }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Intervention Info -->
+        <table class="two-columns">
+            <tr>
+                <td>
+                    <div class="info-section">
+                        <div class="info-header">Intervention</div>
+                        <div class="info-content">
+                            <table class="info-grid">
+                                <tr>
+                                    <td class="info-label">Date</td>
+                                    <td class="info-value">{{ bon.date|date('d/m/Y') }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Heure début</td>
+                                    <td class="info-value">{{ bon.timeStart|date('H:i') }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Heure fin</td>
+                                    <td class="info-value">{{ bon.timeEnd ? bon.timeEnd|date('H:i') : '—' }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Durée</td>
+                                    <td class="info-value">{{ bon.formattedDuration }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="info-label">Type</td>
+                                    <td class="info-value">
+                                        <span class="type-badge type-{{ bon.interventionType }}">{{ bon.interventionTypeLabel }}</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="info-section">
+                        <div class="info-header">Agent intervenant</div>
+                        <div class="info-content">
+                            <table class="info-grid">
+                                <tr>
+                                    <td class="info-label">Nom</td>
+                                    <td class="info-value">{{ bon.agent.prenom }} {{ bon.agent.nom }}</td>
+                                </tr>
+                                {% if bon.agent.email %}
+                                <tr>
+                                    <td class="info-label">Email</td>
+                                    <td class="info-value">{{ bon.agent.email }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if bon.agent.telephone %}
+                                <tr>
+                                    <td class="info-label">Téléphone</td>
+                                    <td class="info-value">{{ bon.agent.telephone }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Site Info -->
+        <div class="info-section">
+            <div class="info-header">Site d'intervention</div>
+            <div class="info-content">
+                <table class="info-grid">
+                    <tr>
+                        <td class="info-label" style="width: 15%;">Site</td>
+                        <td class="info-value" style="width: 35%;"><strong>{{ bon.site.name }}</strong></td>
+                        <td class="info-label" style="width: 15%;">Client</td>
+                        <td class="info-value" style="width: 35%;">{{ bon.site.client.name }} ({{ bon.site.clientTypeLabel }})</td>
+                    </tr>
+                    <tr>
+                        <td class="info-label">Adresse</td>
+                        <td class="info-value" colspan="3">{{ bon.site.fullAddress ?: '—' }}</td>
+                    </tr>
+                    {% if bon.site.contactName or bon.site.contactPhone %}
+                    <tr>
+                        <td class="info-label">Contact</td>
+                        <td class="info-value">{{ bon.site.contactName ?: '—' }}</td>
+                        <td class="info-label">Téléphone</td>
+                        <td class="info-value">{{ bon.site.contactPhone ?: '—' }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+
+        <!-- Description -->
+        <div class="description-section">
+            <div class="description-header">Description des travaux</div>
+            <div class="description-content">
+                {{ bon.description|nl2br }}
+            </div>
+        </div>
+
+        <!-- Materials and Observations -->
+        <table class="two-columns">
+            <tr>
+                <td>
+                    <div class="info-section">
+                        <div class="info-header">Matériels utilisés</div>
+                        <div class="info-content">
+                            {% if bon.materialsUsed %}
+                                {{ bon.materialsUsed|nl2br }}
+                            {% else %}
+                                <em style="color: #999;">Aucun matériel spécifié</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="info-section">
+                        <div class="info-header">Observations</div>
+                        <div class="info-content">
+                            {% if bon.observations %}
+                                {{ bon.observations|nl2br }}
+                            {% else %}
+                                <em style="color: #999;">Aucune observation</em>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Signatures -->
+        <div class="signatures-section">
+            <table class="signatures-table">
+                <tr>
+                    <td>
+                        <div class="signature-box">
+                            <div class="signature-header">Signature Agent</div>
+                            <div class="signature-content">
+                                {% if bon.agentSignature %}
+                                    <img src="{{ bon.agentSignature }}" alt="Signature agent" class="signature-image">
+                                    <div class="signature-name">{{ bon.agent.prenom }} {{ bon.agent.nom }}</div>
+                                {% else %}
+                                    <div class="signature-placeholder">Signature manquante</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="signature-box">
+                            <div class="signature-header">Signature Client</div>
+                            <div class="signature-content">
+                                {% if bon.clientSignature %}
+                                    <img src="{{ bon.clientSignature }}" alt="Signature client" class="signature-image">
+                                    {% if bon.clientSignerName %}
+                                        <div class="signature-name">{{ bon.clientSignerName }}</div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="signature-placeholder">Non signé par le client</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="document-info">
+                Document généré le {{ "now"|date('d/m/Y à H:i') }} | Référence : {{ bon.reference }} | Statut : {{ bon.statusLabel }}
+                {% if bon.sentAt %}
+                    | Envoyé le {{ bon.sentAt|date('d/m/Y à H:i') }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

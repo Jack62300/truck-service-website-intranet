@@ -3,13 +3,18 @@
 namespace App\Form;
 
 use App\Entity\Checkpoint;
+use App\Entity\Client;
 use App\Entity\PatrolRoute;
+use App\Entity\User;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -44,6 +49,14 @@ class CheckpointType extends AbstractType
                     new Assert\NotBlank(),
                 ],
             ])
+            ->add('sector', ChoiceType::class, [
+                'label' => 'Secteur',
+                'choices' => [
+                    'Exploitation' => User::SECTOR_EXPLOITATION,
+                    'Sécurité' => User::SECTOR_SECURITE,
+                ],
+                'attr' => ['class' => 'form-select', 'id' => 'checkpoint_sector'],
+            ])
             ->add('instructions', TextareaType::class, [
                 'label' => 'Instructions',
                 'required' => false,
@@ -61,6 +74,37 @@ class CheckpointType extends AbstractType
                 'help' => 'Sélectionnez les parcours auxquels ce point sera assigné',
                 'data' => $options['assigned_routes'] ?? [],
             ]);
+
+        // Ajoute le champ client dynamiquement si secteur = securite
+        $formModifier = function (FormInterface $form, ?string $sector) {
+            if ($sector === User::SECTOR_SECURITE) {
+                $form->add('client', EntityType::class, [
+                    'class' => Client::class,
+                    'label' => 'Client',
+                    'choice_label' => 'name',
+                    'placeholder' => 'Sélectionner un client',
+                    'required' => true,
+                    'attr' => ['class' => 'form-select'],
+                    'constraints' => [
+                        new Assert\NotBlank(['message' => 'Le client est requis pour le secteur sécurité']),
+                    ],
+                ]);
+            } else {
+                if ($form->has('client')) {
+                    $form->remove('client');
+                }
+            }
+        };
+
+        $builder->addEventListener(FormEvents::PRE_SET_DATA, function (FormEvent $event) use ($formModifier) {
+            $data = $event->getData();
+            $formModifier($event->getForm(), $data?->getSector());
+        });
+
+        $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($formModifier) {
+            $data = $event->getData();
+            $formModifier($event->getForm(), $data['sector'] ?? null);
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

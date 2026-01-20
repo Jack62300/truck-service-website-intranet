@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\Fonction;
 use App\Form\Admin\FonctionType;
 use App\Repository\FonctionRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/fonctions')]
-#[IsGranted('ROLE_SUPPORT')]
+#[IsGranted(Permission::ADMIN_SETTINGS)]
 class FonctionAdminController extends AbstractController
 {
     #[Route('', name: 'admin_fonctions_index', methods: ['GET'])]

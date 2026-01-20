@@ -34,6 +34,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column(type: 'json')]
     private array $roles = [];
 
+    /**
+     * Permissions granulaires explicites de l'utilisateur.
+     * Complète les permissions dérivées des rôles.
+     */
+    #[ORM\Column(type: 'json')]
+    private array $permissions = [];
+
     #[ORM\Column]
     private string $password = '';
 
@@ -76,15 +83,21 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     private ?\DateTimeImmutable $lastActivityAt = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le prénom est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères')]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères')]
     private ?string $nom = null;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $isActive = true;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le matricule est obligatoire')]
+    #[Assert\Length(max: 50, maxMessage: 'Le matricule ne peut pas dépasser {{ limit }} caractères')]
     private ?string $matricule = null;
 
     #[ORM\ManyToOne(targetEntity: Fonction::class)]
@@ -96,6 +109,22 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
      */
     #[ORM\Column(length: 64, nullable: true, unique: true)]
     private ?string $icsToken = null;
+
+    /**
+     * Secteurs autorisés pour la connexion: exploitation, securite, administration
+     */
+    #[ORM\Column(type: 'json')]
+    private array $allowedSectors = ['exploitation'];
+
+    public const SECTOR_EXPLOITATION = 'exploitation';
+    public const SECTOR_SECURITE = 'securite';
+    public const SECTOR_ADMINISTRATION = 'administration';
+
+    public const SECTORS = [
+        self::SECTOR_EXPLOITATION => 'Exploitation',
+        self::SECTOR_SECURITE => 'Sécurité',
+        self::SECTOR_ADMINISTRATION => 'Administration',
+    ];
 
     /* =======================
        PLANNING
@@ -147,6 +176,84 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     {
         $this->roles = is_array($roles) ? $roles : [$roles];
         return $this;
+    }
+
+    /* =======================
+       PERMISSIONS
+       ======================= */
+
+    /**
+     * Retourne les permissions explicites de l'utilisateur.
+     */
+    public function getPermissions(): array
+    {
+        return $this->permissions;
+    }
+
+    /**
+     * Définit les permissions explicites de l'utilisateur.
+     */
+    public function setPermissions(array $permissions): self
+    {
+        $this->permissions = array_values(array_unique($permissions));
+        return $this;
+    }
+
+    /**
+     * Vérifie si l'utilisateur possède une permission explicite.
+     */
+    public function hasPermission(string $permission): bool
+    {
+        return in_array($permission, $this->permissions, true);
+    }
+
+    /**
+     * Ajoute une permission à l'utilisateur.
+     */
+    public function addPermission(string $permission): self
+    {
+        if (!in_array($permission, $this->permissions, true)) {
+            $this->permissions[] = $permission;
+        }
+        return $this;
+    }
+
+    /**
+     * Supprime une permission de l'utilisateur.
+     */
+    public function removePermission(string $permission): self
+    {
+        $this->permissions = array_values(array_filter(
+            $this->permissions,
+            fn($p) => $p !== $permission
+        ));
+        return $this;
+    }
+
+    /**
+     * Vérifie si l'utilisateur possède toutes les permissions spécifiées.
+     */
+    public function hasAllPermissions(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if (!$this->hasPermission($permission)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Vérifie si l'utilisateur possède au moins une des permissions spécifiées.
+     */
+    public function hasAnyPermission(array $permissions): bool
+    {
+        foreach ($permissions as $permission) {
+            if ($this->hasPermission($permission)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getPassword(): string { return $this->password; }
@@ -400,6 +507,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
             'id' => $this->id,
             'email' => $this->email,
             'roles' => $this->roles,
+            'permissions' => $this->permissions,
             'password' => $this->password,
             'isTwoFactorEnabled' => $this->isTwoFactorEnabled,
             'twoFactorRequired' => $this->twoFactorRequired,
@@ -413,6 +521,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
         $this->id = $data['id'] ?? null;
         $this->email = $data['email'] ?? null;
         $this->roles = $data['roles'] ?? [];
+        $this->permissions = $data['permissions'] ?? [];
         $this->password = $data['password'] ?? '';
         $this->isTwoFactorEnabled = $data['isTwoFactorEnabled'] ?? false;
         $this->twoFactorRequired = $data['twoFactorRequired'] ?? false;
@@ -479,5 +588,72 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     {
         $this->icsToken = bin2hex(random_bytes(32));
         return $this;
+    }
+
+    /* =======================
+       SECTEURS
+       ======================= */
+
+    public function getAllowedSectors(): array
+    {
+        return $this->allowedSectors;
+    }
+
+    public function setAllowedSectors(array $sectors): self
+    {
+        $this->allowedSectors = $sectors;
+        return $this;
+    }
+
+    public function addAllowedSector(string $sector): self
+    {
+        if (!in_array($sector, $this->allowedSectors)) {
+            $this->allowedSectors[] = $sector;
+        }
+        return $this;
+    }
+
+    public function removeAllowedSector(string $sector): self
+    {
+        $this->allowedSectors = array_values(array_filter(
+            $this->allowedSectors,
+            fn($s) => $s !== $sector
+        ));
+        return $this;
+    }
+
+    public function canAccessSector(string $sector): bool
+    {
+        // Les admins ont accès à tout via le secteur administration
+        if (in_array(self::SECTOR_ADMINISTRATION, $this->allowedSectors)) {
+            return true;
+        }
+
+        // Vérifier que le secteur est dans les secteurs autorisés
+        if (!in_array($sector, $this->allowedSectors)) {
+            return false;
+        }
+
+        // Vérification des rôles requis par secteur
+        return match ($sector) {
+            self::SECTOR_SECURITE => $this->hasRole('ROLE_RONDIER') || $this->hasRole('ROLE_ADMIN'),
+            self::SECTOR_ADMINISTRATION => $this->hasRole('ROLE_ADMIN') || $this->hasRole('ROLE_SUPPORT'),
+            self::SECTOR_EXPLOITATION => true, // Tout utilisateur actif peut accéder à l'exploitation
+            default => false,
+        };
+    }
+
+    /**
+     * Vérifie si l'utilisateur possède un rôle spécifique
+     */
+    public function hasRole(string $role): bool
+    {
+        return in_array($role, $this->getRoles());
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array(self::SECTOR_ADMINISTRATION, $this->allowedSectors)
+            || in_array('ROLE_ADMIN', $this->roles);
     }
 }

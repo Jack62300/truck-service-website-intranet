@@ -65,4 +65,16 @@ class ScheduledRoundRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Count pending rounds for today (active rounds not yet executed)
+     */
+    public function countPendingForToday(): int
+    {
+        return (int) $this->createQueryBuilder('sr')
+            ->select('COUNT(sr.id)')
+            ->where('sr.isActive = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

@@ -7,11 +7,13 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: CheckpointRepository::class)]
 #[ORM\Table(name: 'checkpoint')]
 #[ORM\Index(columns: ['identifier'], name: 'idx_checkpoint_identifier')]
 #[ORM\Index(columns: ['type'], name: 'idx_checkpoint_type')]
+#[ORM\Index(columns: ['sector'], name: 'idx_checkpoint_sector')]
 #[ORM\Index(columns: ['created_at'], name: 'idx_checkpoint_created_at')]
 #[ORM\UniqueConstraint(name: 'unique_checkpoint_identifier', columns: ['identifier'])]
 #[ORM\HasLifecycleCallbacks]
@@ -33,12 +35,18 @@ class Checkpoint
     private ?int $id = null;
 
     #[ORM\Column(length: 100, unique: true)]
+    #[Assert\NotBlank(message: 'L\'identifiant est obligatoire')]
+    #[Assert\Length(max: 100, maxMessage: 'L\'identifiant ne peut pas dépasser {{ limit }} caractères')]
     private ?string $identifier = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le libellé est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le libellé ne peut pas dépasser {{ limit }} caractères')]
     private ?string $label = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: 'Le type est obligatoire')]
+    #[Assert\Choice(choices: [self::TYPE_START, self::TYPE_CHECKPOINT, self::TYPE_END], message: 'Type de checkpoint invalide')]
     private ?string $type = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -49,6 +57,21 @@ class Checkpoint
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $qrGeneratedAt = null;
+
+    /**
+     * Secteur du checkpoint: exploitation ou securite
+     */
+    #[ORM\Column(length: 50, options: ['default' => 'exploitation'])]
+    #[Assert\NotBlank(message: 'Le secteur est obligatoire')]
+    #[Assert\Choice(choices: [User::SECTOR_EXPLOITATION, User::SECTOR_SECURITE], message: 'Secteur invalide')]
+    private string $sector = 'exploitation';
+
+    /**
+     * Client associé (pour les checkpoints sécurité uniquement)
+     */
+    #[ORM\ManyToOne(targetEntity: Client::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Client $client = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
@@ -158,6 +181,30 @@ class Checkpoint
     public function setQrGeneratedAt(?\DateTimeImmutable $qrGeneratedAt): static
     {
         $this->qrGeneratedAt = $qrGeneratedAt;
+
+        return $this;
+    }
+
+    public function getSector(): string
+    {
+        return $this->sector;
+    }
+
+    public function setSector(string $sector): static
+    {
+        $this->sector = $sector;
+
+        return $this;
+    }
+
+    public function getClient(): ?Client
+    {
+        return $this->client;
+    }
+
+    public function setClient(?Client $client): static
+    {
+        $this->client = $client;
 
         return $this;
     }

@@ -91,7 +91,7 @@
 							<li><hr class="dropdown-divider"></li>
 
 							<!-- Historique -->
-							{% if is_granted('ROLE_ADMIN') %}
+							{% if is_granted('TASK_ADMIN_VIEW') %}
 							<li>
 								<a class="dropdown-item"
 								href="{{ path('tasks_board_history', { shift: shift }) }}">
@@ -103,7 +103,7 @@
 						</ul>
 					</div>
 
-					{% if is_granted('ROLE_ADMIN') %}
+					{% if is_granted('TASK_ADMIN_VIEW') %}
 						<a href="{{ path('admin_task_templates_index') }}" target="_blank">
 							<button class="btn btn-success btn-admin-tasks">
 								<i class="fa-solid fa-hammer"></i> Administration (Templates)

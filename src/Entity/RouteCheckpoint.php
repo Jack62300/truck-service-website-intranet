@@ -34,7 +34,7 @@ class RouteCheckpoint
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\OneToMany(targetEntity: CheckpointScan::class, mappedBy: 'routeCheckpoint')]
+    #[ORM\OneToMany(targetEntity: CheckpointScan::class, mappedBy: 'routeCheckpoint', cascade: ['persist'], orphanRemoval: true)]
     private Collection $scans;
 
     public function __construct()

@@ -38,7 +38,7 @@
   <!-- Main Content -->
   <div class="planning-main">
     <!-- Admin Actions Card -->
-    {% if is_granted('ROLE_ADMIN') %}
+    {% if is_granted('PLANNING_EDIT') %}
       <div class="actions-card">
         <div class="card-header">
           <h2 class="card-title">
@@ -142,7 +142,7 @@
           right: 'dayGridMonth,timeGridWeek'
         },
 
-        editable: {{ is_granted('ROLE_ADMIN') ? 'true' : 'false' }},
+        editable: {{ is_granted('PLANNING_EDIT') ? 'true' : 'false' }},
         eventResizableFromStart: true,
 
         eventSources: [
@@ -168,7 +168,7 @@
       calendar.render();
 
       function persistChange(info) {
-        {% if not is_granted('ROLE_CHEF_EQUIPE') %}
+        {% if not is_granted('PLANNING_EDIT') %}
           info.revert();
           return;
         {% endif %}

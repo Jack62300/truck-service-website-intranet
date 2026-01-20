@@ -3,7 +3,9 @@
 namespace App\Form;
 
 use App\Entity\PassageConsigne;
+use App\Entity\User;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -21,6 +23,16 @@ class PassageConsigneType extends AbstractType
             ->add('titre', TextType::class)
 
             ->add('description', TextareaType::class)
+
+            ->add('sector', ChoiceType::class, [
+                'label' => 'Secteur',
+                'choices' => [
+                    'Exploitation' => User::SECTOR_EXPLOITATION,
+                    'Sécurité' => User::SECTOR_SECURITE,
+                ],
+                'expanded' => false,
+                'multiple' => false,
+            ])
 
             ->add('photos', FileType::class, [
                 'mapped' => false,

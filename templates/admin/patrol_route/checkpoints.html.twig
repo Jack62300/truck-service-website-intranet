@@ -254,6 +254,17 @@
 				<strong>{{ route.name }}</strong>
 			</div>
 			<div class="summary-item">
+				{% if route.sector == 'securite' %}
+					<i class="fas fa-shield-alt" style="color: #1565c0;"></i>
+					<span>Secteur :</span>
+					<strong style="color: #1565c0;">Sécurité</strong>
+				{% else %}
+					<i class="fas fa-hard-hat" style="color: #e65100;"></i>
+					<span>Secteur :</span>
+					<strong style="color: #e65100;">Exploitation</strong>
+				{% endif %}
+			</div>
+			<div class="summary-item">
 				<i class="fas fa-map-marker-alt"></i>
 				<span>Points assignés :</span>
 				<strong id="assigned-count">{{ route.routeCheckpoints|length }}</strong>
@@ -280,6 +291,9 @@
 								<div class="checkpoint-meta">
 									<span class="type-badge {{ rc.checkpoint.type }}">{{ rc.checkpoint.typeLabel }}</span>
 									<span>{{ rc.checkpoint.identifier }}</span>
+									{% if rc.checkpoint.client %}
+										<span style="color: #1565c0;"><i class="fas fa-building"></i> {{ rc.checkpoint.client.name }}</span>
+									{% endif %}
 								</div>
 							</div>
 							<div class="checkpoint-actions">
@@ -321,6 +335,9 @@
 									<div class="checkpoint-meta">
 										<span class="type-badge {{ checkpoint.type }}">{{ checkpoint.typeLabel }}</span>
 										<span>{{ checkpoint.identifier }}</span>
+										{% if checkpoint.client %}
+											<span style="color: #1565c0;"><i class="fas fa-building"></i> {{ checkpoint.client.name }}</span>
+										{% endif %}
 									</div>
 								</div>
 								<div class="checkpoint-actions">

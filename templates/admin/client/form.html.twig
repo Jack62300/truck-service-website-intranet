@@ -1,0 +1,128 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isNew ? 'Nouveau client' : 'Modifier ' ~ client.name }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .form-container {
+            max-width: 100% !important;
+        }
+        /* Fix select dropdown dark theme */
+        .form-select {
+            background-color: var(--twv-dark-gray) !important;
+            color: var(--twv-white) !important;
+            border-color: var(--twv-dark-gray) !important;
+        }
+        .form-select:focus {
+            background-color: var(--twv-dark) !important;
+            border-color: var(--twv-yellow) !important;
+            color: var(--twv-white) !important;
+        }
+        .form-select option {
+            background-color: var(--twv-dark-gray);
+            color: var(--twv-white);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('admin_clients_index') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>
+                <i class="fas fa-{{ isNew ? 'plus' : 'edit' }}"></i>
+                {{ isNew ? 'Nouveau client' : 'Modifier le client' }}
+            </h1>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="form-container">
+        {{ form_start(form, {'attr': {'class': 'site-form'}}) }}
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <i class="fas fa-info-circle"></i>
+                <span>Informations générales</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        {{ form_row(form.name) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_row(form.type) }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        {{ form_row(form.address) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <i class="fas fa-user"></i>
+                <span>Contact</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ form_row(form.contactName) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_row(form.contactEmail) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_row(form.contactPhone) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-header">
+                <i class="fas fa-cog"></i>
+                <span>Paramètres</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.notes) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.isActive) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ path('admin_clients_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-twv">
+                <i class="fas fa-save"></i> {{ isNew ? 'Créer' : 'Enregistrer' }}
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -6,6 +6,7 @@ use App\Entity\NicolinCount;
 use App\Form\NicolinCountType;
 use App\Form\NicolinTotalType;
 use App\Repository\NicolinCountRepository;
+use App\Security\Permission;
 use App\Service\ActionLoggerService;
 use App\Service\NicolinCountPdfService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -16,7 +17,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/nicolin')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::NICOLIN_VIEW)]
 class NicolinCountAdminController extends AbstractController
 {
     public function __construct(

@@ -32,4 +32,16 @@ class PanicAlertRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * Count active panic alerts
+     */
+    public function countActive(): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.isActive = true')
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
 }

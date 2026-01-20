@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\IncidentPhoto;
 use App\Entity\IncidentReport;
 use App\Form\IncidentReportType;
+use App\Security\Permission;
 use App\Service\ActionLoggerService;
 use App\Service\EmailNotificationService;
 use App\Service\IncidentPhotoUploader;
@@ -19,7 +20,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class IncidentReportController extends AbstractController
 {
     #[Route('/rapport/new', name: 'incident_report_new')]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::INCIDENT_CREATE)]
     public function new(
         Request $request,
         EntityManagerInterface $em,

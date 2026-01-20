@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\ShiftConfiguration;
 use App\Repository\ShiftConfigurationRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/shifts')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ADMIN_SETTINGS)]
 class ShiftConfigurationController extends AbstractController
 {
     public function __construct(
@@ -79,7 +80,7 @@ class ShiftConfigurationController extends AbstractController
     }
 
     #[Route('/api/current', name: 'admin_shift_config_current', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function getCurrentShift(): JsonResponse
     {
         $this->shiftRepo->initializeDefaults();
@@ -102,7 +103,7 @@ class ShiftConfigurationController extends AbstractController
     }
 
     #[Route('/api/all', name: 'admin_shift_config_all', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function getAllShifts(): JsonResponse
     {
         $this->shiftRepo->initializeDefaults();

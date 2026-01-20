@@ -115,7 +115,7 @@
 											   class="btn-action btn-export-sm" target="_blank" title="Export PDF">
 												<i class="fas fa-file-pdf"></i>
 											</a>
-											{% if is_granted('ROLE_SUPER_ADMIN') %}
+											{% if is_granted('ADMIN_SETTINGS') %}
 												<button class="btn-action btn-reopen"
 														data-closure-id="{{ closure.id }}"
 														data-period="{{ closure.periodName }}"

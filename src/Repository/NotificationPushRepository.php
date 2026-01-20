@@ -22,7 +22,7 @@ class NotificationPushRepository extends ServiceEntityRepository
      */
     public function findActiveForUser(\App\Entity\User $user): array
     {
-        $qb = $this->createQueryBuilder('n')
+        return $this->createQueryBuilder('n')
             ->leftJoin('n.reads', 'r', 'WITH', 'r.user = :user')
             ->where('n.isActive = true')
             ->andWhere('r.id IS NULL') // Pas encore lue
@@ -35,8 +35,6 @@ class NotificationPushRepository extends ServiceEntityRepository
             ->orderBy('n.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
-
-        return $qb;
     }
 
     /**

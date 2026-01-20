@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\Key;
 use App\Form\KeyType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -12,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/cles')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::KEY_ADMIN_VIEW)]
 class KeyAdminController extends AbstractController
 {
     #[Route('', name: 'admin_key_index')]

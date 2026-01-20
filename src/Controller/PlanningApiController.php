@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Repository\PlanningShiftRepository;
 use App\Repository\TimeOffRepository;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -22,7 +23,7 @@ class PlanningApiController extends AbstractController
      * Retourne tous les shifts pour une période (format FullCalendar)
      */
     #[Route('/events', name: 'events', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function getEvents(
         Request $request,
         PlanningShiftRepository $shiftRepo,
@@ -115,7 +116,7 @@ class PlanningApiController extends AbstractController
      * Créer un nouveau shift via drag & drop
      */
     #[Route('/shifts', name: 'create_shift', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::PLANNING_EDIT)]
     public function createShift(Request $request, EntityManagerInterface $em, UserRepository $userRepo): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -163,7 +164,7 @@ class PlanningApiController extends AbstractController
      * Mettre à jour un shift (drag & drop ou resize)
      */
     #[Route('/shifts/{id}', name: 'update_shift', methods: ['PUT', 'PATCH'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::PLANNING_EDIT)]
     public function updateShift(
         PlanningShift $shift,
         Request $request,
@@ -239,7 +240,7 @@ class PlanningApiController extends AbstractController
      * Supprimer un shift
      */
     #[Route('/shifts/{id}', name: 'delete_shift', methods: ['DELETE'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::PLANNING_EDIT)]
     public function deleteShift(PlanningShift $shift, EntityManagerInterface $em): JsonResponse
     {
         $em->remove($shift);
@@ -252,7 +253,7 @@ class PlanningApiController extends AbstractController
      * Récupérer les statistiques d'un agent pour un mois
      */
     #[Route('/stats/{userId}/{year}/{month}', name: 'stats', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function getStats(
         int $userId,
         int $year,
@@ -267,7 +268,7 @@ class PlanningApiController extends AbstractController
         }
 
         // Seuls les admins/chefs ou l'utilisateur lui-même peuvent voir ses stats
-        if (!$this->isGranted('ROLE_CHEF_EQUIPE') && $this->getUser()->getId() !== $userId) {
+        if (!$this->isGranted(Permission::PLANNING_VIEW_ALL) && $this->getUser()->getId() !== $userId) {
             return $this->json(['error' => 'Access denied'], Response::HTTP_FORBIDDEN);
         }
 

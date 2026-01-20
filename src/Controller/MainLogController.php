@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\ShiftConfiguration;
 use App\Form\MainLogEntryType;
+use App\Security\Permission;
 use App\Service\ActionLoggerService;
 use App\Service\MainLogManager;
 use App\Service\ShiftResolver;
@@ -16,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class MainLogController extends AbstractController
 {
     #[Route('/main-courante', name: 'mainlog_current', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::MAINLOG_VIEW)]
     public function current(
         Request $request,
         MainLogManager $manager,
@@ -89,7 +90,7 @@ class MainLogController extends AbstractController
     }
 
     #[Route('/main-courante/start', name: 'mainlog_start', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::MAINLOG_CREATE)]
     public function start(Request $request, MainLogManager $manager, ActionLoggerService $actionLogger): Response
     {
         /** @var \App\Entity\User $user */
@@ -123,7 +124,7 @@ class MainLogController extends AbstractController
     }
 
     #[Route('/main-courante/cloturer', name: 'mainlog_close', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::MAINLOG_CLOSE)]
     public function close(MainLogManager $manager, ActionLoggerService $actionLogger): Response
     {
         /** @var \App\Entity\User $user */

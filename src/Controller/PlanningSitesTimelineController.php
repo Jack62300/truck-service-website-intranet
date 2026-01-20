@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\PlanningShiftRepository;
+use App\Security\Permission;
 use App\Service\AgentColorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,13 +14,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+#[IsGranted(Permission::PLANNING_VIEW_ALL)]
 class PlanningSitesTimelineController extends AbstractController
 {
     #[Route('/planning/sites', name: 'planning_sites_timeline', methods: ['GET'])]
     public function index(): Response
     {
         return $this->render('planning/sites_timeline.html.twig', [
-            'isAdmin' => $this->isGranted('ROLE_ADMIN'),
+            'isAdmin' => $this->isGranted(Permission::PLANNING_VIEW_ALL),
         ]);
     }
 
@@ -34,7 +36,7 @@ class PlanningSitesTimelineController extends AbstractController
         $start = new \DateTimeImmutable('today -3 months');
         $end   = new \DateTimeImmutable('today +3 months');
 
-        if ($this->isGranted('ROLE_ADMIN')) {
+        if ($this->isGranted(Permission::PLANNING_VIEW_ALL)) {
             $shifts = $repo->findBetween($start, $end);
         } else {
             $user = $security->getUser();
@@ -144,7 +146,7 @@ class PlanningSitesTimelineController extends AbstractController
     }
 
     #[Route('/planning/sites/update', name: 'planning_sites_timeline_update', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::PLANNING_VIEW_ALL)]
     public function update(
         Request $request,
         PlanningShiftRepository $repo,

@@ -70,7 +70,7 @@ class PlanningShiftRepository extends ServiceEntityRepository
         \DateTimeInterface $end
     ): array {
         return $this->createQueryBuilder('p')
-            ->leftJoin('p.agents', 'u')
+            ->leftJoin('p.agents', 'u')->addSelect('u')
             ->andWhere(':agent MEMBER OF p.agents')
             ->andWhere('p.startAt < :end')
             ->andWhere('p.endAt > :start')

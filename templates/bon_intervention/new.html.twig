@@ -1,0 +1,227 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau bon d'intervention{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .signature-pad-container {
+            border: 2px dashed var(--twv-light-gray);
+            border-radius: 8px;
+            background: var(--twv-dark-gray);
+            padding: 10px;
+        }
+        .signature-pad {
+            background: #fff;
+            border-radius: 4px;
+            width: 100%;
+            height: 150px;
+            cursor: crosshair;
+        }
+        /* Full width form container */
+        .form-container {
+            max-width: 100% !important;
+        }
+        /* Fix select dropdown dark theme */
+        .form-select {
+            background-color: var(--twv-dark-gray) !important;
+            color: var(--twv-white) !important;
+            border-color: var(--twv-dark-gray) !important;
+        }
+        .form-select:focus {
+            background-color: var(--twv-dark) !important;
+            border-color: var(--twv-yellow) !important;
+            color: var(--twv-white) !important;
+        }
+        .form-select option {
+            background-color: var(--twv-dark-gray);
+            color: var(--twv-white);
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('app_home') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>
+                <i class="fas fa-clipboard-list"></i>
+                Nouveau bon d'intervention
+            </h1>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="form-container">
+        {{ form_start(form, {'attr': {'class': 'site-form', 'id': 'bon-form'}}) }}
+
+        {# Site and Intervention Info #}
+        <div class="form-card mb-3">
+            <div class="form-card-header">
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Site et type d'intervention</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.site) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.interventionType) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Date and Time #}
+        <div class="form-card mb-3">
+            <div class="form-card-header">
+                <i class="fas fa-clock"></i>
+                <span>Date et horaires</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        {{ form_row(form.date) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_row(form.timeStart) }}
+                    </div>
+                    <div class="col-md-4">
+                        {{ form_row(form.timeEnd) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Description #}
+        <div class="form-card mb-3">
+            <div class="form-card-header">
+                <i class="fas fa-align-left"></i>
+                <span>Description de l'intervention</span>
+            </div>
+            <div class="form-card-body">
+                {{ form_row(form.description) }}
+            </div>
+        </div>
+
+        {# Materials and Observations #}
+        <div class="form-card mb-3">
+            <div class="form-card-header">
+                <i class="fas fa-clipboard"></i>
+                <span>Détails et observations</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        {{ form_row(form.materialsUsed) }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form_row(form.observations) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Signatures #}
+        <div class="form-card mb-3">
+            <div class="form-card-header">
+                <i class="fas fa-signature"></i>
+                <span>Signatures</span>
+            </div>
+            <div class="form-card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Votre signature *</label>
+                        <div class="signature-pad-container mb-2">
+                            <canvas id="agent-signature-pad" class="signature-pad"></canvas>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="clear-agent-signature">
+                            <i class="fas fa-eraser"></i> Effacer
+                        </button>
+                        {{ form_widget(form.agentSignature, {'id': 'agent-signature-data'}) }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Signature du client (optionnel)</label>
+                        <div class="signature-pad-container mb-2">
+                            <canvas id="client-signature-pad" class="signature-pad"></canvas>
+                        </div>
+                        <div class="mb-2">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="clear-client-signature">
+                                <i class="fas fa-eraser"></i> Effacer
+                            </button>
+                        </div>
+                        {{ form_row(form.clientSignerName) }}
+                        {{ form_widget(form.clientSignature, {'id': 'client-signature-data'}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Submit #}
+        <div class="form-actions">
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Annuler
+            </a>
+            <button type="submit" class="btn btn-twv">
+                <i class="fas fa-check"></i> Valider le bon
+            </button>
+        </div>
+
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/signature-pad.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize signature pads
+            const agentPad = initSignaturePad('agent-signature-pad', 'agent-signature-data');
+            const clientPad = initSignaturePad('client-signature-pad', 'client-signature-data');
+
+            // Clear buttons
+            document.getElementById('clear-agent-signature').addEventListener('click', function() {
+                agentPad.clear();
+            });
+
+            document.getElementById('clear-client-signature').addEventListener('click', function() {
+                clientPad.clear();
+            });
+
+            // Form validation
+            document.getElementById('bon-form').addEventListener('submit', function(e) {
+                // Save signatures before submit
+                if (!agentPad.isEmpty()) {
+                    document.getElementById('agent-signature-data').value = agentPad.toDataURL();
+                }
+                if (!clientPad.isEmpty()) {
+                    document.getElementById('client-signature-data').value = clientPad.toDataURL();
+                }
+
+                // Validate agent signature
+                const agentSignature = document.getElementById('agent-signature-data').value;
+                if (!agentSignature) {
+                    e.preventDefault();
+                    alert('Veuillez signer le bon d\'intervention.');
+                    return false;
+                }
+            });
+        });
+    </script>
+{% endblock %}

@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\RoundExecution;
 use App\Repository\RoundExecutionRepository;
+use App\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/round-history')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::PATROL_ADMIN_VIEW)]
 class RoundHistoryAdminController extends AbstractController
 {
     #[Route('', name: 'admin_round_history')]

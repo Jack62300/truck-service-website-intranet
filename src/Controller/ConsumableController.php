@@ -8,6 +8,7 @@ use App\Form\ConsumableType;
 use App\Form\ConsumableUsageType;
 use App\Repository\ConsumableRepository;
 use App\Repository\ConsumableLogRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 #[Route('/consumables')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::CONSUMABLE_VIEW)]
 class ConsumableController extends AbstractController
 {
     #[Route('', name: 'consumable_index', methods: ['GET'])]
@@ -38,7 +39,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/new', name: 'consumable_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::CONSUMABLE_CREATE)]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $consumable = new Consumable();
@@ -77,7 +78,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'consumable_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::CONSUMABLE_EDIT)]
     public function edit(Request $request, Consumable $consumable, EntityManagerInterface $em): Response
     {
         $form = $this->createForm(ConsumableType::class, $consumable);
@@ -161,7 +162,7 @@ class ConsumableController extends AbstractController
     }
 
     #[Route('/{id}/delete', name: 'consumable_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::CONSUMABLE_DELETE)]
     public function delete(Request $request, Consumable $consumable, EntityManagerInterface $em): Response
     {
         $token = $request->request->get('_token');

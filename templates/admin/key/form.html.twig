@@ -11,12 +11,12 @@
 <div class="key-form-container">
 	<div class="key-form-main">
 {% for label, messages in app.flashes %}
-				{% for message in messages %}
-					<div class="alert alert-{{ label }}">
-						{{ message }}
-					</div>
-				{% endfor %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					{{ message }}
+				</div>
 			{% endfor %}
+		{% endfor %}
 		<!-- Header Section -->
 		<div class="form-header">
 			<div class="header-content">
@@ -39,8 +39,8 @@
 				<!-- Number Field -->
 				<div class="form-group">
 					{{ form_label(form.number, null, { label_attr: { class: 'form-label' } }) }}
-					{{ form_widget(form.number, { 
-						attr: { 
+					{{ form_widget(form.number, {
+						attr: {
 							class: 'form-control',
 							placeholder: 'Ex: CLE-001'
 						}
@@ -55,8 +55,8 @@
 				<!-- Description Field -->
 				<div class="form-group">
 					{{ form_label(form.description, null, { label_attr: { class: 'form-label' } }) }}
-					{{ form_widget(form.description, { 
-						attr: { 
+					{{ form_widget(form.description, {
+						attr: {
 							class: 'form-control form-textarea',
 							placeholder: 'Ex: Clé du portail principal',
 							rows: 4
@@ -65,7 +65,7 @@
 					{{ form_errors(form.description) }}
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Description du lieu ou de l\'équipement
+						Description du lieu ou de l'équipement
 					</p>
 				</div>
 

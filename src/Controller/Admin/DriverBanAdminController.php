@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\DriverBan;
 use App\Repository\DriverBanRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/driver-ban')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::DRIVER_BAN_ADMIN)]
 class DriverBanAdminController extends AbstractController
 {
     /**

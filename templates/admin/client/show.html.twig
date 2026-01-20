@@ -1,0 +1,602 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ client.name }} - Fiche Client{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .client-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .client-type-badge {
+            font-size: 0.85rem;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            background: var(--twv-dark-gray);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-item label {
+            color: var(--twv-light-gray);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .info-item .value {
+            color: var(--twv-white);
+            font-weight: 500;
+        }
+        .sites-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .site-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--twv-dark-gray);
+            padding: 12px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--twv-white);
+            transition: all 0.2s;
+        }
+        .site-item:hover {
+            background: var(--twv-dark);
+            color: var(--twv-yellow);
+        }
+        .site-item .site-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .site-item .site-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .site-item .site-status.active { background: #28a745; }
+        .site-item .site-status.inactive { background: #dc3545; }
+
+        /* Photo Gallery */
+        .photo-gallery-section {
+            margin-top: 20px;
+        }
+        .photo-upload-zone {
+            border: 2px dashed var(--twv-light-gray);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        .photo-upload-zone:hover,
+        .photo-upload-zone.drag-over {
+            border-color: var(--twv-yellow);
+            background: rgba(242, 195, 0, 0.1);
+        }
+        .photo-upload-zone i {
+            font-size: 2.5rem;
+            color: var(--twv-light-gray);
+            margin-bottom: 10px;
+        }
+        .photo-upload-zone p {
+            color: var(--twv-light-gray);
+            margin: 0;
+        }
+        .photo-upload-zone.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .photo-count {
+            color: var(--twv-light-gray);
+            font-size: 0.85rem;
+        }
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .photo-item {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            background: var(--twv-dark-gray);
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .photo-item:hover img {
+            transform: scale(1.05);
+        }
+        .photo-item .photo-actions {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .photo-item:hover .photo-actions {
+            opacity: 1;
+        }
+        .photo-item .photo-actions button {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+        .photo-item .btn-delete-photo {
+            background: #dc3545;
+            color: white;
+        }
+        .photo-item .btn-delete-photo:hover {
+            background: #c82333;
+        }
+        .photo-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Lightbox */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox.active {
+            display: flex;
+        }
+        .lightbox img {
+            max-width: 90%;
+            max-height: 90%;
+            object-fit: contain;
+        }
+        .lightbox-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        .lightbox-nav:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .lightbox-prev { left: 20px; }
+        .lightbox-next { right: 20px; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('admin_clients_index') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="client-header-info">
+                <h1>
+                    <i class="fas fa-building"></i>
+                    {{ client.name }}
+                </h1>
+                <span class="badge {{ client.type == 'telesurveillance' ? 'bg-info' : 'bg-primary' }} client-type-badge">
+                    {{ client.typeLabel }}
+                </span>
+                {% if not client.isActive %}
+                    <span class="badge bg-danger">Inactif</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('admin_clients_edit', {id: client.id}) }}" class="btn btn-outline-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            {# Informations Client #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Informations</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Contact</label>
+                            <div class="value">{{ client.contactName ?? '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <div class="value">
+                                {% if client.contactEmail %}
+                                    <a href="mailto:{{ client.contactEmail }}" class="text-warning">{{ client.contactEmail }}</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <label>Téléphone</label>
+                            <div class="value">
+                                {% if client.contactPhone %}
+                                    <a href="tel:{{ client.contactPhone }}" class="text-warning">{{ client.contactPhone }}</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <label>Adresse</label>
+                            <div class="value">{{ client.address ?? '—' }}</div>
+                        </div>
+                    </div>
+                    {% if client.notes %}
+                    <div class="info-item mt-3">
+                        <label>Notes</label>
+                        <div class="value">{{ client.notes|nl2br }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Galerie Photos #}
+            <div class="form-card mb-3 photo-gallery-section">
+                <div class="form-card-header">
+                    <i class="fas fa-images"></i>
+                    <span>Photos</span>
+                    <span class="photo-count ms-auto" id="photo-count">{{ client.photos|length }} / 20</span>
+                </div>
+                <div class="form-card-body">
+                    {# Zone d'upload #}
+                    <div class="photo-upload-zone {{ client.photos|length >= 20 ? 'disabled' : '' }}" id="upload-zone">
+                        <input type="file" id="photo-input" multiple accept="image/*" style="display: none;">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Glissez-déposez des photos ici ou cliquez pour sélectionner</p>
+                        <small class="text-muted">JPG, PNG, GIF, WebP - Max 5MB par fichier</small>
+                    </div>
+
+                    {# Grille des photos #}
+                    <div class="photo-grid" id="photo-grid">
+                        {% for photo in client.photos %}
+                        <div class="photo-item" data-photo-id="{{ photo.id }}">
+                            <img src="{{ asset(photo.path) }}" alt="{{ photo.caption ?? photo.originalName }}" onclick="openLightbox({{ loop.index0 }})">
+                            <div class="photo-actions">
+                                <button type="button" class="btn-delete-photo" data-photo-id="{{ photo.id }}" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            {% if photo.caption %}
+                            <div class="photo-caption">{{ photo.caption }}</div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted" id="no-photos-message">Aucune photo pour ce client.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            {# Sites liés #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Sites ({{ client.sites|length }})</span>
+                </div>
+                <div class="form-card-body">
+                    {% if client.sites|length > 0 %}
+                    <div class="sites-list">
+                        {% for site in client.sites %}
+                        <a href="{{ path('admin_sites_show', {id: site.id}) }}" class="site-item">
+                            <div class="site-info">
+                                <span class="site-status {{ site.isActive ? 'active' : 'inactive' }}"></span>
+                                <span>{{ site.name }}</span>
+                            </div>
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">Aucun site associé à ce client.</p>
+                    {% endif %}
+                    <a href="{{ path('admin_sites_new') }}?client={{ client.id }}" class="btn btn-outline-light btn-sm mt-3 w-100">
+                        <i class="fas fa-plus"></i> Ajouter un site
+                    </a>
+                </div>
+            </div>
+
+            {# Méta-données #}
+            <div class="form-card">
+                <div class="form-card-header">
+                    <i class="fas fa-clock"></i>
+                    <span>Historique</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-item mb-2">
+                        <label>Créé le</label>
+                        <div class="value">{{ client.createdAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Modifié le</label>
+                        <div class="value">{{ client.updatedAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Lightbox #}
+<div class="lightbox" id="lightbox">
+    <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+    <button class="lightbox-nav lightbox-prev" onclick="navigateLightbox(-1)"><i class="fas fa-chevron-left"></i></button>
+    <img src="" alt="" id="lightbox-img">
+    <button class="lightbox-nav lightbox-next" onclick="navigateLightbox(1)"><i class="fas fa-chevron-right"></i></button>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const clientId = {{ client.id }};
+        const uploadZone = document.getElementById('upload-zone');
+        const photoInput = document.getElementById('photo-input');
+        const photoGrid = document.getElementById('photo-grid');
+        const photoCount = document.getElementById('photo-count');
+        const noPhotosMessage = document.getElementById('no-photos-message');
+        const csrfToken = '{{ csrf_token('upload_photos_' ~ client.id) }}';
+
+        // Click to upload
+        uploadZone.addEventListener('click', () => {
+            if (!uploadZone.classList.contains('disabled')) {
+                photoInput.click();
+            }
+        });
+
+        // Drag and drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('drag-over');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('drag-over');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('drag-over');
+            if (e.dataTransfer.files.length > 0) {
+                handleFiles(e.dataTransfer.files);
+            }
+        });
+
+        // File input change
+        photoInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFiles(e.target.files);
+            }
+        });
+
+        // Handle file upload
+        async function handleFiles(files) {
+            const formData = new FormData();
+            formData.append('_token', csrfToken);
+
+            for (let i = 0; i < files.length; i++) {
+                formData.append('photos[]', files[i]);
+            }
+
+            uploadZone.innerHTML = '<i class="fas fa-spinner fa-spin"></i><p>Upload en cours...</p>';
+
+            try {
+                const response = await fetch(`/admin/clients/${clientId}/photos/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Add new photos to grid
+                    if (noPhotosMessage) {
+                        noPhotosMessage.remove();
+                    }
+
+                    data.photos.forEach(photo => {
+                        const photoItem = document.createElement('div');
+                        photoItem.className = 'photo-item';
+                        photoItem.dataset.photoId = photo.id;
+                        photoItem.innerHTML = `
+                            <img src="${photo.path}" alt="${photo.originalName}" onclick="openLightbox(${photoGrid.children.length})">
+                            <div class="photo-actions">
+                                <button type="button" class="btn-delete-photo" data-photo-id="${photo.id}" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        `;
+                        photoGrid.appendChild(photoItem);
+                    });
+
+                    // Update count
+                    photoCount.textContent = `${data.totalPhotos} / 20`;
+
+                    // Disable upload if limit reached
+                    if (data.totalPhotos >= 20) {
+                        uploadZone.classList.add('disabled');
+                    }
+
+                    // Show errors if any
+                    if (data.errors && data.errors.length > 0) {
+                        alert('Erreurs: ' + data.errors.join('\n'));
+                    }
+                } else {
+                    alert(data.error || 'Erreur lors de l\'upload');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                alert('Erreur lors de l\'upload');
+            }
+
+            // Reset upload zone
+            uploadZone.innerHTML = `
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Glissez-déposez des photos ici ou cliquez pour sélectionner</p>
+                <small class="text-muted">JPG, PNG, GIF, WebP - Max 5MB par fichier</small>
+            `;
+            photoInput.value = '';
+        }
+
+        // Delete photo
+        photoGrid.addEventListener('click', async (e) => {
+            const deleteBtn = e.target.closest('.btn-delete-photo');
+            if (!deleteBtn) return;
+
+            if (!confirm('Supprimer cette photo ?')) return;
+
+            const photoId = deleteBtn.dataset.photoId;
+            const deleteToken = '{{ csrf_token('delete_photo_') }}' + photoId;
+
+            try {
+                const formData = new FormData();
+                formData.append('_token', deleteToken);
+
+                const response = await fetch(`/admin/clients/${clientId}/photos/${photoId}/delete`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const photoItem = document.querySelector(`.photo-item[data-photo-id="${photoId}"]`);
+                    if (photoItem) {
+                        photoItem.remove();
+                    }
+
+                    photoCount.textContent = `${data.totalPhotos} / 20`;
+
+                    if (data.totalPhotos < 20) {
+                        uploadZone.classList.remove('disabled');
+                    }
+
+                    if (data.totalPhotos === 0) {
+                        photoGrid.innerHTML = '<p class="text-muted" id="no-photos-message">Aucune photo pour ce client.</p>';
+                    }
+                } else {
+                    alert(data.error || 'Erreur lors de la suppression');
+                }
+            } catch (error) {
+                console.error('Delete error:', error);
+                alert('Erreur lors de la suppression');
+            }
+        });
+    });
+
+    // Lightbox
+    let currentLightboxIndex = 0;
+    let lightboxImages = [];
+
+    function openLightbox(index) {
+        const images = document.querySelectorAll('#photo-grid .photo-item img');
+        lightboxImages = Array.from(images).map(img => img.src);
+        currentLightboxIndex = index;
+
+        document.getElementById('lightbox-img').src = lightboxImages[index];
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+
+    function navigateLightbox(direction) {
+        currentLightboxIndex += direction;
+        if (currentLightboxIndex < 0) currentLightboxIndex = lightboxImages.length - 1;
+        if (currentLightboxIndex >= lightboxImages.length) currentLightboxIndex = 0;
+        document.getElementById('lightbox-img').src = lightboxImages[currentLightboxIndex];
+    }
+
+    // Close lightbox on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+    });
+
+    // Close lightbox on background click
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+        if (e.target.id === 'lightbox') closeLightbox();
+    });
+    </script>
+{% endblock %}

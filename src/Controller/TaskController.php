@@ -6,6 +6,7 @@ use App\Entity\Tasks;
 use App\Form\TaskAgentsType;
 use App\Form\StartTaskType;
 use App\Repository\TasksRepository;
+use App\Security\Permission;
 use App\Service\TaskBoardManager;
 use App\Service\TaskExecutionPolicy;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,10 +14,12 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class TaskController extends AbstractController
 {
     #[Route('/tasks', name: 'tasks_index', methods: ['GET'])]
+    #[IsGranted(Permission::TASK_VIEW)]
     public function index(
         Request $request,
         TasksRepository $repo,
@@ -52,6 +55,7 @@ class TaskController extends AbstractController
     }
 
     #[Route('/tasks/{id}/edit-agents', name: 'tasks_edit_agents', methods: ['GET','POST'])]
+    #[IsGranted(Permission::TASK_VIEW)]
     public function editAgents(
         Tasks $task,
         Request $request,
@@ -77,6 +81,7 @@ class TaskController extends AbstractController
     }
 
     #[Route('/tasks/{id}/start', name: 'tasks_start', methods: ['POST'])]
+    #[IsGranted(Permission::TASK_START)]
     public function start(
         Tasks $task,
         Request $request,
@@ -157,6 +162,7 @@ class TaskController extends AbstractController
     }
 
     #[Route('/tasks/{id}/start-reason', name: 'tasks_start_reason', methods: ['GET','POST'])]
+    #[IsGranted(Permission::TASK_START)]
     public function startWithReason(
         Tasks $task,
         Request $request,
@@ -165,11 +171,16 @@ class TaskController extends AbstractController
         $form = $this->createForm(StartTaskType::class);
         $form->handleRequest($request);
 
+        $error = null;
+
         if ($form->isSubmitted() && $form->isValid()) {
             $reason = trim((string) $form->get('startReason')->getData());
 
             if ($reason === '') {
-                $this->addFlash('danger', 'La raison est obligatoire.');
+                // Ajouter l'erreur sur le champ du formulaire
+                $form->get('startReason')->addError(
+                    new \Symfony\Component\Form\FormError('La raison est obligatoire pour démarrer cette tâche en avance ou en retard.')
+                );
             } else {
                 $user = $this->getUser();
 
@@ -197,6 +208,7 @@ class TaskController extends AbstractController
     }
 
     #[Route('/tasks/{id}/stop', name: 'tasks_stop', methods: ['POST'])]
+    #[IsGranted(Permission::TASK_STOP)]
     public function stop(
         Tasks $task,
         Request $request,

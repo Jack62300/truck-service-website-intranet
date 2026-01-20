@@ -1,0 +1,89 @@
+{% extends 'base_security.html.twig' %}
+
+{% block title %}Dashboard Sécurité - TWV{% endblock %}
+
+{% block body %}
+<div class="security-dashboard">
+
+    {# === HEADER === #}
+    <header class="security-header">
+        <h1>Bonjour, {{ app.user.prenom }}</h1>
+        <p class="date">{{ "now"|date('l d F Y') }}</p>
+    </header>
+
+    {# === ACTIONS RONDES === #}
+    <section class="actions-section">
+        <h2 class="section-title">
+            <i class="fas fa-shield-alt"></i> Rondes & Patrouilles
+        </h2>
+        <div class="actions-grid">
+            <a href="{{ path('patrol_rounds_list') }}" class="action-card">
+                <div class="action-icon primary">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <span class="action-label">Démarrer une ronde</span>
+            </a>
+            <a href="{{ path('bon_intervention_new') }}" class="action-card">
+                <div class="action-icon info">
+                    <i class="fas fa-file-signature"></i>
+                </div>
+                <span class="action-label">Bon d'intervention</span>
+            </a>
+            <a href="{{ path('bon_intervention_my_list') }}" class="action-card">
+                <div class="action-icon secondary">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <span class="action-label">Mes interventions</span>
+            </a>
+            <a href="{{ path('admin_sites_index') }}" class="action-card">
+                <div class="action-icon warning">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <span class="action-label">Liste des sites</span>
+            </a>
+        </div>
+    </section>
+
+    {# === ACTIONS RAPIDES === #}
+    <section class="actions-section">
+        <h2 class="section-title">
+            <i class="fas fa-bolt"></i> Actions rapides
+        </h2>
+        <div class="actions-grid">
+            <a href="{{ path('incident_report_new') }}" class="action-card">
+                <div class="action-icon danger">
+                    <i class="fas fa-flag"></i>
+                </div>
+                <span class="action-label">Rapport incident</span>
+            </a>
+            <a href="{{ path('app_consignes') }}" class="action-card">
+                <div class="action-icon warning">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <span class="action-label">Consignes</span>
+            </a>
+        </div>
+    </section>
+
+</div>
+
+{# === BARRE D'ACCÈS RAPIDE MOBILE === #}
+<nav class="quick-access-bar">
+    <a href="{{ path('app_home_security') }}" class="active">
+        <i class="fas fa-home"></i>
+        <span>Accueil</span>
+    </a>
+    <a href="{{ path('patrol_rounds_list') }}">
+        <i class="fas fa-route"></i>
+        <span>Rondes</span>
+    </a>
+    <a href="{{ path('app_consignes') }}">
+        <i class="fas fa-clipboard-check"></i>
+        <span>Consignes</span>
+    </a>
+    <a href="{{ path('app_profile') }}">
+        <i class="fas fa-user"></i>
+        <span>Profil</span>
+    </a>
+</nav>
+{% endblock %}

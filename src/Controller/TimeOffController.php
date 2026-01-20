@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\TimeOff;
 use App\Repository\TimeOffRepository;
+use App\Security\Permission;
 use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/time-off', name: 'time_off_')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::TIMEOFF_VIEW)]
 class TimeOffController extends AbstractController
 {
     /**
@@ -125,7 +126,7 @@ class TimeOffController extends AbstractController
      * Liste des demandes en attente (admin/chef)
      */
     #[Route('/pending', name: 'pending', methods: ['GET'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::TIMEOFF_APPROVE)]
     public function pending(TimeOffRepository $repo): Response
     {
         $pendingRequests = $repo->findPending();
@@ -139,7 +140,7 @@ class TimeOffController extends AbstractController
      * Approuver une demande
      */
     #[Route('/{id}/approve', name: 'approve', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::TIMEOFF_APPROVE)]
     public function approve(TimeOff $timeOff, EntityManagerInterface $em, Request $request): Response
     {
         if (!$timeOff->isPending()) {
@@ -168,7 +169,7 @@ class TimeOffController extends AbstractController
      * Refuser une demande
      */
     #[Route('/{id}/reject', name: 'reject', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::TIMEOFF_APPROVE)]
     public function reject(TimeOff $timeOff, EntityManagerInterface $em, Request $request): Response
     {
         if (!$timeOff->isPending()) {
@@ -200,7 +201,7 @@ class TimeOffController extends AbstractController
     public function show(TimeOff $timeOff): Response
     {
         // Seul l'utilisateur, un chef ou un admin peut voir les détails
-        if ($timeOff->getUser() !== $this->getUser() && !$this->isGranted('ROLE_CHEF_EQUIPE')) {
+        if ($timeOff->getUser() !== $this->getUser() && !$this->isGranted(Permission::TIMEOFF_APPROVE)) {
             throw $this->createAccessDeniedException();
         }
 
@@ -213,7 +214,7 @@ class TimeOffController extends AbstractController
      * Statistiques annuelles (admin/chef)
      */
     #[Route('/stats/annual/{year}', name: 'stats_annual', methods: ['GET'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::TIMEOFF_APPROVE)]
     public function statsAnnual(int $year, TimeOffRepository $repo): Response
     {
         // Récupérer tous les congés approuvés de l'année

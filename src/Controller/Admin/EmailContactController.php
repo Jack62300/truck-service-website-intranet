@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\EmailContact;
 use App\Form\EmailContactType;
 use App\Repository\EmailContactRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/email-contacts')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ADMIN_SETTINGS)]
 class EmailContactController extends AbstractController
 {
     #[Route('', name: 'admin_email_contact_index', methods: ['GET'])]

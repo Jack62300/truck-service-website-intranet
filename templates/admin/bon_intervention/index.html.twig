@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bons d'intervention{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-sent { background: #cce5ff; color: #004085; }
+        .type-ronde { background: #e3f2fd; color: #1565c0; }
+        .type-levee_doute { background: #fff3e0; color: #e65100; }
+        .type-alarme { background: #fce4ec; color: #c2185b; }
+        .type-ouverture_fermeture { background: #e8f5e9; color: #2e7d32; }
+        .type-gardiennage { background: #f3e5f5; color: #7b1fa2; }
+        .type-controle_acces { background: #e0f7fa; color: #00838f; }
+        .type-incident { background: #ffebee; color: #c62828; }
+        .type-autre { background: #eceff1; color: #546e7a; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <h1><i class="fas fa-file-signature"></i> Bons d'intervention</h1>
+            <span class="badge bg-secondary">{{ total }} entrée{{ total > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('admin_bon_intervention_new') }}" class="btn btn-twv">
+                <i class="fas fa-plus"></i> Nouveau
+            </a>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# Filtres #}
+    <div class="filters-section">
+        <form method="get" action="{{ path('admin_bon_intervention_index') }}" class="filters-form">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher..." class="form-control">
+            </div>
+            <div class="filter-group">
+                <select name="status" class="form-select">
+                    <option value="">Tous statuts</option>
+                    <option value="draft" {{ status == 'draft' ? 'selected' : '' }}>Brouillon ({{ statusCounts.draft|default(0) }})</option>
+                    <option value="completed" {{ status == 'completed' ? 'selected' : '' }}>Terminé ({{ statusCounts.completed|default(0) }})</option>
+                    <option value="sent" {{ status == 'sent' ? 'selected' : '' }}>Envoyé ({{ statusCounts.sent|default(0) }})</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="type" class="form-select">
+                    <option value="">Tous types</option>
+                    {% for label, value in constant('App\\Entity\\BonIntervention::TYPES') %}
+                        <option value="{{ value }}" {{ type == value ? 'selected' : '' }}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="site_id" class="form-select">
+                    <option value="">Tous sites</option>
+                    {% for site in sites %}
+                        <option value="{{ site.id }}" {{ site_id == site.id ? 'selected' : '' }}>{{ site.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <input type="date" name="date_from" value="{{ date_from }}" class="form-control" placeholder="Du">
+            </div>
+            <div class="filter-group">
+                <input type="date" name="date_to" value="{{ date_to }}" class="form-control" placeholder="Au">
+            </div>
+            <button type="submit" class="btn btn-outline-light">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+            {% if q or status or type or site_id or agent_id or date_from or date_to %}
+                <a href="{{ path('admin_bon_intervention_index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Reset
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    {# Tableau #}
+    <div class="table-container">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Date</th>
+                    <th>Site</th>
+                    <th>Type</th>
+                    <th>Agent</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bon in bons %}
+                <tr>
+                    <td>
+                        <a href="{{ path('admin_bon_intervention_show', {id: bon.id}) }}" class="text-warning text-decoration-none">
+                            <strong>{{ bon.reference }}</strong>
+                        </a>
+                    </td>
+                    <td>
+                        {{ bon.date|date('d/m/Y') }}<br>
+                        <small class="text-muted">{{ bon.timeStart|date('H:i') }}{% if bon.timeEnd %} - {{ bon.timeEnd|date('H:i') }}{% endif %}</small>
+                    </td>
+                    <td>
+                        <strong>{{ bon.site.name }}</strong><br>
+                        <small class="text-muted">{{ bon.site.client.name }}</small>
+                    </td>
+                    <td>
+                        <span class="badge type-{{ bon.interventionType }}">{{ bon.interventionTypeLabel }}</span>
+                    </td>
+                    <td>{{ bon.agent.prenom }} {{ bon.agent.nom }}</td>
+                    <td>{{ bon.formattedDuration }}</td>
+                    <td>
+                        <span class="badge status-{{ bon.status }}">{{ bon.statusLabel }}</span>
+                        {% if bon.sentAt %}
+                            <br><small class="text-muted">{{ bon.sentAt|date('d/m H:i') }}</small>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <a href="{{ path('admin_bon_intervention_show', {id: bon.id}) }}" class="btn btn-sm btn-outline-info" title="Voir">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ path('admin_bon_intervention_pdf', {id: bon.id}) }}" class="btn btn-sm btn-outline-secondary" title="PDF" target="_blank">
+                                <i class="fas fa-file-pdf"></i>
+                            </a>
+                            <a href="{{ path('admin_bon_intervention_edit', {id: bon.id}) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            {% if is_granted('BON_INTERVENTION_ADMIN') %}
+                            <form action="{{ path('admin_bon_intervention_delete', {id: bon.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce bon d\'intervention ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_bon_' ~ bon.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>Aucun bon d'intervention trouvé</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if pages > 1 %}
+    <nav class="pagination-nav">
+        <ul class="pagination justify-content-center">
+            {% set baseParams = { q: q, status: status, type: type, site_id: site_id, agent_id: agent_id, date_from: date_from, date_to: date_to } %}
+            <li class="page-item {{ page <= 1 ? 'disabled' : '' }}">
+                <a href="{{ path('admin_bon_intervention_index', baseParams|merge({page: page - 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% for p in max(1, page - 2)..min(pages, page + 2) %}
+                <li class="page-item {{ p == page ? 'active' : '' }}">
+                    <a href="{{ path('admin_bon_intervention_index', baseParams|merge({page: p})) }}" class="page-link">{{ p }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item {{ page >= pages ? 'disabled' : '' }}">
+                <a href="{{ path('admin_bon_intervention_index', baseParams|merge({page: page + 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+        <div class="pagination-info">
+            Page {{ page }} / {{ pages }} ({{ total }} résultat{{ total > 1 ? 's' : '' }})
+        </div>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

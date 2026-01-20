@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\PlanningShiftRepository;
+use App\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -22,7 +23,7 @@ class PlanningSitesDayController extends AbstractController
         return $this->render('planning/sites_day.html.twig', [
             'date' => $dateStr,
             'site' => $site,
-            'isAdmin' => $this->isGranted('ROLE_ADMIN'),
+            'isAdmin' => $this->isGranted(Permission::PLANNING_VIEW_ALL),
         ]);
     }
 
@@ -37,7 +38,7 @@ class PlanningSitesDayController extends AbstractController
         $dayStart = new \DateTimeImmutable($dateStr.' 00:00:00');
         $dayEnd   = $dayStart->modify('+1 day');
 
-        if ($this->isGranted('ROLE_ADMIN')) {
+        if ($this->isGranted(Permission::PLANNING_VIEW_ALL)) {
             $shifts = $repo->findBetween($dayStart, $dayEnd);
         } else {
             $user = $security->getUser();

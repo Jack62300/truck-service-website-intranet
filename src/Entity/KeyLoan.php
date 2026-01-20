@@ -4,9 +4,13 @@ namespace App\Entity;
 
 use App\Repository\KeyLoanRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: KeyLoanRepository::class)]
 #[ORM\Table(name: 'key_loan')]
+#[ORM\Index(columns: ['returned_at'], name: 'idx_key_loan_returned')]
+#[ORM\Index(columns: ['loaned_at'], name: 'idx_key_loan_loaned')]
+#[ORM\Index(columns: ['key_entity_id', 'returned_at'], name: 'idx_key_loan_key_returned')]
 class KeyLoan
 {
     #[ORM\Id]
@@ -16,16 +20,22 @@ class KeyLoan
 
     #[ORM\ManyToOne(targetEntity: Key::class, inversedBy: 'loans')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'La clé est obligatoire')]
     private ?Key $keyEntity = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'L\'agent est obligatoire')]
     private ?User $agent = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom de l\'emprunteur est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères')]
     private string $borrowerName = '';
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La plaque ou le service est obligatoire')]
+    #[Assert\Length(max: 100, maxMessage: 'La valeur ne peut pas dépasser {{ limit }} caractères')]
     private string $plateOrService = '';
 
     #[ORM\Column(type: 'datetime_immutable')]

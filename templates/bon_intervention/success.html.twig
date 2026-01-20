@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bon créé - {{ bon.reference }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .success-container {
+            max-width: 600px;
+            margin: 50px auto;
+            text-align: center;
+        }
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--twv-yellow);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .success-icon i {
+            font-size: 50px;
+            color: var(--twv-dark);
+        }
+        .reference-badge {
+            display: inline-block;
+            background: var(--twv-dark-gray);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--twv-yellow);
+            margin: 15px 0;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <div class="success-container">
+        <div class="form-card">
+            <div class="form-card-body py-5">
+                <div class="success-icon">
+                    <i class="fas fa-check"></i>
+                </div>
+
+                <h2 class="mb-3">Bon d'intervention créé</h2>
+
+                <div class="reference-badge">
+                    {{ bon.reference }}
+                </div>
+
+                <p class="text-muted mb-4">
+                    Votre bon d'intervention a été enregistré avec succès.<br>
+                    Site : <strong>{{ bon.site.name }}</strong><br>
+                    Date : <strong>{{ bon.date|date('d/m/Y') }}</strong>
+                </p>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ path('bon_intervention_new') }}" class="btn btn-twv">
+                        <i class="fas fa-plus"></i> Nouveau bon
+                    </a>
+                    <a href="{{ path('bon_intervention_my_list') }}" class="btn btn-outline-light">
+                        <i class="fas fa-list"></i> Mes interventions
+                    </a>
+                    <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> Accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

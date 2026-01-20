@@ -69,6 +69,21 @@
 					</p>
 				</div>
 
+				<!-- Sector Field -->
+				<div class="form-group">
+					{{ form_label(form.sector, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.sector, {
+						attr: {
+							class: 'form-control'
+						}
+					}) }}
+					{{ form_errors(form.sector) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Le client est déterminé par les checkpoints assignés au parcours
+					</p>
+				</div>
+
 				<!-- IsActive Field -->
 				<div class="form-group">
 					<div class="form-checkbox">

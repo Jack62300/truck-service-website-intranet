@@ -38,9 +38,9 @@ class ShiftType
     private ?\DateTimeImmutable $createdAt = null;
 
     /**
+     * Collection for future use - no direct mapping to PlanningShift currently
      * @var Collection<int, PlanningShift>
      */
-    #[ORM\OneToMany(targetEntity: PlanningShift::class, mappedBy: 'shiftType')]
     private Collection $planningShifts;
 
     public function __construct()

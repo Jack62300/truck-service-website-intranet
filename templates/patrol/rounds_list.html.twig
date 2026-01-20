@@ -51,7 +51,71 @@
 	{% endfor %}
 
 	{# Liste des rondes #}
-	{% if scheduledRounds|length > 0 %}
+	{% if currentSector == 'securite' and roundsByClient|length > 0 %}
+		{# Affichage groupé par client pour le secteur sécurité #}
+		{% for clientData in roundsByClient %}
+			<div class="client-group">
+				<div class="client-header">
+					<i class="fas fa-building"></i>
+					<h2>{{ clientData.clientName }}</h2>
+					<span class="rounds-count">{{ clientData.rounds|length }} ronde{{ clientData.rounds|length > 1 ? 's' : '' }}</span>
+				</div>
+
+				{% for scheduledRound in clientData.rounds %}
+					<div class="round-card">
+						<div class="round-time">
+							<i class="fas fa-clock"></i>
+							{{ scheduledRound.scheduledTime.format('H:i') }}
+							{% if scheduledRound.isInTimeWindow(date()) %}
+								<span class="in-window-badge">
+									<i class="fas fa-check-circle"></i> Disponible
+								</span>
+							{% endif %}
+						</div>
+
+						<div class="round-name">
+							<i class="fas fa-map-marked-alt"></i>
+							{{ scheduledRound.route.name }}
+						</div>
+
+						{% if scheduledRound.route.description %}
+							<p style="color: #718096; margin-bottom: 15px;">
+								{{ scheduledRound.route.description }}
+							</p>
+						{% endif %}
+
+						<div class="round-details">
+							<div class="round-detail-item">
+								<i class="fas fa-map-marker-alt"></i>
+								<strong>{{ scheduledRound.route.routeCheckpoints|length }} points</strong> de contrôle
+							</div>
+
+							<div class="round-detail-item">
+								<i class="fas fa-clock"></i>
+								<span class="tolerance-badge">
+									<i class="fas fa-hourglass-half"></i>
+									Tolérance: ±{{ scheduledRound.toleranceMinutes }} min
+								</span>
+							</div>
+
+							{% if scheduledRound.recurringPattern %}
+								<div class="round-detail-item">
+									<i class="fas fa-redo"></i>
+									{{ scheduledRound.recurringPattern }}
+								</div>
+							{% endif %}
+						</div>
+
+						<a href="{{ path('patrol_round_start', {id: scheduledRound.id}) }}" class="btn btn-start-round">
+							<i class="fas fa-play-circle"></i>
+							Démarrer la ronde
+						</a>
+					</div>
+				{% endfor %}
+			</div>
+		{% endfor %}
+	{% elseif scheduledRounds|length > 0 %}
+		{# Affichage standard pour exploitation #}
 		{% for scheduledRound in scheduledRounds %}
 			<div class="round-card">
 				<div class="round-time">

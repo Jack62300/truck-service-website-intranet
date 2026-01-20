@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Component\HttpFoundation\Request;
@@ -17,7 +18,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 
 #[Route('/admin/users')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ADMIN_USERS_VIEW)]
 class UserAdminController extends AbstractController
 {
     /**
@@ -26,7 +27,7 @@ class UserAdminController extends AbstractController
     #[Route('', name: 'admin_users_index', methods: ['GET'])]
     public function index(Request $request, UserRepository $repo): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
         $q = trim((string) $request->query->get('q', ''));
         $active = $request->query->get('active');
@@ -67,7 +68,7 @@ class UserAdminController extends AbstractController
         EntityManagerInterface $em,
         UserPasswordHasherInterface $hasher
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
         $user = new User();
         $user->setRoles(['ROLE_USER']);
@@ -114,7 +115,7 @@ class UserAdminController extends AbstractController
         EntityManagerInterface $em,
         UserPasswordHasherInterface $hasher
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
         $form = $this->createForm(UserType::class, $user, [
             'admin_mode' => true,
@@ -151,7 +152,7 @@ class UserAdminController extends AbstractController
         Request $request,
         EntityManagerInterface $em
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
         if (
             !$this->isCsrfTokenValid(
@@ -193,7 +194,7 @@ class UserAdminController extends AbstractController
         Request $request,
         EntityManagerInterface $em
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
         // Vérification du token CSRF
         if (

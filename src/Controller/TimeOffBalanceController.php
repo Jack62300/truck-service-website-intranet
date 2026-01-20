@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\TimeOffBalance;
 use App\Repository\TimeOffBalanceRepository;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/time-off-balance', name: 'time_off_balance_')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::TIMEOFF_APPROVE)]
 class TimeOffBalanceController extends AbstractController
 {
     /**

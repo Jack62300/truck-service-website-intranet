@@ -78,6 +78,39 @@
 					{{ form_errors(form.type) }}
 				</div>
 
+				<!-- Sector Field -->
+				<div class="form-group">
+					{{ form_label(form.sector, null, { label_attr: { class: 'form-label' } }) }}
+					{{ form_widget(form.sector, {
+						attr: {
+							class: 'form-control',
+							'data-sector-selector': 'true'
+						}
+					}) }}
+					{{ form_errors(form.sector) }}
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Secteur auquel appartient ce point de contrôle
+					</p>
+				</div>
+
+				<!-- Client Field (sécurité only) -->
+				<div class="form-group" id="client-field-wrapper" style="{% if form.client is not defined or form.vars.data.sector != 'securite' %}display: none;{% endif %}">
+					{% if form.client is defined %}
+						{{ form_label(form.client, null, { label_attr: { class: 'form-label' } }) }}
+						{{ form_widget(form.client, {
+							attr: {
+								class: 'form-control'
+							}
+						}) }}
+						{{ form_errors(form.client) }}
+						<p class="form-help-text">
+							<i class="fas fa-info-circle"></i>
+							Client associé à ce point de contrôle
+						</p>
+					{% endif %}
+				</div>
+
 				<!-- Instructions Field -->
 				<div class="form-group">
 					{{ form_label(form.instructions, null, { label_attr: { class: 'form-label' } }) }}
@@ -135,4 +168,27 @@
 
 	</div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const sectorSelect = document.querySelector('[data-sector-selector]');
+    const clientWrapper = document.getElementById('client-field-wrapper');
+
+    if (sectorSelect && clientWrapper) {
+        function toggleClientField() {
+            if (sectorSelect.value === 'securite') {
+                clientWrapper.style.display = 'block';
+            } else {
+                clientWrapper.style.display = 'none';
+            }
+        }
+
+        sectorSelect.addEventListener('change', toggleClientField);
+        toggleClientField();
+    }
+});
+</script>
 {% endblock %}

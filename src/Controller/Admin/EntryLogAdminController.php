@@ -9,6 +9,7 @@ use App\Form\EntryLogType;
 use App\Repository\EntryLogRepository;
 use App\Repository\EntryTypeRepository;
 use App\Repository\EntryMotifRepository;
+use App\Security\Permission;
 use App\Service\EntryLogService;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
@@ -19,7 +20,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/entry-log')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ENTRY_LOG_ADMIN)]
 class EntryLogAdminController extends AbstractController
 {
     private const PER_PAGE = 20;

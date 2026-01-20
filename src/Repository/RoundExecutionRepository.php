@@ -6,6 +6,7 @@ use App\Entity\RoundExecution;
 use App\Entity\ScheduledRound;
 use App\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -19,11 +20,15 @@ class RoundExecutionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find current in-progress round for an agent
+     * Find current in-progress round for an agent with eager loading
      */
     public function findInProgressForAgent(User $agent): ?RoundExecution
     {
         return $this->createQueryBuilder('re')
+            ->leftJoin('re.route', 'r')->addSelect('r')
+            ->leftJoin('r.routeCheckpoints', 'rc')->addSelect('rc')
+            ->leftJoin('rc.checkpoint', 'c')->addSelect('c')
+            ->leftJoin('re.scans', 's')->addSelect('s')
             ->where('re.agent = :agent')
             ->andWhere('re.status = :status')
             ->setParameter('agent', $agent)
@@ -35,11 +40,13 @@ class RoundExecutionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find completed executions between dates
+     * Find completed executions between dates with eager loading
      */
     public function findCompletedBetween(\DateTimeInterface $start, \DateTimeInterface $end): array
     {
         return $this->createQueryBuilder('re')
+            ->leftJoin('re.route', 'r')->addSelect('r')
+            ->leftJoin('re.agent', 'a')->addSelect('a')
             ->where('re.status = :status')
             ->andWhere('re.completedAt BETWEEN :start AND :end')
             ->setParameter('status', RoundExecution::STATUS_COMPLETED)
@@ -51,10 +58,14 @@ class RoundExecutionRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find executions by filters
+     * Find executions by filters with pagination
      */
-    public function findByFilters(array $filters): array
+    public function findByFiltersPaginated(array $filters, int $page = 1, int $limit = 20): array
     {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
+        $offset = ($page - 1) * $limit;
+
         $qb = $this->createQueryBuilder('re')
             ->leftJoin('re.route', 'r')->addSelect('r')
             ->leftJoin('re.agent', 'a')->addSelect('a');
@@ -84,9 +95,35 @@ class RoundExecutionRepository extends ServiceEntityRepository
                 ->setParameter('dateTo', $filters['dateTo']);
         }
 
-        return $qb->orderBy('re.startedAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+        if (!empty($filters['sector'])) {
+            $qb->andWhere('r.sector = :sector')
+                ->setParameter('sector', $filters['sector']);
+        }
+
+        $qb->orderBy('re.startedAt', 'DESC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit);
+
+        $paginator = new Paginator($qb->getQuery(), true);
+        $total = count($paginator);
+        $pages = (int) max(1, (int) ceil($total / $limit));
+
+        return [
+            'items' => iterator_to_array($paginator),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'limit' => $limit,
+        ];
+    }
+
+    /**
+     * Find executions by filters (legacy - no pagination)
+     */
+    public function findByFilters(array $filters): array
+    {
+        $result = $this->findByFiltersPaginated($filters, 1, 1000);
+        return $result['items'];
     }
 
     /**
@@ -130,5 +167,25 @@ class RoundExecutionRepository extends ServiceEntityRepository
             ->setParameter('end', $end);
 
         return $qb->getQuery()->getSingleResult();
+    }
+
+    /**
+     * Count completed rounds for today
+     */
+    public function countCompletedToday(): int
+    {
+        $today = new \DateTimeImmutable('today');
+        $tomorrow = $today->modify('+1 day');
+
+        return (int) $this->createQueryBuilder('re')
+            ->select('COUNT(re.id)')
+            ->where('re.status = :status')
+            ->andWhere('re.completedAt >= :today')
+            ->andWhere('re.completedAt < :tomorrow')
+            ->setParameter('status', RoundExecution::STATUS_COMPLETED)
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 }

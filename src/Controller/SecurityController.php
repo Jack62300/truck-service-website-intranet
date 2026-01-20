@@ -16,8 +16,11 @@ final class SecurityController extends AbstractController
             return $this->redirectToRoute('app_home');
         }
 
+        $session = $this->container->get('request_stack')->getCurrentRequest()->getSession();
+
         return $this->render('security/login.html.twig', [
             'last_username' => $authUtils->getLastUsername(),
+            'last_sector' => $session->get('_last_sector', 'exploitation'),
             'error' => $authUtils->getLastAuthenticationError(),
         ]);
     }

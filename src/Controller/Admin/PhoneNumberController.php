@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\PhoneNumber;
 use App\Form\PhoneNumberType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\PhoneNumberRepository;
 use Symfony\Component\HttpFoundation\Request;
@@ -14,7 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 #[Route('/admin/phone')]
-#[IsGranted('ROLE_SUPPORT')]
+#[IsGranted(Permission::ADMIN_SETTINGS)]
 class PhoneNumberController extends AbstractController
 {
     #[Route('/', name: 'admin_phone_index')]

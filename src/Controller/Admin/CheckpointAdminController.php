@@ -7,6 +7,7 @@ use App\Entity\PatrolRoute;
 use App\Entity\RouteCheckpoint;
 use App\Form\CheckpointType;
 use App\Repository\CheckpointRepository;
+use App\Security\Permission;
 use App\Service\PatrolPdfGeneratorService;
 use App\Service\QrCodeGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,7 +18,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/checkpoints')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PATROL_ADMIN_EDIT)]
 class CheckpointAdminController extends AbstractController
 {
     public function __construct(
@@ -29,8 +30,19 @@ class CheckpointAdminController extends AbstractController
     #[Route('', name: 'admin_checkpoints')]
     public function index(EntityManagerInterface $em): Response
     {
+        // Charge les checkpoints avec leurs clients pour éviter le lazy loading
+        $checkpoints = $em->createQueryBuilder()
+            ->select('c', 'cl')
+            ->from(Checkpoint::class, 'c')
+            ->leftJoin('c.client', 'cl')
+            ->orderBy('c.sector', 'ASC')
+            ->addOrderBy('cl.name', 'ASC')
+            ->addOrderBy('c.identifier', 'ASC')
+            ->getQuery()
+            ->getResult();
+
         return $this->render('admin/checkpoint/index.html.twig', [
-            'checkpoints' => $em->getRepository(Checkpoint::class)->findBy([], ['identifier' => 'ASC']),
+            'checkpoints' => $checkpoints,
         ]);
     }
 

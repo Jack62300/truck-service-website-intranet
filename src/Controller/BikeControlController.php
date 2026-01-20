@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\BikeControl;
 use App\Repository\BikeControlRepository;
 use App\Repository\ShiftConfigurationRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -16,7 +17,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Twig\Environment;
 
 #[Route('/bike-control')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::BIKE_CONTROL_VIEW)]
 class BikeControlController extends AbstractController
 {
     public function __construct(
@@ -106,7 +107,7 @@ class BikeControlController extends AbstractController
 
         // Vérifie que l'utilisateur est bien le propriétaire de la session
         $firstControl = $controls[0];
-        if ($firstControl->getControlledBy() !== $this->getUser() && !$this->isGranted('ROLE_CHEF_EQUIPE')) {
+        if ($firstControl->getControlledBy() !== $this->getUser() && !$this->isGranted(Permission::CONTROLE_ADMIN)) {
             $this->addFlash('danger', 'Accès non autorisé.');
             return $this->redirectToRoute('bike_control_index');
         }
@@ -126,7 +127,7 @@ class BikeControlController extends AbstractController
     public function validate(BikeControl $control, Request $request): JsonResponse
     {
         // Vérifie que l'utilisateur est le propriétaire
-        if ($control->getControlledBy() !== $this->getUser() && !$this->isGranted('ROLE_CHEF_EQUIPE')) {
+        if ($control->getControlledBy() !== $this->getUser() && !$this->isGranted(Permission::CONTROLE_ADMIN)) {
             return $this->json(['success' => false, 'error' => 'Non autorisé'], 403);
         }
 

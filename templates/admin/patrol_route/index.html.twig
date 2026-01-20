@@ -53,9 +53,9 @@
 								<i class="fas fa-route"></i>
 								Nom du Parcours
 							</th>
-							<th class="col-description">
-								<i class="fas fa-info-circle"></i>
-								Description
+							<th class="col-status">
+								<i class="fas fa-layer-group"></i>
+								Secteur
 							</th>
 							<th class="col-status">
 								<i class="fas fa-map-marker-alt"></i>
@@ -76,9 +76,22 @@
 							<tr class="key-row">
 								<td class="cell-number">
 									<strong>{{ route.name }}</strong>
+									{% if route.description %}
+									<br><small class="text-muted">{{ route.description|length > 50 ? route.description|slice(0, 50) ~ '...' : route.description }}</small>
+									{% endif %}
 								</td>
-								<td class="cell-description">
-									<span class="key-description">{{ route.description|default('-') }}</span>
+								<td class="cell-status">
+									{% if route.sector == 'securite' %}
+										<span class="status-badge" style="background: #e3f2fd; color: #1565c0;">
+											<i class="fas fa-shield-alt"></i>
+											Sécurité
+										</span>
+									{% else %}
+										<span class="status-badge" style="background: #fff3e0; color: #e65100;">
+											<i class="fas fa-hard-hat"></i>
+											Exploitation
+										</span>
+									{% endif %}
 								</td>
 								<td class="cell-status">
 									<span class="status-badge status-available">
@@ -152,6 +165,14 @@
 					<div class="stat-item">
 						<i class="fas fa-list"></i>
 						<strong>{{ routes|length }}</strong> parcours total
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-hard-hat" style="color: #e65100;"></i>
+						<strong>{{ routes|filter(r => r.sector == 'exploitation')|length }}</strong> exploitation
+					</div>
+					<div class="stat-item">
+						<i class="fas fa-shield-alt" style="color: #1565c0;"></i>
+						<strong>{{ routes|filter(r => r.sector == 'securite')|length }}</strong> sécurité
 					</div>
 					<div class="stat-item">
 						<i class="fas fa-check-circle"></i>

@@ -6,6 +6,7 @@ use App\Entity\Checkpoint;
 use App\Entity\PatrolRoute;
 use App\Entity\RouteCheckpoint;
 use App\Form\PatrolRouteType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -15,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/patrol-routes')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PATROL_ADMIN_EDIT)]
 class PatrolRouteAdminController extends AbstractController
 {
     #[Route('', name: 'admin_patrol_routes')]
@@ -26,7 +27,8 @@ class PatrolRouteAdminController extends AbstractController
             ->select('pr', 'rc')
             ->from(PatrolRoute::class, 'pr')
             ->leftJoin('pr.routeCheckpoints', 'rc')
-            ->orderBy('pr.name', 'ASC')
+            ->orderBy('pr.sector', 'ASC')
+            ->addOrderBy('pr.name', 'ASC')
             ->getQuery()
             ->getResult();
 
@@ -80,7 +82,12 @@ class PatrolRouteAdminController extends AbstractController
     public function checkpoints(PatrolRoute $route, EntityManagerInterface $em): Response
     {
         $routeWithCheckpoints = $em->getRepository(PatrolRoute::class)->findWithCheckpoints($route->getId());
-        $availableCheckpoints = $em->getRepository(Checkpoint::class)->findBy([], ['label' => 'ASC']);
+
+        // Filtre les checkpoints disponibles par secteur du parcours
+        $availableCheckpoints = $em->getRepository(Checkpoint::class)->findBy(
+            ['sector' => $route->getSector()],
+            ['label' => 'ASC']
+        );
 
         return $this->render('admin/patrol_route/checkpoints.html.twig', [
             'route' => $routeWithCheckpoints,

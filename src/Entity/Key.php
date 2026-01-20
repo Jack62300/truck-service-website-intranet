@@ -51,4 +51,25 @@ class Key
     {
         return $this->loans;
     }
+
+    /**
+     * Retourne le prêt actif (non retourné) s'il existe
+     */
+    public function getActiveLoan(): ?KeyLoan
+    {
+        foreach ($this->loans as $loan) {
+            if ($loan->getReturnedAt() === null) {
+                return $loan;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Vérifie si la clé est actuellement prêtée
+     */
+    public function isLoaned(): bool
+    {
+        return $this->getActiveLoan() !== null;
+    }
 }

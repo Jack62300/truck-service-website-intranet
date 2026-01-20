@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RoundExecutionRepository::class)]
 #[ORM\Table(name: 'round_execution')]
@@ -38,13 +39,17 @@ class RoundExecution
 
     #[ORM\ManyToOne(targetEntity: PatrolRoute::class, inversedBy: 'executions')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    #[Assert\NotNull(message: 'Le parcours est obligatoire')]
     private ?PatrolRoute $route = null;
 
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'RESTRICT')]
+    #[Assert\NotNull(message: 'L\'agent est obligatoire')]
     private ?User $agent = null;
 
     #[ORM\Column(length: 20)]
+    #[Assert\NotBlank(message: 'Le statut est obligatoire')]
+    #[Assert\Choice(choices: [self::STATUS_IN_PROGRESS, self::STATUS_COMPLETED, self::STATUS_ABANDONED], message: 'Statut invalide')]
     private ?string $status = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]

@@ -7,6 +7,7 @@ use App\Entity\NotificationPushRead;
 use App\Repository\NotificationPushRepository;
 use App\Repository\NotificationPushReadRepository;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +22,7 @@ use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
 
 #[Route('/admin/notifications')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::ADMIN_DASHBOARD)]
 class NotificationPushController extends AbstractController
 {
     public function __construct(
@@ -179,7 +180,7 @@ class NotificationPushController extends AbstractController
      * API: Récupère les notifications non lues pour l'utilisateur connecté
      */
     #[Route('/api/unread', name: 'api_notifications_unread', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::SOS_VIEW_ALERTS)]
     public function apiUnread(): JsonResponse
     {
         $user = $this->getUser();
@@ -204,7 +205,7 @@ class NotificationPushController extends AbstractController
      * API: Marquer une notification comme lue
      */
     #[Route('/api/{id}/mark-read', name: 'api_notifications_mark_read', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::SOS_VIEW_ALERTS)]
     public function apiMarkRead(int $id): JsonResponse
     {
         $user = $this->getUser();
@@ -233,7 +234,7 @@ class NotificationPushController extends AbstractController
      * API: Récupère l'URL Mercure pour l'abonnement SSE
      */
     #[Route('/api/mercure-url', name: 'api_notifications_mercure_url', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::SOS_VIEW_ALERTS)]
     public function apiMercureUrl(): JsonResponse
     {
         try {

@@ -20,7 +20,7 @@
             <p class="consumables-subtitle">Suivi des stocks : sel, lessive, gaz</p>
         </div>
         <div class="header-actions">
-            {% if is_granted('ROLE_CHEF_EQUIPE') %}
+            {% if is_granted('CONSUMABLE_CREATE') %}
                 <a href="{{ path('consumable_new') }}" class="btn-primary">
                     <i class="fas fa-plus"></i>
                     Nouveau consommable
@@ -156,7 +156,7 @@
                     <i class="fas fa-boxes"></i>
                 </div>
                 <p class="empty-text">Aucun consommable enregistré pour le moment</p>
-                {% if is_granted('ROLE_CHEF_EQUIPE') %}
+                {% if is_granted('CONSUMABLE_CREATE') %}
                     <a href="{{ path('consumable_new') }}" class="btn-primary">
                         <i class="fas fa-plus"></i>
                         Créer le premier consommable

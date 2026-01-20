@@ -32,13 +32,14 @@
     <div class="container-fluid">
 
         {# ================= BRAND (LOGO) ================= #}
-        <a class="navbar-brand twv-brand" href="{{ path('app_home') }}">
+        {% set currentSector = app.session.get('current_sector', 'exploitation') %}
+        <a class="navbar-brand twv-brand" href="{{ currentSector == 'securite' ? path('app_home_security') : path('app_home') }}">
             <span class="twv-brand-icon">
                 <i class="fas fa-shield-alt"></i>
             </span>
             <span class="twv-brand-text">
                 <span class="twv-brand-main">TWV</span>
-                <span class="twv-brand-sub">CORE</span>
+                <span class="twv-brand-sub">{{ currentSector == 'securite' ? 'SECURITY' : 'CORE' }}</span>
             </span>
         </a>
 
@@ -119,7 +120,7 @@
                         {% endfor %}
 
                         {# Footer avec lien admin si droits suffisants #}
-                        {% if is_granted('ROLE_SUPPORT') %}
+                        {% if is_granted('ADMIN_DASHBOARD') %}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a class="dropdown-item text-info" href="{{ path('admin_phone_index') }}">
@@ -137,6 +138,8 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
                 {% if app.user %}
+                    {# ========== MENUS EXPLOITATION (masqués si en mode sécurité sans accès exploitation) ========== #}
+                    {% if currentSector != 'securite' or app.user.canAccessSector('exploitation') %}
                     {# ========== MENU ACTION RAPIDE ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -146,6 +149,11 @@
                             <li>
                                 <a class="dropdown-item" href="{{ path('tasks_index') }}">
                                     <i class="fas fa-list-check text-primary"></i> {{ 'navbar.agent_tasks'|trans({}, 'base') }}
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_consignes') }}">
+                                    <i class="fas fa-clipboard-list text-warning"></i> Passage de Consignes
                                 </a>
                             </li>
                             <li><hr class="dropdown-divider"></li>
@@ -186,7 +194,7 @@
                                     <i class="fas fa-list text-secondary"></i> Mes signalements
                                 </a>
                             </li>
-                            {% if is_granted('ROLE_SUPPORT') %}
+                            {% if is_granted('CASH_VIEW') %}
                             <li>
                                 <a class="dropdown-item" href="{{ path('app_admin_cash_register_index') }}">
                                     <i class="fas fa-cash-register text-warning"></i> Caisse
@@ -257,8 +265,11 @@
                     </li>
                 {% endif %}
 
+                {# ========== MENU RONDIER (Masqué côté Exploitation, visible seulement en mode Sécurité) ========== #}
+                {# Le menu Rondier est maintenant dans la dashboard Sécurité #}
+
                 {# ========== MENU SUPPORT ========== #}
-                {% if is_granted('ROLE_SUPPORT') %}
+                {% if is_granted('ADMIN_DASHBOARD') %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-info" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-headset"></i> Support
@@ -288,60 +299,23 @@
                     </li>
                 {% endif %}
 
-                {# ========== MENU ADMIN ========== #}
-                {% if is_granted('ROLE_ADMIN') %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown">
+                {# ========== BOUTON ADMIN ========== #}
+                {% if app.user and has_any_admin_permission(app.user) %}
+                    <li class="nav-item">
+                        <a class="nav-link text-warning" href="{{ path('admin_dashboard') }}">
                             <i class="fas fa-crown"></i> Admin
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_dashboard') }}">
-                                    <i class="fas fa-chart-line text-warning"></i> Dashboard
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('planning_admin_index') }}">
-                                    <i class="fas fa-calendar-alt text-primary"></i> Planning Admin
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('time_off_pending') }}">
-                                    <i class="fas fa-clock text-warning"></i> Valider Congés
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('planning_stats_index') }}">
-                                    <i class="fas fa-chart-bar text-success"></i> Statistiques Planning
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('time_off_balance_index') }}">
-                                    <i class="fas fa-calendar-check text-info"></i> Soldes de Congés
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_boutique_articles') }}">
-                                    <i class="fas fa-boxes text-warning"></i> Gestion Articles
-                                </a>
-                            </li>
-                        </ul>
                     </li>
                 {% endif %}
 
                 {# ========== BOUTON SOS ========== #}
-                {% if app.user %}
-                    <li class="nav-item">
-                        <button id="panicBtn" class="btn btn-danger btn-sm" style="margin: 0 10px;">
-                            <i class="fas fa-exclamation-triangle"></i> SOS
-                        </button>
-                    </li>
-                {% endif %}
+                <li class="nav-item">
+                    <button id="panicBtn" class="btn btn-danger btn-sm" style="margin: 0 10px;">
+                        <i class="fas fa-exclamation-triangle"></i> SOS
+                    </button>
+                </li>
 
                 {# ========== PROFILE UTILISATEUR ========== #}
-                {% if app.user %}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <img
@@ -391,6 +365,27 @@
                                 </a>
                             </li>
 
+                            {# Changement de secteur - seulement si l'utilisateur peut accéder aux deux secteurs #}
+                            {% if app.user.canAccessSector('securite') and app.user.canAccessSector('exploitation') %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li class="dropdown-header text-muted">
+                                <i class="fas fa-exchange-alt"></i> Changer de secteur
+                            </li>
+                            {% if currentSector == 'securite' %}
+                            <li>
+                                <a class="dropdown-item text-warning" href="{{ path('app_home') }}">
+                                    <i class="fas fa-hard-hat"></i> Mode Exploitation
+                                </a>
+                            </li>
+                            {% else %}
+                            <li>
+                                <a class="dropdown-item text-success" href="{{ path('app_home_security') }}">
+                                    <i class="fas fa-shield-alt"></i> Mode Sécurité
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% endif %}
+
                             <li><hr class="dropdown-divider"></li>
 
                             {# Lien Déconnexion #}
@@ -417,12 +412,12 @@
 
 <main class="main-content">
     {% block body %}
-        {# Affichage des notifications #}
-        {% for notification in notifications %}
+        {# Affichage des notifications (avec valeur par défaut pour éviter les erreurs) #}
+        {% for notification in notifications|default([]) %}
             <div class="alert alert-warning alert-dismissible fade show" role="alert">
                 <i class="fas fa-bell"></i>
-                <span class="ms-2">{{ notification.message }}</span>
-                <small class="opacity-75 ms-auto">({{ notification.createdAt|date('H:i') }})</small>
+                <span class="ms-2">{{ notification.message|default('') }}</span>
+                <small class="opacity-75 ms-auto">({{ notification.createdAt|default('now')|date('H:i') }})</small>
                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
         {% endfor %}

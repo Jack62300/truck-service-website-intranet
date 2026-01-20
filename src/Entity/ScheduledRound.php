@@ -51,10 +51,10 @@ class ScheduledRound
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?User $createdBy = null;
 
-    #[ORM\OneToMany(targetEntity: RoundExecution::class, mappedBy: 'scheduledRound')]
+    #[ORM\OneToMany(targetEntity: RoundExecution::class, mappedBy: 'scheduledRound', cascade: ['persist'])]
     private Collection $executions;
 
-    #[ORM\OneToMany(targetEntity: MissedRoundAlert::class, mappedBy: 'scheduledRound')]
+    #[ORM\OneToMany(targetEntity: MissedRoundAlert::class, mappedBy: 'scheduledRound', cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $missedAlerts;
 
     public function __construct()

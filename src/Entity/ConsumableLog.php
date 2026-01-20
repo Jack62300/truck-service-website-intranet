@@ -8,6 +8,8 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ConsumableLogRepository::class)]
 #[ORM\Table(name: 'consumable_logs')]
+#[ORM\Index(columns: ['created_at'], name: 'idx_consumable_log_created')]
+#[ORM\Index(columns: ['consumable_id', 'action'], name: 'idx_consumable_log_consumable_action')]
 class ConsumableLog
 {
     #[ORM\Id]

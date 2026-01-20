@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Repository\UserRepository;
 use App\Repository\ActionLogRepository;
+use App\Security\Permission;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -11,7 +12,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/logs')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ACTION_LOG_VIEW)]
 class ActionLogController extends AbstractController
 {
     #[Route('', name: 'admin_action_log_index', methods: ['GET'])]
@@ -78,7 +79,7 @@ class ActionLogController extends AbstractController
         Request $request,
         ActionLogRepository $actionLogRepo
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ACTION_LOG_VIEW);
 
         $days = (int) $request->request->get('days', 90);
 

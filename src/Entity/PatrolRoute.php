@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PatrolRouteRepository::class)]
 #[ORM\Table(name: 'patrol_route')]
@@ -21,6 +22,8 @@ class PatrolRoute
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le nom du parcours est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères')]
     private ?string $name = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
@@ -28,6 +31,21 @@ class PatrolRoute
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
     private bool $isActive = true;
+
+    /**
+     * Secteur de la ronde: exploitation ou securite
+     */
+    #[ORM\Column(length: 50, options: ['default' => 'exploitation'])]
+    #[Assert\NotBlank(message: 'Le secteur est obligatoire')]
+    #[Assert\Choice(choices: [User::SECTOR_EXPLOITATION, User::SECTOR_SECURITE], message: 'Secteur invalide')]
+    private string $sector = 'exploitation';
+
+    /**
+     * Client associé (pour les rondes sécurité uniquement)
+     */
+    #[ORM\ManyToOne(targetEntity: Client::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?Client $client = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeImmutable $createdAt = null;
@@ -105,6 +123,30 @@ class PatrolRoute
     public function setIsActive(bool $isActive): static
     {
         $this->isActive = $isActive;
+
+        return $this;
+    }
+
+    public function getSector(): string
+    {
+        return $this->sector;
+    }
+
+    public function setSector(string $sector): static
+    {
+        $this->sector = $sector;
+
+        return $this;
+    }
+
+    public function getClient(): ?Client
+    {
+        return $this->client;
+    }
+
+    public function setClient(?Client $client): static
+    {
+        $this->client = $client;
 
         return $this;
     }

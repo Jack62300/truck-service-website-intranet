@@ -17,11 +17,37 @@ class PatrolRouteRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all active routes
+     * Find all active routes with eager-loaded checkpoints
      */
     public function findAllActive(): array
     {
-        return $this->findBy(['isActive' => true], ['name' => 'ASC']);
+        return $this->createQueryBuilder('pr')
+            ->leftJoin('pr.routeCheckpoints', 'rc')->addSelect('rc')
+            ->leftJoin('rc.checkpoint', 'c')->addSelect('c')
+            ->leftJoin('pr.client', 'cl')->addSelect('cl')
+            ->where('pr.isActive = :active')
+            ->setParameter('active', true)
+            ->orderBy('pr.name', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find active routes by sector with eager loading
+     */
+    public function findActiveBySector(string $sector): array
+    {
+        return $this->createQueryBuilder('pr')
+            ->leftJoin('pr.routeCheckpoints', 'rc')->addSelect('rc')
+            ->leftJoin('rc.checkpoint', 'c')->addSelect('c')
+            ->leftJoin('pr.client', 'cl')->addSelect('cl')
+            ->where('pr.isActive = :active')
+            ->andWhere('pr.sector = :sector')
+            ->setParameter('active', true)
+            ->setParameter('sector', $sector)
+            ->orderBy('pr.name', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     /**

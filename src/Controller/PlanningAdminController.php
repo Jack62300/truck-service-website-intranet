@@ -6,6 +6,7 @@ use App\Entity\PlanningShift;
 use App\Form\PlanningFilterType;
 use App\Form\PlanningShiftType;
 use App\Repository\PlanningShiftRepository;
+use App\Security\Permission;
 use App\Service\PlanningMailerService;
 use App\Service\PlanningPdfService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/planning', name: 'planning_admin_')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PLANNING_VIEW_ALL)]
 class PlanningAdminController extends AbstractController
 {
     #[Route('', name: 'index', methods: ['GET'])]

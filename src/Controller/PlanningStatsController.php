@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\PlanningShiftRepository;
 use App\Repository\TimeOffRepository;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/planning/stats', name: 'planning_stats_')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::PLANNING_VIEW_ALL)]
 class PlanningStatsController extends AbstractController
 {
     /**

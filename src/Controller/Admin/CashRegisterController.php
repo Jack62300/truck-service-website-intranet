@@ -12,6 +12,7 @@ use App\Repository\CashClosureRepository;
 use App\Repository\CashInitializationRepository;
 use App\Repository\CashRegisterRepository;
 use App\Repository\MonthlyAccountingClosureRepository;
+use App\Security\Permission;
 use App\Service\ActionLoggerService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -24,7 +25,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 
 #[Route('/admin/caisse')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::CASH_VIEW)]
 class CashRegisterController extends AbstractController
 {
     public function __construct(
@@ -399,7 +400,7 @@ class CashRegisterController extends AbstractController
      * Annule une écriture (soft delete)
      */
     #[Route('/cancel-entry/{id}', name: 'app_admin_accounting_cancel_entry', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::CASH_OPERATE)]
     public function cancelEntry(AccountingEntry $entry, Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -678,7 +679,7 @@ class CashRegisterController extends AbstractController
      * Rouvre un mois clôturé (administrateurs seulement)
      */
     #[Route('/closures/reopen/{id}', name: 'app_admin_accounting_reopen_month', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPER_ADMIN')]
+    #[IsGranted(Permission::CASH_ADMIN)]
     public function reopenMonth(MonthlyAccountingClosure $closure): JsonResponse
     {
         if (!$closure->isClosed()) {
@@ -709,7 +710,7 @@ class CashRegisterController extends AbstractController
      * Initialise la caisse avec un solde de départ
      */
     #[Route('/initialize', name: 'app_admin_cash_register_initialize', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::CASH_OPERATE)]
     public function initializeCash(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -827,7 +828,7 @@ class CashRegisterController extends AbstractController
      * Clôture mensuelle - Crée une nouvelle initialisation pour démarrer un nouveau mois
      */
     #[Route('/monthly-closure', name: 'app_admin_cash_register_monthly_closure', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::CASH_OPERATE)]
     public function monthlyClosure(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
@@ -969,7 +970,7 @@ class CashRegisterController extends AbstractController
      * Supprime l'initialisation de la caisse (admin seulement)
      */
     #[Route('/initialize/{id}/delete', name: 'app_admin_cash_register_delete_init', methods: ['DELETE'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::CASH_ADMIN)]
     public function deleteInitialization(CashInitialization $init): JsonResponse
     {
         try {

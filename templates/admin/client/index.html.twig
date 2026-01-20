@@ -1,0 +1,176 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Clients / Télésurveillance{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <h1><i class="fas fa-building"></i> Clients / Télésurveillance</h1>
+            <span class="badge bg-secondary">{{ total }} entrée{{ total > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('admin_clients_new') }}" class="btn btn-twv">
+                <i class="fas fa-plus"></i> Nouveau
+            </a>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# Filtres #}
+    <div class="filters-section">
+        <form method="get" action="{{ path('admin_clients_index') }}" class="filters-form">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher..." class="form-control" id="live-search-input">
+            </div>
+            <div class="filter-group">
+                <select name="type" class="form-select">
+                    <option value="">Tous les types</option>
+                    <option value="client" {{ type == 'client' ? 'selected' : '' }}>Client ({{ counts.client|default(0) }})</option>
+                    <option value="telesurveillance" {{ type == 'telesurveillance' ? 'selected' : '' }}>Télésurveillance ({{ counts.telesurveillance|default(0) }})</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="active" class="form-select">
+                    <option value="">Tous statuts</option>
+                    <option value="1" {{ active == '1' ? 'selected' : '' }}>Actifs</option>
+                    <option value="0" {{ active == '0' ? 'selected' : '' }}>Inactifs</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-outline-light">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+            {% if q or type or active %}
+                <a href="{{ path('admin_clients_index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Reset
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    {# Tableau #}
+    <div class="table-container">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Type</th>
+                    <th>Contact</th>
+                    <th>Téléphone</th>
+                    <th>Sites</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for client in clients %}
+                <tr class="{{ not client.isActive ? 'row-inactive' : '' }}">
+                    <td>
+                        <strong>{{ client.name }}</strong>
+                    </td>
+                    <td>
+                        <span class="badge {{ client.type == 'telesurveillance' ? 'bg-info' : 'bg-primary' }}">
+                            {{ client.typeLabel }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if client.contactName %}
+                            {{ client.contactName }}
+                            {% if client.contactEmail %}
+                                <br><small class="text-muted">{{ client.contactEmail }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ client.contactPhone ?? '—' }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ client.activeSitesCount }}</span>
+                    </td>
+                    <td>
+                        {% if client.isActive %}
+                            <span class="badge bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <a href="{{ path('admin_clients_show', {id: client.id}) }}" class="btn btn-sm btn-outline-info" title="Voir la fiche">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ path('admin_clients_edit', {id: client.id}) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ path('admin_clients_toggle', {id: client.id}) }}" method="post" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle_client_' ~ client.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-{{ client.isActive ? 'secondary' : 'success' }}" title="{{ client.isActive ? 'Désactiver' : 'Activer' }}">
+                                    <i class="fas fa-{{ client.isActive ? 'ban' : 'check' }}"></i>
+                                </button>
+                            </form>
+                            {% if is_granted('CLIENT_DELETE') and client.sites|length == 0 %}
+                            <form action="{{ path('admin_clients_delete', {id: client.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce client ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_client_' ~ client.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>Aucun client trouvé</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if pages > 1 %}
+    <nav class="pagination-nav">
+        <ul class="pagination justify-content-center">
+            {% set baseParams = { q: q, type: type, active: active } %}
+            <li class="page-item {{ page <= 1 ? 'disabled' : '' }}">
+                <a href="{{ path('admin_clients_index', baseParams|merge({page: page - 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% for p in max(1, page - 2)..min(pages, page + 2) %}
+                <li class="page-item {{ p == page ? 'active' : '' }}">
+                    <a href="{{ path('admin_clients_index', baseParams|merge({page: p})) }}" class="page-link">{{ p }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item {{ page >= pages ? 'disabled' : '' }}">
+                <a href="{{ path('admin_clients_index', baseParams|merge({page: page + 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+        <div class="pagination-info">
+            Page {{ page }} / {{ pages }} ({{ total }} résultat{{ total > 1 ? 's' : '' }})
+        </div>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

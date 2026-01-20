@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\AdminChatMessage;
 use App\Repository\AdminChatMessageRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -12,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/chat')]
-#[IsGranted('ROLE_CHEF_EQUIPE')]
+#[IsGranted(Permission::ADMIN_DASHBOARD)]
 class AdminChatController extends AbstractController
 {
     public function __construct(
@@ -113,7 +114,7 @@ class AdminChatController extends AbstractController
      * Nettoie les anciens messages (à exécuter via CRON ou manuellement)
      */
     #[Route('/cleanup', name: 'admin_chat_cleanup', methods: ['POST'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(Permission::ADMIN_SETTINGS)]
     public function cleanup(): JsonResponse
     {
         $deleted = $this->chatRepo->cleanOldMessages(1000);

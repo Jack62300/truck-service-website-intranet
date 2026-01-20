@@ -390,6 +390,55 @@
     margin-right: 8px;
 }
 
+/* Client Group Styles (Sécurité sector) */
+.client-group {
+    background: var(--bg-surface);
+    border-radius: var(--border-radius);
+    margin-bottom: 30px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.client-header {
+    background: linear-gradient(135deg, var(--twv-dark-gray) 0%, var(--twv-black) 100%);
+    color: var(--text-primary);
+    padding: 20px 25px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 3px solid var(--twv-yellow);
+}
+
+.client-header i {
+    font-size: 1.5rem;
+    color: var(--twv-yellow);
+}
+
+.client-header h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 600;
+    flex-grow: 1;
+}
+
+.client-header .rounds-count {
+    background: var(--twv-yellow);
+    color: var(--twv-black);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.client-group .round-card {
+    margin: 15px;
+    margin-bottom: 15px;
+}
+
+.client-group .round-card:last-child {
+    margin-bottom: 15px;
+}
+
 @media (max-width: 600px) {
     .ongoing-round-banner {
         flex-direction: column;
@@ -403,5 +452,13 @@
     .btn-continue {
         width: 100%;
         justify-content: center;
+    }
+
+    .client-header {
+        flex-wrap: wrap;
+    }
+
+    .client-header h2 {
+        font-size: 1.1rem;
     }
 }

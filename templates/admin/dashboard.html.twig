@@ -54,24 +54,24 @@
 
     {# === STATISTIQUES RAPIDES === #}
     <section class="quick-stats">
-        <div class="quick-stat-card">
+        {# <div class="quick-stat-card">
             <div class="stat-icon-wrapper stat-blue">
                 <i class="fas fa-sign-in-alt"></i>
             </div>
-            <div class="stat-info">
+            {# <div class="stat-info">
                 <span class="stat-value">{{ stats.entries }}</span>
                 <span class="stat-label">Entrées aujourd'hui</span>
             </div>
-        </div>
-        <div class="quick-stat-card">
+        </div> #}
+        {# <div class="quick-stat-card">
             <div class="stat-icon-wrapper stat-red">
                 <i class="fas fa-sign-out-alt"></i>
             </div>
-            <div class="stat-info">
+            {# <div class="stat-info">
                 <span class="stat-value">{{ stats.exits }}</span>
                 <span class="stat-label">Sorties aujourd'hui</span>
             </div>
-        </div>
+        </div> #}
         <div class="quick-stat-card">
             <div class="stat-icon-wrapper stat-green">
                 <i class="fas fa-route"></i>
@@ -99,7 +99,7 @@
                 <span class="stat-label">Tâches en cours</span>
             </div>
         </div>
-        <div class="quick-stat-card">
+        {# <div class="quick-stat-card">
             <div class="stat-icon-wrapper stat-teal">
                 <i class="fas fa-parking"></i>
             </div>
@@ -107,7 +107,7 @@
                 <span class="stat-value">{{ stats.placesRestantes }}</span>
                 <span class="stat-label">Places parking</span>
             </div>
-        </div>
+        </div> #}
     </section>
 
     {# === LAYOUT PRINCIPAL === #}
@@ -120,22 +120,26 @@
             <div class="menu-categories">
                 {% for key, category in menuCategories %}
                 <section class="menu-category category-{{ category.color }}">
-                    <div class="category-header">
+                    <div class="category-header" data-bs-toggle="collapse" data-bs-target="#collapse-{{ key }}" aria-expanded="false" aria-controls="collapse-{{ key }}">
                         <div class="category-icon">
                             <i class="{{ category.icon }}"></i>
                         </div>
                         <h2 class="category-title">{{ category.title }}</h2>
+                        <span class="category-count">{{ category.items|length }}</span>
+                        <i class="fas fa-chevron-down category-chevron"></i>
                     </div>
-                    <div class="category-items">
-                        {% for item in category.items %}
-                        <a href="{{ path(item.route) }}" class="menu-item">
-                            <i class="{{ item.icon }}"></i>
-                            <span class="item-label">{{ item.label }}</span>
-                            {% if item.badge is defined and item.badge %}
-                            <span class="item-badge">{{ item.badge }}</span>
-                            {% endif %}
-                        </a>
-                        {% endfor %}
+                    <div id="collapse-{{ key }}" class="collapse category-items-wrapper">
+                        <div class="category-items">
+                            {% for item in category.items %}
+                            <a href="{{ path(item.route) }}" class="menu-item">
+                                <i class="{{ item.icon }}"></i>
+                                <span class="item-label">{{ item.label }}</span>
+                                {% if item.badge is defined and item.badge %}
+                                <span class="item-badge">{{ item.badge }}</span>
+                                {% endif %}
+                            </a>
+                            {% endfor %}
+                        </div>
                     </div>
                 </section>
                 {% endfor %}
@@ -224,10 +228,10 @@
                         <span class="stat-name"><i class="fas fa-book"></i> Main courante ouverte</span>
                         <span class="stat-number">{{ stats.openLogs }}</span>
                     </div>
-                    <div class="stat-row">
+                    {# <div class="stat-row">
                         <span class="stat-name"><i class="fas fa-snowflake"></i> Frigo restantes</span>
                         <span class="stat-number">{{ stats.frigoRestantes }}</span>
-                    </div>
+                    </div> #}
                     <div class="stat-row">
                         <span class="stat-name"><i class="fas fa-user-check"></i> Utilisateurs actifs</span>
                         <span class="stat-number">{{ stats.activeUsers }}</span>

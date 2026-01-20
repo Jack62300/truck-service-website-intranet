@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\TaskTemplate;
 use App\Form\Admin\TaskTemplateType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\TaskTemplateRepository;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/task-templates')]
-#[IsGranted('ROLE_SUPPORT')]
+#[IsGranted(Permission::TASK_ADMIN_VIEW)]
 class TaskTemplateAdminController extends AbstractController
 {
     #[Route('', name: 'admin_task_templates_index', methods: ['GET'])]
@@ -70,7 +71,7 @@ class TaskTemplateAdminController extends AbstractController
     }
 
     #[Route('/{id<\d+>}/delete', name: 'admin_task_templates_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::TASK_ADMIN_EDIT)]
     public function delete(TaskTemplate $tpl, Request $request, EntityManagerInterface $em): Response
     {
         if (

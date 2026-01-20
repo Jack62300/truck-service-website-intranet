@@ -7,6 +7,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use App\Entity\Article;
 use App\Entity\Commande;
+use App\Security\Permission;
 use App\Service\CommandePdfService;
 use App\Repository\ArticleRepository;
 use App\Repository\CommandeRepository;
@@ -26,7 +27,7 @@ class AdminBoutiqueController extends AbstractController
     // ==================== GESTION ARTICLES ====================
 
     #[Route('/articles', name: 'admin_boutique_articles')]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function articles(ArticleRepository $articleRepo): Response
     {
         $articles = $articleRepo->findBy([], ['createdAt' => 'DESC']);
@@ -37,7 +38,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/articles/nouveau', name: 'admin_boutique_article_new', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function articleNew(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
         if ($request->isMethod('POST')) {
@@ -78,7 +79,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/articles/{id}/edit', name: 'admin_boutique_article_edit', methods: ['GET', 'POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function articleEdit(Article $article, Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
         if ($request->isMethod('POST')) {
@@ -126,7 +127,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/articles/{id}/delete', name: 'admin_boutique_article_delete', methods: ['POST'])]
-    #[IsGranted('ROLE_SUPPORT')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function articleDelete(Article $article, EntityManagerInterface $em): Response
     {
         // Supprimer la photo
@@ -147,7 +148,7 @@ class AdminBoutiqueController extends AbstractController
     // ==================== GESTION COMMANDES ====================
 
     #[Route('/commandes', name: 'admin_boutique_commandes')]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function commandes(CommandeRepository $commandeRepo): Response
     {
         $commandes = $commandeRepo->findBy([], ['createdAt' => 'DESC']);
@@ -158,7 +159,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/commandes/{id}', name: 'admin_boutique_commande_detail')]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function commandeDetail(Commande $commande): Response
     {
         return $this->render('admin/boutique/commande_detail.html.twig', [
@@ -167,7 +168,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/commandes/{id}/approve', name: 'admin_boutique_commande_approve', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function commandeApprove(Commande $commande, EntityManagerInterface $em, CommandePdfService $pdfService, EmailNotificationService $emailService,): Response
     {
         $commande->setStatus(Commande::STATUS_APPROVED);
@@ -193,7 +194,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/commandes/{id}/reject', name: 'admin_boutique_commande_reject', methods: ['POST'])]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function commandeReject(Commande $commande, EntityManagerInterface $em): Response
     {
         $commande->setStatus(Commande::STATUS_REJECTED);
@@ -207,7 +208,7 @@ class AdminBoutiqueController extends AbstractController
     }
 
     #[Route('/commandes/{id}/pdf', name: 'admin_boutique_commande_pdf')]
-    #[IsGranted('ROLE_CHEF_EQUIPE')]
+    #[IsGranted(Permission::BOUTIQUE_ADMIN)]
     public function commandePdf(Commande $commande): Response
     {
         $html = $this->renderView('admin/boutique/commande_pdf.html.twig', [

@@ -3,13 +3,14 @@
 namespace App\Controller\Admin;
 
 use App\Repository\PanicAlertRepository;
+use App\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/sos')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::SOS_VIEW_ALERTS)]
 class PanicPollingController extends AbstractController
 {
     #[Route('/poll', name: 'admin_panic_poll', methods: ['GET'])]

@@ -91,8 +91,8 @@
 								</td>
 								<td class="cell-actions">
 									<div class="action-buttons">
-										<a href="{{ path('admin_key_edit', {id: key.id}) }}" 
-										   class="btn-action btn-edit" 
+										<a href="{{ path('admin_key_edit', {id: key.id}) }}"
+										   class="btn-action btn-edit"
 										   title="Modifier cette clé">
 											<i class="fas fa-edit"></i>
 											<span class="btn-label">Modifier</span>
@@ -103,8 +103,8 @@
 											  class="action-form"
 											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette clé ?');">
 											<input type="hidden" name="_token" value="{{ csrf_token('delete_key_' ~ key.id) }}">
-											<button type="submit" 
-													class="btn-action btn-delete" 
+											<button type="submit"
+													class="btn-action btn-delete"
 													title="Supprimer cette clé">
 												<i class="fas fa-trash-alt"></i>
 												<span class="btn-label">Supprimer</span>

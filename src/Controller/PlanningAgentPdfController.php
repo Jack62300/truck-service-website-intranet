@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Repository\PlanningShiftRepository;
+use App\Security\Permission;
 use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,7 +12,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/planning')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PLANNING_EXPORT)]
 class PlanningAgentPdfController extends AbstractController
 {
     #[Route('/agent/{id}/pdf', name: 'planning_agent_pdf', methods: ['GET'])]

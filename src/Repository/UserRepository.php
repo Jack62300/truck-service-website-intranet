@@ -54,4 +54,36 @@ final class UserRepository extends ServiceEntityRepository
             'limit' => $limit,
         ];
     }
+
+    /**
+     * Find users connected in the last 15 minutes
+     */
+    public function findConnectedUsers(): array
+    {
+        $threshold = new \DateTimeImmutable('-15 minutes');
+
+        return $this->createQueryBuilder('u')
+            ->where('u.isActive = true')
+            ->andWhere('u.lastActivityAt >= :threshold')
+            ->setParameter('threshold', $threshold)
+            ->orderBy('u.lastActivityAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find disconnected users (not active in the last 15 minutes)
+     */
+    public function findDisconnectedUsers(): array
+    {
+        $threshold = new \DateTimeImmutable('-15 minutes');
+
+        return $this->createQueryBuilder('u')
+            ->where('u.isActive = true')
+            ->andWhere('(u.lastActivityAt IS NULL OR u.lastActivityAt < :threshold)')
+            ->setParameter('threshold', $threshold)
+            ->orderBy('u.lastLoginAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }

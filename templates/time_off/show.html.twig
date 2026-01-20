@@ -226,7 +226,7 @@
               <i class="fas fa-arrow-left"></i> Retour
             </a>
 
-            {% if timeOff.isPending() and is_granted('ROLE_CHEF_EQUIPE') %}
+            {% if timeOff.isPending() and is_granted('TIMEOFF_APPROVE') %}
               <form method="post" action="{{ path('time_off_approve', {id: timeOff.id}) }}" style="display:inline;">
                 <input type="hidden" name="_token" value="{{ csrf_token('timeoff_approve_' ~ timeOff.id) }}">
                 <button type="submit" class="btn btn-success" onclick="return confirm('Approuver cette demande ?')">

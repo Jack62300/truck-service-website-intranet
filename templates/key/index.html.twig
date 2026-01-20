@@ -36,13 +36,8 @@
                 <tbody>
 
                 {% for key in keys %}
-                    {# Récupération du prêt actif #}
-                    {% set activeLoan = null %}
-                    {% for loan in key.loans %}
-                        {% if loan.returnedAt is null %}
-                            {% set activeLoan = loan %}
-                        {% endif %}
-                    {% endfor %}
+                    {# Récupération du prêt actif via la méthode de l'entité #}
+                    {% set activeLoan = key.activeLoan %}
 
                     <tr class="key-row {% if activeLoan %}key-row-loaned{% endif %}">
                         <td class="key-number">
@@ -140,33 +135,60 @@ document.addEventListener('DOMContentLoaded', () => {
         modalContent.innerHTML = '<div class="key-modal-loading"><div class="key-modal-spinner"></div><div>Chargement…</div></div>';
         modal.show();
 
-        const response = await fetch(`/cles/modal/${btn.dataset.id}`, {
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
-
-        modalContent.innerHTML = await response.text();
-
-        const form = document.getElementById('loanForm');
-        if (!form) return;
-
-        form.addEventListener('submit', async (ev) => {
-            ev.preventDefault();
-
-            const resp = await fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
+        try {
+            const response = await fetch(`/cles/modal/${btn.dataset.id}`, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             });
 
-            const data = await resp.json();
-            if (!data.success) {
-                alert(data.message || 'Erreur lors du prêt');
+            if (!response.ok) {
+                throw new Error('Erreur de chargement du formulaire');
+            }
+
+            modalContent.innerHTML = await response.text();
+
+            const form = document.getElementById('loanForm');
+            if (!form) {
+                console.error('Formulaire non trouvé');
                 return;
             }
 
-            modal.hide();
-            window.location.reload();
-        });
+            form.addEventListener('submit', async (ev) => {
+                ev.preventDefault();
+
+                const submitBtn = form.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="key-modal-btn-icon">⏳</span> Validation...';
+
+                try {
+                    const resp = await fetch(form.action, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+
+                    const data = await resp.json();
+
+                    if (!data.success) {
+                        alert(data.message || 'Erreur lors du prêt');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalText;
+                        return;
+                    }
+
+                    modal.hide();
+                    window.location.reload();
+                } catch (error) {
+                    console.error('Erreur lors du prêt:', error);
+                    alert('Erreur lors du prêt: ' + error.message);
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                }
+            });
+        } catch (error) {
+            console.error('Erreur:', error);
+            modalContent.innerHTML = '<div class="key-modal-body"><p class="text-danger">Erreur de chargement: ' + error.message + '</p></div>';
+        }
     });
 
     // ================= RESTITUTION =================
@@ -178,18 +200,38 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!confirm('Confirmer la restitution de la clé ?')) return;
 
-        const resp = await fetch(`/cles/${btn.dataset.id}/return`, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        });
+        btn.disabled = true;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<span class="key-btn-icon">⏳</span> Restitution...';
 
-        const data = await resp.json();
-        if (!data.success) {
-            alert(data.message || 'Erreur lors de la restitution');
-            return;
+        try {
+            const resp = await fetch(`/cles/${btn.dataset.id}/return`, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            });
+
+            let data;
+            const contentType = resp.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+                data = await resp.json();
+            } else {
+                throw new Error('Réponse serveur invalide');
+            }
+
+            if (!data.success) {
+                alert(data.message || 'Erreur lors de la restitution');
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+                return;
+            }
+
+            window.location.reload();
+        } catch (error) {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la restitution: ' + error.message);
+            btn.disabled = false;
+            btn.innerHTML = originalText;
         }
-
-        window.location.reload();
     });
 
 });

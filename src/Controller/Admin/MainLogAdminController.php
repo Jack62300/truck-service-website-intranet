@@ -4,13 +4,14 @@ namespace App\Controller\Admin;
 
 use App\Entity\MainLog;
 use App\Repository\MainLogRepository;
+use App\Security\Permission;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/main-courantes')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::MAINLOG_VIEW)]
 class MainLogAdminController extends AbstractController
 {
     #[Route('', name: 'admin_mainlog_index', methods: ['GET'])]

@@ -1,0 +1,483 @@
+/**
+ * Sites & Clients Admin CSS
+ * Gestion des sites de surveillance et clients
+ */
+
+/* ============================================
+   PAGE LAYOUT
+   ============================================ */
+.sites-admin-page {
+    padding: 15px;
+    min-height: 100vh;
+    background: var(--twv-dark);
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--twv-gray);
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-left h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--twv-white);
+}
+
+.header-left h1 i {
+    color: var(--twv-yellow);
+    font-size: 1rem;
+}
+
+.btn-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--twv-dark-gray);
+    border-radius: 8px;
+    color: var(--twv-light-gray);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-back:hover {
+    background: var(--twv-yellow);
+    color: var(--twv-dark);
+}
+
+.header-right {
+    display: flex;
+    gap: 10px;
+}
+
+/* ============================================
+   FILTERS
+   ============================================ */
+.filters-section {
+    background: var(--twv-gray);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 15px;
+}
+
+.filters-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+    max-width: 350px;
+}
+
+.search-box i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--twv-light-gray);
+    font-size: 0.85rem;
+}
+
+.search-box input {
+    padding-left: 38px;
+    background: var(--twv-dark-gray);
+    border: 1px solid var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.85rem;
+}
+
+.search-box input:focus {
+    background: var(--twv-dark);
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 2px rgba(242, 195, 0, 0.2);
+}
+
+.filter-group {
+    min-width: 150px;
+}
+
+.filter-group .form-select {
+    background: var(--twv-dark-gray);
+    border: 1px solid var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.85rem;
+}
+
+.filter-group .form-select:focus {
+    background: var(--twv-dark);
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 2px rgba(242, 195, 0, 0.2);
+}
+
+/* ============================================
+   TABLE
+   ============================================ */
+.table-container {
+    background: var(--twv-gray);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.table-container .table {
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+.table-container .table thead th {
+    background: var(--twv-dark-gray);
+    border-bottom: 2px solid var(--twv-yellow);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+    padding: 10px 12px;
+    color: var(--twv-light-gray);
+}
+
+.table-container .table tbody td {
+    padding: 10px 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.table-container .table tbody tr:hover {
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.table-container .table tbody tr.row-inactive {
+    opacity: 0.6;
+}
+
+.table-container .table tbody tr.row-inactive:hover {
+    opacity: 0.8;
+}
+
+/* ============================================
+   PAGINATION
+   ============================================ */
+.pagination-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.pagination-nav .pagination {
+    margin: 0;
+}
+
+.pagination-nav .page-link {
+    background: var(--twv-gray);
+    border-color: var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.85rem;
+    padding: 6px 12px;
+}
+
+.pagination-nav .page-link:hover {
+    background: var(--twv-dark-gray);
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+}
+
+.pagination-nav .page-item.active .page-link {
+    background: var(--twv-yellow);
+    border-color: var(--twv-yellow);
+    color: var(--twv-dark);
+}
+
+.pagination-nav .page-item.disabled .page-link {
+    background: var(--twv-dark-gray);
+    border-color: var(--twv-dark-gray);
+    color: var(--twv-light-gray);
+    opacity: 0.5;
+}
+
+.pagination-info {
+    color: var(--twv-light-gray);
+    font-size: 0.8rem;
+}
+
+/* ============================================
+   FORM
+   ============================================ */
+.form-container {
+    max-width: 900px;
+}
+
+.site-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-card {
+    background: var(--twv-gray);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    background: var(--twv-dark-gray);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--twv-yellow);
+}
+
+.form-card-header i {
+    font-size: 0.85rem;
+}
+
+.form-card-body {
+    padding: 16px;
+}
+
+.form-card-body .row {
+    margin-bottom: 0;
+}
+
+.form-card-body .col-md-4,
+.form-card-body .col-md-6,
+.form-card-body .col-md-8,
+.form-card-body .col-md-12 {
+    margin-bottom: 12px;
+}
+
+.form-card-body label {
+    color: var(--twv-light-gray);
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.form-card-body .form-control,
+.form-card-body .form-select {
+    background: var(--twv-dark-gray);
+    border: 1px solid var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.85rem;
+    padding: 8px 12px;
+}
+
+.form-card-body .form-control:focus,
+.form-card-body .form-select:focus {
+    background: var(--twv-dark);
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 2px rgba(242, 195, 0, 0.2);
+    color: var(--twv-white);
+}
+
+.form-card-body textarea.form-control {
+    min-height: 80px;
+}
+
+.form-card-body .form-check-inline-group {
+    display: flex;
+    gap: 20px;
+}
+
+.form-card-body .form-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-card-body .form-check-input {
+    background-color: var(--twv-dark-gray);
+    border-color: var(--twv-light-gray);
+}
+
+.form-card-body .form-check-input:checked {
+    background-color: var(--twv-yellow);
+    border-color: var(--twv-yellow);
+}
+
+.form-card-body .form-check-label {
+    color: var(--twv-white);
+    font-size: 0.85rem;
+}
+
+/* ============================================
+   FORM ACTIONS
+   ============================================ */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 10px;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+.btn-twv {
+    background: var(--twv-yellow);
+    border-color: var(--twv-yellow);
+    color: var(--twv-dark);
+    font-weight: 600;
+    font-size: 0.85rem;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-twv:hover {
+    background: #e0b000;
+    border-color: #e0b000;
+    color: var(--twv-dark);
+}
+
+.btn-group .btn {
+    padding: 4px 8px;
+    font-size: 0.75rem;
+}
+
+/* ============================================
+   ALERTS
+   ============================================ */
+.alert {
+    font-size: 0.85rem;
+    padding: 10px 15px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .sites-admin-page {
+        padding: 10px;
+    }
+
+    .page-header {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .header-left {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filters-form {
+        flex-direction: column;
+    }
+
+    .search-box {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .filter-group {
+        width: 100%;
+    }
+
+    .table-container {
+        overflow-x: auto;
+    }
+
+    .table-container .table {
+        min-width: 600px;
+    }
+}
+
+/* ============================================
+   LIVE SEARCH DROPDOWN
+   ============================================ */
+.live-search-container {
+    position: relative;
+}
+
+.search-results-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--twv-dark-gray);
+    border: 1px solid var(--twv-yellow);
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.search-results-dropdown.active {
+    display: block;
+}
+
+.search-result-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.15s ease;
+}
+
+.search-result-item:hover {
+    background: rgba(242, 195, 0, 0.1);
+}
+
+.search-result-item:last-child {
+    border-bottom: none;
+}
+
+.search-result-item strong {
+    color: var(--twv-white);
+    display: block;
+}
+
+.search-result-item small {
+    color: var(--twv-light-gray);
+    font-size: 0.75rem;
+}
+
+.no-results {
+    padding: 15px;
+    text-align: center;
+    color: var(--twv-light-gray);
+    font-size: 0.85rem;
+}
+
+.search-result-item.active {
+    background: rgba(242, 195, 0, 0.15);
+}
+
+/* Small badges */
+.badge-sm {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+}

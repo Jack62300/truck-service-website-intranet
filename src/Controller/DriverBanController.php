@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\DriverBan;
 use App\Form\DriverBanType;
 use App\Repository\DriverBanRepository;
+use App\Security\Permission;
 use App\Service\DriverBanPhotoUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/driver-ban')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::DRIVER_BAN_VIEW)]
 class DriverBanController extends AbstractController
 {
     /**
@@ -94,7 +95,7 @@ class DriverBanController extends AbstractController
     public function show(DriverBan $ban): Response
     {
         // Vérifier que l'utilisateur est le créateur ou un admin
-        if ($ban->getCreatedBy() !== $this->getUser() && !$this->isGranted('ROLE_CHEF_EQUIPE')) {
+        if ($ban->getCreatedBy() !== $this->getUser() && !$this->isGranted(Permission::DRIVER_BAN_ADMIN)) {
             throw $this->createAccessDeniedException();
         }
 

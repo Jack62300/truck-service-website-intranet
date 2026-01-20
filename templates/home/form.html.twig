@@ -10,6 +10,17 @@
 
 <div class="consignes-page">
     <div class="consigne-form-container">
+        <!-- Flash Messages -->
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
         <div class="consigne-form-card">
             <h1 class="consigne-form-title">
                 <i class="fas fa-plus-circle"></i> Ajouter une Consigne
@@ -34,13 +45,24 @@
                 {# DESCRIPTION #}
                 <div class="consigne-form-group">
                     {{ form_label(form.description, "Description") }}
-                    {{ form_widget(form.description, { attr: { 
+                    {{ form_widget(form.description, { attr: {
                         placeholder: 'Décrivez votre consigne en détail...',
                         class: 'consigne-textarea'
                     }}) }}
                     {% if form.description.vars.errors %}
                         <div class="consigne-form-errors">
                             {{ form_errors(form.description) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# SECTEUR #}
+                <div class="consigne-form-group">
+                    {{ form_label(form.sector, "Secteur") }}
+                    {{ form_widget(form.sector, { attr: { class: 'consigne-input' }}) }}
+                    {% if form.sector.vars.errors %}
+                        <div class="consigne-form-errors">
+                            {{ form_errors(form.sector) }}
                         </div>
                     {% endif %}
                 </div>

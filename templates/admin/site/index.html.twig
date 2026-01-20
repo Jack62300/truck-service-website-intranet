@@ -1,0 +1,244 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Sites de surveillance{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .btn-google-maps {
+            background: #4285f4 !important;
+            border-color: #4285f4 !important;
+            color: #fff !important;
+        }
+        .btn-google-maps:hover {
+            background: #3367d6 !important;
+            border-color: #3367d6 !important;
+        }
+        .btn-waze {
+            background: #33ccff !important;
+            border-color: #33ccff !important;
+            color: #000 !important;
+        }
+        .btn-waze:hover {
+            background: #00b8e6 !important;
+            border-color: #00b8e6 !important;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <h1><i class="fas fa-map-marker-alt"></i> Sites de surveillance</h1>
+            <span class="badge bg-secondary">{{ total }} entrée{{ total > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="header-right">
+            {% if is_granted('SITE_CREATE') %}
+            <a href="{{ path('admin_sites_new') }}" class="btn btn-twv">
+                <i class="fas fa-plus"></i> Nouveau
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# Filtres #}
+    <div class="filters-section">
+        <form method="get" action="{{ path('admin_sites_index') }}" class="filters-form">
+            <div class="search-box live-search-container">
+                <i class="fas fa-search"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher un site..." class="form-control" id="live-search-input" autocomplete="off">
+                <div class="search-results-dropdown" id="search-results"></div>
+            </div>
+            <div class="filter-group">
+                <select name="client_type" class="form-select">
+                    <option value="">Tous les types</option>
+                    <option value="client" {{ client_type == 'client' ? 'selected' : '' }}>Client ({{ counts.client|default(0) }})</option>
+                    <option value="telesurveillance" {{ client_type == 'telesurveillance' ? 'selected' : '' }}>Télésurveillance ({{ counts.telesurveillance|default(0) }})</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="client_id" class="form-select">
+                    <option value="">Tous les clients</option>
+                    {% for client in clients %}
+                        <option value="{{ client.id }}" {{ client_id == client.id ? 'selected' : '' }}>{{ client.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <select name="active" class="form-select">
+                    <option value="">Tous statuts</option>
+                    <option value="1" {{ active == '1' ? 'selected' : '' }}>Actifs</option>
+                    <option value="0" {{ active == '0' ? 'selected' : '' }}>Inactifs</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-outline-light">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+            {% if q or client_type or client_id or active %}
+                <a href="{{ path('admin_sites_index') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Reset
+                </a>
+            {% endif %}
+        </form>
+    </div>
+
+    {# Tableau #}
+    <div class="table-container">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Site</th>
+                    <th>Client</th>
+                    <th>Ville</th>
+                    <th>Contact</th>
+                    <th>Téléphone</th>
+                    <th>Statut</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for site in sites %}
+                <tr class="{{ not site.isActive ? 'row-inactive' : '' }}">
+                    <td>
+                        <strong>{{ site.name }}</strong>
+                    </td>
+                    <td>
+                        <div>
+                            <a href="{{ path('admin_clients_show', {id: site.client.id}) }}" class="text-white text-decoration-none">
+                                {{ site.client.name }}
+                                <i class="fas fa-external-link-alt ms-1 small text-muted"></i>
+                            </a>
+                        </div>
+                        <span class="badge {{ site.client.type == 'telesurveillance' ? 'bg-info' : 'bg-primary' }} badge-sm">
+                            {{ site.clientTypeLabel }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if site.city %}
+                            {{ site.postalCode }} {{ site.city }}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if site.contactName %}
+                            {{ site.contactName }}
+                            {% if site.contactEmail %}
+                                <br><small class="text-muted">{{ site.contactEmail }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ site.contactPhone ?? '—' }}</td>
+                    <td>
+                        {% if site.isActive %}
+                            <span class="badge bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <a href="{{ path('admin_sites_show', {id: site.id}) }}" class="btn btn-sm btn-outline-info" title="Voir la fiche">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% set siteAddress = [site.address, site.postalCode, site.city]|filter(v => v is not empty)|join(' ') %}
+                            {% if siteAddress %}
+                                <a href="https://www.google.com/maps/dir/?api=1&destination={{ siteAddress|url_encode }}"
+                                   class="btn btn-sm btn-google-maps" title="Itinéraire Google Maps" target="_blank">
+                                    <i class="fas fa-map-marked-alt"></i>
+                                </a>
+                                <a href="https://waze.com/ul?q={{ siteAddress|url_encode }}&navigate=yes"
+                                   class="btn btn-sm btn-waze" title="Itinéraire Waze" target="_blank">
+                                    <i class="fas fa-location-arrow"></i>
+                                </a>
+                            {% endif %}
+                            {% if is_granted('SITE_EDIT') %}
+                            <a href="{{ path('admin_sites_edit', {id: site.id}) }}" class="btn btn-sm btn-outline-warning" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ path('admin_sites_toggle', {id: site.id}) }}" method="post" class="d-inline">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle_site_' ~ site.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-{{ site.isActive ? 'secondary' : 'success' }}" title="{{ site.isActive ? 'Désactiver' : 'Activer' }}">
+                                    <i class="fas fa-{{ site.isActive ? 'ban' : 'check' }}"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                            {% if is_granted('SITE_DELETE') and site.bonsIntervention|length == 0 %}
+                            <form action="{{ path('admin_sites_delete', {id: site.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce site ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete_site_' ~ site.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>Aucun site trouvé</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if pages > 1 %}
+    <nav class="pagination-nav">
+        <ul class="pagination justify-content-center">
+            {% set baseParams = { q: q, client_type: client_type, client_id: client_id, active: active } %}
+            <li class="page-item {{ page <= 1 ? 'disabled' : '' }}">
+                <a href="{{ path('admin_sites_index', baseParams|merge({page: page - 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% for p in max(1, page - 2)..min(pages, page + 2) %}
+                <li class="page-item {{ p == page ? 'active' : '' }}">
+                    <a href="{{ path('admin_sites_index', baseParams|merge({page: p})) }}" class="page-link">{{ p }}</a>
+                </li>
+            {% endfor %}
+            <li class="page-item {{ page >= pages ? 'disabled' : '' }}">
+                <a href="{{ path('admin_sites_index', baseParams|merge({page: page + 1})) }}" class="page-link">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+        </ul>
+        <div class="pagination-info">
+            Page {{ page }} / {{ pages }} ({{ total }} résultat{{ total > 1 ? 's' : '' }})
+        </div>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/live-search.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initLiveSearch('live-search-input', 'search-results', '{{ path('admin_sites_search') }}', function(item) {
+                return `<strong>${item.name}</strong><br><small>${item.client} - ${item.city || ''}</small>`;
+            }, function(item) {
+                window.location.href = '{{ path('admin_sites_edit', {id: '__ID__'}) }}'.replace('__ID__', item.id);
+            });
+        });
+    </script>
+{% endblock %}

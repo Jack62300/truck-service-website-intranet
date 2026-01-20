@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\TruckBlockage;
 use App\Form\TruckBlockageType;
 use App\Repository\TruckBlockageRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/truck-blockages')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::TRUCK_BLOCKAGE_VIEW)]
 class TruckBlockageController extends AbstractController
 {
     #[Route('', name: 'truck_blockage_index', methods: ['GET'])]
@@ -24,7 +25,7 @@ class TruckBlockageController extends AbstractController
         $plate = $request->query->get('plate', '');
 
         // Les admins voient tout, les utilisateurs seulement les ouverts
-        $includeClosed = $this->isGranted('ROLE_ADMIN');
+        $includeClosed = $this->isGranted(Permission::ADMIN_DASHBOARD);
 
         $blockages = $repo->findBlockagesWithPagination($page, $limit, $plate, $includeClosed);
         $total = $repo->countBlockages($plate, $includeClosed);

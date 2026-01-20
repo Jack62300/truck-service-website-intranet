@@ -8,6 +8,11 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: TimeOffRepository::class)]
+#[ORM\Table(name: 'time_off')]
+#[ORM\Index(columns: ['status'], name: 'idx_time_off_status')]
+#[ORM\Index(columns: ['start_date'], name: 'idx_time_off_start')]
+#[ORM\Index(columns: ['end_date'], name: 'idx_time_off_end')]
+#[ORM\Index(columns: ['user_id', 'status'], name: 'idx_time_off_user_status')]
 #[ORM\HasLifecycleCallbacks]
 class TimeOff
 {

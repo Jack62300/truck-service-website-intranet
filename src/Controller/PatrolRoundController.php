@@ -6,51 +6,104 @@ use App\Entity\Checkpoint;
 use App\Entity\CheckpointScan;
 use App\Entity\RoundExecution;
 use App\Entity\ScheduledRound;
+use App\Entity\User;
 use App\Repository\CheckpointRepository;
 use App\Repository\RoundExecutionRepository;
 use App\Repository\ScheduledRoundRepository;
+use App\Security\Permission;
+use App\Service\SecureFileUploadService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/patrol')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::PATROL_VIEW)]
 class PatrolRoundController extends AbstractController
 {
     public function __construct(
-        private readonly string $projectDir
+        private readonly string $projectDir,
+        private readonly RequestStack $requestStack,
+        private readonly SecureFileUploadService $uploadService
     ) {
     }
 
     #[Route('/rounds', name: 'patrol_rounds_list')]
     public function list(ScheduledRoundRepository $scheduledRoundRepo, RoundExecutionRepository $executionRepo): Response
     {
-        // Récupère toutes les rondes actives (accessibles à tous les utilisateurs)
-        $scheduledRounds = $scheduledRoundRepo->createQueryBuilder('sr')
+        // Récupère le secteur actuel depuis la session
+        $currentSector = $this->requestStack->getSession()->get('current_sector', User::SECTOR_EXPLOITATION);
+
+        // Récupère les rondes actives filtrées par secteur
+        $qb = $scheduledRoundRepo->createQueryBuilder('sr')
             ->leftJoin('sr.route', 'r')
             ->addSelect('r')
             ->where('sr.isActive = :active')
             ->andWhere('r.isActive = :routeActive')
             ->setParameter('active', true)
             ->setParameter('routeActive', true)
-            ->orderBy('sr.scheduledTime', 'ASC')
-            ->getQuery()
-            ->getResult();
+            ->orderBy('sr.scheduledTime', 'ASC');
 
-        // Vérifie si l'utilisateur a une ronde en cours
-        $ongoingExecution = $executionRepo->findOneBy([
-            'agent' => $this->getUser(),
-            'status' => RoundExecution::STATUS_IN_PROGRESS,
-        ]);
+        // Filtre par secteur (les rondes sont accessibles si elles correspondent au secteur)
+        if ($currentSector !== User::SECTOR_ADMINISTRATION) {
+            $qb->andWhere('r.sector = :sector')
+               ->setParameter('sector', $currentSector);
+        }
+
+        // Pour le secteur sécurité, on charge aussi les checkpoints et leurs clients
+        if ($currentSector === User::SECTOR_SECURITE) {
+            $qb->leftJoin('r.routeCheckpoints', 'rc')
+               ->addSelect('rc')
+               ->leftJoin('rc.checkpoint', 'cp')
+               ->addSelect('cp')
+               ->leftJoin('cp.client', 'cl')
+               ->addSelect('cl');
+        }
+
+        $scheduledRounds = $qb->getQuery()->getResult();
+
+        // Pour le secteur sécurité, groupe les rondes par client (récupéré depuis les checkpoints)
+        $roundsByClient = [];
+        if ($currentSector === User::SECTOR_SECURITE) {
+            foreach ($scheduledRounds as $round) {
+                // Récupère le client depuis le premier checkpoint du parcours
+                $client = null;
+                $routeCheckpoints = $round->getRoute()->getRouteCheckpoints();
+                if ($routeCheckpoints->count() > 0) {
+                    $firstCheckpoint = $routeCheckpoints->first()->getCheckpoint();
+                    $client = $firstCheckpoint->getClient();
+                }
+
+                $clientName = $client ? $client->getName() : 'Sans client';
+                $clientId = $client ? $client->getId() : 0;
+
+                if (!isset($roundsByClient[$clientId])) {
+                    $roundsByClient[$clientId] = [
+                        'client' => $client,
+                        'clientName' => $clientName,
+                        'rounds' => [],
+                    ];
+                }
+                $roundsByClient[$clientId]['rounds'][] = $round;
+            }
+            // Trie par nom de client (sans client en dernier)
+            uasort($roundsByClient, fn($a, $b) =>
+                $a['client'] === null ? 1 : ($b['client'] === null ? -1 : strcmp($a['clientName'], $b['clientName']))
+            );
+        }
+
+        // Vérifie si l'utilisateur a une ronde en cours (avec eager loading)
+        $ongoingExecution = $executionRepo->findInProgressForAgent($this->getUser());
 
         return $this->render('patrol/rounds_list.html.twig', [
             'scheduledRounds' => $scheduledRounds,
+            'roundsByClient' => $roundsByClient,
             'ongoingExecution' => $ongoingExecution,
+            'currentSector' => $currentSector,
         ]);
     }
 
@@ -64,10 +117,7 @@ class PatrolRoundController extends AbstractController
         }
 
         // Vérifie si l'utilisateur a déjà une ronde en cours (n'importe laquelle)
-        $existingExecution = $executionRepo->findOneBy([
-            'agent' => $this->getUser(),
-            'status' => RoundExecution::STATUS_IN_PROGRESS,
-        ]);
+        $existingExecution = $executionRepo->findInProgressForAgent($this->getUser());
 
         return $this->render('patrol/start.html.twig', [
             'scheduledRound' => $scheduledRound,
@@ -77,6 +127,7 @@ class PatrolRoundController extends AbstractController
     }
 
     #[Route('/rounds/{id}/execute', name: 'patrol_round_execute', methods: ['POST'])]
+    #[IsGranted(Permission::PATROL_START)]
     public function execute(ScheduledRound $scheduledRound, EntityManagerInterface $em, RoundExecutionRepository $executionRepo): Response
     {
         // Vérifie si la ronde est active
@@ -86,10 +137,7 @@ class PatrolRoundController extends AbstractController
         }
 
         // Vérifie si l'utilisateur a déjà une ronde en cours
-        $existingExecution = $executionRepo->findOneBy([
-            'agent' => $this->getUser(),
-            'status' => RoundExecution::STATUS_IN_PROGRESS,
-        ]);
+        $existingExecution = $executionRepo->findInProgressForAgent($this->getUser());
 
         if ($existingExecution) {
             // Abandonne la ronde précédente
@@ -141,6 +189,7 @@ class PatrolRoundController extends AbstractController
     }
 
     #[Route('/execution/{id}/validate-qr', name: 'patrol_round_validate_qr', methods: ['POST'])]
+    #[IsGranted(Permission::PATROL_CHECKPOINT)]
     public function validateQr(RoundExecution $execution, Request $request, CheckpointRepository $checkpointRepo): JsonResponse
     {
         // Vérifie que l'utilisateur est l'agent de cette exécution
@@ -217,6 +266,7 @@ class PatrolRoundController extends AbstractController
     }
 
     #[Route('/execution/{id}/save-scan', name: 'patrol_round_save_scan', methods: ['POST'])]
+    #[IsGranted(Permission::PATROL_CHECKPOINT)]
     public function saveScan(RoundExecution $execution, Request $request, EntityManagerInterface $em, CheckpointRepository $checkpointRepo): JsonResponse
     {
         // Vérifie que l'utilisateur est l'agent de cette exécution
@@ -266,23 +316,14 @@ class PatrolRoundController extends AbstractController
             $scan->setAccuracy($accuracy ? (int)$accuracy : null);
         }
 
-        // Gère l'upload de la photo
+        // Gère l'upload de la photo avec le service sécurisé
         if ($photo) {
-            $uploadDir = $this->projectDir . '/public/uploads/patrol_scans';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
+            try {
+                $filename = $this->uploadService->uploadImage($photo, 'patrol_scans');
+                $scan->setPhotoFilename($filename);
+            } catch (\Exception $e) {
+                return $this->json(['success' => false, 'error' => 'Erreur upload photo: ' . $e->getMessage()], 400);
             }
-
-            $filename = sprintf(
-                'scan_%d_%d_%s.%s',
-                $execution->getId(),
-                $checkpoint->getId(),
-                uniqid(),
-                $photo->guessExtension() ?: 'jpg'
-            );
-
-            $photo->move($uploadDir, $filename);
-            $scan->setPhotoFilename($filename);
         }
 
         $em->persist($scan);

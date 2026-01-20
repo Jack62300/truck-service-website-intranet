@@ -7,6 +7,7 @@ use App\Entity\Commande;
 use App\Entity\CommandeItem;
 use App\Repository\ArticleRepository;
 use App\Repository\CommandeRepository;
+use App\Security\Permission;
 use App\Service\CommandePdfService;
 use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/boutique')]
-#[IsGranted('ROLE_USER')]
+#[IsGranted(Permission::BOUTIQUE_VIEW)]
 class BoutiqueController extends AbstractController
 {
     #[Route('', name: 'boutique_index')]
@@ -54,8 +55,24 @@ class BoutiqueController extends AbstractController
     ): JsonResponse {
         $data = json_decode($request->getContent(), true);
 
+        // Validation CSRF
+        $csrfToken = $data['_token'] ?? $request->headers->get('X-CSRF-TOKEN');
+        if (!$this->isCsrfTokenValid('boutique_commander', $csrfToken)) {
+            return $this->json(['success' => false, 'message' => 'Token CSRF invalide'], 403);
+        }
+
         if (empty($data['items'])) {
             return $this->json(['success' => false, 'message' => 'Panier vide'], 400);
+        }
+
+        // Validation des items
+        foreach ($data['items'] as $item) {
+            if (!isset($item['articleId']) || !is_numeric($item['articleId'])) {
+                return $this->json(['success' => false, 'message' => 'ID article invalide'], 400);
+            }
+            if (!isset($item['quantite']) || !is_numeric($item['quantite']) || $item['quantite'] < 1 || $item['quantite'] > 100) {
+                return $this->json(['success' => false, 'message' => 'Quantité invalide (1-100)'], 400);
+            }
         }
 
         $commande = new Commande();

@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\PassageConsigne;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 class PassageConsigneRepository extends ServiceEntityRepository
@@ -16,8 +17,70 @@ class PassageConsigneRepository extends ServiceEntityRepository
     public function findLatest(): array
     {
         return $this->createQueryBuilder('p')
+            ->leftJoin('p.createdBy', 'u')->addSelect('u')
+            ->leftJoin('p.validations', 'v')->addSelect('v')
             ->orderBy('p.createdAt', 'DESC')
             ->getQuery()
             ->getResult();
+    }
+
+    public function findLatestBySector(string $sector): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.createdBy', 'u')->addSelect('u')
+            ->leftJoin('p.validations', 'v')->addSelect('v')
+            ->where('p.sector = :sector')
+            ->setParameter('sector', $sector)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findTodayConsignes(): array
+    {
+        $today = new \DateTime('today');
+        $tomorrow = new \DateTime('tomorrow');
+
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.createdBy', 'u')->addSelect('u')
+            ->leftJoin('p.validations', 'v')->addSelect('v')
+            ->where('p.createdAt >= :today')
+            ->andWhere('p.createdAt < :tomorrow')
+            ->setParameter('today', $today)
+            ->setParameter('tomorrow', $tomorrow)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find consignes by sector with pagination
+     */
+    public function findBySectorPaginated(string $sector, int $page = 1, int $limit = 20): array
+    {
+        $page = max(1, $page);
+        $limit = max(1, min(100, $limit));
+        $offset = ($page - 1) * $limit;
+
+        $qb = $this->createQueryBuilder('p')
+            ->leftJoin('p.createdBy', 'u')->addSelect('u')
+            ->leftJoin('p.validations', 'v')->addSelect('v')
+            ->where('p.sector = :sector')
+            ->setParameter('sector', $sector)
+            ->orderBy('p.createdAt', 'DESC')
+            ->setFirstResult($offset)
+            ->setMaxResults($limit);
+
+        $paginator = new Paginator($qb->getQuery(), true);
+        $total = count($paginator);
+        $pages = (int) max(1, (int) ceil($total / $limit));
+
+        return [
+            'items' => iterator_to_array($paginator),
+            'total' => $total,
+            'page' => $page,
+            'pages' => $pages,
+            'limit' => $limit,
+        ];
     }
 }

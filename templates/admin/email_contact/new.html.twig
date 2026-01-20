@@ -15,6 +15,17 @@
         <p class="text-muted">Ajoutez un destinataire pour les notifications email</p>
       </div>
 
+      <!-- Flash Messages -->
+      {% for label, messages in app.flashes %}
+        {% for message in messages %}
+          <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+            <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+          </div>
+        {% endfor %}
+      {% endfor %}
+
       <!-- Form Card -->
       <div class="card shadow-sm">
         <div class="card-body">

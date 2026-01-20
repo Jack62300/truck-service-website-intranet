@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} - {{ site.name }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('admin_sites_show', {id: site.id}) }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>
+                <i class="fas fa-key"></i>
+                {{ title }}
+            </h1>
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
+                <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="form-card">
+                <div class="form-card-header">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Site : {{ site.name }}</span>
+                </div>
+                <div class="form-card-body">
+                    {{ form_start(form) }}
+
+                    <div class="mb-3">
+                        {{ form_label(form.plombNumber) }}
+                        {{ form_widget(form.plombNumber) }}
+                        {{ form_errors(form.plombNumber) }}
+                        <small class="text-muted">Numéro du plomb de sécurité (optionnel)</small>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.label) }}
+                        {{ form_widget(form.label) }}
+                        {{ form_errors(form.label) }}
+                        <small class="text-muted">Ce que cette clé permet d'ouvrir</small>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(form.reference) }}
+                        {{ form_widget(form.reference) }}
+                        {{ form_errors(form.reference) }}
+                        <small class="text-muted">Numéro ou référence de la clé</small>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-twv">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                        <a href="{{ path('admin_sites_show', {id: site.id}) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Annuler
+                        </a>
+                    </div>
+
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

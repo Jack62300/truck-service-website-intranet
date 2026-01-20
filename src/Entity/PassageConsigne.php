@@ -6,8 +6,12 @@ use App\Repository\PassageConsigneRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: PassageConsigneRepository::class)]
+#[ORM\Table(name: 'passage_consigne')]
+#[ORM\Index(columns: ['sector'], name: 'idx_passage_consigne_sector')]
+#[ORM\Index(columns: ['created_at'], name: 'idx_passage_consigne_created')]
 class PassageConsigne
 {
     #[ORM\Id]
@@ -16,12 +20,15 @@ class PassageConsigne
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Le titre est obligatoire')]
+    #[Assert\Length(max: 255, maxMessage: 'Le titre ne peut pas dépasser {{ limit }} caractères')]
     private string $titre;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private \DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: 'text')]
+    #[Assert\NotBlank(message: 'La description est obligatoire')]
     private string $description;
 
     #[ORM\Column(type: 'json', nullable: true)]
@@ -30,6 +37,11 @@ class PassageConsigne
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?User $createdBy = null;
+
+    #[ORM\Column(length: 50, options: ['default' => 'exploitation'])]
+    #[Assert\NotBlank(message: 'Le secteur est obligatoire')]
+    #[Assert\Choice(choices: [User::SECTOR_EXPLOITATION, User::SECTOR_SECURITE], message: 'Secteur invalide')]
+    private string $sector = 'exploitation';
 
     /** @var Collection<int, ConsigneValidation> */
     #[ORM\OneToMany(mappedBy: 'consigne', targetEntity: ConsigneValidation::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
@@ -95,6 +107,17 @@ class PassageConsigne
     public function setCreatedBy(User $user): self
     {
         $this->createdBy = $user;
+        return $this;
+    }
+
+    public function getSector(): string
+    {
+        return $this->sector;
+    }
+
+    public function setSector(string $sector): self
+    {
+        $this->sector = $sector;
         return $this;
     }
 

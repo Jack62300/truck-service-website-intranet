@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\PanicAlertRead;
 use App\Repository\PanicAlertReadRepository;
 use App\Repository\PanicAlertRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -12,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/sos')]
-#[IsGranted('ROLE_SUPPORT')]
+#[IsGranted(Permission::SOS_VIEW_ALERTS)]
 class PanicAlertApiController extends AbstractController
 {
     public function __construct(

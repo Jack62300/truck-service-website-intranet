@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\PlanningCalendarToken;
 use App\Entity\User;
 use App\Repository\PlanningCalendarTokenRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -12,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin/planning')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::PLANNING_VIEW_ALL)]
 class PlanningTokenController extends AbstractController
 {
     #[Route('/agent/{id}/ics-token', name: 'planning_agent_ics_token', methods: ['POST'])]

@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\WorkShiftConfig;
 use App\Form\Admin\WorkShiftConfigType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use App\Repository\WorkShiftConfigRepository;
 use Symfony\Component\HttpFoundation\Request;
@@ -13,7 +14,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 #[Route('/admin/settings')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::ADMIN_SETTINGS)]
 class SettingsController extends AbstractController
 {
     #[Route('/shifts', name: 'admin_settings_shifts', methods: ['GET','POST'])]
@@ -22,7 +23,7 @@ class SettingsController extends AbstractController
         WorkShiftConfigRepository $repo,
         EntityManagerInterface $em
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
+        $this->denyAccessUnlessGranted(Permission::ADMIN_SETTINGS);
 
         $config = $repo->getSingleton() ?? (new WorkShiftConfig());
         $form = $this->createForm(WorkShiftConfigType::class, $config);

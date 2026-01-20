@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Repository\PlanningShiftRepository;
 use App\Repository\TimeOffRepository;
 use App\Repository\UserRepository;
+use App\Security\Permission;
 use App\Service\ICalendarService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -21,7 +22,7 @@ class ICalendarController extends AbstractController
      * Génère ou régénère un token ICS pour l'utilisateur connecté
      */
     #[Route('/generate-token', name: 'generate_token', methods: ['POST'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function generateToken(
         EntityManagerInterface $em
     ): Response {
@@ -80,7 +81,7 @@ class ICalendarController extends AbstractController
      * Téléchargement direct du fichier iCalendar (pour l'utilisateur connecté)
      */
     #[Route('/download', name: 'download', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function download(
         PlanningShiftRepository $shiftRepo,
         TimeOffRepository $timeOffRepo,
@@ -115,7 +116,7 @@ class ICalendarController extends AbstractController
      * Page d'aide pour l'abonnement iCalendar
      */
     #[Route('/help', name: 'help', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
+    #[IsGranted(Permission::PLANNING_VIEW)]
     public function help(): Response
     {
         return $this->render('icalendar/help.html.twig');

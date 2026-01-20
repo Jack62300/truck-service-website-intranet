@@ -7,13 +7,16 @@ use App\Form\Admin\TaskAdminCreateType;
 use App\Form\Admin\TaskAdminUpdateType;
 use App\Form\Admin\TaskAdminFullType;
 use App\Repository\TasksRepository;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/admin')]
+#[IsGranted(Permission::TASK_ADMIN_VIEW)]
 class TaskAdminController extends AbstractController
 {
     /**
@@ -22,7 +25,6 @@ class TaskAdminController extends AbstractController
    #[Route('/tasks', name: 'admin_tasks_index', methods: ['GET'])]
     public function index(Request $request, TasksRepository $repo): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $shift = $request->query->get('shift');
        $date = $request->query->get('date'); // yyyy-mm-dd
@@ -45,9 +47,9 @@ class TaskAdminController extends AbstractController
      * Création d'une tâche (ADMIN – strict minimum)
      */
     #[Route('/tasks/new', name: 'admin_tasks_new', methods: ['GET','POST'])]
+    #[IsGranted(Permission::TASK_ADMIN_CREATE)]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $task = new Tasks();
 
@@ -77,12 +79,12 @@ class TaskAdminController extends AbstractController
      * Édition ADMIN courante (limitée)
      */
     #[Route('/tasks/{id}/update', name: 'admin_tasks_update', methods: ['GET','POST'])]
+    #[IsGranted(Permission::TASK_ADMIN_EDIT)]
     public function update(
         Tasks $task,
         Request $request,
         EntityManagerInterface $em
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $form = $this->createForm(TaskAdminUpdateType::class, $task);
         $form->handleRequest($request);
@@ -104,12 +106,12 @@ class TaskAdminController extends AbstractController
      * Édition ADMIN avancée (tout éditable)
      */
     #[Route('/tasks/{id}/full-edit', name: 'admin_tasks_full', methods: ['GET','POST'])]
+    #[IsGranted(Permission::TASK_ADMIN_EDIT)]
     public function fullEdit(
         Tasks $task,
         Request $request,
         EntityManagerInterface $em
     ): Response {
-        $this->denyAccessUnlessGranted('ROLE_ADMIN');
 
         $form = $this->createForm(TaskAdminFullType::class, $task);
         $form->handleRequest($request);

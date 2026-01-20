@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Entity\IncidentReport;
 use App\Repository\IncidentReportRepository;
+use App\Security\Permission;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -14,7 +15,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 
 #[Route('/admin/rapports')]
-#[IsGranted('ROLE_ADMIN')]
+#[IsGranted(Permission::INCIDENT_ADMIN_VIEW)]
 class IncidentReportAdminController extends AbstractController
 {
     #[Route('', name: 'admin_incident_report_index', methods: ['GET'])]

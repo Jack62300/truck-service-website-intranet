@@ -27,11 +27,21 @@
                 <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
                   <span class="me-3"><i class="fas fa-exclamation-triangle"></i></span>
                   <div class="flex-grow-1">
-                    {{ error.messageKey|trans(error.messageData, 'security') }}
+                    {{ error.message }}
                   </div>
                   <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
               {% endif %}
+
+              {% for message in app.flashes('error') %}
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                  <span class="me-3"><i class="fas fa-exclamation-triangle"></i></span>
+                  <div class="flex-grow-1">
+                    {{ message }}
+                  </div>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
 
               <!-- Champ Username -->
               <div class="mb-4">
@@ -74,6 +84,34 @@
                     required
                     autocomplete="current-password"
                   >
+                </div>
+              </div>
+
+              <!-- Sélection du secteur -->
+              <div class="mb-4">
+                <label for="sector" class="form-label">
+                  <i class="fas fa-building"></i> Secteur
+                </label>
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text">
+                    <i class="fas fa-sitemap"></i>
+                  </span>
+                  <select
+                    id="sector"
+                    name="_sector"
+                    class="form-select"
+                    required
+                  >
+                    <option value="exploitation" {{ last_sector == 'exploitation' ? 'selected' : '' }}>
+                      <i class="fas fa-industry"></i> Exploitation
+                    </option>
+                    <option value="securite" {{ last_sector == 'securite' ? 'selected' : '' }}>
+                      <i class="fas fa-shield-alt"></i> Sécurité
+                    </option>
+                    <option value="administration" {{ last_sector == 'administration' ? 'selected' : '' }}>
+                      <i class="fas fa-crown"></i> Administration
+                    </option>
+                  </select>
                 </div>
               </div>
 

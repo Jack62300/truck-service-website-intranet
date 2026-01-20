@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes interventions{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <style>
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-sent { background: #cce5ff; color: #004085; }
+        .type-ronde { background: #e3f2fd; color: #1565c0; }
+        .type-levee_doute { background: #fff3e0; color: #e65100; }
+        .type-alarme { background: #fce4ec; color: #c2185b; }
+        .type-ouverture_fermeture { background: #e8f5e9; color: #2e7d32; }
+        .type-gardiennage { background: #f3e5f5; color: #7b1fa2; }
+        .type-controle_acces { background: #e0f7fa; color: #00838f; }
+        .type-incident { background: #ffebee; color: #c62828; }
+        .type-autre { background: #eceff1; color: #546e7a; }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('app_home') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <h1>
+                <i class="fas fa-clipboard-list"></i>
+                Mes interventions
+            </h1>
+            <span class="badge bg-secondary">{{ bons|length }} entrée{{ bons|length > 1 ? 's' : '' }}</span>
+        </div>
+        <div class="header-right">
+            <a href="{{ path('bon_intervention_new') }}" class="btn btn-twv">
+                <i class="fas fa-plus"></i> Nouveau
+            </a>
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {# Liste #}
+    <div class="table-container">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Référence</th>
+                    <th>Date</th>
+                    <th>Site</th>
+                    <th>Type</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bon in bons %}
+                <tr>
+                    <td>
+                        <strong>{{ bon.reference }}</strong>
+                    </td>
+                    <td>
+                        {{ bon.date|date('d/m/Y') }}<br>
+                        <small class="text-muted">{{ bon.timeStart|date('H:i') }}{% if bon.timeEnd %} - {{ bon.timeEnd|date('H:i') }}{% endif %}</small>
+                    </td>
+                    <td>
+                        <strong>{{ bon.site.name }}</strong><br>
+                        <small class="text-muted">{{ bon.site.client.name }}</small>
+                    </td>
+                    <td>
+                        <span class="badge type-{{ bon.interventionType }}">{{ bon.interventionTypeLabel }}</span>
+                    </td>
+                    <td>{{ bon.formattedDuration }}</td>
+                    <td>
+                        <span class="badge status-{{ bon.status }}">{{ bon.statusLabel }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>Aucune intervention trouvée</p>
+                        <a href="{{ path('bon_intervention_new') }}" class="btn btn-twv btn-sm">
+                            <i class="fas fa-plus"></i> Créer un bon
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

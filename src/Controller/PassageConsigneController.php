@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\PassageConsigne;
 use App\Entity\ConsigneValidation;
 use App\Form\PassageConsigneType;
+use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -12,11 +13,13 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
 class PassageConsigneController extends AbstractController
 {
     #[Route('/passage-consigne/new', name: 'passage_consigne_new')]
+    #[IsGranted(Permission::CONSIGNE_CREATE)]
     public function new(
         Request $request,
         EntityManagerInterface $em,
@@ -74,14 +77,23 @@ class PassageConsigneController extends AbstractController
     }
 
     #[Route('/passage-consigne/{id}/validate', name: 'passage_consigne_validate', methods: ['POST'])]
+    #[IsGranted(Permission::CONSIGNE_VALIDATE)]
     public function validate(
         PassageConsigne $consigne,
+        Request $request,
         EntityManagerInterface $em
     ): JsonResponse {
         $user = $this->getUser();
 
         if (!$user) {
             return new JsonResponse(['error' => 'Non authentifié'], 401);
+        }
+
+        // Validation CSRF
+        $data = json_decode($request->getContent(), true) ?? [];
+        $csrfToken = $data['_token'] ?? $request->headers->get('X-CSRF-TOKEN');
+        if (!$this->isCsrfTokenValid('validate_consigne_' . $consigne->getId(), $csrfToken)) {
+            return new JsonResponse(['error' => 'Token CSRF invalide'], 403);
         }
 
         // Vérifier si l'utilisateur a déjà validé

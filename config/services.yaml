@@ -157,9 +157,19 @@ services:
         arguments:
             $targetDir: '%driver_ban_photos_dir%'
 
+    App\Service\SecureFileUploadService:
+        arguments:
+            $projectDir: '%kernel.project_dir%'
+
     App\Controller\PatrolRoundController:
         arguments:
             $projectDir: '%kernel.project_dir%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
+
+# Override for development: use LocalAlertNotifier instead of EmailAlertNotifier
+when@dev:
+    services:
+        App\Service\AlertNotifierInterface:
+            alias: App\Service\LocalAlertNotifier

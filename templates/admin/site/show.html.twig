@@ -1,0 +1,905 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ site.name }} - Fiche Site{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/sites.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/css/lightbox.min.css">
+    <style>
+        .site-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            background: var(--twv-dark-gray);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .info-item label {
+            color: var(--twv-light-gray);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .info-item .value {
+            color: var(--twv-white);
+            font-weight: 500;
+        }
+        .btn-google-maps {
+            background: #4285f4 !important;
+            border-color: #4285f4 !important;
+            color: #fff !important;
+        }
+        .btn-google-maps:hover {
+            background: #3367d6 !important;
+            border-color: #3367d6 !important;
+        }
+        .btn-waze {
+            background: #33ccff !important;
+            border-color: #33ccff !important;
+            color: #000 !important;
+        }
+        .btn-waze:hover {
+            background: #00b8e6 !important;
+            border-color: #00b8e6 !important;
+        }
+        .intervention-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--twv-dark-gray);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .intervention-item .intervention-info {
+            flex: 1;
+        }
+        .intervention-item .intervention-date {
+            color: var(--twv-light-gray);
+            font-size: 0.85rem;
+        }
+        .status-draft { background: #fff3cd; color: #856404; }
+        .status-completed { background: #d4edda; color: #155724; }
+        .status-sent { background: #cce5ff; color: #004085; }
+        .type-badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+        }
+        /* Photo Gallery */
+        .photos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .photo-item {
+            position: relative;
+            aspect-ratio: 1;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--twv-dark-gray);
+        }
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .photo-item:hover img {
+            transform: scale(1.05);
+        }
+        .photo-item .photo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .photo-item:hover .photo-overlay {
+            opacity: 1;
+        }
+        .photo-overlay .btn {
+            margin: 0 5px;
+        }
+        .photo-upload-zone {
+            border: 2px dashed var(--twv-light-gray);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: var(--twv-dark-gray);
+        }
+        .photo-upload-zone:hover,
+        .photo-upload-zone.dragover {
+            border-color: var(--twv-yellow);
+            background: rgba(255, 193, 7, 0.1);
+        }
+        .photo-upload-zone i {
+            font-size: 2rem;
+            color: var(--twv-light-gray);
+            margin-bottom: 10px;
+        }
+        .photo-upload-zone p {
+            color: var(--twv-light-gray);
+            margin: 0;
+        }
+        .photo-count {
+            color: var(--twv-light-gray);
+            font-size: 0.9rem;
+        }
+        .upload-progress {
+            margin-top: 15px;
+            display: none;
+        }
+        .upload-progress.active {
+            display: block;
+        }
+
+        /* Site Keys Cards */
+        .site-keys-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        .site-key-card {
+            background: var(--twv-dark-gray);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .site-key-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .site-key-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--twv-yellow), #e6a800);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .site-key-icon i {
+            font-size: 1.5rem;
+            color: #1a1a2e;
+        }
+        .site-key-info {
+            flex: 1;
+            min-width: 0;
+        }
+        .site-key-label {
+            font-weight: 600;
+            color: var(--twv-white);
+            font-size: 0.95rem;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .site-key-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.8rem;
+            color: var(--twv-light-gray);
+        }
+        .site-key-ref, .site-key-plomb {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .site-key-ref i, .site-key-plomb i {
+            font-size: 0.7rem;
+        }
+        .site-key-actions {
+            display: flex;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .btn-key-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-key-edit {
+            background: rgba(23, 162, 184, 0.2);
+            color: #17a2b8;
+        }
+        .btn-key-edit:hover {
+            background: #17a2b8;
+            color: #fff;
+        }
+        .btn-key-delete {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+        }
+        .btn-key-delete:hover {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        /* Pagination */
+        .site-keys-pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        .btn-pagination {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--twv-light-gray);
+            background: transparent;
+            color: var(--twv-light-gray);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-pagination:hover:not(:disabled) {
+            background: var(--twv-yellow);
+            border-color: var(--twv-yellow);
+            color: #1a1a2e;
+        }
+        .btn-pagination:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .pagination-info {
+            color: var(--twv-light-gray);
+            font-size: 0.9rem;
+        }
+        .pagination-info span {
+            color: var(--twv-white);
+            font-weight: 600;
+        }
+
+        @media (max-width: 576px) {
+            .site-keys-grid {
+                grid-template-columns: 1fr;
+            }
+            .site-key-card {
+                padding: 12px;
+            }
+            .site-key-icon {
+                width: 40px;
+                height: 40px;
+            }
+            .site-key-icon i {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="sites-admin-page">
+    <header class="page-header">
+        <div class="header-left">
+            <a href="{{ path('admin_sites_index') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="site-header-info">
+                <h1>
+                    <i class="fas fa-map-marker-alt"></i>
+                    {{ site.name }}
+                </h1>
+                {% if not site.isActive %}
+                    <span class="badge bg-danger">Inactif</span>
+                {% else %}
+                    <span class="badge bg-success">Actif</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="header-right">
+            {% set siteAddress = [site.address, site.postalCode, site.city]|filter(v => v is not empty)|join(' ') %}
+            {% if siteAddress %}
+                <a href="https://www.google.com/maps/dir/?api=1&destination={{ siteAddress|url_encode }}"
+                   class="btn btn-google-maps" target="_blank">
+                    <i class="fas fa-map-marked-alt"></i> Google Maps
+                </a>
+                <a href="https://waze.com/ul?q={{ siteAddress|url_encode }}&navigate=yes"
+                   class="btn btn-waze" target="_blank">
+                    <i class="fas fa-location-arrow"></i> Waze
+                </a>
+            {% endif %}
+            {% if is_granted('SITE_EDIT') %}
+            <a href="{{ path('admin_sites_edit', {id: site.id}) }}" class="btn btn-outline-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            {% endif %}
+        </div>
+    </header>
+
+    {# Flash messages #}
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            {# Informations Site #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Informations du site</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Adresse</label>
+                            <div class="value">{{ site.address ?? '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Code postal</label>
+                            <div class="value">{{ site.postalCode ?? '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Ville</label>
+                            <div class="value">{{ site.city ?? '—' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Contact sur site #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-user"></i>
+                    <span>Contact sur site</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>Nom du contact</label>
+                            <div class="value">{{ site.contactName ?? '—' }}</div>
+                        </div>
+                        <div class="info-item">
+                            <label>Email</label>
+                            <div class="value">
+                                {% if site.contactEmail %}
+                                    <a href="mailto:{{ site.contactEmail }}" class="text-warning">{{ site.contactEmail }}</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <label>Téléphone</label>
+                            <div class="value">
+                                {% if site.contactPhone %}
+                                    <a href="tel:{{ site.contactPhone }}" class="text-warning">{{ site.contactPhone }}</a>
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {# Notes #}
+            {% if site.notes %}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-sticky-note"></i>
+                    <span>Notes</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-item">
+                        <div class="value">{{ site.notes|nl2br }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {# Photos du site #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-images"></i>
+                    <span>Photos du site</span>
+                    <span class="photo-count ms-auto" id="photo-count">({{ site.photos|length }}/20)</span>
+                </div>
+                <div class="form-card-body">
+                    {# Zone d'upload (CHEF_EQUIPE only) #}
+                    {% if is_granted('SITE_EDIT') and site.photos|length < 20 %}
+                    <div class="photo-upload-zone mb-3" id="photo-upload-zone">
+                        <input type="file" id="photo-input" accept="image/*" multiple style="display: none;">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Glissez des images ici ou cliquez pour sélectionner</p>
+                        <small class="text-muted">JPG, PNG, GIF, WebP - Max 5 Mo par fichier</small>
+                    </div>
+                    <div class="upload-progress" id="upload-progress">
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted" id="upload-status">Upload en cours...</small>
+                    </div>
+                    {% endif %}
+
+                    {# Galerie photos #}
+                    <div class="photos-grid" id="photos-grid">
+                        {% for photo in site.photos %}
+                        <div class="photo-item" data-photo-id="{{ photo.id }}">
+                            <a href="{{ asset(photo.path) }}" data-lightbox="site-gallery" data-title="{{ photo.originalName }}">
+                                <img src="{{ asset(photo.path) }}" alt="{{ photo.originalName }}" loading="lazy">
+                            </a>
+                            {% if is_granted('SITE_EDIT') %}
+                            <div class="photo-overlay">
+                                <button type="button" class="btn btn-sm btn-danger btn-delete-photo"
+                                        data-photo-id="{{ photo.id }}"
+                                        data-token="{{ csrf_token('delete_site_photo_' ~ photo.id) }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <p class="text-muted mb-0" id="no-photos-message">Aucune photo pour ce site.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {# Clés du site #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-key"></i>
+                    <span>Clés du site ({{ site.siteKeys|length }})</span>
+                    {% if is_granted('SITE_EDIT') %}
+                    <a href="{{ path('admin_site_key_new', {siteId: site.id}) }}" class="btn btn-sm btn-outline-warning ms-auto">
+                        <i class="fas fa-plus"></i> Ajouter
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="form-card-body">
+                    {% if site.siteKeys|length > 0 %}
+                        <div class="site-keys-grid" id="site-keys-container">
+                            {% for siteKey in site.siteKeys %}
+                            <div class="site-key-card" data-page="{{ ((loop.index - 1) // 10) + 1 }}" {% if loop.index > 10 %}style="display: none;"{% endif %}>
+                                <div class="site-key-icon">
+                                    <i class="fas fa-key"></i>
+                                </div>
+                                <div class="site-key-info">
+                                    <div class="site-key-label">{{ siteKey.label }}</div>
+                                    <div class="site-key-details">
+                                        <span class="site-key-ref">
+                                            <i class="fas fa-hashtag"></i> {{ siteKey.reference }}
+                                        </span>
+                                        {% if siteKey.plombNumber %}
+                                        <span class="site-key-plomb">
+                                            <i class="fas fa-lock"></i> {{ siteKey.plombNumber }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                {% if is_granted('SITE_EDIT') %}
+                                <div class="site-key-actions">
+                                    <a href="{{ path('admin_site_key_edit', {id: siteKey.id}) }}" class="btn-key-action btn-key-edit" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="{{ path('admin_site_key_delete', {id: siteKey.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cette clé ?');">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete_site_key_' ~ siteKey.id) }}">
+                                        <button type="submit" class="btn-key-action btn-key-delete" title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if site.siteKeys|length > 10 %}
+                        <div class="site-keys-pagination mt-3">
+                            <button type="button" class="btn-pagination" id="prev-keys-page" disabled>
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span class="pagination-info">
+                                Page <span id="current-keys-page">1</span> / <span id="total-keys-pages">{{ ((site.siteKeys|length - 1) // 10) + 1 }}</span>
+                            </span>
+                            <button type="button" class="btn-pagination" id="next-keys-page">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">Aucune clé associée à ce site.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Dernières interventions #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-file-signature"></i>
+                    <span>Dernières interventions ({{ site.bonsIntervention|length }})</span>
+                </div>
+                <div class="form-card-body">
+                    {% if site.bonsIntervention|length > 0 %}
+                        {% for bon in site.bonsIntervention|slice(0, 10) %}
+                        <div class="intervention-item">
+                            <div class="intervention-info">
+                                <strong>{{ bon.reference }}</strong>
+                                <span class="badge status-{{ bon.status }} ms-2">{{ bon.statusLabel }}</span>
+                                <div class="intervention-date">
+                                    {{ bon.date|date('d/m/Y') }} - {{ bon.interventionTypeLabel }}
+                                </div>
+                            </div>
+                            {% if is_granted('SITE_EDIT') %}
+                            <a href="{{ path('admin_bon_intervention_show', {id: bon.id}) }}" class="btn btn-sm btn-outline-info">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        {% if site.bonsIntervention|length > 10 %}
+                        <p class="text-muted text-center mt-2">
+                            <small>Et {{ site.bonsIntervention|length - 10 }} autre(s) intervention(s)...</small>
+                        </p>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted mb-0">Aucune intervention sur ce site.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            {# Client #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-building"></i>
+                    <span>Client</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-item mb-2">
+                        <label>Nom</label>
+                        <div class="value">
+                            <a href="{{ path('admin_clients_show', {id: site.client.id}) }}" class="text-warning">
+                                {{ site.client.name }}
+                                <i class="fas fa-external-link-alt ms-1 small"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="info-item mb-2">
+                        <label>Type</label>
+                        <div class="value">
+                            <span class="badge {{ site.client.type == 'telesurveillance' ? 'bg-info' : 'bg-primary' }}">
+                                {{ site.client.typeLabel }}
+                            </span>
+                        </div>
+                    </div>
+                    {% if site.client.contactPhone %}
+                    <div class="info-item">
+                        <label>Téléphone client</label>
+                        <div class="value">
+                            <a href="tel:{{ site.client.contactPhone }}" class="text-warning">{{ site.client.contactPhone }}</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# Actions rapides #}
+            <div class="form-card mb-3">
+                <div class="form-card-header">
+                    <i class="fas fa-bolt"></i>
+                    <span>Actions rapides</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ path('bon_intervention_new') }}?site={{ site.id }}" class="btn btn-twv">
+                            <i class="fas fa-plus"></i> Nouvelle intervention
+                        </a>
+                        {% set siteAddress = [site.address, site.postalCode, site.city]|filter(v => v is not empty)|join(' ') %}
+                        {% if siteAddress %}
+                        <a href="https://www.google.com/maps/dir/?api=1&destination={{ siteAddress|url_encode }}"
+                           class="btn btn-google-maps" target="_blank">
+                            <i class="fas fa-directions"></i> Itinéraire
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Méta-données #}
+            <div class="form-card">
+                <div class="form-card-header">
+                    <i class="fas fa-clock"></i>
+                    <span>Historique</span>
+                </div>
+                <div class="form-card-body">
+                    <div class="info-item mb-2">
+                        <label>Créé le</label>
+                        <div class="value">{{ site.createdAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                    <div class="info-item">
+                        <label>Modifié le</label>
+                        <div class="value">{{ site.updatedAt|date('d/m/Y à H:i') }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.4/js/lightbox.min.js"></script>
+    {% if is_granted('SITE_EDIT') %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const siteId = {{ site.id }};
+        const uploadUrl = '{{ path('admin_sites_photo_upload', {id: site.id}) }}';
+        const csrfToken = '{{ csrf_token('upload_site_photo_' ~ site.id) }}';
+        const maxPhotos = 20;
+
+        const uploadZone = document.getElementById('photo-upload-zone');
+        const photoInput = document.getElementById('photo-input');
+        const photosGrid = document.getElementById('photos-grid');
+        const photoCount = document.getElementById('photo-count');
+        const uploadProgress = document.getElementById('upload-progress');
+        const progressBar = uploadProgress?.querySelector('.progress-bar');
+        const uploadStatus = document.getElementById('upload-status');
+        const noPhotosMessage = document.getElementById('no-photos-message');
+
+        let currentPhotoCount = {{ site.photos|length }};
+
+        function updatePhotoCount() {
+            if (photoCount) {
+                photoCount.textContent = `(${currentPhotoCount}/${maxPhotos})`;
+            }
+            if (currentPhotoCount >= maxPhotos && uploadZone) {
+                uploadZone.style.display = 'none';
+            }
+        }
+
+        // Click to upload
+        if (uploadZone) {
+            uploadZone.addEventListener('click', () => photoInput.click());
+
+            // Drag and drop
+            uploadZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadZone.classList.add('dragover');
+            });
+
+            uploadZone.addEventListener('dragleave', () => {
+                uploadZone.classList.remove('dragover');
+            });
+
+            uploadZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                handleFiles(files);
+            });
+        }
+
+        // File input change
+        if (photoInput) {
+            photoInput.addEventListener('change', () => {
+                handleFiles(photoInput.files);
+                photoInput.value = '';
+            });
+        }
+
+        async function handleFiles(files) {
+            const filesToUpload = Math.min(files.length, maxPhotos - currentPhotoCount);
+            if (filesToUpload === 0) {
+                alert('Maximum 20 photos atteint');
+                return;
+            }
+
+            if (uploadProgress) {
+                uploadProgress.classList.add('active');
+            }
+
+            for (let i = 0; i < filesToUpload; i++) {
+                const file = files[i];
+                if (uploadStatus) {
+                    uploadStatus.textContent = `Upload ${i + 1}/${filesToUpload}...`;
+                }
+                if (progressBar) {
+                    progressBar.style.width = `${((i + 1) / filesToUpload) * 100}%`;
+                }
+
+                try {
+                    await uploadFile(file);
+                } catch (error) {
+                    console.error('Upload error:', error);
+                    alert('Erreur: ' + error.message);
+                }
+            }
+
+            if (uploadProgress) {
+                uploadProgress.classList.remove('active');
+            }
+            if (progressBar) {
+                progressBar.style.width = '0%';
+            }
+        }
+
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('photo', file);
+            formData.append('_token', csrfToken);
+
+            const response = await fetch(uploadUrl, {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || 'Erreur lors de l\'upload');
+            }
+
+            if (data.success) {
+                addPhotoToGrid(data.photo);
+                currentPhotoCount++;
+                updatePhotoCount();
+
+                if (noPhotosMessage) {
+                    noPhotosMessage.remove();
+                }
+            }
+        }
+
+        function addPhotoToGrid(photo) {
+            const photoItem = document.createElement('div');
+            photoItem.className = 'photo-item';
+            photoItem.dataset.photoId = photo.id;
+            photoItem.innerHTML = `
+                <a href="/${photo.path}" data-lightbox="site-gallery" data-title="${photo.originalName}">
+                    <img src="/${photo.path}" alt="${photo.originalName}" loading="lazy">
+                </a>
+                <div class="photo-overlay">
+                    <button type="button" class="btn btn-sm btn-danger btn-delete-photo"
+                            data-photo-id="${photo.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+
+            photosGrid.insertBefore(photoItem, photosGrid.firstChild);
+            attachDeleteHandler(photoItem.querySelector('.btn-delete-photo'));
+        }
+
+        // Delete handlers
+        function attachDeleteHandler(btn) {
+            btn.addEventListener('click', async function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+
+                if (!confirm('Supprimer cette photo ?')) return;
+
+                const photoId = this.dataset.photoId;
+                const token = this.dataset.token || csrfToken;
+                const deleteUrl = `{{ path('admin_sites_photo_delete', {id: site.id, photoId: 'PHOTO_ID'}) }}`.replace('PHOTO_ID', photoId);
+
+                try {
+                    const response = await fetch(deleteUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `_token=${encodeURIComponent(token)}`
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        const photoItem = this.closest('.photo-item');
+                        photoItem.remove();
+                        currentPhotoCount--;
+                        updatePhotoCount();
+
+                        if (currentPhotoCount === 0) {
+                            photosGrid.innerHTML = '<p class="text-muted mb-0" id="no-photos-message">Aucune photo pour ce site.</p>';
+                        }
+
+                        if (uploadZone && currentPhotoCount < maxPhotos) {
+                            uploadZone.style.display = '';
+                        }
+                    } else {
+                        alert(data.error || 'Erreur lors de la suppression');
+                    }
+                } catch (error) {
+                    console.error('Delete error:', error);
+                    alert('Erreur lors de la suppression');
+                }
+            });
+        }
+
+        // Attach handlers to existing delete buttons
+        document.querySelectorAll('.btn-delete-photo').forEach(attachDeleteHandler);
+
+        // Lightbox configuration
+        if (typeof lightbox !== 'undefined') {
+            lightbox.option({
+                'resizeDuration': 200,
+                'wrapAround': true,
+                'albumLabel': 'Image %1 sur %2'
+            });
+        }
+    });
+    </script>
+    {% endif %}
+
+    {# Pagination des clés #}
+    {% if site.siteKeys|length > 10 %}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const container = document.getElementById('site-keys-container');
+        const prevBtn = document.getElementById('prev-keys-page');
+        const nextBtn = document.getElementById('next-keys-page');
+        const currentPageSpan = document.getElementById('current-keys-page');
+        const totalPagesSpan = document.getElementById('total-keys-pages');
+
+        if (!container || !prevBtn || !nextBtn) return;
+
+        let currentPage = 1;
+        const totalPages = parseInt(totalPagesSpan.textContent);
+
+        function showPage(page) {
+            const cards = container.querySelectorAll('.site-key-card');
+            cards.forEach(card => {
+                const cardPage = parseInt(card.dataset.page);
+                card.style.display = cardPage === page ? '' : 'none';
+            });
+
+            currentPageSpan.textContent = page;
+            prevBtn.disabled = page === 1;
+            nextBtn.disabled = page === totalPages;
+        }
+
+        prevBtn.addEventListener('click', function() {
+            if (currentPage > 1) {
+                currentPage--;
+                showPage(currentPage);
+            }
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (currentPage < totalPages) {
+                currentPage++;
+                showPage(currentPage);
+            }
+        });
+    });
+    </script>
+    {% endif %}
+{% endblock %}

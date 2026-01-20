@@ -1,21 +1,408 @@
 {% extends 'base.html.twig' %}
+
+{% block title %}Démarrer la tâche{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/tasks.css') }}">
+	<style>
+		/* Start Reason Page Specific Styles */
+		.start-reason-container {
+			min-height: calc(100vh - 100px);
+			padding: 2.5rem 0;
+			background-color: var(--bg-main);
+			display: flex;
+			align-items: flex-start;
+			justify-content: center;
+		}
+
+		.start-reason-card {
+			background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+			border: 1px solid var(--border-color);
+			border-radius: 16px;
+			overflow: hidden;
+			box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+			max-width: 600px;
+			width: 100%;
+			transition: all 0.3s ease;
+		}
+
+		.start-reason-card:hover {
+			border-color: var(--twv-yellow);
+			box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+		}
+
+		.start-reason-header {
+			background: linear-gradient(135deg, var(--twv-gray), var(--twv-dark-gray));
+			padding: 1.5rem 2rem;
+			border-bottom: 2px solid var(--twv-yellow);
+		}
+
+		.start-reason-header h1 {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: var(--twv-yellow);
+			margin: 0;
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+		}
+
+		.start-reason-header h1 i {
+			font-size: 1.3rem;
+		}
+
+		.start-reason-body {
+			padding: 2rem;
+		}
+
+		.task-info {
+			background: rgba(242, 195, 0, 0.08);
+			border: 1px solid rgba(242, 195, 0, 0.2);
+			border-radius: 12px;
+			padding: 1.25rem 1.5rem;
+			margin-bottom: 2rem;
+		}
+
+		.task-info-row {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			padding: 0.5rem 0;
+		}
+
+		.task-info-row:not(:last-child) {
+			border-bottom: 1px solid rgba(242, 195, 0, 0.15);
+		}
+
+		.task-info-row i {
+			color: var(--twv-yellow);
+			width: 1.25rem;
+			text-align: center;
+			font-size: 1rem;
+		}
+
+		.task-info-label {
+			color: var(--text-secondary);
+			font-weight: 500;
+			font-size: 0.9rem;
+			min-width: 80px;
+		}
+
+		.task-info-value {
+			color: var(--text-primary);
+			font-weight: 700;
+			font-size: 1rem;
+		}
+
+		.task-info-value.task-title {
+			color: var(--twv-yellow);
+		}
+
+		/* Form Styling */
+		.start-reason-form .form-label {
+			color: var(--text-primary);
+			font-weight: 600;
+			font-size: 0.95rem;
+			margin-bottom: 0.75rem;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.start-reason-form .form-label i {
+			color: var(--twv-yellow);
+		}
+
+		.start-reason-form .form-control,
+		.start-reason-form .form-select,
+		.start-reason-form textarea {
+			background-color: var(--twv-dark-gray);
+			border: 2px solid var(--border-color);
+			color: var(--text-primary);
+			border-radius: 10px;
+			padding: 0.875rem 1rem;
+			font-size: 1rem;
+			transition: all 0.3s ease;
+		}
+
+		.start-reason-form .form-control:focus,
+		.start-reason-form .form-select:focus,
+		.start-reason-form textarea:focus {
+			border-color: var(--twv-yellow);
+			box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.15);
+			outline: none;
+		}
+
+		.start-reason-form .form-control::placeholder {
+			color: var(--text-secondary);
+			opacity: 0.7;
+		}
+
+		.start-reason-form textarea {
+			min-height: 120px;
+			resize: vertical;
+		}
+
+		/* Buttons */
+		.start-reason-actions {
+			display: flex;
+			gap: 1rem;
+			margin-top: 2rem;
+			padding-top: 1.5rem;
+			border-top: 1px solid var(--border-color);
+		}
+
+		.btn-start-task {
+			flex: 1;
+			background: linear-gradient(135deg, #10b981, #059669);
+			border: none;
+			color: white;
+			padding: 1rem 1.5rem;
+			border-radius: 10px;
+			font-weight: 700;
+			font-size: 1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.75rem;
+		}
+
+		.btn-start-task:hover {
+			background: linear-gradient(135deg, #059669, #047857);
+			box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+			transform: translateY(-2px);
+		}
+
+		.btn-start-task i {
+			font-size: 1.1rem;
+		}
+
+		.btn-cancel-task {
+			background: transparent;
+			border: 2px solid var(--border-color);
+			color: var(--text-secondary);
+			padding: 1rem 1.5rem;
+			border-radius: 10px;
+			font-weight: 600;
+			font-size: 1rem;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			text-decoration: none;
+		}
+
+		.btn-cancel-task:hover {
+			border-color: #ef4444;
+			color: #ef4444;
+			background: rgba(239, 68, 68, 0.1);
+		}
+
+		/* Required Indicator */
+		.required-indicator {
+			color: #ef4444;
+			font-weight: 600;
+			font-size: 0.85rem;
+		}
+
+		/* Form Error */
+		.form-error {
+			display: flex;
+			align-items: flex-start;
+			gap: 0.5rem;
+			background-color: rgba(239, 68, 68, 0.15);
+			border: 1px solid rgba(239, 68, 68, 0.5);
+			border-radius: 8px;
+			padding: 0.875rem 1rem;
+			color: #ef4444;
+			font-size: 0.9rem;
+			font-weight: 500;
+			margin-top: 0.75rem;
+			animation: shakeError 0.5s ease;
+		}
+
+		.form-error i {
+			font-size: 1rem;
+			flex-shrink: 0;
+			margin-top: 0.1rem;
+		}
+
+		/* Invalid Input State */
+		.start-reason-form .form-control.is-invalid {
+			border-color: #ef4444;
+			box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+		}
+
+		.start-reason-form .form-control.is-invalid:focus {
+			border-color: #ef4444;
+			box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+		}
+
+		/* Alert Messages */
+		.alert-message {
+			display: flex;
+			align-items: center;
+			gap: 0.75rem;
+			padding: 1rem 1.25rem;
+			border-radius: 10px;
+			margin-bottom: 1.5rem;
+			font-weight: 500;
+			animation: slideInDown 0.3s ease;
+		}
+
+		.alert-message i {
+			font-size: 1.1rem;
+			flex-shrink: 0;
+		}
+
+		.alert-message.alert-success {
+			background-color: rgba(16, 185, 129, 0.15);
+			border: 1px solid rgba(16, 185, 129, 0.5);
+			color: #10b981;
+		}
+
+		.alert-message.alert-danger {
+			background-color: rgba(239, 68, 68, 0.15);
+			border: 1px solid rgba(239, 68, 68, 0.5);
+			color: #ef4444;
+		}
+
+		.alert-message.alert-warning {
+			background-color: rgba(245, 158, 11, 0.15);
+			border: 1px solid rgba(245, 158, 11, 0.5);
+			color: #f59e0b;
+		}
+
+		.alert-message.alert-info {
+			background-color: rgba(59, 130, 246, 0.15);
+			border: 1px solid rgba(59, 130, 246, 0.5);
+			color: #3b82f6;
+		}
+
+		/* Animations */
+		@keyframes shakeError {
+			0%, 100% { transform: translateX(0); }
+			10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+			20%, 40%, 60%, 80% { transform: translateX(5px); }
+		}
+
+		@keyframes slideInDown {
+			from {
+				opacity: 0;
+				transform: translateY(-10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		/* Responsive */
+		@media (max-width: 768px) {
+			.start-reason-container {
+				padding: 1.5rem 1rem;
+			}
+
+			.start-reason-header {
+				padding: 1.25rem 1.5rem;
+			}
+
+			.start-reason-header h1 {
+				font-size: 1.25rem;
+			}
+
+			.start-reason-body {
+				padding: 1.5rem;
+			}
+
+			.start-reason-actions {
+				flex-direction: column;
+			}
+
+			.btn-cancel-task {
+				order: 2;
+			}
+		}
+	</style>
+{% endblock %}
+
 {% block body %}
-<div class="container py-4">
-  <h1 class="h5 mb-3">Démarrer la tâche</h1>
+<div class="start-reason-container">
+	<div class="start-reason-card">
+		<div class="start-reason-header">
+			<h1>
+				<i class="fas fa-play-circle"></i>
+				Démarrer la tâche
+			</h1>
+		</div>
 
-  <div class="card">
-    <div class="card-body">
-      <div class="mb-3">
-        <div><strong>Tâche :</strong> {{ task.title }}</div>
-        <div><strong>Prévue :</strong> {{ task.scheduledAt|date('d/m/Y H:i') }}</div>
-      </div>
+		<div class="start-reason-body">
+			<!-- Task Info -->
+			<div class="task-info">
+				<div class="task-info-row">
+					<i class="fas fa-tasks"></i>
+					<span class="task-info-label">Tâche :</span>
+					<span class="task-info-value task-title">{{ task.title }}</span>
+				</div>
+				<div class="task-info-row">
+					<i class="fas fa-calendar-alt"></i>
+					<span class="task-info-label">Prévue :</span>
+					<span class="task-info-value">{{ task.scheduledAt|date('d/m/Y') }} à {{ task.scheduledAt|date('H:i') }}</span>
+				</div>
+				{% if task.agent1 %}
+				<div class="task-info-row">
+					<i class="fas fa-user"></i>
+					<span class="task-info-label">Agent :</span>
+					<span class="task-info-value">{{ task.agent1 }}</span>
+				</div>
+				{% endif %}
+			</div>
 
-      {{ form_start(form) }}
-        {{ form_row(form.startReason) }}
-        <button class="btn btn-primary">Démarrer</button>
-        <a href="{{ path('tasks_index', {shift: task.shift}) }}" class="btn btn-outline-secondary">Annuler</a>
-      {{ form_end(form) }}
-    </div>
-  </div>
+			<!-- Flash Messages -->
+			{% for label, messages in app.flashes %}
+				{% for message in messages %}
+					<div class="alert-message alert-{{ label }}">
+						<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+						{{ message }}
+					</div>
+				{% endfor %}
+			{% endfor %}
+
+			<!-- Form -->
+			{{ form_start(form, {'attr': {'class': 'start-reason-form'}}) }}
+				<div class="mb-3">
+					<label class="form-label">
+						<i class="fas fa-comment-alt"></i>
+						Motif de démarrage <span class="required-indicator">(obligatoire)</span>
+					</label>
+					{{ form_widget(form.startReason, {'attr': {'class': 'form-control' ~ (form.startReason.vars.errors|length > 0 ? ' is-invalid' : ''), 'placeholder': 'Indiquez la raison du démarrage anticipé ou en retard...', 'rows': 4}}) }}
+
+					{% if form.startReason.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.startReason.vars.errors %}
+								{{ error.message }}
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
+				<div class="start-reason-actions">
+					<button type="submit" class="btn-start-task">
+						<i class="fas fa-play"></i>
+						Démarrer la tâche
+					</button>
+					<a href="{{ path('tasks_index', {shift: task.shift}) }}" class="btn-cancel-task">
+						<i class="fas fa-times"></i>
+						Annuler
+					</a>
+				</div>
+			{{ form_end(form) }}
+		</div>
+	</div>
 </div>
 {% endblock %}

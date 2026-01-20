@@ -16,7 +16,7 @@ class PanicAlertRead
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(targetEntity: PanicAlert::class)]
+    #[ORM\ManyToOne(targetEntity: PanicAlert::class, inversedBy: 'reads')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private PanicAlert $panicAlert;
 
