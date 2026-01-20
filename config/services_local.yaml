@@ -1,3 +1,0 @@
-services:
-    App\Service\AlertNotifierInterface:
-        alias: App\Service\LocalAlertNotifier

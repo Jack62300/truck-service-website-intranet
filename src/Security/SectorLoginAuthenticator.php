@@ -69,7 +69,6 @@ class SectorLoginAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($this->urlGenerator->generate(self::LOGIN_ROUTE));
         }
 
-        $request->getSession()->set('current_sector', $sector);
         $request->getSession()->remove('_pending_sector');
 
         // Mettre à jour lastLoginAt
@@ -81,10 +80,20 @@ class SectorLoginAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Redirection selon le secteur
+        // Les utilisateurs avec accès exploitation ou administration vont toujours sur app_home
+        $allowedSectors = $user->getAllowedSectors();
+        $hasExploitationOrAdmin = in_array(User::SECTOR_EXPLOITATION, $allowedSectors)
+            || in_array(User::SECTOR_ADMINISTRATION, $allowedSectors);
+
+        if ($hasExploitationOrAdmin) {
+            $request->getSession()->set('current_sector', User::SECTOR_EXPLOITATION);
+            return new RedirectResponse($this->urlGenerator->generate('app_home'));
+        }
+
+        // Seuls les utilisateurs avec UNIQUEMENT le secteur sécurité vont sur security dashboard
+        $request->getSession()->set('current_sector', $sector);
         return match ($sector) {
             User::SECTOR_SECURITE => new RedirectResponse($this->urlGenerator->generate('app_home_security')),
-            User::SECTOR_ADMINISTRATION => new RedirectResponse($this->urlGenerator->generate('admin_dashboard')),
             default => new RedirectResponse($this->urlGenerator->generate('app_home')),
         };
     }

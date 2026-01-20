@@ -31,7 +31,14 @@
       "Bash(where:*)",
       "Bash(Select-String -Pattern 'MAIL')",
       "Bash(del nul)",
-      "Bash(composer show:*)"
+      "Bash(composer show:*)",
+      "Bash(curl:*)",
+      "Bash(symfony server:stop:*)",
+      "Bash(taskkill //F //PID 13072)",
+      "Bash(tasklist:*)",
+      "Bash(ls:*)",
+      "Bash(del /f \"C:\\\\twvwebsite\\\\config\\\\services_local.yaml\")",
+      "Bash(find:*)"
     ]
   }
 }
