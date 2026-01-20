@@ -32,14 +32,13 @@
     <div class="container-fluid">
 
         {# ================= BRAND (LOGO) ================= #}
-        {% set currentSector = app.session.get('current_sector', 'exploitation') %}
-        <a class="navbar-brand twv-brand" href="{{ currentSector == 'securite' ? path('app_home_security') : path('app_home') }}">
+        <a class="navbar-brand twv-brand" href="{{ path('app_home') }}">
             <span class="twv-brand-icon">
                 <i class="fas fa-shield-alt"></i>
             </span>
             <span class="twv-brand-text">
                 <span class="twv-brand-main">TWV</span>
-                <span class="twv-brand-sub">{{ currentSector == 'securite' ? 'SECURITY' : 'CORE' }}</span>
+                <span class="twv-brand-sub">CORE</span>
             </span>
         </a>
 
@@ -138,8 +137,6 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
                 {% if app.user %}
-                    {# ========== MENUS EXPLOITATION (masqués si en mode sécurité sans accès exploitation) ========== #}
-                    {% if currentSector != 'securite' or app.user.canAccessSector('exploitation') %}
                     {# ========== MENU ACTION RAPIDE ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -263,10 +260,33 @@
                             </li>
                         </ul>
                     </li>
-                {% endif %}
 
-                {# ========== MENU RONDIER (Masqué côté Exploitation, visible seulement en mode Sécurité) ========== #}
-                {# Le menu Rondier est maintenant dans la dashboard Sécurité #}
+                    {# ========== MENU RONDIER (visible si permission PATROL_VIEW) ========== #}
+                    {% if is_granted('PATROL_VIEW') %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-success" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-shield-alt"></i> Rondier
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{{ path('app_rondier_dashboard') }}">
+                                    <i class="fas fa-tachometer-alt text-info"></i> Tableau de bord
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('patrol_rounds_list') }}">
+                                    <i class="fas fa-route text-success"></i> Rondes de patrouille
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ path('key_index') }}">
+                                    <i class="fas fa-key text-warning"></i> Gestion des Clés
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    {% endif %}
 
                 {# ========== MENU SUPPORT ========== #}
                 {% if is_granted('ADMIN_DASHBOARD') %}
@@ -364,27 +384,6 @@
                                     <i class="fas fa-umbrella-beach text-info"></i> Mes Congés
                                 </a>
                             </li>
-
-                            {# Changement de secteur - seulement si l'utilisateur peut accéder aux deux secteurs #}
-                            {% if app.user.canAccessSector('securite') and app.user.canAccessSector('exploitation') %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li class="dropdown-header text-muted">
-                                <i class="fas fa-exchange-alt"></i> Changer de secteur
-                            </li>
-                            {% if currentSector == 'securite' %}
-                            <li>
-                                <a class="dropdown-item text-warning" href="{{ path('app_home') }}">
-                                    <i class="fas fa-hard-hat"></i> Mode Exploitation
-                                </a>
-                            </li>
-                            {% else %}
-                            <li>
-                                <a class="dropdown-item text-success" href="{{ path('app_home_security') }}">
-                                    <i class="fas fa-shield-alt"></i> Mode Sécurité
-                                </a>
-                            </li>
-                            {% endif %}
-                            {% endif %}
 
                             <li><hr class="dropdown-divider"></li>
 

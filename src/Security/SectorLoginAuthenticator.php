@@ -2,7 +2,6 @@
 
 namespace App\Security;
 
-use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -34,12 +33,9 @@ class SectorLoginAuthenticator extends AbstractLoginFormAuthenticator
     {
         $email = trim($request->request->get('_username', ''));
         $password = $request->request->get('_password', '');
-        $sector = $request->request->get('_sector', 'exploitation');
         $csrfToken = $request->request->get('_csrf_token', '');
 
         $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $email);
-        $request->getSession()->set('_last_sector', $sector);
-        $request->getSession()->set('_pending_sector', $sector);
 
         return new Passport(
             new UserBadge($email),
@@ -53,23 +49,8 @@ class SectorLoginAuthenticator extends AbstractLoginFormAuthenticator
 
     public function onAuthenticationSuccess(Request $request, TokenInterface $token, string $firewallName): ?Response
     {
-        $sector = $request->getSession()->get('_pending_sector', 'exploitation');
-
         /** @var User $user */
         $user = $token->getUser();
-
-        // Vérifier l'accès au secteur APRÈS l'authentification réussie
-        if (!$user->canAccessSector($sector)) {
-            // Déconnecter l'utilisateur
-            $request->getSession()->invalidate();
-            $sectorLabel = User::SECTORS[$sector] ?? $sector;
-            $request->getSession()->set('_last_sector', $sector);
-            $request->getSession()->set(SecurityRequestAttributes::LAST_USERNAME, $user->getEmail());
-            $request->getSession()->getFlashBag()->add('error', sprintf('Vous n\'avez pas accès au secteur "%s".', $sectorLabel));
-            return new RedirectResponse($this->urlGenerator->generate(self::LOGIN_ROUTE));
-        }
-
-        $request->getSession()->remove('_pending_sector');
 
         // Mettre à jour lastLoginAt
         $user->setLastLoginAt(new \DateTimeImmutable());
@@ -80,22 +61,8 @@ class SectorLoginAuthenticator extends AbstractLoginFormAuthenticator
             return new RedirectResponse($targetPath);
         }
 
-        // Les utilisateurs avec accès exploitation ou administration vont toujours sur app_home
-        $allowedSectors = $user->getAllowedSectors();
-        $hasExploitationOrAdmin = in_array(User::SECTOR_EXPLOITATION, $allowedSectors)
-            || in_array(User::SECTOR_ADMINISTRATION, $allowedSectors);
-
-        if ($hasExploitationOrAdmin) {
-            $request->getSession()->set('current_sector', User::SECTOR_EXPLOITATION);
-            return new RedirectResponse($this->urlGenerator->generate('app_home'));
-        }
-
-        // Seuls les utilisateurs avec UNIQUEMENT le secteur sécurité vont sur security dashboard
-        $request->getSession()->set('current_sector', $sector);
-        return match ($sector) {
-            User::SECTOR_SECURITE => new RedirectResponse($this->urlGenerator->generate('app_home_security')),
-            default => new RedirectResponse($this->urlGenerator->generate('app_home')),
-        };
+        // Toujours rediriger vers app_home
+        return new RedirectResponse($this->urlGenerator->generate('app_home'));
     }
 
     protected function getLoginUrl(Request $request): string
