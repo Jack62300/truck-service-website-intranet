@@ -331,8 +331,157 @@
                     </li>
                 {% endif %}
 
-                {# ========== BOUTON ADMIN ========== #}
-                {% if app.user and has_any_admin_permission(app.user) %}
+                {# ========== MENU ADMIN POUR USERS AVEC PERMISSIONS SPECIFIQUES ========== #}
+                {# Ce menu apparaît UNIQUEMENT pour les users qui ont des permissions admin mais PAS de rôle admin/responsable/dev #}
+                {% set hasAdminRole = 'ROLE_ADMIN' in app.user.roles or 'ROLE_RESPONSABLE' in app.user.roles or 'ROLE_DEV' in app.user.roles or 'ROLE_SUPER_ADMIN' in app.user.roles %}
+                {% if app.user and has_any_admin_permission(app.user) and not hasAdminRole %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-crown"></i> Gestion
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end admin-mega-menu">
+
+                        {# === PLANNING & CONGÉS === #}
+                        {% if is_granted('PLANNING_VIEW_ALL') or is_granted('TIMEOFF_APPROVE') %}
+                        <li class="dropdown-header text-warning">
+                            <i class="fas fa-calendar-alt"></i> Planning & Congés
+                        </li>
+                        {% if is_granted('PLANNING_VIEW_ALL') %}
+                        <li><a class="dropdown-item" href="{{ path('planning_admin_index') }}"><i class="fas fa-calendar-alt text-info"></i> Planning Admin</a></li>
+                        {% endif %}
+                        {% if is_granted('TIMEOFF_APPROVE') %}
+                        <li><a class="dropdown-item" href="{{ path('time_off_pending') }}"><i class="fas fa-clock text-warning"></i> Valider Congés</a></li>
+                        <li><a class="dropdown-item" href="{{ path('time_off_balance_index') }}"><i class="fas fa-calendar-check text-success"></i> Soldes de Congés</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === SÉCURITÉ & ALERTES === #}
+                        {% if is_granted('SOS_VIEW_ALERTS') or is_granted('INCIDENT_ADMIN_VIEW') %}
+                        <li class="dropdown-header text-danger">
+                            <i class="fas fa-shield-alt"></i> Sécurité & Alertes
+                        </li>
+                        {% if is_granted('SOS_VIEW_ALERTS') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_panic_dashboard') }}"><i class="fas fa-exclamation-triangle text-danger"></i> Alertes SOS</a></li>
+                        {% endif %}
+                        {% if is_granted('INCIDENT_ADMIN_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_incident_report_index') }}"><i class="fas fa-file-alt text-warning"></i> Rapports incidents</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === RONDES === #}
+                        {% if is_granted('PATROL_ADMIN_VIEW') %}
+                        <li class="dropdown-header text-success">
+                            <i class="fas fa-route"></i> Rondes
+                        </li>
+                        <li><a class="dropdown-item" href="{{ path('admin_round_history') }}"><i class="fas fa-clipboard-list text-info"></i> Historique rondes</a></li>
+                        <li><a class="dropdown-item" href="{{ path('admin_scheduled_rounds') }}"><i class="fas fa-calendar-alt text-primary"></i> Rondes planifiées</a></li>
+                        {% if is_granted('PATROL_ADMIN_CREATE') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_patrol_routes') }}"><i class="fas fa-map-signs text-warning"></i> Parcours</a></li>
+                        <li><a class="dropdown-item" href="{{ path('admin_checkpoints') }}"><i class="fas fa-map-marker-alt text-danger"></i> Points de contrôle</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === OPÉRATIONS === #}
+                        {% if is_granted('ENTRY_LOG_ADMIN') or is_granted('MAINLOG_ADMIN_VIEW') or is_granted('KEY_ADMIN_VIEW') or is_granted('TASK_ADMIN_VIEW') or is_granted('CONTROLE_ADMIN') %}
+                        <li class="dropdown-header text-primary">
+                            <i class="fas fa-clipboard-check"></i> Opérations
+                        </li>
+                        {% if is_granted('ENTRY_LOG_ADMIN') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_entry_log_index') }}"><i class="fas fa-exchange-alt text-success"></i> Entrées / Sorties</a></li>
+                        {% endif %}
+                        {% if is_granted('MAINLOG_ADMIN_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_mainlog_index') }}"><i class="fas fa-book text-info"></i> Main courante</a></li>
+                        {% endif %}
+                        {% if is_granted('KEY_ADMIN_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_key_index') }}"><i class="fas fa-key text-warning"></i> Gestion des clés</a></li>
+                        {% endif %}
+                        {% if is_granted('TASK_ADMIN_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_tasks_index') }}"><i class="fas fa-tasks text-primary"></i> Tâches</a></li>
+                        {% endif %}
+                        {% if is_granted('CONTROLE_ADMIN') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_controle_index') }}"><i class="fas fa-car text-secondary"></i> Contrôles véhicules</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === CLIENTS & SITES === #}
+                        {% if is_granted('CLIENT_VIEW') or is_granted('SITE_VIEW') or is_granted('BON_INTERVENTION_ADMIN') %}
+                        <li class="dropdown-header text-warning">
+                            <i class="fas fa-building"></i> Clients & Sites
+                        </li>
+                        {% if is_granted('CLIENT_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_clients_index') }}"><i class="fas fa-building text-warning"></i> Clients</a></li>
+                        {% endif %}
+                        {% if is_granted('SITE_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_sites_index') }}"><i class="fas fa-map-marker-alt text-info"></i> Sites</a></li>
+                        {% endif %}
+                        {% if is_granted('BON_INTERVENTION_ADMIN') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_bon_intervention_index') }}"><i class="fas fa-file-signature text-success"></i> Bons d'intervention</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === LOGISTIQUE === #}
+                        {% if is_granted('CASH_VIEW') or is_granted('CONSUMABLE_EDIT') %}
+                        <li class="dropdown-header text-info">
+                            <i class="fas fa-warehouse"></i> Logistique
+                        </li>
+                        {% if is_granted('CONSUMABLE_EDIT') %}
+                        <li><a class="dropdown-item" href="{{ path('consumable_index') }}"><i class="fas fa-boxes text-warning"></i> Consommables</a></li>
+                        {% endif %}
+                        {% if is_granted('CASH_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('app_admin_cash_register_index') }}"><i class="fas fa-cash-register text-success"></i> Caisse</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === INCENDIE === #}
+                        {% if is_granted('FIRE_EQUIPMENT_EDIT') or is_granted('FIRE_TYPE_ADMIN') %}
+                        <li class="dropdown-header text-danger">
+                            <i class="fas fa-fire-extinguisher"></i> Incendie
+                        </li>
+                        <li><a class="dropdown-item" href="{{ path('admin_fire_controls_index') }}"><i class="fas fa-clipboard-list text-danger"></i> Historique contrôles</a></li>
+                        {% if is_granted('FIRE_TYPE_ADMIN') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_fire_types_index') }}"><i class="fas fa-fire text-orange"></i> Types équipements</a></li>
+                        {% endif %}
+                        {% if is_granted('FIRE_EQUIPMENT_EDIT') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_fire_equipments_index') }}"><i class="fas fa-fire-extinguisher text-danger"></i> Équipements</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === UTILISATEURS === #}
+                        {% if is_granted('ADMIN_USERS_VIEW') or is_granted('DRIVER_BAN_ADMIN') %}
+                        <li class="dropdown-header text-purple">
+                            <i class="fas fa-users-cog"></i> Utilisateurs
+                        </li>
+                        {% if is_granted('ADMIN_USERS_VIEW') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_users_index') }}"><i class="fas fa-users text-primary"></i> Gestion utilisateurs</a></li>
+                        {% endif %}
+                        {% if is_granted('DRIVER_BAN_ADMIN') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_driver_ban_index') }}"><i class="fas fa-ban text-danger"></i> Bannissements</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        {% endif %}
+
+                        {# === BOUTIQUE === #}
+                        {% if is_granted('BOUTIQUE_ADMIN') %}
+                        <li class="dropdown-header text-pink">
+                            <i class="fas fa-store"></i> Boutique
+                        </li>
+                        <li><a class="dropdown-item" href="{{ path('admin_boutique_commandes') }}"><i class="fas fa-shopping-cart text-info"></i> Commandes</a></li>
+                        <li><a class="dropdown-item" href="{{ path('admin_boutique_articles') }}"><i class="fas fa-boxes-stacked text-warning"></i> Articles</a></li>
+                        {% endif %}
+
+                    </ul>
+                </li>
+                {% endif %}
+
+                {# ========== BOUTON ADMIN (pour les vrais admins) ========== #}
+                {% if app.user and has_any_admin_permission(app.user) and hasAdminRole %}
                     <li class="nav-item">
                         <a class="nav-link text-warning" href="{{ path('admin_dashboard') }}">
                             <i class="fas fa-crown"></i> Admin
