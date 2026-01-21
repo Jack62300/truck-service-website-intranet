@@ -2,75 +2,245 @@
 
 {% block title %}{{ point.id ? 'Modifier' : 'Nouveau' }} point de contrôle{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.fire-form-page {
+    padding: 24px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.fire-form-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--twv-light-gray);
+    text-decoration: none;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--twv-gray);
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.2s;
+}
+
+.fire-form-back:hover {
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+}
+
+.fire-form-card {
+    background: var(--twv-gray);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fire-form-header {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    padding: 20px 24px;
+    color: white;
+}
+
+.fire-form-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fire-form-body {
+    padding: 24px;
+}
+
+.fire-form-group {
+    margin-bottom: 20px;
+}
+
+.fire-form-label {
+    display: block;
+    font-weight: 600;
+    color: var(--twv-white);
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.fire-form-input,
+.fire-form-select,
+.fire-form-textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.3);
+    color: var(--twv-white);
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+}
+
+.fire-form-input:focus,
+.fire-form-select:focus,
+.fire-form-textarea:focus {
+    outline: none;
+    border-color: var(--twv-primary);
+}
+
+.fire-form-input::placeholder,
+.fire-form-textarea::placeholder {
+    color: #78716c;
+}
+
+.fire-form-select option {
+    background: var(--twv-gray);
+    color: var(--twv-white);
+}
+
+.fire-form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.fire-form-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.fire-form-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--twv-primary);
+}
+
+.fire-form-checkbox-label {
+    color: var(--twv-white);
+    font-size: 0.95rem;
+}
+
+.fire-form-help {
+    font-size: 0.8rem;
+    color: var(--twv-light-gray);
+    margin-top: 6px;
+}
+
+.fire-form-actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px 24px;
+    background: rgba(0,0,0,0.2);
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.fire-form-btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: none;
+}
+
+.fire-form-btn-primary {
+    background: linear-gradient(135deg, var(--twv-primary), #1d4ed8);
+    color: white;
+}
+
+.fire-form-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+.fire-form-btn-secondary {
+    background: transparent;
+    border: 2px solid rgba(255,255,255,0.2);
+    color: var(--twv-white);
+}
+
+.fire-form-btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--twv-white);
+}
+
+.fire-form-checkboxes {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="container py-4" style="max-width: 700px;">
-    <div class="mb-4">
-        <a href="{{ path('admin_fire_control_points_index') }}" class="btn btn-outline-secondary btn-sm">
-            <i class="fas fa-arrow-left"></i> Retour
-        </a>
-    </div>
+<div class="fire-form-page">
+    <a href="{{ path('admin_fire_control_points_index') }}" class="fire-form-back">
+        <i class="fas fa-arrow-left"></i> Retour aux points de contrôle
+    </a>
 
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">
-                <i class="fas fa-tasks text-danger"></i>
-                {{ point.id ? 'Modifier' : 'Nouveau' }} point de contrôle
-            </h5>
+    <div class="fire-form-card">
+        <div class="fire-form-header">
+            <h2><i class="fas fa-tasks"></i> {{ point.id ? 'Modifier' : 'Nouveau' }} point de contrôle</h2>
         </div>
-        <div class="card-body">
-            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
-                <div class="mb-3">
-                    {{ form_label(form.type) }}
-                    {{ form_widget(form.type, {'attr': {'class': 'form-select'}}) }}
-                    {{ form_errors(form.type) }}
-                </div>
 
-                <div class="mb-3">
-                    {{ form_label(form.name) }}
-                    {{ form_widget(form.name, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.name) }}
-                </div>
+        {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+        <div class="fire-form-body">
+            <div class="fire-form-group">
+                <label class="fire-form-label">Type d'équipement</label>
+                {{ form_widget(form.type, {'attr': {'class': 'fire-form-select'}}) }}
+                {{ form_errors(form.type) }}
+            </div>
 
-                <div class="mb-3">
-                    {{ form_label(form.description) }}
-                    {{ form_widget(form.description, {'attr': {'class': 'form-control'}}) }}
-                    {{ form_errors(form.description) }}
-                    <small class="text-muted">Instructions détaillées pour l'agent lors du contrôle</small>
-                </div>
+            <div class="fire-form-group">
+                <label class="fire-form-label">Nom du point de contrôle</label>
+                {{ form_widget(form.name, {'attr': {'class': 'fire-form-input', 'placeholder': 'Ex: Vérifier la pression'}}) }}
+                {{ form_errors(form.name) }}
+            </div>
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        {{ form_label(form.displayOrder) }}
-                        {{ form_widget(form.displayOrder, {'attr': {'class': 'form-control'}}) }}
-                        {{ form_errors(form.displayOrder) }}
-                        <small class="text-muted">Les points sont affichés dans l'ordre croissant</small>
-                    </div>
-                </div>
+            <div class="fire-form-group">
+                <label class="fire-form-label">Instructions détaillées</label>
+                {{ form_widget(form.description, {'attr': {'class': 'fire-form-textarea', 'rows': 3, 'placeholder': 'Ex: L\'aiguille doit être dans la zone verte...'}}) }}
+                {{ form_errors(form.description) }}
+                <div class="fire-form-help">Instructions affichées à l'agent lors du contrôle</div>
+            </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            {{ form_widget(form.isRequired, {'attr': {'class': 'form-check-input'}}) }}
-                            {{ form_label(form.isRequired, null, {'label_attr': {'class': 'form-check-label'}}) }}
-                        </div>
-                        {{ form_errors(form.isRequired) }}
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-check">
-                            {{ form_widget(form.isActive, {'attr': {'class': 'form-check-input'}}) }}
-                            {{ form_label(form.isActive, null, {'label_attr': {'class': 'form-check-label'}}) }}
-                        </div>
-                    </div>
-                </div>
+            <div class="fire-form-group">
+                <label class="fire-form-label">Ordre d'affichage</label>
+                {{ form_widget(form.displayOrder, {'attr': {'class': 'fire-form-input', 'style': 'max-width: 120px;', 'min': 0}}) }}
+                {{ form_errors(form.displayOrder) }}
+                <div class="fire-form-help">Les points sont affichés dans l'ordre croissant</div>
+            </div>
 
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Enregistrer
-                    </button>
-                    <a href="{{ path('admin_fire_control_points_index') }}" class="btn btn-secondary">Annuler</a>
-                </div>
-            {{ form_end(form) }}
+            <div class="fire-form-checkboxes">
+                <label class="fire-form-checkbox">
+                    {{ form_widget(form.isRequired) }}
+                    <span class="fire-form-checkbox-label">Obligatoire</span>
+                </label>
+                <label class="fire-form-checkbox">
+                    {{ form_widget(form.isActive) }}
+                    <span class="fire-form-checkbox-label">Actif</span>
+                </label>
+            </div>
         </div>
+
+        <div class="fire-form-actions">
+            <button type="submit" class="fire-form-btn fire-form-btn-primary">
+                <i class="fas fa-save"></i> Enregistrer
+            </button>
+            <a href="{{ path('admin_fire_control_points_index') }}" class="fire-form-btn fire-form-btn-secondary">
+                Annuler
+            </a>
+        </div>
+        {{ form_end(form) }}
     </div>
 </div>
 {% endblock %}
