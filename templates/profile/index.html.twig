@@ -20,6 +20,22 @@
 				{% endfor %}
 			{% endfor %}
 
+			<!-- 2FA Required Alert -->
+			{% if not user.isGoogleAuthenticatorEnabled %}
+				<div class="alert alert-danger d-flex align-items-center" role="alert" style="background: linear-gradient(135deg, #dc3545, #c82333); border: none; color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
+					<div style="font-size: 2.5rem; margin-right: 1.5rem;">
+						<i class="fas fa-shield-alt"></i>
+					</div>
+					<div>
+						<h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">Double authentification obligatoire</h4>
+						<p style="margin: 0; opacity: 0.95;">
+							Pour accéder à l'application, vous devez activer la double authentification (2FA).
+							<br>Scannez le QR code ci-dessous avec Google Authenticator et validez avec un code.
+						</p>
+					</div>
+				</div>
+			{% endif %}
+
 			<!-- Informations Card -->
 			<div class="profile-card">
 				<h2>Informations Personnelles</h2>
