@@ -120,26 +120,22 @@
             <div class="menu-categories">
                 {% for key, category in menuCategories %}
                 <section class="menu-category category-{{ category.color }}">
-                    <div class="category-header" data-bs-toggle="collapse" data-bs-target="#collapse-{{ key }}" aria-expanded="false" aria-controls="collapse-{{ key }}">
+                    <div class="category-header">
                         <div class="category-icon">
                             <i class="{{ category.icon }}"></i>
                         </div>
                         <h2 class="category-title">{{ category.title }}</h2>
-                        <span class="category-count">{{ category.items|length }}</span>
-                        <i class="fas fa-chevron-down category-chevron"></i>
                     </div>
-                    <div id="collapse-{{ key }}" class="collapse category-items-wrapper">
-                        <div class="category-items">
-                            {% for item in category.items %}
-                            <a href="{{ path(item.route) }}" class="menu-item">
-                                <i class="{{ item.icon }}"></i>
-                                <span class="item-label">{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}
-                                <span class="item-badge">{{ item.badge }}</span>
-                                {% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
+                    <div class="category-items">
+                        {% for item in category.items %}
+                        <a href="{{ path(item.route) }}" class="menu-item">
+                            <i class="{{ item.icon }}"></i>
+                            <span class="item-label">{{ item.label }}</span>
+                            {% if item.badge is defined and item.badge %}
+                            <span class="item-badge">{{ item.badge }}</span>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
                     </div>
                 </section>
                 {% endfor %}
