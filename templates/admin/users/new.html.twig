@@ -37,6 +37,38 @@
 		<div class="form-card">
 			{{ form_start(form, { attr: { novalidate: 'novalidate', class: 'user-form' } }) }}
 
+				{# Affichage des erreurs globales du formulaire #}
+				{% if form.vars.errors|length > 0 %}
+					<div class="alert alert-danger" role="alert">
+						<i class="fas fa-exclamation-circle"></i>
+						<strong>Erreur(s) de validation :</strong>
+						<ul class="mb-0 mt-2">
+							{% for error in form.vars.errors %}
+								<li>{{ error.message }}</li>
+							{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
+
+				{# Debug: Afficher si le formulaire a des erreurs (à retirer en prod) #}
+				{% if not form.vars.valid and form.vars.submitted %}
+					<div class="alert alert-warning" role="alert">
+						<i class="fas fa-bug"></i>
+						<strong>Le formulaire contient des erreurs :</strong>
+						<ul class="mb-0 mt-2">
+							{% for child in form.children %}
+								{% if child.vars.errors|length > 0 %}
+									<li><strong>{{ child.vars.label|default(child.vars.name) }}:</strong>
+										{% for error in child.vars.errors %}
+											{{ error.message }}
+										{% endfor %}
+									</li>
+								{% endif %}
+							{% endfor %}
+						</ul>
+					</div>
+				{% endif %}
+
 				<!-- Email Field -->
 				<div class="form-group">
 					<label for="{{ form.email.vars.id }}" class="form-label">
