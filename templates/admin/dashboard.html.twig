@@ -236,59 +236,45 @@
             </section>
 
             {# === STATISTIQUES PARKING === #}
-            <section class="sidebar-section parking-stats-section">
+            <section class="sidebar-section stats-section">
                 <div class="section-header">
                     <a href="{{ path('parking_plan') }}" style="text-decoration: none; color: inherit;">
                         <h3><i class="fas fa-parking"></i> Plan Parking</h3>
                     </a>
-                    <span class="parking-total">{{ stats.parkingTotal }}/{{ stats.parkingCapacity }}</span>
                 </div>
-                <div class="parking-stats-grid">
-                    <div class="parking-zone">
-                        <div class="zone-header">P1</div>
-                        <div class="zone-bar">
-                            <div class="zone-fill" style="width: {{ (stats.parkingP1.filled / stats.parkingP1.total * 100)|round }}%"></div>
-                        </div>
-                        <div class="zone-count">{{ stats.parkingP1.filled }}/{{ stats.parkingP1.total }}</div>
+                <div class="stats-list">
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-truck"></i> Total occupé</span>
+                        <span class="stat-number">{{ stats.parkingTotal }}/{{ stats.parkingCapacity }}</span>
                     </div>
-                    <div class="parking-zone">
-                        <div class="zone-header">P2</div>
-                        <div class="zone-bar">
-                            <div class="zone-fill" style="width: {{ (stats.parkingP2.filled / stats.parkingP2.total * 100)|round }}%"></div>
-                        </div>
-                        <div class="zone-count">{{ stats.parkingP2.filled }}/{{ stats.parkingP2.total }}</div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-parking" style="color: var(--twv-yellow);"></i> P1</span>
+                        <span class="stat-number">{{ stats.parkingP1.filled }}/{{ stats.parkingP1.total }}</span>
                     </div>
-                    <div class="parking-zone frigo">
-                        <div class="zone-header"><i class="fas fa-snowflake"></i> Frigo</div>
-                        <div class="zone-bar">
-                            <div class="zone-fill" style="width: {{ (stats.parkingFrigo.filled / stats.parkingFrigo.total * 100)|round }}%"></div>
-                        </div>
-                        <div class="zone-count">{{ stats.parkingFrigo.filled }}/{{ stats.parkingFrigo.total }}</div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-parking" style="color: #60a5fa;"></i> P2</span>
+                        <span class="stat-number">{{ stats.parkingP2.filled }}/{{ stats.parkingP2.total }}</span>
                     </div>
-                    <div class="parking-zone extra">
-                        <div class="zone-header">Extra</div>
-                        <div class="zone-bar">
-                            <div class="zone-fill" style="width: {{ (stats.parkingExtra.filled / stats.parkingExtra.total * 100)|round }}%"></div>
-                        </div>
-                        <div class="zone-count">{{ stats.parkingExtra.filled }}/{{ stats.parkingExtra.total }}</div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-snowflake" style="color: #38bdf8;"></i> Frigo</span>
+                        <span class="stat-number">{{ stats.parkingFrigo.filled }}/{{ stats.parkingFrigo.total }}</span>
                     </div>
-                </div>
-                <div class="parking-indicators">
-                    {% if stats.parkingCales > 0 %}
-                    <span class="indicator cales" title="Camions avec cales">
-                        <i class="fas fa-cubes"></i> {{ stats.parkingCales }}
-                    </span>
-                    {% endif %}
-                    {% if stats.parkingRemorques > 0 %}
-                    <span class="indicator remorques" title="Remorques">
-                        <i class="fas fa-trailer"></i> {{ stats.parkingRemorques }}
-                    </span>
-                    {% endif %}
-                    {% if stats.parkingSales > 0 %}
-                    <span class="indicator sales" title="Places sales">
-                        <i class="fas fa-broom"></i> {{ stats.parkingSales }}
-                    </span>
-                    {% endif %}
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-plus-circle" style="color: #a78bfa;"></i> Extra</span>
+                        <span class="stat-number">{{ stats.parkingExtra.filled }}/{{ stats.parkingExtra.total }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-cubes" style="color: #fbbf24;"></i> Cales</span>
+                        <span class="stat-number">{{ stats.parkingCales }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-trailer" style="color: #34d399;"></i> Remorques</span>
+                        <span class="stat-number">{{ stats.parkingRemorques }}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-name"><i class="fas fa-broom" style="color: #ef4444;"></i> Places sales</span>
+                        <span class="stat-number">{{ stats.parkingSales }}</span>
+                    </div>
                 </div>
             </section>
 
