@@ -16,7 +16,9 @@ final class Version20260121010000 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('ALTER TABLE user ADD permissions JSON NOT NULL DEFAULT \'[]\'');
+        $this->addSql('ALTER TABLE user ADD permissions JSON DEFAULT NULL');
+        $this->addSql('UPDATE user SET permissions = \'[]\' WHERE permissions IS NULL');
+        $this->addSql('ALTER TABLE user MODIFY permissions JSON NOT NULL');
     }
 
     public function down(Schema $schema): void
