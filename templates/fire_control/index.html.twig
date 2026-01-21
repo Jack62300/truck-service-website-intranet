@@ -1235,7 +1235,7 @@ const controlsData = {
         statusColor: "{{ control.statusColor }}",
         time: "{{ control.controlledAt|date('H:i') }}",
         date: "{{ control.controlledAt|date('d/m/Y') }}",
-        agent: "{{ control.agent ? control.agent.displayName|e('js') : 'Inconnu' }}",
+        agent: "{{ control.agent ? (control.agent.prenom ~ ' ' ~ control.agent.nom)|e('js') : 'Inconnu' }}",
         comment: "{{ control.comment|e('js') }}",
         photos: [
             {% for photo in control.photos %}
