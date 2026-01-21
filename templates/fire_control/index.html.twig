@@ -717,6 +717,198 @@
     color: #ef4444;
 }
 
+/* History Modal */
+.fc-history-info {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.fc-history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+
+.fc-history-row:last-child {
+    border-bottom: none;
+}
+
+.fc-history-label {
+    color: var(--fc-light-gray);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fc-history-value {
+    color: white;
+    font-weight: 600;
+}
+
+.fc-history-section {
+    margin-bottom: 16px;
+}
+
+.fc-history-section-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fc-history-comment {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 14px;
+    color: var(--fc-light-gray);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+}
+
+.fc-history-checkpoint {
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-left: 3px solid;
+}
+
+.fc-history-checkpoint.ok {
+    border-left-color: var(--fc-ok);
+}
+
+.fc-history-checkpoint.nok {
+    border-left-color: var(--fc-hs);
+}
+
+.fc-history-checkpoint-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+}
+
+.fc-history-checkpoint.ok .fc-history-checkpoint-icon {
+    background: var(--fc-ok);
+    color: white;
+}
+
+.fc-history-checkpoint.nok .fc-history-checkpoint-icon {
+    background: var(--fc-hs);
+    color: white;
+}
+
+.fc-history-checkpoint-info {
+    flex: 1;
+}
+
+.fc-history-checkpoint-name {
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.fc-history-checkpoint-comment {
+    color: var(--fc-light-gray);
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+.fc-history-photos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.fc-history-photo {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    cursor: pointer;
+}
+
+.fc-history-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+}
+
+.fc-history-photo:hover img {
+    transform: scale(1.05);
+}
+
+.fc-history-photo-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 8px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    color: white;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/* Photo lightbox */
+.fc-lightbox {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.fc-lightbox.active {
+    display: flex;
+}
+
+.fc-lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.fc-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .fc-header-content {
@@ -864,7 +1056,7 @@
                 </div>
                 <div class="fc-panel-body">
                     {% for control in todayHistory %}
-                    <div class="fc-item">
+                    <div class="fc-item" onclick="openHistoryModal({{ control.id }})">
                         <span class="fc-item-type" style="background: {{ control.equipment.type.color ?? '#6b7280' }}">
                             {{ control.equipment.type.code ?? control.equipment.type.name[:3]|upper }}
                         </span>
@@ -877,7 +1069,12 @@
                             <div class="fc-item-location">{{ control.comment|length > 40 ? control.comment|slice(0, 40) ~ '...' : control.comment }}</div>
                             {% endif %}
                         </div>
-                        <div class="fc-item-time">{{ control.controlledAt|date('H:i') }}</div>
+                        <div class="fc-item-time">
+                            {{ control.controlledAt|date('H:i') }}
+                            {% if control.photos|length > 0 %}
+                            <i class="fas fa-camera" style="margin-left: 6px; opacity: 0.7;"></i>
+                            {% endif %}
+                        </div>
                         <span class="fc-item-status {{ control.statusColor }}">{{ control.statusLabel }}</span>
                     </div>
                     {% else %}
@@ -967,7 +1164,97 @@
     </div>
 </div>
 
+<!-- History Detail Modal -->
+<div class="fc-modal-overlay" id="historyModal">
+    <div class="fc-modal">
+        <div class="fc-modal-header" id="historyModalHeader" style="position: relative;">
+            <h2><i class="fas fa-clipboard-list"></i> <span id="historyModalTitle">Détails</span></h2>
+            <p id="historyModalSubtitle">-</p>
+            <button type="button" class="fc-modal-close" onclick="closeHistoryModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="fc-modal-body">
+            <!-- Status and Time -->
+            <div class="fc-history-info">
+                <div class="fc-history-row">
+                    <span class="fc-history-label"><i class="fas fa-clock"></i> Contrôlé à</span>
+                    <span class="fc-history-value" id="historyTime">-</span>
+                </div>
+                <div class="fc-history-row">
+                    <span class="fc-history-label"><i class="fas fa-user"></i> Agent</span>
+                    <span class="fc-history-value" id="historyAgent">-</span>
+                </div>
+                <div class="fc-history-row">
+                    <span class="fc-history-label"><i class="fas fa-flag"></i> État</span>
+                    <span class="fc-history-value"><span class="fc-item-status" id="historyStatus">-</span></span>
+                </div>
+            </div>
+
+            <!-- Comment -->
+            <div class="fc-history-section" id="historyCommentSection" style="display: none;">
+                <div class="fc-history-section-title"><i class="fas fa-comment"></i> Commentaire</div>
+                <div class="fc-history-comment" id="historyComment"></div>
+            </div>
+
+            <!-- Checkpoint Results -->
+            <div class="fc-history-section" id="historyCheckpointsSection" style="display: none;">
+                <div class="fc-history-section-title"><i class="fas fa-tasks"></i> Points de contrôle</div>
+                <div id="historyCheckpointsList"></div>
+            </div>
+
+            <!-- Photos -->
+            <div class="fc-history-section" id="historyPhotosSection" style="display: none;">
+                <div class="fc-history-section-title"><i class="fas fa-camera"></i> Photos</div>
+                <div class="fc-history-photos" id="historyPhotos"></div>
+            </div>
+        </div>
+
+        <div class="fc-modal-actions">
+            <button type="button" class="fc-btn-cancel" onclick="closeHistoryModal()" style="flex: 1;">
+                Fermer
+            </button>
+        </div>
+    </div>
+</div>
+
 <script>
+// Control history data
+const controlsData = {
+    {% for control in todayHistory %}
+    {{ control.id }}: {
+        id: {{ control.id }},
+        typeName: "{{ control.equipment.type.name|e('js') }}",
+        typeColor: "{{ control.equipment.type.color ?? '#6b7280' }}",
+        number: "{{ control.equipment.number|e('js') }}",
+        sector: "{{ control.equipment.sector|e('js') }}",
+        location: "{{ control.equipment.location|e('js') }}",
+        status: "{{ control.status }}",
+        statusLabel: "{{ control.statusLabel }}",
+        statusColor: "{{ control.statusColor }}",
+        time: "{{ control.controlledAt|date('H:i') }}",
+        date: "{{ control.controlledAt|date('d/m/Y') }}",
+        agent: "{{ control.agent ? control.agent.displayName|e('js') : 'Inconnu' }}",
+        comment: "{{ control.comment|e('js') }}",
+        photos: [
+            {% for photo in control.photos %}
+            { filename: "{{ photo.filename }}", original: "{{ photo.originalName|e('js') }}" }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ],
+        results: [
+            {% for result in control.results %}
+            {
+                pointName: "{{ result.controlPoint.name|e('js') }}",
+                isOk: {{ result.isOk ? 'true' : 'false' }},
+                comment: "{{ result.comment|e('js') }}"
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ]
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+};
+
 let currentCheckpoints = [];
 
 function openControlModal(equipmentId, typeName, number, sector, location, typeId, typeColor) {
@@ -1106,6 +1393,117 @@ function previewPhotos(input) {
     }
 }
 
+// History Modal Functions
+function openHistoryModal(controlId) {
+    const control = controlsData[controlId];
+    if (!control) return;
+
+    // Set header color based on status
+    const header = document.getElementById('historyModalHeader');
+    if (control.status === 'ok') {
+        header.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+    } else if (control.status === 'anomaly') {
+        header.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+    } else {
+        header.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
+    }
+
+    document.getElementById('historyModalTitle').textContent = control.typeName + ' ' + control.number;
+    document.getElementById('historyModalSubtitle').textContent = control.sector + (control.location ? ' - ' + control.location : '');
+    document.getElementById('historyTime').textContent = control.time + ' - ' + control.date;
+    document.getElementById('historyAgent').textContent = control.agent;
+
+    const statusEl = document.getElementById('historyStatus');
+    statusEl.textContent = control.statusLabel;
+    statusEl.className = 'fc-item-status ' + control.statusColor;
+
+    // Comment
+    const commentSection = document.getElementById('historyCommentSection');
+    if (control.comment) {
+        document.getElementById('historyComment').textContent = control.comment;
+        commentSection.style.display = 'block';
+    } else {
+        commentSection.style.display = 'none';
+    }
+
+    // Checkpoint results
+    const checkpointsSection = document.getElementById('historyCheckpointsSection');
+    const checkpointsList = document.getElementById('historyCheckpointsList');
+    if (control.results && control.results.length > 0) {
+        let html = '';
+        control.results.forEach(result => {
+            const statusClass = result.isOk ? 'ok' : 'nok';
+            const icon = result.isOk ? 'fa-check' : 'fa-times';
+            html += `
+                <div class="fc-history-checkpoint ${statusClass}">
+                    <div class="fc-history-checkpoint-icon"><i class="fas ${icon}"></i></div>
+                    <div class="fc-history-checkpoint-info">
+                        <div class="fc-history-checkpoint-name">${result.pointName}</div>
+                        ${result.comment ? `<div class="fc-history-checkpoint-comment">${result.comment}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        });
+        checkpointsList.innerHTML = html;
+        checkpointsSection.style.display = 'block';
+    } else {
+        checkpointsSection.style.display = 'none';
+    }
+
+    // Photos
+    const photosSection = document.getElementById('historyPhotosSection');
+    const photosContainer = document.getElementById('historyPhotos');
+    if (control.photos && control.photos.length > 0) {
+        let html = '';
+        control.photos.forEach(photo => {
+            html += `
+                <div class="fc-history-photo" onclick="openLightbox('/uploads/fire_controls/${photo.filename}')">
+                    <img src="/uploads/fire_controls/${photo.filename}" alt="${photo.original}">
+                    <div class="fc-history-photo-overlay">${photo.original}</div>
+                </div>
+            `;
+        });
+        photosContainer.innerHTML = html;
+        photosSection.style.display = 'block';
+    } else {
+        photosSection.style.display = 'none';
+    }
+
+    document.getElementById('historyModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeHistoryModal() {
+    document.getElementById('historyModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function openLightbox(src) {
+    let lightbox = document.getElementById('photoLightbox');
+    if (!lightbox) {
+        lightbox = document.createElement('div');
+        lightbox.id = 'photoLightbox';
+        lightbox.className = 'fc-lightbox';
+        lightbox.innerHTML = `
+            <button class="fc-lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+            <img src="" id="lightboxImage">
+        `;
+        lightbox.addEventListener('click', function(e) {
+            if (e.target === this) closeLightbox();
+        });
+        document.body.appendChild(lightbox);
+    }
+    document.getElementById('lightboxImage').src = src;
+    lightbox.classList.add('active');
+}
+
+function closeLightbox() {
+    const lightbox = document.getElementById('photoLightbox');
+    if (lightbox) {
+        lightbox.classList.remove('active');
+    }
+}
+
 // Close modal on overlay click
 document.getElementById('controlModal').addEventListener('click', function(e) {
     if (e.target === this) {
@@ -1113,10 +1511,18 @@ document.getElementById('controlModal').addEventListener('click', function(e) {
     }
 });
 
+document.getElementById('historyModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeHistoryModal();
+    }
+});
+
 // Close modal on Escape key
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeControlModal();
+        closeHistoryModal();
+        closeLightbox();
     }
 });
 </script>
