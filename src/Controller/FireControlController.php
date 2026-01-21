@@ -38,22 +38,8 @@ class FireControlController extends AbstractController
         $types = $typeRepo->findAllActive();
         $todayControls = $controlRepo->findTodayControls();
 
-        // Create a set of equipment IDs controlled today
-        $controlledTodayIds = [];
-        foreach ($todayControls as $control) {
-            $controlledTodayIds[$control->getEquipment()->getId()] = true;
-        }
-
-        // Separate equipments into "to control" and "controlled today"
-        $toControl = [];
-        foreach ($equipments as $equipment) {
-            if (!isset($controlledTodayIds[$equipment->getId()])) {
-                $toControl[] = $equipment;
-            }
-        }
-
         return $this->render('fire_control/index.html.twig', [
-            'toControl' => $toControl,
+            'equipments' => $equipments,
             'todayHistory' => $todayControls,
             'types' => $types,
             'todayControlsCount' => count($todayControls),

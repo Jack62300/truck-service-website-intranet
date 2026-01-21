@@ -981,10 +981,10 @@
         <!-- Stats -->
         <div class="fc-stats">
             <div class="fc-stat">
-                <div class="fc-stat-icon blue"><i class="fas fa-clipboard-list"></i></div>
+                <div class="fc-stat-icon blue"><i class="fas fa-fire-extinguisher"></i></div>
                 <div>
-                    <div class="fc-stat-value">{{ toControl|length }}</div>
-                    <div class="fc-stat-label">À contrôler</div>
+                    <div class="fc-stat-value">{{ equipments|length }}</div>
+                    <div class="fc-stat-label">Équipements</div>
                 </div>
             </div>
             <div class="fc-stat">
@@ -1017,10 +1017,10 @@
                 <div class="fc-panel-header blue">
                     <i class="fas fa-clipboard-check"></i>
                     À contrôler
-                    <span class="fc-panel-count">{{ toControl|length }}</span>
+                    <span class="fc-panel-count">{{ equipments|length }}</span>
                 </div>
                 <div class="fc-panel-body">
-                    {% for equipment in toControl %}
+                    {% for equipment in equipments %}
                     <div class="fc-item" onclick="openControlModal({{ equipment.id }}, '{{ equipment.type.name|e('js') }}', '{{ equipment.number|e('js') }}', '{{ equipment.sector|e('js') }}', '{{ equipment.location|e('js') }}', {{ equipment.type.id }}, '{{ equipment.type.color ?? '#6b7280' }}')">
                         <span class="fc-item-type" style="background: {{ equipment.type.color ?? '#6b7280' }}">
                             {{ equipment.type.code ?? equipment.type.name[:3]|upper }}
@@ -1040,8 +1040,8 @@
                     </div>
                     {% else %}
                     <div class="fc-empty">
-                        <i class="fas fa-check-circle"></i>
-                        <p>Tous les équipements ont été contrôlés !</p>
+                        <i class="fas fa-inbox"></i>
+                        <p>Aucun équipement configuré</p>
                     </div>
                     {% endfor %}
                 </div>
