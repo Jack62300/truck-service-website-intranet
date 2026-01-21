@@ -895,9 +895,9 @@
         const API_BASE = '{{ path('parking_api_data') }}'.replace('/data', '');
 
         const parkingConfigP1 = {
-            colA: { label: 'A - PAIR', spots: [60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2] },
-            colB: { label: 'B - IMPAIR', spots: [59, 57, 55, 53, 51, 49, 47, 45, 43, 41, 39, 37, 35, 33, 31, 29, 27, 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] },
-            colC: { label: 'C - 61-89', spots: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] },
+            colA: { label: 'A - PAIR', spots: [60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 34, 32, 30, 'hole', 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2] },
+            colB: { label: 'B - IMPAIR', spots: [59, 57, 55, 53, 51, 49, 47, 45, 43, 41, 39, 37, 35, 33, 31, 29, 27, 'hole', 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] },
+            colC: { label: 'C - 61-89', spots: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 'hole', 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] },
             colD: { label: 'D - 90-94', spots: [90, 91, 92, 93, 94] }
         };
 
@@ -1051,9 +1051,16 @@
                 const colDiv = document.createElement('div');
                 colDiv.className = 'column';
 
-                col.spots.forEach(num => {
-                    const spot = createSpot(num, 'p1');
-                    colDiv.appendChild(spot);
+                col.spots.forEach(item => {
+                    if (item === 'hole') {
+                        const hole = document.createElement('div');
+                        hole.className = 'hole';
+                        hole.textContent = '• • •';
+                        colDiv.appendChild(hole);
+                    } else {
+                        const spot = createSpot(item, 'p1');
+                        colDiv.appendChild(spot);
+                    }
                 });
 
                 wrapper.appendChild(colDiv);
