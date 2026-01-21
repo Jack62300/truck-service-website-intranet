@@ -126,6 +126,13 @@
                                 {% if e.isAutomatic %}
                                     <span class="mainlog-auto-badge">AUTO</span>
                                 {% endif %}
+                                {% if e.sourceReport %}
+                                    <a href="{{ path('admin_incident_report_show', {'id': e.sourceReport.id}) }}"
+                                       class="mainlog-report-link"
+                                       title="Voir le rapport d'incident">
+                                        <i class="fas fa-file-alt"></i> Rapport #{{ e.sourceReport.id }}
+                                    </a>
+                                {% endif %}
                                 <div class="mainlog-event-text">{{ e.description }}</div>
                             </td>
                             <td class="mainlog-agent">{{ e.author.prenom }} {{ e.author.nom }}</td>
