@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Form\UserType;
 use App\Repository\UserRepository;
 use App\Security\Permission;
+use App\Security\RolePermissionMapper;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Symfony\Component\HttpFoundation\Request;
@@ -93,6 +94,23 @@ class UserAdminController extends AbstractController
                 $hasher->hashPassword($user, $plainPassword)
             );
 
+            // Gérer les permissions manuellement (le template utilise des checkboxes personnalisées)
+            $submittedPermissions = $request->request->all('user')['permissions'] ?? [];
+
+            // Filtrer: ne garder que les permissions explicites (pas celles du rôle)
+            $rolePermissions = RolePermissionMapper::getPermissionsForRoles($user->getRoles());
+            $validPermissions = array_keys(Permission::getAll());
+
+            $explicitPermissions = [];
+            foreach ($submittedPermissions as $perm) {
+                // Vérifier que la permission existe et n'est pas déjà accordée par le rôle
+                if (in_array($perm, $validPermissions, true) && !in_array($perm, $rolePermissions, true)) {
+                    $explicitPermissions[] = $perm;
+                }
+            }
+
+            $user->setPermissions($explicitPermissions);
+
             $em->persist($user);
             $em->flush();
 
@@ -130,6 +148,23 @@ class UserAdminController extends AbstractController
                     $hasher->hashPassword($user, $plainPassword)
                 );
             }
+
+            // Gérer les permissions manuellement (le template utilise des checkboxes personnalisées)
+            $submittedPermissions = $request->request->all('user')['permissions'] ?? [];
+
+            // Filtrer: ne garder que les permissions explicites (pas celles du rôle)
+            $rolePermissions = RolePermissionMapper::getPermissionsForRoles($user->getRoles());
+            $validPermissions = array_keys(Permission::getAll());
+
+            $explicitPermissions = [];
+            foreach ($submittedPermissions as $perm) {
+                // Vérifier que la permission existe et n'est pas déjà accordée par le rôle
+                if (in_array($perm, $validPermissions, true) && !in_array($perm, $rolePermissions, true)) {
+                    $explicitPermissions[] = $perm;
+                }
+            }
+
+            $user->setPermissions($explicitPermissions);
 
             $em->flush();
 

@@ -337,14 +337,6 @@
 						{% endfor %}
 					</div>
 
-					{% if form.permissions.vars.errors|length > 0 %}
-						<div class="form-error">
-							<i class="fas fa-exclamation-circle"></i>
-							{% for error in form.permissions.vars.errors %}
-								<span>{{ error.message }}</span>
-							{% endfor %}
-						</div>
-					{% endif %}
 				</div>
 
 				<!-- Form Actions -->
