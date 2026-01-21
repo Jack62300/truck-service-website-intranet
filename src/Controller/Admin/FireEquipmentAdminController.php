@@ -9,6 +9,7 @@ use App\Form\FireControlPointFormType;
 use App\Form\FireEquipmentType as FireEquipmentForm;
 use App\Form\FireEquipmentTypeType;
 use App\Repository\FireControlPointRepository;
+use App\Entity\FireControl;
 use App\Repository\FireControlRepository;
 use App\Repository\FireEquipmentRepository;
 use App\Repository\FireEquipmentTypeRepository;
@@ -235,6 +236,36 @@ class FireEquipmentAdminController extends AbstractController
         return new Response($dompdf->output(), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        ]);
+    }
+
+    #[Route('/controls/{id}/pre-complaint', name: 'admin_fire_controls_pre_complaint', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_EQUIPMENT_CREATE)]
+    public function controlsPreComplaint(FireControl $control): Response
+    {
+        // Generate PDF
+        $html = $this->renderView('admin/fire/controls/pre_complaint_pdf.html.twig', [
+            'control' => $control,
+            'companyName' => 'TWV - Trans Vannes Voyageurs',
+            'companyAddress' => 'À compléter',
+            'companyPhone' => 'À compléter',
+        ]);
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        $filename = 'pre_plainte_' . $control->getEquipment()->getNumber() . '_' . $control->getControlledAt()->format('Y-m-d') . '.pdf';
+
+        return new Response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="' . $filename . '"',
         ]);
     }
 
