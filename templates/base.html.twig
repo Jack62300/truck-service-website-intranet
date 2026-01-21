@@ -137,6 +137,13 @@
             <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
 
                 {% if app.user %}
+                    {# ========== BOUTON PLAN PARKING ========== #}
+                    <li class="nav-item">
+                        <a class="nav-link text-success" href="{{ path('parking_plan') }}" title="Plan Parking">
+                            <i class="fas fa-map"></i> Plan
+                        </a>
+                    </li>
+
                     {# ========== MENU ACTION RAPIDE ========== #}
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
