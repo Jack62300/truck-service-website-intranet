@@ -789,3 +789,143 @@
 .users-list::-webkit-scrollbar-thumb:hover {
     background: var(--twv-yellow);
 }
+
+/* ============================================
+   PARKING STATS SECTION
+   ============================================ */
+.parking-stats-section {
+    background: var(--twv-gray);
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.parking-stats-section .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--twv-dark-gray);
+}
+
+.parking-stats-section .section-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--twv-white);
+}
+
+.parking-stats-section .section-header h3 i {
+    color: var(--twv-yellow);
+}
+
+.parking-total {
+    background: var(--twv-yellow);
+    color: var(--twv-dark);
+    padding: 3px 8px;
+    border-radius: 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.parking-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.parking-zone {
+    background: var(--twv-dark-gray);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.parking-zone .zone-header {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--twv-light-gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.parking-zone.frigo .zone-header {
+    color: #60a5fa;
+}
+
+.parking-zone.frigo .zone-header i {
+    color: #60a5fa;
+}
+
+.parking-zone.extra .zone-header {
+    color: #a78bfa;
+}
+
+.parking-zone .zone-bar {
+    height: 6px;
+    background: var(--twv-dark);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.parking-zone .zone-fill {
+    height: 100%;
+    background: var(--twv-yellow);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.parking-zone.frigo .zone-fill {
+    background: #60a5fa;
+}
+
+.parking-zone.extra .zone-fill {
+    background: #a78bfa;
+}
+
+.parking-zone .zone-count {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--twv-white);
+    text-align: right;
+}
+
+.parking-indicators {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.parking-indicators .indicator {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.parking-indicators .indicator.cales {
+    background: rgba(251, 191, 36, 0.2);
+    color: #fbbf24;
+}
+
+.parking-indicators .indicator.remorques {
+    background: rgba(96, 165, 250, 0.2);
+    color: #60a5fa;
+}
+
+.parking-indicators .indicator.sales {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}

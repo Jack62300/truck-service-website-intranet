@@ -35,6 +35,7 @@ class DashboardStatsService
         private readonly ConsumableRepository $consumableRepo,
         private readonly RoundExecutionRepository $roundExecutionRepo,
         private readonly NicolinCountRepository $nicolinCountRepo,
+        private readonly ParkingStorageService $parkingStorageService,
     ) {
     }
 
@@ -101,22 +102,28 @@ class DashboardStatsService
             ];
         });
 
-        // Parking stats (separate cache, 60 seconds)
+        // Parking plan stats (separate cache, 60 seconds)
         $parkingStats = $this->cache->get('dashboard_parking_stats', function (ItemInterface $item) {
             $item->expiresAfter(60);
 
-            $placesGenerales = $this->parkingCounterRepo->getOrCreate('places_generales', 190);
-            $frigoRestantes = $this->parkingCounterRepo->getOrCreate('frigo_restantes', 18);
-            $placesUrgence = $this->parkingCounterRepo->getOrCreate('places_urgence', 0);
+            $stats = $this->parkingStorageService->getStats();
 
-            $totalGeneral = $placesGenerales->getValue() + $placesUrgence->getValue();
+            // Total des places disponibles
+            $totalCapacity = $stats['p1']['total'] + $stats['p2']['total'] + $stats['frigo']['total'] + $stats['extra']['total'];
+            $totalOccupied = $stats['total'];
+            $totalAvailable = $totalCapacity - $totalOccupied;
 
             return [
-                'placesGenerales' => $placesGenerales->getValue(),
-                'frigoRestantes' => $frigoRestantes->getValue(),
-                'placesUrgence' => $placesUrgence->getValue(),
-                'totalGeneral' => $totalGeneral,
-                'placesRestantes' => $totalGeneral,
+                'parkingTotal' => $totalOccupied,
+                'parkingCapacity' => $totalCapacity,
+                'parkingAvailable' => $totalAvailable,
+                'parkingCales' => $stats['cales'],
+                'parkingRemorques' => $stats['remorques'],
+                'parkingSales' => $stats['sales'],
+                'parkingP1' => $stats['p1'],
+                'parkingP2' => $stats['p2'],
+                'parkingFrigo' => $stats['frigo'],
+                'parkingExtra' => $stats['extra'],
             ];
         });
 
