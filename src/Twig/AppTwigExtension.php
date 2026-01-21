@@ -11,10 +11,36 @@ use Twig\TwigFunction;
 
 class AppTwigExtension extends AbstractExtension
 {
+    private const JOURS_FR = [
+        'Monday' => 'Lundi',
+        'Tuesday' => 'Mardi',
+        'Wednesday' => 'Mercredi',
+        'Thursday' => 'Jeudi',
+        'Friday' => 'Vendredi',
+        'Saturday' => 'Samedi',
+        'Sunday' => 'Dimanche',
+    ];
+
+    private const MOIS_FR = [
+        'January' => 'Janvier',
+        'February' => 'Février',
+        'March' => 'Mars',
+        'April' => 'Avril',
+        'May' => 'Mai',
+        'June' => 'Juin',
+        'July' => 'Juillet',
+        'August' => 'Août',
+        'September' => 'Septembre',
+        'October' => 'Octobre',
+        'November' => 'Novembre',
+        'December' => 'Décembre',
+    ];
+
     public function getFilters(): array
     {
         return [
             new TwigFilter('str_pad', [$this, 'strPad']),
+            new TwigFilter('date_fr', [$this, 'dateFr']),
         ];
     }
 
@@ -130,6 +156,32 @@ class AppTwigExtension extends AbstractExtension
         };
 
         return str_pad((string) $value, $length, $padString, $type);
+    }
+
+    /**
+     * Formate une date en français
+     * @param \DateTimeInterface|string $date
+     */
+    public function dateFr($date, string $format = 'l d F Y'): string
+    {
+        if (is_string($date)) {
+            $date = new \DateTime($date, new \DateTimeZone('Europe/Paris'));
+        }
+
+        // Définir le fuseau horaire Europe/Paris
+        if ($date instanceof \DateTime) {
+            $date = $date->setTimezone(new \DateTimeZone('Europe/Paris'));
+        }
+
+        $formatted = $date->format($format);
+
+        // Remplacer les jours en anglais par français
+        $formatted = strtr($formatted, self::JOURS_FR);
+
+        // Remplacer les mois en anglais par français
+        $formatted = strtr($formatted, self::MOIS_FR);
+
+        return $formatted;
     }
 
     /**
