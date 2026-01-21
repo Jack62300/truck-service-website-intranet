@@ -1019,11 +1019,12 @@
             const container = document.getElementById('parking-p1');
             container.innerHTML = '';
 
+            // Ordre: D, C, B, A (A est à droite)
             const columns = [
-                parkingConfigP1.colA,
-                parkingConfigP1.colB,
+                parkingConfigP1.colD,
                 parkingConfigP1.colC,
-                parkingConfigP1.colD
+                parkingConfigP1.colB,
+                parkingConfigP1.colA
             ];
 
             columns.forEach((col) => {
