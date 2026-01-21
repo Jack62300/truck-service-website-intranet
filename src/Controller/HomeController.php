@@ -56,9 +56,10 @@ final class HomeController extends AbstractController
         ]);
     }
 
-    #[Route('/plan', name: 'parking_dashboard')]
+    #[Route('/plan', name: 'parking_dashboard_old')]
     public function dashboard(): Response
     {
-        return $this->render('plan/index.html.twig');
+        // Redirection vers le nouveau plan parking
+        return $this->redirectToRoute('parking_plan');
     }
 }

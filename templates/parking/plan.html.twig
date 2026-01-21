@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan Parking P1 & P2 - TWV</title>
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #12121a;
+            --bg-spot-empty: #1a1a2e;
+            --bg-spot-filled: #16213e;
+            --border-color: #2a2a4a;
+            --text-primary: #e8e8f0;
+            --text-secondary: #8888aa;
+            --text-muted: #555577;
+            --accent-p1: #00d4aa;
+            --accent-p1-glow: rgba(0, 212, 170, 0.3);
+            --accent-p2: #ff6b6b;
+            --accent-p2-glow: rgba(255, 107, 107, 0.3);
+            --accent-extra: #ffd93d;
+            --accent-extra-glow: rgba(255, 217, 61, 0.3);
+            --accent-frigo: #00bfff;
+            --accent-frigo-glow: rgba(0, 191, 255, 0.3);
+            --accent-sale: #8b4513;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--bg-card) 0%, #1a1a2e 100%);
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header h1 span.p1 { color: var(--accent-p1); }
+        .header h1 span.p2 { color: var(--accent-p2); }
+
+        .back-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 12px;
+            background: var(--bg-dark);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .back-link:hover {
+            border-color: var(--accent-p1);
+            color: var(--accent-p1);
+        }
+
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: var(--bg-dark);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-box.total {
+            background: linear-gradient(135deg, #1a1a2e 0%, #2a2a4a 100%);
+            border: 2px solid var(--accent-p1);
+            padding: 10px 20px;
+        }
+
+        .stat-box .label {
+            font-size: 0.6rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-box.total .label {
+            color: var(--accent-p1);
+            font-weight: 600;
+        }
+
+        .stat-box .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .stat-box.total .value {
+            font-size: 1.4rem;
+            color: var(--text-primary);
+        }
+
+        .stat-box.p1 .value { color: var(--accent-p1); }
+        .stat-box.p2 .value { color: var(--accent-p2); }
+        .stat-box.frigo .value { color: var(--accent-frigo); }
+        .stat-box.extra .value { color: var(--accent-extra); }
+        .stat-box.cales .value { color: #ff9800; }
+        .stat-box.remorques .value { color: #9c27b0; }
+        .stat-box.sales .value { color: var(--accent-sale); }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            font-family: 'JetBrains Mono', monospace;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-p1);
+            color: var(--bg-dark);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 20px var(--accent-p1-glow);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: var(--bg-spot-empty);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-spot-filled);
+        }
+
+        .btn-danger {
+            background: var(--accent-p2);
+            color: white;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #parking-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .parking-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid var(--border-color);
+        }
+
+        .parking-section h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .parking-section h2::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .parking-section.p1 h2::before { background: var(--accent-p1); box-shadow: 0 0 10px var(--accent-p1-glow); }
+        .parking-section.p2 h2::before { background: var(--accent-p2); box-shadow: 0 0 10px var(--accent-p2-glow); }
+        .parking-section.extra h2::before { background: var(--accent-extra); box-shadow: 0 0 10px var(--accent-extra-glow); }
+
+        .parking-grid {
+            display: flex;
+            gap: 15px;
+        }
+
+        .allee-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .allee-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-primary);
+            text-align: center;
+            padding: 8px 15px;
+            background: var(--bg-dark);
+            border-radius: 6px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            border: 1px solid var(--border-color);
+            font-weight: 700;
+        }
+
+        .allee-label.frigo {
+            background: rgba(0, 191, 255, 0.15);
+            border-color: var(--accent-frigo);
+            color: var(--accent-frigo);
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 10px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .spot {
+            width: 140px;
+            height: 32px;
+            background: var(--bg-spot-empty);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            padding: 0 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            position: relative;
+            gap: 4px;
+        }
+
+        .spot:hover {
+            border-color: var(--accent-p1);
+            box-shadow: 0 0 15px var(--accent-p1-glow);
+            transform: scale(1.02);
+        }
+
+        .spot.filled {
+            background: var(--bg-spot-filled);
+            border-color: var(--accent-p1);
+        }
+
+        .spot.filled.p2-spot {
+            border-color: var(--accent-p2);
+        }
+
+        .spot.p2-spot:hover {
+            border-color: var(--accent-p2);
+            box-shadow: 0 0 15px var(--accent-p2-glow);
+        }
+
+        .spot.filled.extra-spot {
+            border-color: var(--accent-extra);
+        }
+
+        .spot.extra-spot:hover {
+            border-color: var(--accent-extra);
+            box-shadow: 0 0 15px var(--accent-extra-glow);
+        }
+
+        .spot.frigo-spot {
+            background: rgba(0, 191, 255, 0.1);
+            border-color: rgba(0, 191, 255, 0.3);
+        }
+
+        .spot.frigo-spot:hover {
+            border-color: var(--accent-frigo);
+            box-shadow: 0 0 15px var(--accent-frigo-glow);
+        }
+
+        .spot.frigo-spot.filled {
+            border-color: var(--accent-frigo);
+            background: rgba(0, 191, 255, 0.2);
+        }
+
+        .spot.frigo-spot .spot-number {
+            color: var(--accent-frigo);
+        }
+
+        .spot.sale {
+            background: rgba(139, 69, 19, 0.3);
+            border-color: var(--accent-sale);
+        }
+
+        .spot.sale::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 5px,
+                rgba(139, 69, 19, 0.2) 5px,
+                rgba(139, 69, 19, 0.2) 10px
+            );
+            border-radius: 4px;
+            pointer-events: none;
+        }
+
+        .hole {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 2px;
+            border: 1px dashed var(--border-color);
+            border-radius: 5px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .spot-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            min-width: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .spot.filled .spot-number {
+            color: var(--accent-p1);
+        }
+
+        .spot.filled.p2-spot .spot-number {
+            color: var(--accent-p2);
+        }
+
+        .spot.filled.extra-spot .spot-number {
+            color: var(--accent-extra);
+        }
+
+        .spot-plate {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.55rem;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .spot-icons {
+            display: flex;
+            gap: 1px;
+            align-items: center;
+            font-size: 0.6rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .extra-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 6px;
+        }
+
+        .extra-category {
+            margin-bottom: 20px;
+        }
+
+        .extra-category h3 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-extra);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .extra-category h3::before {
+            content: '';
+            font-size: 0.5rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 420px;
+            animation: modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal h3 {
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 20px;
+        }
+
+        .modal-spot-info {
+            background: var(--bg-dark);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .modal-spot-info .spot-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-p1);
+        }
+
+        .modal-spot-info .spot-location {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-spot-info .spot-type {
+            font-size: 0.7rem;
+            color: var(--accent-frigo);
+            margin-top: 5px;
+        }
+
+        .modal input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .modal input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-p1);
+        }
+
+        .modal-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--bg-dark);
+            border-radius: 8px;
+        }
+
+        .modal-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .modal-option input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-p1);
+            cursor: pointer;
+        }
+
+        .modal-option label {
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .modal-option.sale-option label {
+            color: var(--accent-sale);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-buttons .btn {
+            flex: 1;
+        }
+
+        .search-container {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 10px 15px 10px 40px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            width: 200px;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-p1);
+            width: 250px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .spot.highlight {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 var(--accent-p1-glow); }
+            50% { box-shadow: 0 0 20px 5px var(--accent-p1-glow); }
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        .legend-color.p1 { background: var(--accent-p1); }
+        .legend-color.p2 { background: var(--accent-p2); }
+        .legend-color.frigo { background: var(--accent-frigo); }
+        .legend-color.extra { background: var(--accent-extra); }
+        .legend-color.sale { background: var(--accent-sale); }
+
+        .legend-icons {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-icons span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .export-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .export-loading.active {
+            display: flex;
+        }
+
+        .export-loading .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-p1);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .export-loading p {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .sync-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 0.75rem;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            z-index: 500;
+        }
+
+        .sync-indicator.saving {
+            display: flex;
+            border-color: var(--accent-extra);
+            color: var(--accent-extra);
+        }
+
+        .sync-indicator.saved {
+            display: flex;
+            border-color: var(--accent-p1);
+            color: var(--accent-p1);
+        }
+
+        .sync-indicator.error {
+            display: flex;
+            border-color: var(--accent-p2);
+            color: var(--accent-p2);
+        }
+
+        @media (max-width: 1400px) {
+            .parking-grid {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            body { background: white; }
+            .header { position: relative; }
+            .controls { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>
+            <a href="{{ path('app_home') }}" class="back-link" title="Retour accueil">
+                <i class="fas fa-arrow-left"></i> TWV
+            </a>
+            Plan Parking <span class="p1">P1</span> & <span class="p2">P2</span>
+        </h1>
+
+        <div class="stats">
+            <div class="stat-box total">
+                <div class="label">Total Camions</div>
+                <div class="value" id="stat-total">0</div>
+            </div>
+            <div class="stat-box p1">
+                <div class="label">P1</div>
+                <div class="value" id="stat-p1">0/94</div>
+            </div>
+            <div class="stat-box p2">
+                <div class="label">P2</div>
+                <div class="value" id="stat-p2">0/78</div>
+            </div>
+            <div class="stat-box frigo">
+                <div class="label">Frigo</div>
+                <div class="value" id="stat-frigo">0/18</div>
+            </div>
+            <div class="stat-box extra">
+                <div class="label">Extra</div>
+                <div class="value" id="stat-extra">0/46</div>
+            </div>
+            <div class="stat-box cales">
+                <div class="label">Cales</div>
+                <div class="value" id="stat-cales">0</div>
+            </div>
+            <div class="stat-box remorques">
+                <div class="label">Remorques</div>
+                <div class="value" id="stat-remorques">0</div>
+            </div>
+            <div class="stat-box sales">
+                <div class="label">Sales</div>
+                <div class="value" id="stat-sales">0</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input type="text" class="search-input" id="search-input" placeholder="Rechercher plaque...">
+            </div>
+            <button class="btn btn-primary" onclick="exportPDF()">📄 Export PDF</button>
+            <button class="btn btn-danger" onclick="clearAll()">🗑️ Tout effacer</button>
+        </div>
+    </header>
+
+    <main class="main-container" id="parking-content">
+        <section class="parking-section p1">
+            <h2>PARKING P1</h2>
+            <div class="parking-grid" id="parking-p1"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color p1"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
+            </div>
+            <div class="legend-icons">
+                <span>🔺 Cales</span>
+                <span>🚛 Remorque</span>
+                <span>🧹 Sale</span>
+            </div>
+        </section>
+
+        <section class="parking-section p2">
+            <h2>PARKING P2</h2>
+            <div class="parking-grid" id="parking-p2"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color p2"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color frigo"></div> Frigo</div>
+                <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
+            </div>
+            <div class="legend-icons">
+                <span>🔺 Cales</span>
+                <span>🚛 Remorque</span>
+                <span>❄️ Frigo</span>
+                <span>🧹 Sale</span>
+            </div>
+        </section>
+
+        <section class="parking-section extra">
+            <h2>PLACES EXTRA</h2>
+            <div id="parking-extra"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color extra"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
+            </div>
+            <div class="legend-icons">
+                <span>🔺 Cales</span>
+                <span>🚛 Remorque</span>
+                <span>🧹 Sale</span>
+            </div>
+        </section>
+    </main>
+
+    <div class="export-loading" id="export-loading">
+        <div class="spinner"></div>
+        <p>Génération du PDF en cours...</p>
+    </div>
+
+    <div class="sync-indicator" id="sync-indicator">
+        <span class="sync-text">Sauvegarde...</span>
+    </div>
+
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal">
+            <h3>🚗 Emplacement</h3>
+            <div class="modal-spot-info">
+                <div class="spot-id" id="modal-spot-id">--</div>
+                <div class="spot-location" id="modal-spot-location">--</div>
+                <div class="spot-type" id="modal-spot-type"></div>
+            </div>
+            <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
+
+            <div class="modal-options">
+                <div class="modal-option">
+                    <input type="checkbox" id="modal-cales">
+                    <label for="modal-cales">🔺 Cales</label>
+                </div>
+                <div class="modal-option">
+                    <input type="checkbox" id="modal-remorque">
+                    <label for="modal-remorque">🚛 Remorque</label>
+                </div>
+                <div class="modal-option sale-option">
+                    <input type="checkbox" id="modal-sale">
+                    <label for="modal-sale">🧹 Place sale</label>
+                </div>
+            </div>
+
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+                <button class="btn btn-danger" id="btn-clear" onclick="clearSpot()" style="display:none;">Vider</button>
+                <button class="btn btn-primary" onclick="saveSpot()">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        const API_BASE = '{{ path('parking_api_data') }}'.replace('/data', '');
+
+        const parkingConfigP1 = {
+            colA: { label: 'A - PAIR', spots: [60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 34, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2] },
+            colB: { label: 'B - IMPAIR', spots: [59, 57, 55, 53, 51, 49, 47, 45, 43, 41, 39, 37, 35, 33, 31, 29, 27, 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] },
+            colC: { label: 'C - 61-89', spots: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] },
+            colD: { label: 'D - 90-94', spots: [90, 91, 92, 93, 94] }
+        };
+
+        const parkingConfigP2 = {
+            alleeE: {
+                name: "E - ALLÉE 1",
+                bas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+                haut: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+            },
+            alleeF: {
+                name: "F - ALLÉE 2",
+                bas: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+                haut: [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]
+            },
+            alleeG: {
+                name: "G - ALLÉE 3",
+                bas: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61],
+                haut: [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96],
+                hautIsFrigo: true
+            }
+        };
+
+        const parkingConfigExtra = {
+            'Virage Log': 4,
+            'Allée Centrale': 6,
+            'Station Lavage': 5,
+            'Fond Derrière Frigo': 4,
+            'Allée Magasin P2': 5,
+            'Entrée / Sortie': 2,
+            'Logistique': 20
+        };
+
+        // Données chargées depuis le serveur
+        let parkingData = {{ data|json_encode|raw }};
+        let currentSpot = null;
+
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderP1();
+            renderP2();
+            renderExtra();
+            updateStatsDisplay({{ stats|json_encode|raw }});
+            setupSearch();
+        });
+
+        // ============================================
+        // INDICATEUR DE SYNC
+        // ============================================
+        function showSyncIndicator(status) {
+            const indicator = document.getElementById('sync-indicator');
+            const text = indicator.querySelector('.sync-text');
+
+            indicator.classList.remove('saving', 'saved', 'error');
+
+            if (status === 'saving') {
+                indicator.classList.add('saving');
+                text.textContent = '💾 Sauvegarde...';
+            } else if (status === 'saved') {
+                indicator.classList.add('saved');
+                text.textContent = '✓ Sauvegardé';
+                setTimeout(() => indicator.classList.remove('saved'), 2000);
+            } else if (status === 'error') {
+                indicator.classList.add('error');
+                text.textContent = '✗ Erreur';
+                setTimeout(() => indicator.classList.remove('error'), 3000);
+            }
+        }
+
+        // ============================================
+        // API CALLS
+        // ============================================
+        async function apiUpdateSpot(parking, spotId, data) {
+            showSyncIndicator('saving');
+            try {
+                const response = await fetch(API_BASE + '/spot', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({ parking, spotId, data })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    parkingData = result.data;
+                    updateStatsDisplay(result.stats);
+                    showSyncIndicator('saved');
+                } else {
+                    showSyncIndicator('error');
+                }
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                showSyncIndicator('error');
+                return { success: false };
+            }
+        }
+
+        async function apiClearAll() {
+            showSyncIndicator('saving');
+            try {
+                const response = await fetch(API_BASE + '/clear', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    parkingData = result.data;
+                    updateStatsDisplay(result.stats);
+                    showSyncIndicator('saved');
+                }
+                return result;
+            } catch (error) {
+                console.error('API Error:', error);
+                showSyncIndicator('error');
+                return { success: false };
+            }
+        }
+
+        // ============================================
+        // RENDU
+        // ============================================
+        function renderP1() {
+            const container = document.getElementById('parking-p1');
+            container.innerHTML = '';
+
+            const columns = [
+                parkingConfigP1.colA,
+                parkingConfigP1.colB,
+                parkingConfigP1.colC,
+                parkingConfigP1.colD
+            ];
+
+            columns.forEach((col) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'allee-wrapper';
+
+                const label = document.createElement('div');
+                label.className = 'allee-label';
+                label.textContent = col.label;
+                wrapper.appendChild(label);
+
+                const colDiv = document.createElement('div');
+                colDiv.className = 'column';
+
+                col.spots.forEach(num => {
+                    const spot = createSpot(num, 'p1');
+                    colDiv.appendChild(spot);
+                });
+
+                wrapper.appendChild(colDiv);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderP2() {
+            const container = document.getElementById('parking-p2');
+            container.innerHTML = '';
+
+            const allees = [
+                parkingConfigP2.alleeE,
+                parkingConfigP2.alleeF,
+                parkingConfigP2.alleeG
+            ];
+
+            allees.forEach((allee) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'allee-wrapper';
+
+                const label = document.createElement('div');
+                label.className = 'allee-label' + (allee.hautIsFrigo ? ' frigo' : '');
+                label.textContent = allee.name + (allee.hautIsFrigo ? ' ❄️' : '');
+                wrapper.appendChild(label);
+
+                const colDiv = document.createElement('div');
+                colDiv.className = 'column';
+
+                allee.haut.slice().reverse().forEach(num => {
+                    const isFrigo = allee.hautIsFrigo || false;
+                    const parking = isFrigo ? 'frigo' : 'p2';
+                    const spot = createSpot(num, parking, null, null, isFrigo);
+                    colDiv.appendChild(spot);
+                });
+
+                const hole = document.createElement('div');
+                hole.className = 'hole';
+                hole.textContent = '• • •';
+                colDiv.appendChild(hole);
+
+                allee.bas.slice().reverse().forEach(num => {
+                    const spot = createSpot(num, 'p2');
+                    colDiv.appendChild(spot);
+                });
+
+                wrapper.appendChild(colDiv);
+                container.appendChild(wrapper);
+            });
+        }
+
+        function renderExtra() {
+            const container = document.getElementById('parking-extra');
+            container.innerHTML = '';
+
+            Object.entries(parkingConfigExtra).forEach(([zone, count]) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'extra-category';
+
+                const title = document.createElement('h3');
+                title.textContent = `${zone} (${count} places)`;
+                categoryDiv.appendChild(title);
+
+                const grid = document.createElement('div');
+                grid.className = 'extra-grid';
+
+                for (let i = 1; i <= count; i++) {
+                    const spotId = `${zone.replace(/[^a-zA-Z0-9]/g, '_')}_${i}`;
+                    const spot = createSpot(i, 'extra', zone, spotId);
+                    grid.appendChild(spot);
+                }
+
+                categoryDiv.appendChild(grid);
+                container.appendChild(categoryDiv);
+            });
+        }
+
+        function createSpot(num, parking, zone = null, spotId = null, isFrigo = false) {
+            const spot = document.createElement('div');
+            spot.className = 'spot';
+
+            if (parking === 'p2') spot.classList.add('p2-spot');
+            if (parking === 'extra') spot.classList.add('extra-spot');
+            if (isFrigo || parking === 'frigo') spot.classList.add('frigo-spot');
+
+            const id = spotId || `${parking}_${num}`;
+            spot.dataset.id = id;
+            spot.dataset.parking = parking;
+            spot.dataset.num = num;
+            if (zone) spot.dataset.zone = zone;
+            if (isFrigo || parking === 'frigo') spot.dataset.frigo = 'true';
+
+            const data = parkingData[parking] ? parkingData[parking][id] : null;
+            const plate = data?.plate || '';
+            const hasCales = data?.cales || false;
+            const hasRemorque = data?.remorque || false;
+            const isSale = data?.sale || false;
+
+            if (plate) spot.classList.add('filled');
+            if (isSale) spot.classList.add('sale');
+
+            let iconsHtml = '';
+            if (hasCales) iconsHtml += '<span title="Cales">🔺</span>';
+            if (hasRemorque) iconsHtml += '<span title="Remorque">🚛</span>';
+            if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
+            if (isSale) iconsHtml += '<span title="Sale">🧹</span>';
+
+            spot.innerHTML = `
+                <span class="spot-number">${String(num).padStart(2, '0')}</span>
+                <span class="spot-plate">${plate}</span>
+                <span class="spot-icons">${iconsHtml}</span>
+            `;
+
+            spot.addEventListener('click', () => openModal(spot));
+
+            return spot;
+        }
+
+        // ============================================
+        // MODAL
+        // ============================================
+        function openModal(spotElement) {
+            const id = spotElement.dataset.id;
+            const num = spotElement.dataset.num;
+            const parking = spotElement.dataset.parking;
+            const zone = spotElement.dataset.zone;
+            const isFrigo = spotElement.dataset.frigo === 'true';
+
+            currentSpot = { id, num, parking, zone, isFrigo, element: spotElement };
+
+            document.getElementById('modal-spot-id').textContent = `Place ${String(num).padStart(2, '0')}`;
+
+            let location = parking.toUpperCase();
+            if (zone) location = zone;
+            if (parking === 'frigo') location = 'P2 - FRIGO';
+            document.getElementById('modal-spot-location').textContent = location;
+
+            const typeEl = document.getElementById('modal-spot-type');
+            if (isFrigo || parking === 'frigo') {
+                typeEl.textContent = '❄️ Place réservée FRIGO';
+                typeEl.style.display = 'block';
+            } else {
+                typeEl.style.display = 'none';
+            }
+
+            const data = parkingData[parking] ? parkingData[parking][id] : null;
+            const plate = data?.plate || '';
+            const hasCales = data?.cales || false;
+            const hasRemorque = data?.remorque || false;
+            const isSale = data?.sale || false;
+
+            document.getElementById('modal-input').value = plate;
+            document.getElementById('modal-cales').checked = hasCales;
+            document.getElementById('modal-remorque').checked = hasRemorque;
+            document.getElementById('modal-sale').checked = isSale;
+
+            document.getElementById('btn-clear').style.display = (plate || isSale) ? 'block' : 'none';
+
+            document.getElementById('modal-overlay').classList.add('active');
+            document.getElementById('modal-input').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.remove('active');
+            currentSpot = null;
+        }
+
+        async function saveSpot() {
+            if (!currentSpot) return;
+
+            const plate = document.getElementById('modal-input').value.trim().toUpperCase();
+            const hasCales = document.getElementById('modal-cales').checked;
+            const hasRemorque = document.getElementById('modal-remorque').checked;
+            const isSale = document.getElementById('modal-sale').checked;
+            const { id, parking, element, isFrigo } = currentSpot;
+
+            let spotData = null;
+            if (plate || isSale) {
+                spotData = {
+                    plate: plate,
+                    cales: hasCales,
+                    remorque: hasRemorque,
+                    sale: isSale
+                };
+            }
+
+            // Appel API
+            const result = await apiUpdateSpot(parking, id, spotData);
+
+            if (result.success) {
+                // Mettre à jour l'affichage
+                if (plate) {
+                    element.classList.add('filled');
+                } else {
+                    element.classList.remove('filled');
+                }
+                if (isSale) {
+                    element.classList.add('sale');
+                } else {
+                    element.classList.remove('sale');
+                }
+
+                let iconsHtml = '';
+                if (hasCales && plate) iconsHtml += '<span title="Cales">🔺</span>';
+                if (hasRemorque && plate) iconsHtml += '<span title="Remorque">🚛</span>';
+                if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
+                if (isSale) iconsHtml += '<span title="Sale">🧹</span>';
+
+                element.querySelector('.spot-plate').textContent = plate;
+                element.querySelector('.spot-icons').innerHTML = iconsHtml;
+            }
+
+            closeModal();
+        }
+
+        async function clearSpot() {
+            if (!currentSpot) return;
+
+            const { id, parking, element, isFrigo } = currentSpot;
+
+            const result = await apiUpdateSpot(parking, id, null);
+
+            if (result.success) {
+                element.classList.remove('filled');
+                element.classList.remove('sale');
+                element.querySelector('.spot-plate').textContent = '';
+
+                let iconsHtml = '';
+                if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
+                element.querySelector('.spot-icons').innerHTML = iconsHtml;
+            }
+
+            closeModal();
+        }
+
+        // ============================================
+        // STATS
+        // ============================================
+        function updateStatsDisplay(stats) {
+            document.getElementById('stat-total').textContent = stats.total;
+            document.getElementById('stat-p1').textContent = `${stats.p1.filled}/${stats.p1.total}`;
+            document.getElementById('stat-p2').textContent = `${stats.p2.filled}/${stats.p2.total}`;
+            document.getElementById('stat-frigo').textContent = `${stats.frigo.filled}/${stats.frigo.total}`;
+            document.getElementById('stat-extra').textContent = `${stats.extra.filled}/${stats.extra.total}`;
+            document.getElementById('stat-cales').textContent = stats.cales;
+            document.getElementById('stat-remorques').textContent = stats.remorques;
+            document.getElementById('stat-sales').textContent = stats.sales;
+        }
+
+        // ============================================
+        // RECHERCHE
+        // ============================================
+        function setupSearch() {
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toUpperCase().trim();
+
+                document.querySelectorAll('.spot.highlight').forEach(el => {
+                    el.classList.remove('highlight');
+                });
+
+                if (query.length < 2) return;
+
+                document.querySelectorAll('.spot').forEach(spot => {
+                    const plate = spot.querySelector('.spot-plate').textContent;
+                    if (plate && plate.includes(query)) {
+                        spot.classList.add('highlight');
+                        spot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+        }
+
+        // ============================================
+        // ACTIONS GLOBALES
+        // ============================================
+        async function clearAll() {
+            if (confirm('⚠️ Êtes-vous sûr de vouloir effacer TOUTES les données ?')) {
+                const result = await apiClearAll();
+                if (result.success) {
+                    renderP1();
+                    renderP2();
+                    renderExtra();
+                }
+            }
+        }
+
+        // ============================================
+        // EXPORT PDF
+        // ============================================
+        async function exportPDF() {
+            const loading = document.getElementById('export-loading');
+            loading.classList.add('active');
+
+            try {
+                const { jsPDF } = window.jspdf;
+
+                const pdf = new jsPDF({
+                    orientation: 'landscape',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 8;
+
+                const date = new Date().toLocaleDateString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const totalCamions = document.getElementById('stat-total').textContent;
+                const statP1 = document.getElementById('stat-p1').textContent;
+                const statP2 = document.getElementById('stat-p2').textContent;
+                const statFrigo = document.getElementById('stat-frigo').textContent;
+                const statExtra = document.getElementById('stat-extra').textContent;
+                const statCales = document.getElementById('stat-cales').textContent;
+                const statRemorques = document.getElementById('stat-remorques').textContent;
+                const statSales = document.getElementById('stat-sales').textContent;
+
+                function drawHeader(title) {
+                    pdf.setFillColor(18, 18, 26);
+                    pdf.rect(0, 0, pageWidth, 28, 'F');
+
+                    pdf.setFont('helvetica', 'bold');
+                    pdf.setFontSize(16);
+                    pdf.setTextColor(232, 232, 240);
+                    pdf.text(title, margin, 10);
+
+                    pdf.setFontSize(9);
+                    pdf.setTextColor(136, 136, 170);
+                    pdf.text(`Export: ${date}`, pageWidth - margin, 10, { align: 'right' });
+
+                    pdf.setFontSize(10);
+                    pdf.setFont('helvetica', 'bold');
+
+                    let xPos = margin;
+                    pdf.setTextColor(0, 212, 170);
+                    pdf.text(`TOTAL: ${totalCamions}`, xPos, 18);
+
+                    xPos += 40;
+                    pdf.setTextColor(0, 212, 170);
+                    pdf.text(`P1: ${statP1}`, xPos, 18);
+
+                    xPos += 35;
+                    pdf.setTextColor(255, 107, 107);
+                    pdf.text(`P2: ${statP2}`, xPos, 18);
+
+                    xPos += 35;
+                    pdf.setTextColor(0, 191, 255);
+                    pdf.text(`Frigo: ${statFrigo}`, xPos, 18);
+
+                    xPos += 40;
+                    pdf.setTextColor(255, 217, 61);
+                    pdf.text(`Extra: ${statExtra}`, xPos, 18);
+
+                    xPos = margin;
+                    pdf.setTextColor(255, 152, 0);
+                    pdf.text(`Cales: ${statCales}`, xPos, 25);
+
+                    xPos += 40;
+                    pdf.setTextColor(156, 39, 176);
+                    pdf.text(`Remorques: ${statRemorques}`, xPos, 25);
+
+                    xPos += 50;
+                    pdf.setTextColor(139, 69, 19);
+                    pdf.text(`Places sales: ${statSales}`, xPos, 25);
+                }
+
+                // PAGE 1 - P1
+                drawHeader('PARKING P1');
+
+                const p1Section = document.querySelector('.parking-section.p1');
+                const canvasP1 = await html2canvas(p1Section, {
+                    scale: 3,
+                    backgroundColor: '#12121a',
+                    logging: false,
+                    useCORS: true
+                });
+
+                const imgP1 = canvasP1.toDataURL('image/png');
+                const availableHeight = pageHeight - 33;
+                const availableWidth = pageWidth - (margin * 2);
+
+                let imgP1Width = availableWidth;
+                let imgP1Height = (canvasP1.height * imgP1Width) / canvasP1.width;
+
+                if (imgP1Height > availableHeight) {
+                    imgP1Height = availableHeight;
+                    imgP1Width = (canvasP1.width * imgP1Height) / canvasP1.height;
+                }
+
+                const xOffset = (pageWidth - imgP1Width) / 2;
+                pdf.addImage(imgP1, 'PNG', xOffset, 31, imgP1Width, imgP1Height);
+
+                // PAGE 2 - P2
+                pdf.addPage();
+                drawHeader('PARKING P2');
+
+                const p2Section = document.querySelector('.parking-section.p2');
+                const canvasP2 = await html2canvas(p2Section, {
+                    scale: 3,
+                    backgroundColor: '#12121a',
+                    logging: false,
+                    useCORS: true
+                });
+
+                const imgP2 = canvasP2.toDataURL('image/png');
+
+                let imgP2Width = availableWidth;
+                let imgP2Height = (canvasP2.height * imgP2Width) / canvasP2.width;
+
+                if (imgP2Height > availableHeight) {
+                    imgP2Height = availableHeight;
+                    imgP2Width = (canvasP2.width * imgP2Height) / canvasP2.height;
+                }
+
+                const xOffset2 = (pageWidth - imgP2Width) / 2;
+                pdf.addImage(imgP2, 'PNG', xOffset2, 31, imgP2Width, imgP2Height);
+
+                // PAGE 3 - Extra
+                pdf.addPage();
+                drawHeader('PLACES EXTRA');
+
+                const extraSection = document.querySelector('.parking-section.extra');
+                const canvasExtra = await html2canvas(extraSection, {
+                    scale: 3,
+                    backgroundColor: '#12121a',
+                    logging: false,
+                    useCORS: true
+                });
+
+                const imgExtra = canvasExtra.toDataURL('image/png');
+
+                let imgExtraWidth = availableWidth;
+                let imgExtraHeight = (canvasExtra.height * imgExtraWidth) / canvasExtra.width;
+
+                if (imgExtraHeight > availableHeight) {
+                    imgExtraHeight = availableHeight;
+                    imgExtraWidth = (canvasExtra.width * imgExtraHeight) / canvasExtra.height;
+                }
+
+                const xOffset3 = (pageWidth - imgExtraWidth) / 2;
+                pdf.addImage(imgExtra, 'PNG', xOffset3, 31, imgExtraWidth, imgExtraHeight);
+
+                pdf.save(`parking_${new Date().toISOString().split('T')[0]}.pdf`);
+
+            } catch (error) {
+                console.error('Erreur export PDF:', error);
+                alert('❌ Erreur lors de l\'export PDF');
+            } finally {
+                loading.classList.remove('active');
+            }
+        }
+
+        // ============================================
+        // EVENTS
+        // ============================================
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+            if (e.key === 'Enter' && currentSpot) saveSpot();
+        });
+
+        document.getElementById('modal-overlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+    </script>
+</body>
+</html>
