@@ -1,0 +1,148 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\FireControl;
+use App\Entity\FireEquipment;
+use App\Form\FireControlType;
+use App\Repository\FireControlRepository;
+use App\Repository\FireEquipmentRepository;
+use App\Repository\FireEquipmentTypeRepository;
+use App\Security\Permission;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+#[Route('/fire-control')]
+class FireControlController extends AbstractController
+{
+    #[Route('', name: 'fire_control_index', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
+    public function index(
+        FireEquipmentRepository $equipmentRepo,
+        FireEquipmentTypeRepository $typeRepo,
+        FireControlRepository $controlRepo
+    ): Response {
+        $equipments = $equipmentRepo->findAllActive();
+        $types = $typeRepo->findAllActive();
+        $sectors = $equipmentRepo->findAllSectors();
+
+        // Grouper les équipements par type
+        $groupedByType = [];
+        foreach ($equipments as $equipment) {
+            $typeName = $equipment->getType()->getName();
+            if (!isset($groupedByType[$typeName])) {
+                $groupedByType[$typeName] = [
+                    'type' => $equipment->getType(),
+                    'equipments' => [],
+                ];
+            }
+            $groupedByType[$typeName]['equipments'][] = $equipment;
+        }
+
+        return $this->render('fire_control/index.html.twig', [
+            'groupedByType' => $groupedByType,
+            'types' => $types,
+            'sectors' => $sectors,
+            'todayControls' => $controlRepo->countTodayControls(),
+            'todayAnomalies' => $controlRepo->countTodayAnomalies(),
+        ]);
+    }
+
+    #[Route('/equipment/{id}', name: 'fire_control_equipment', methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::FIRE_CONTROL_CREATE)]
+    public function controlEquipment(
+        Request $request,
+        FireEquipment $equipment,
+        FireControlRepository $controlRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $control = new FireControl();
+        $control->setEquipment($equipment);
+        $control->setAgent($this->getUser());
+
+        $form = $this->createForm(FireControlType::class, $control);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($control);
+            $em->flush();
+
+            $this->addFlash('success', sprintf(
+                'Contrôle enregistré pour %s %s',
+                $equipment->getType()->getName(),
+                $equipment->getNumber()
+            ));
+
+            return $this->redirectToRoute('fire_control_index');
+        }
+
+        return $this->render('fire_control/control.html.twig', [
+            'equipment' => $equipment,
+            'form' => $form,
+            'recentControls' => $controlRepo->findByEquipment($equipment, 5),
+        ]);
+    }
+
+    #[Route('/quick-control', name: 'fire_control_quick', methods: ['POST'])]
+    #[IsGranted(Permission::FIRE_CONTROL_CREATE)]
+    public function quickControl(
+        Request $request,
+        FireEquipmentRepository $equipmentRepo,
+        EntityManagerInterface $em
+    ): Response {
+        $equipmentId = $request->request->get('equipment_id');
+        $status = $request->request->get('status', FireControl::STATUS_OK);
+        $comment = $request->request->get('comment', '');
+
+        if (!$this->isCsrfTokenValid('quick_control', $request->request->get('_token'))) {
+            $this->addFlash('error', 'Token CSRF invalide.');
+            return $this->redirectToRoute('fire_control_index');
+        }
+
+        $equipment = $equipmentRepo->find($equipmentId);
+        if (!$equipment) {
+            $this->addFlash('error', 'Équipement non trouvé.');
+            return $this->redirectToRoute('fire_control_index');
+        }
+
+        $control = new FireControl();
+        $control->setEquipment($equipment);
+        $control->setAgent($this->getUser());
+        $control->setStatus($status);
+        $control->setComment($comment ?: null);
+
+        $em->persist($control);
+        $em->flush();
+
+        $this->addFlash('success', sprintf(
+            'Contrôle enregistré: %s %s - %s',
+            $equipment->getType()->getName(),
+            $equipment->getNumber(),
+            $control->getStatusLabel()
+        ));
+
+        return $this->redirectToRoute('fire_control_index');
+    }
+
+    #[Route('/history', name: 'fire_control_history', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
+    public function history(FireControlRepository $repo): Response
+    {
+        return $this->render('fire_control/history.html.twig', [
+            'controls' => $repo->findByAgent($this->getUser(), 100),
+        ]);
+    }
+
+    #[Route('/today', name: 'fire_control_today', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
+    public function today(FireControlRepository $repo): Response
+    {
+        return $this->render('fire_control/today.html.twig', [
+            'controls' => $repo->findTodayControls(),
+        ]);
+    }
+}

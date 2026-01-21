@@ -83,6 +83,7 @@ class DashboardController extends AbstractController
                     ['label' => 'Historique tâches', 'route' => 'admin_tasks_history', 'icon' => 'fas fa-history'],
                     ['label' => 'Contrôles véhicules', 'route' => 'admin_controle_index', 'icon' => 'fas fa-car'],
                     ['label' => 'Contrôles vélos', 'route' => 'bike_control_index', 'icon' => 'fas fa-bicycle'],
+                    ['label' => 'Contrôle incendie', 'route' => 'admin_fire_controls_index', 'icon' => 'fas fa-fire-extinguisher'],
                 ],
             ],
             'logistique' => [
@@ -134,6 +135,8 @@ class DashboardController extends AbstractController
                     ['label' => 'Templates tâches', 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],
                     ['label' => 'Types d\'entrée', 'route' => 'admin_entry_type_index', 'icon' => 'fas fa-list'],
                     ['label' => 'Motifs', 'route' => 'admin_entry_motif_index', 'icon' => 'fas fa-clipboard-list'],
+                    ['label' => 'Types équip. incendie', 'route' => 'admin_fire_equipment_types', 'icon' => 'fas fa-fire'],
+                    ['label' => 'Équipements incendie', 'route' => 'admin_fire_equipments', 'icon' => 'fas fa-fire-extinguisher'],
                     ['label' => 'Logs système', 'route' => 'admin_action_log_index', 'icon' => 'fas fa-server'],
                 ],
             ],

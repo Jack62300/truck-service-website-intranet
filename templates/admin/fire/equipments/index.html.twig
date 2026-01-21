@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Équipements incendie{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1"><i class="fas fa-fire-extinguisher text-danger"></i> Équipements incendie</h1>
+            <p class="text-muted mb-0">Gérer les extincteurs, RIA, SSI et autres équipements</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('admin_fire_types_index') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-cog"></i> Types
+            </a>
+            <a href="{{ path('admin_fire_controls_index') }}" class="btn btn-outline-info">
+                <i class="fas fa-clipboard-check"></i> Historique
+            </a>
+            <a href="{{ path('admin_fire_equipments_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouvel équipement
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {# Filtres #}
+    <div class="card mb-4">
+        <div class="card-body py-2">
+            <div class="row align-items-center">
+                <div class="col-auto">
+                    <span class="text-muted">Filtrer par type:</span>
+                </div>
+                <div class="col">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary active" data-filter="all">Tous</button>
+                        {% for type in types %}
+                        <button type="button" class="btn btn-outline-secondary" data-filter="{{ type.id }}" style="border-color: {{ type.color ?? '#6c757d' }}; color: {{ type.color ?? '#6c757d' }}">
+                            {% if type.icon %}<i class="{{ type.icon }}"></i>{% endif %}
+                            {{ type.name }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <input type="text" class="form-control form-control-sm" id="searchEquipment" placeholder="Rechercher...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0" id="equipmentsTable">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Type</th>
+                        <th>Numéro</th>
+                        <th>Secteur</th>
+                        <th>Emplacement</th>
+                        <th>Dernier contrôle</th>
+                        <th>Statut</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for equipment in equipments %}
+                    <tr data-type="{{ equipment.type.id }}" class="equipment-row">
+                        <td>
+                            <span class="badge" style="background-color: {{ equipment.type.color ?? '#6c757d' }}">
+                                {% if equipment.type.icon %}<i class="{{ equipment.type.icon }}"></i>{% endif %}
+                                {{ equipment.type.name }}
+                            </span>
+                        </td>
+                        <td><strong>{{ equipment.number }}</strong></td>
+                        <td>{{ equipment.sector }}</td>
+                        <td>{{ equipment.location ?? '-' }}</td>
+                        <td>
+                            {% set lastControl = equipment.lastControl %}
+                            {% if lastControl %}
+                                <span class="badge bg-{{ lastControl.statusColor }}">{{ lastControl.statusLabel }}</span>
+                                <small class="text-muted d-block">{{ lastControl.controlledAt|date('d/m/Y H:i') }}</small>
+                            {% else %}
+                                <span class="text-muted">Jamais contrôlé</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if equipment.isActive %}
+                                <span class="badge bg-success">Actif</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ path('admin_fire_equipments_edit', {id: equipment.id}) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="post" action="{{ path('admin_fire_equipments_delete', {id: equipment.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cet équipement ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ equipment.id) }}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            <i class="fas fa-inbox fa-2x mb-2"></i>
+                            <p>Aucun équipement configuré</p>
+                            <a href="{{ path('admin_fire_equipments_new') }}" class="btn btn-primary btn-sm">
+                                Ajouter le premier équipement
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Filtrage par type
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+            document.querySelectorAll('.equipment-row').forEach(row => {
+                if (filter === 'all' || row.dataset.type === filter) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // Recherche
+    document.getElementById('searchEquipment').addEventListener('input', function() {
+        const search = this.value.toLowerCase();
+        document.querySelectorAll('.equipment-row').forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(search) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}

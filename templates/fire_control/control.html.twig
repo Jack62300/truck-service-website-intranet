@@ -1,0 +1,90 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contrôle - {{ equipment.type.name }} {{ equipment.number }}{% endblock %}
+
+{% block body %}
+<div class="container py-4" style="max-width: 600px;">
+    <div class="mb-4">
+        <a href="{{ path('fire_control_index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, {{ equipment.type.color ?? '#6c757d' }}, {{ equipment.type.color ?? '#6c757d' }}dd); color: white;">
+            <h5 class="mb-0">
+                {% if equipment.type.icon %}<i class="{{ equipment.type.icon }}"></i>{% endif %}
+                {{ equipment.type.name }} {{ equipment.number }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-6">
+                    <small class="text-muted">Secteur</small>
+                    <div class="fw-bold">{{ equipment.sector }}</div>
+                </div>
+                {% if equipment.location %}
+                <div class="col-6">
+                    <small class="text-muted">Emplacement</small>
+                    <div class="fw-bold">{{ equipment.location }}</div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if equipment.description %}
+            <div class="alert alert-info">
+                <small><i class="fas fa-info-circle"></i> {{ equipment.description }}</small>
+            </div>
+            {% endif %}
+
+            <hr>
+
+            <h6 class="mb-3">Enregistrer le contrôle</h6>
+
+            {{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+                <div class="mb-3">
+                    {{ form_label(form.status) }}
+                    <div class="btn-group w-100" role="group">
+                        {% for child in form.status %}
+                            <input type="radio" class="btn-check" name="{{ child.vars.full_name }}" id="{{ child.vars.id }}" value="{{ child.vars.value }}" {{ child.vars.checked ? 'checked' : '' }}>
+                            <label class="btn btn-outline-{{ child.vars.value == 'ok' ? 'success' : (child.vars.value == 'anomaly' ? 'warning' : 'danger') }}" for="{{ child.vars.id }}">
+                                {{ child.vars.label }}
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form_errors(form.status) }}
+                </div>
+
+                <div class="mb-3">
+                    {{ form_label(form.comment) }}
+                    {{ form_widget(form.comment, {'attr': {'class': 'form-control', 'rows': 3}}) }}
+                    {{ form_errors(form.comment) }}
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-save"></i> Enregistrer le contrôle
+                </button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+
+    {% if recentControls|length > 0 %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <h6 class="mb-0">Derniers contrôles</h6>
+        </div>
+        <ul class="list-group list-group-flush">
+            {% for control in recentControls %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="badge bg-{{ control.statusColor }}">{{ control.statusLabel }}</span>
+                    <small class="text-muted ms-2">{{ control.controlledAt|date('d/m/Y à H:i') }}</small>
+                </div>
+                <small class="text-muted">{{ control.agent.prenom }}</small>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

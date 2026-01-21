@@ -199,6 +199,16 @@ final class Permission
     public const CLIENT_EDIT = 'CLIENT_EDIT';
     public const CLIENT_DELETE = 'CLIENT_DELETE';
 
+    // ============================================
+    // CONTRÔLE INCENDIE
+    // ============================================
+    public const FIRE_CONTROL_VIEW = 'FIRE_CONTROL_VIEW';
+    public const FIRE_CONTROL_CREATE = 'FIRE_CONTROL_CREATE';
+    public const FIRE_EQUIPMENT_CREATE = 'FIRE_EQUIPMENT_CREATE';
+    public const FIRE_EQUIPMENT_EDIT = 'FIRE_EQUIPMENT_EDIT';
+    public const FIRE_EQUIPMENT_DELETE = 'FIRE_EQUIPMENT_DELETE';
+    public const FIRE_TYPE_ADMIN = 'FIRE_TYPE_ADMIN';
+
     /**
      * Retourne toutes les permissions groupées par module.
      * Utilisé pour l'interface d'administration des permissions.
@@ -346,6 +356,14 @@ final class Permission
                 self::CLIENT_CREATE => 'Créer un client',
                 self::CLIENT_EDIT => 'Modifier un client',
                 self::CLIENT_DELETE => 'Supprimer un client',
+            ],
+            'Contrôle Incendie' => [
+                self::FIRE_CONTROL_VIEW => 'Voir les équipements incendie',
+                self::FIRE_CONTROL_CREATE => 'Effectuer un contrôle',
+                self::FIRE_EQUIPMENT_CREATE => 'Ajouter un équipement',
+                self::FIRE_EQUIPMENT_EDIT => 'Modifier un équipement',
+                self::FIRE_EQUIPMENT_DELETE => 'Supprimer un équipement',
+                self::FIRE_TYPE_ADMIN => 'Gérer les types d\'équipements',
             ],
         ];
     }

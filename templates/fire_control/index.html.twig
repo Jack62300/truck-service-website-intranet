@@ -1,0 +1,198 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Contrôle Incendie{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.fire-control-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+.fire-header { margin-bottom: 24px; }
+.fire-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--twv-white); }
+.fire-stats { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.fire-stat { background: var(--twv-gray); border-radius: 12px; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
+.fire-stat i { font-size: 1.5rem; }
+.fire-stat .value { font-size: 1.5rem; font-weight: 700; }
+.fire-stat .label { font-size: 0.85rem; color: var(--twv-light-gray); }
+.fire-stat.success i { color: #10b981; }
+.fire-stat.warning i { color: #f59e0b; }
+.fire-stat.info i { color: #3b82f6; }
+
+.type-section { margin-bottom: 32px; }
+.type-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; }
+.type-header h2 { margin: 0; font-size: 1.2rem; font-weight: 600; color: white; }
+.type-header .count { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; }
+
+.equipment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.equipment-card { background: var(--twv-gray); border-radius: 10px; padding: 16px; transition: all 0.2s ease; }
+.equipment-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+.equipment-card .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.equipment-card .number { font-size: 1.2rem; font-weight: 700; color: var(--twv-white); }
+.equipment-card .sector { font-size: 0.85rem; color: var(--twv-light-gray); }
+.equipment-card .location { font-size: 0.8rem; color: var(--twv-light-gray); margin-top: 4px; }
+.equipment-card .last-control { font-size: 0.8rem; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--twv-dark-gray); }
+.equipment-card .actions { display: flex; gap: 8px; margin-top: 12px; }
+.equipment-card .btn-control { flex: 1; }
+
+.quick-control-form { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--twv-dark-gray); }
+.quick-control-form.active { display: block; }
+.status-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
+.status-btn { flex: 1; padding: 10px; border: 2px solid; border-radius: 8px; background: transparent; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 0.85rem; }
+.status-btn.ok { border-color: #10b981; color: #10b981; }
+.status-btn.ok:hover, .status-btn.ok.active { background: #10b981; color: white; }
+.status-btn.anomaly { border-color: #f59e0b; color: #f59e0b; }
+.status-btn.anomaly:hover, .status-btn.anomaly.active { background: #f59e0b; color: white; }
+.status-btn.out { border-color: #ef4444; color: #ef4444; }
+.status-btn.out:hover, .status-btn.out.active { background: #ef4444; color: white; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="fire-control-container">
+    <div class="fire-header">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1><i class="fas fa-fire-extinguisher text-danger"></i> Contrôle Incendie</h1>
+                <p class="text-muted mb-0">Effectuez les contrôles des équipements de sécurité incendie</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ path('fire_control_today') }}" class="btn btn-outline-info">
+                    <i class="fas fa-calendar-day"></i> Aujourd'hui
+                </a>
+                <a href="{{ path('fire_control_history') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-history"></i> Mon historique
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    {# Stats #}
+    <div class="fire-stats">
+        <div class="fire-stat info">
+            <i class="fas fa-clipboard-check"></i>
+            <div>
+                <div class="value">{{ todayControls }}</div>
+                <div class="label">Contrôles aujourd'hui</div>
+            </div>
+        </div>
+        <div class="fire-stat warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <div class="value">{{ todayAnomalies }}</div>
+                <div class="label">Anomalies</div>
+            </div>
+        </div>
+        <div class="fire-stat success">
+            <i class="fas fa-check-circle"></i>
+            <div>
+                <div class="value">{{ todayControls - todayAnomalies }}</div>
+                <div class="label">Conformes</div>
+            </div>
+        </div>
+    </div>
+
+    {# Équipements par type #}
+    {% for typeName, group in groupedByType %}
+    <div class="type-section">
+        <div class="type-header" style="background: linear-gradient(135deg, {{ group.type.color ?? '#6c757d' }}, {{ group.type.color ?? '#6c757d' }}dd);">
+            {% if group.type.icon %}<i class="{{ group.type.icon }}"></i>{% endif %}
+            <h2>{{ typeName }}</h2>
+            <span class="count">{{ group.equipments|length }} équipements</span>
+        </div>
+
+        <div class="equipment-grid">
+            {% for equipment in group.equipments %}
+            <div class="equipment-card" data-equipment-id="{{ equipment.id }}">
+                <div class="header">
+                    <div>
+                        <div class="number">{{ equipment.number }}</div>
+                        <div class="sector"><i class="fas fa-map-marker-alt"></i> {{ equipment.sector }}</div>
+                        {% if equipment.location %}
+                        <div class="location">{{ equipment.location }}</div>
+                        {% endif %}
+                    </div>
+                    {% set lastControl = equipment.lastControl %}
+                    {% if lastControl %}
+                    <span class="badge bg-{{ lastControl.statusColor }}">{{ lastControl.statusLabel }}</span>
+                    {% endif %}
+                </div>
+
+                {% if equipment.description %}
+                <p class="text-muted small mb-2">{{ equipment.description }}</p>
+                {% endif %}
+
+                {% if lastControl %}
+                <div class="last-control">
+                    <small class="text-muted">
+                        Dernier contrôle: {{ lastControl.controlledAt|date('d/m/Y à H:i') }}
+                        par {{ lastControl.agent.prenom }}
+                    </small>
+                </div>
+                {% endif %}
+
+                <div class="actions">
+                    <button type="button" class="btn btn-primary btn-control" onclick="toggleQuickControl({{ equipment.id }})">
+                        <i class="fas fa-clipboard-check"></i> Contrôler
+                    </button>
+                </div>
+
+                {# Formulaire de contrôle rapide #}
+                <div class="quick-control-form" id="quick-form-{{ equipment.id }}">
+                    <form method="post" action="{{ path('fire_control_quick') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('quick_control') }}">
+                        <input type="hidden" name="equipment_id" value="{{ equipment.id }}">
+                        <input type="hidden" name="status" value="ok" id="status-{{ equipment.id }}">
+
+                        <div class="status-buttons">
+                            <button type="button" class="status-btn ok active" onclick="setStatus({{ equipment.id }}, 'ok', this)">
+                                <i class="fas fa-check"></i> Conforme
+                            </button>
+                            <button type="button" class="status-btn anomaly" onclick="setStatus({{ equipment.id }}, 'anomaly', this)">
+                                <i class="fas fa-exclamation"></i> Anomalie
+                            </button>
+                            <button type="button" class="status-btn out" onclick="setStatus({{ equipment.id }}, 'out_of_service', this)">
+                                <i class="fas fa-times"></i> HS
+                            </button>
+                        </div>
+
+                        <div class="mb-2">
+                            <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Commentaire (optionnel)..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-save"></i> Enregistrer le contrôle
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+        <p class="text-muted">Aucun équipement à contrôler</p>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function toggleQuickControl(id) {
+    const form = document.getElementById('quick-form-' + id);
+    form.classList.toggle('active');
+}
+
+function setStatus(equipmentId, status, btn) {
+    document.getElementById('status-' + equipmentId).value = status;
+    const form = document.getElementById('quick-form-' + equipmentId);
+    form.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+</script>
+{% endblock %}

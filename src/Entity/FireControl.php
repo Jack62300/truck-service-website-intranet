@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Entity;
+
+use App\Repository\FireControlRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: FireControlRepository::class)]
+#[ORM\Table(name: 'fire_control')]
+class FireControl
+{
+    public const STATUS_OK = 'ok';
+    public const STATUS_ANOMALY = 'anomaly';
+    public const STATUS_OUT_OF_SERVICE = 'out_of_service';
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne(inversedBy: 'controls')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?FireEquipment $equipment = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $agent = null;
+
+    #[ORM\Column(length: 20)]
+    private string $status = self::STATUS_OK;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $comment = null;
+
+    #[ORM\Column(type: 'datetime_immutable')]
+    private ?\DateTimeImmutable $controlledAt = null;
+
+    public function __construct()
+    {
+        $this->controlledAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getEquipment(): ?FireEquipment
+    {
+        return $this->equipment;
+    }
+
+    public function setEquipment(?FireEquipment $equipment): static
+    {
+        $this->equipment = $equipment;
+        return $this;
+    }
+
+    public function getAgent(): ?User
+    {
+        return $this->agent;
+    }
+
+    public function setAgent(?User $agent): static
+    {
+        $this->agent = $agent;
+        return $this;
+    }
+
+    public function getStatus(): string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(string $status): static
+    {
+        $this->status = $status;
+        return $this;
+    }
+
+    public function getComment(): ?string
+    {
+        return $this->comment;
+    }
+
+    public function setComment(?string $comment): static
+    {
+        $this->comment = $comment;
+        return $this;
+    }
+
+    public function getControlledAt(): ?\DateTimeImmutable
+    {
+        return $this->controlledAt;
+    }
+
+    public function setControlledAt(\DateTimeImmutable $controlledAt): static
+    {
+        $this->controlledAt = $controlledAt;
+        return $this;
+    }
+
+    public function isOk(): bool
+    {
+        return $this->status === self::STATUS_OK;
+    }
+
+    public function isAnomaly(): bool
+    {
+        return $this->status === self::STATUS_ANOMALY;
+    }
+
+    public function isOutOfService(): bool
+    {
+        return $this->status === self::STATUS_OUT_OF_SERVICE;
+    }
+
+    public static function getStatusChoices(): array
+    {
+        return [
+            'Conforme' => self::STATUS_OK,
+            'Anomalie' => self::STATUS_ANOMALY,
+            'Hors service' => self::STATUS_OUT_OF_SERVICE,
+        ];
+    }
+
+    public function getStatusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_OK => 'Conforme',
+            self::STATUS_ANOMALY => 'Anomalie',
+            self::STATUS_OUT_OF_SERVICE => 'Hors service',
+            default => 'Inconnu',
+        };
+    }
+
+    public function getStatusColor(): string
+    {
+        return match ($this->status) {
+            self::STATUS_OK => 'success',
+            self::STATUS_ANOMALY => 'warning',
+            self::STATUS_OUT_OF_SERVICE => 'danger',
+            default => 'secondary',
+        };
+    }
+}
