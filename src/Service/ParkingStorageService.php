@@ -2,27 +2,19 @@
 
 namespace App\Service;
 
-use Symfony\Component\Filesystem\Filesystem;
+use App\Entity\ParkingData;
+use App\Repository\ParkingDataRepository;
+use Doctrine\ORM\EntityManagerInterface;
 
 /**
- * Service de stockage des données du parking en fichier JSON local.
- * N'utilise pas la base de données.
+ * Service de stockage des données du parking en base de données.
  */
 class ParkingStorageService
 {
-    private string $storagePath;
-    private Filesystem $filesystem;
-
-    public function __construct(string $projectDir)
-    {
-        $this->storagePath = $projectDir . '/var/data/parking.json';
-        $this->filesystem = new Filesystem();
-
-        // Créer le dossier si nécessaire
-        $dir = dirname($this->storagePath);
-        if (!$this->filesystem->exists($dir)) {
-            $this->filesystem->mkdir($dir, 0755);
-        }
+    public function __construct(
+        private ParkingDataRepository $repository,
+        private EntityManagerInterface $em
+    ) {
     }
 
     /**
@@ -30,12 +22,13 @@ class ParkingStorageService
      */
     public function getData(): array
     {
-        if (!$this->filesystem->exists($this->storagePath)) {
+        $parkingData = $this->repository->findMain();
+
+        if (!$parkingData) {
             return $this->getEmptyData();
         }
 
-        $content = file_get_contents($this->storagePath);
-        $data = json_decode($content, true);
+        $data = $parkingData->getData();
 
         if (!$data) {
             return $this->getEmptyData();
@@ -49,8 +42,15 @@ class ParkingStorageService
      */
     public function saveData(array $data): void
     {
-        $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-        $this->filesystem->dumpFile($this->storagePath, $json);
+        $parkingData = $this->repository->findMain();
+
+        if (!$parkingData) {
+            $parkingData = new ParkingData();
+            $parkingData->setDataKey('main');
+        }
+
+        $parkingData->setData($data);
+        $this->repository->save($parkingData, true);
     }
 
     /**
