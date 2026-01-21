@@ -101,17 +101,24 @@
 								</td>
 								<td class="cell-actions">
 									<div class="action-buttons">
-										<a class="btn-action btn-view" 
+										<a class="btn-action btn-view"
 										   href="{{ path('admin_incident_report_show', {id: report.id}) }}"
 										   title="Voir le rapport">
 											<i class="fas fa-eye"></i>
 											<span class="btn-label">Voir</span>
 										</a>
-										<a class="btn-action btn-pdf" 
+										<a class="btn-action btn-pdf"
 										   href="{{ path('admin_incident_report_pdf', {id: report.id}) }}"
 										   title="Télécharger en PDF">
 											<i class="fas fa-file-pdf"></i>
 											<span class="btn-label">PDF</span>
+										</a>
+										<a class="btn-action btn-complaint"
+										   href="{{ path('admin_incident_report_pre_complaint', {id: report.id}) }}"
+										   title="Générer une pré-plainte"
+										   target="_blank">
+											<i class="fas fa-gavel"></i>
+											<span class="btn-label">Pré-plainte</span>
 										</a>
 									</div>
 								</td>

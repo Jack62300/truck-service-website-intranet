@@ -342,6 +342,18 @@
     text-decoration: none;
 }
 
+.btn-complaint {
+    color: #6366f1;
+    border: 1px solid #6366f1;
+}
+
+.btn-complaint:hover {
+    background-color: rgba(99, 102, 241, 0.1);
+    border-color: #6366f1;
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
 /* =====================================================
    EMPTY STATE
    ===================================================== */

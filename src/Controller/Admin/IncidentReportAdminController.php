@@ -68,4 +68,39 @@ class IncidentReportAdminController extends AbstractController
             ]
         );
     }
+
+    #[Route('/{id}/pre-plainte', name: 'admin_incident_report_pre_complaint', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function preComplaint(IncidentReport $report): Response
+    {
+        $projectDir = $this->getParameter('kernel.project_dir');
+        $publicDir  = realpath($projectDir . '/public');
+
+        $options = new Options();
+        $options->set('defaultFont', 'DejaVu Sans');
+        $options->set('isRemoteEnabled', false);
+        $options->set('isHtml5ParserEnabled', true);
+        $options->setChroot($publicDir);
+
+        $dompdf = new Dompdf($options);
+
+        $html = $this->renderView('admin/incident_report/pre_complaint_pdf.html.twig', [
+            'report' => $report,
+            'companyName' => 'TWV - Trans Vannes Voyageurs',
+            'companyAddress' => 'À compléter',
+            'companyPhone' => 'À compléter',
+        ]);
+
+        $dompdf->loadHtml($html, 'UTF-8');
+        $dompdf->setPaper('A4', 'portrait');
+        $dompdf->render();
+
+        return new Response(
+            $dompdf->output(),
+            200,
+            [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="pre_plainte_rapport_'.$report->getId().'.pdf"',
+            ]
+        );
+    }
 }

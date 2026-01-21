@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Pré-Plainte - Dégradation Équipement Incendie</title>
+    <title>Pré-Plainte - Rapport d'Incident #{{ report.id }}</title>
     <style>
         @page {
             margin: 20mm 15mm 20mm 15mm;
@@ -16,7 +16,7 @@
             font-family: DejaVu Sans, Arial, sans-serif;
             font-size: 11px;
             color: #000;
-            line-height: 1.4;
+            line-height: 1.5;
             background: white;
         }
 
@@ -68,7 +68,7 @@
 
         /* Sections */
         .section {
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
         .section-title {
             font-size: 12px;
@@ -76,7 +76,7 @@
             text-transform: uppercase;
             background: #f0f0f0;
             padding: 8px 12px;
-            border-left: 4px solid #000;
+            border-left: 4px solid #1a365d;
             margin-bottom: 12px;
         }
         .section-content {
@@ -104,7 +104,7 @@
         .facts-box {
             border: 1px solid #000;
             padding: 15px;
-            min-height: 100px;
+            min-height: 80px;
             background: #fafafa;
             margin-bottom: 15px;
         }
@@ -116,35 +116,40 @@
             margin-bottom: 0;
         }
 
-        /* État de l'équipement */
-        .status-badge {
+        /* Gravité */
+        .severity-badge {
             display: inline-block;
             padding: 4px 12px;
             border-radius: 3px;
             font-weight: bold;
             font-size: 10px;
         }
-        .status-anomaly {
-            background: #fff3cd;
-            color: #856404;
-            border: 1px solid #ffc107;
+        .severity-critique {
+            background: #fecaca;
+            color: #991b1b;
+            border: 1px solid #ef4444;
         }
-        .status-hs {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #dc3545;
+        .severity-elevee {
+            background: #fed7aa;
+            color: #9a3412;
+            border: 1px solid #f97316;
         }
-        .status-ok {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #28a745;
+        .severity-moyenne {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #f59e0b;
+        }
+        .severity-faible {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
         }
 
         /* Signatures */
         .signatures {
             display: table;
             width: 100%;
-            margin-top: 40px;
+            margin-top: 30px;
         }
         .signature-box {
             display: table-cell;
@@ -159,7 +164,7 @@
         }
         .signature-line {
             border-bottom: 1px solid #000;
-            height: 60px;
+            height: 50px;
             margin-top: 10px;
         }
         .signature-date {
@@ -170,7 +175,7 @@
 
         /* Footer */
         .footer {
-            margin-top: 30px;
+            margin-top: 25px;
             padding-top: 15px;
             border-top: 1px solid #ccc;
             font-size: 8px;
@@ -183,23 +188,35 @@
 
         /* Avertissement */
         .warning-box {
-            background: #fff3cd;
-            border: 1px solid #ffc107;
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
             padding: 10px 15px;
             margin-bottom: 20px;
             font-size: 10px;
         }
         .warning-box strong {
-            color: #856404;
+            color: #92400e;
         }
 
         /* Photos section */
-        .photos-section {
-            margin-top: 15px;
-        }
         .photos-note {
             font-style: italic;
             color: #666;
+            font-size: 10px;
+            margin-top: 10px;
+        }
+
+        /* Agents list */
+        .agents-list {
+            margin-top: 5px;
+        }
+        .agent-item {
+            display: inline-block;
+            background: #e5e7eb;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-right: 5px;
+            margin-bottom: 5px;
             font-size: 10px;
         }
     </style>
@@ -209,7 +226,17 @@
     <div class="official-header">
         <div class="republic">REPUBLIQUE FRANCAISE</div>
         <div class="document-title">PRE-PLAINTE</div>
-        <div class="document-subtitle">Dégradation / Détérioration d'équipement de sécurité incendie</div>
+        <div class="document-subtitle">
+            {% if report.type == 'incident' %}
+                Incident / Agression / Dégradation
+            {% elseif report.type == 'intervention' %}
+                Intervention sur incident
+            {% elseif report.type == 'anomalie' %}
+                Anomalie constatée
+            {% else %}
+                Problème technique
+            {% endif %}
+        </div>
     </div>
 
     <!-- Avertissement -->
@@ -220,11 +247,12 @@
     <!-- Références -->
     <div class="ref-box">
         <div class="ref-left">
-            <div class="ref-item"><span class="ref-label">N° de référence :</span> TWV-FC-{{ control.id }}-{{ control.controlledAt|date('Ymd') }}</div>
-            <div class="ref-item"><span class="ref-label">Date du constat :</span> {{ control.controlledAt|date('d/m/Y à H:i') }}</div>
+            <div class="ref-item"><span class="ref-label">N° de référence :</span> TWV-IR-{{ report.id }}-{{ report.occurredAt|date('Ymd') }}</div>
+            <div class="ref-item"><span class="ref-label">Date des faits :</span> {{ report.occurredAt|date('d/m/Y à H:i') }}</div>
         </div>
         <div class="ref-right">
             <div class="ref-item"><span class="ref-label">Document généré le :</span> {{ "now"|date('d/m/Y à H:i') }}</div>
+            <div class="ref-item"><span class="ref-label">Rapport créé le :</span> {{ report.createdAt|date('d/m/Y à H:i') }}</div>
         </div>
     </div>
 
@@ -235,50 +263,60 @@
             <table class="info-table">
                 <tr>
                     <th>Raison sociale</th>
-                    <td><strong>{{ companyName|default('TWV - Trans Vannes Voyageurs') }}</strong></td>
+                    <td><strong>{{ companyName }}</strong></td>
                 </tr>
                 <tr>
                     <th>Adresse</th>
-                    <td>{{ companyAddress|default('À compléter') }}</td>
+                    <td>{{ companyAddress }}</td>
                 </tr>
                 <tr>
                     <th>Téléphone</th>
-                    <td>{{ companyPhone|default('À compléter') }}</td>
+                    <td>{{ companyPhone }}</td>
                 </tr>
                 <tr>
                     <th>Représentant</th>
-                    <td>{{ representant|default('À compléter lors du dépôt de plainte') }}</td>
+                    <td>À compléter lors du dépôt de plainte</td>
                 </tr>
             </table>
         </div>
     </div>
 
-    <!-- Équipement concerné -->
+    <!-- Informations sur l'incident -->
     <div class="section">
-        <div class="section-title">Équipement Concerné</div>
+        <div class="section-title">Informations sur l'Incident</div>
         <div class="section-content">
             <table class="info-table">
                 <tr>
-                    <th>Type d'équipement</th>
-                    <td><strong>{{ control.equipment.type.name }}</strong></td>
+                    <th>Type de rapport</th>
+                    <td><strong>{{ report.type|capitalize }}</strong></td>
                 </tr>
                 <tr>
-                    <th>Numéro d'identification</th>
-                    <td><strong>{{ control.equipment.number }}</strong></td>
+                    <th>Titre / Objet</th>
+                    <td><strong>{{ report.title }}</strong></td>
                 </tr>
                 <tr>
-                    <th>Localisation / Secteur</th>
-                    <td>{{ control.equipment.sector }}</td>
+                    <th>Date et heure des faits</th>
+                    <td>{{ report.occurredAt|date('d/m/Y à H:i') }}</td>
                 </tr>
                 <tr>
-                    <th>État constaté</th>
+                    <th>Lieu</th>
+                    <td>{{ report.location ?? 'Non précisé' }}</td>
+                </tr>
+                {% if report.vehicleRef %}
+                <tr>
+                    <th>Véhicule concerné</th>
+                    <td>{{ report.vehicleRef }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <th>Gravité</th>
                     <td>
-                        {% if control.status == 'anomaly' %}
-                            <span class="status-badge status-anomaly">ANOMALIE DETECTEE</span>
-                        {% elseif control.status == 'out_of_service' %}
-                            <span class="status-badge status-hs">HORS SERVICE</span>
+                        {% if report.severity %}
+                            <span class="severity-badge severity-{{ report.severity }}">
+                                {{ report.severity|upper }}
+                            </span>
                         {% else %}
-                            <span class="status-badge status-ok">CONFORME</span>
+                            Non évaluée
                         {% endif %}
                     </td>
                 </tr>
@@ -286,66 +324,88 @@
         </div>
     </div>
 
-    <!-- Agent ayant constaté -->
+    <!-- Personnes impliquées -->
     <div class="section">
-        <div class="section-title">Agent Ayant Effectué le Constat</div>
+        <div class="section-title">Personnes Impliquées / Témoins</div>
         <div class="section-content">
             <table class="info-table">
                 <tr>
-                    <th>Nom et prénom</th>
-                    <td><strong>{{ control.agent.prenom }} {{ control.agent.nom }}</strong></td>
+                    <th>Auteur du rapport</th>
+                    <td><strong>{{ report.authorFullName }}</strong> ({{ report.author.email }})</td>
                 </tr>
+                {% if report.agents|length > 0 %}
                 <tr>
-                    <th>Date et heure du constat</th>
-                    <td>{{ control.controlledAt|date('d/m/Y à H:i') }}</td>
+                    <th>Agents présents</th>
+                    <td>
+                        <div class="agents-list">
+                            {% for agent in report.agents %}
+                                <span class="agent-item">{{ agent.prenom }} {{ agent.nom }}</span>
+                            {% endfor %}
+                        </div>
+                    </td>
                 </tr>
+                {% endif %}
             </table>
         </div>
     </div>
 
     <!-- Description des faits -->
     <div class="section">
-        <div class="section-title">Description des Faits</div>
+        <div class="section-title">Description Détaillée des Faits</div>
         <div class="section-content">
             <div class="facts-box">
                 <p>
-                    Je soussigné(e), agissant en qualité de représentant de la société <strong>{{ companyName|default('TWV - Trans Vannes Voyageurs') }}</strong>,
+                    Je soussigné(e), agissant en qualité de représentant de la société <strong>{{ companyName }}</strong>,
                     déclare porter à la connaissance des autorités compétentes les faits suivants :
                 </p>
                 <p>
-                    Le <strong>{{ control.controlledAt|date('d/m/Y') }}</strong> à <strong>{{ control.controlledAt|date('H:i') }}</strong>,
-                    lors d'un contrôle de routine des équipements de sécurité incendie, notre agent
-                    <strong>{{ control.agent.prenom }} {{ control.agent.nom }}</strong> a constaté
-                    {% if control.status == 'out_of_service' %}
-                        que l'équipement <strong>{{ control.equipment.type.name }} n°{{ control.equipment.number }}</strong>
-                        situé dans le secteur <strong>{{ control.equipment.sector }}</strong> était <strong>HORS SERVICE</strong>.
-                    {% else %}
-                        une <strong>ANOMALIE</strong> sur l'équipement <strong>{{ control.equipment.type.name }} n°{{ control.equipment.number }}</strong>
-                        situé dans le secteur <strong>{{ control.equipment.sector }}</strong>.
-                    {% endif %}
+                    Le <strong>{{ report.occurredAt|date('d/m/Y') }}</strong> à <strong>{{ report.occurredAt|date('H:i') }}</strong>,
+                    {% if report.location %}au lieu-dit <strong>{{ report.location }}</strong>,{% endif %}
+                    {% if report.vehicleRef %}concernant le véhicule <strong>{{ report.vehicleRef }}</strong>,{% endif %}
+                    les faits suivants ont été constatés :
                 </p>
-                {% if control.comment %}
                 <p>
-                    <strong>Observations de l'agent :</strong><br>
-                    {{ control.comment }}
-                </p>
-                {% endif %}
-                <p>
-                    Cette dégradation / détérioration compromet la sécurité des personnes et des biens et constitue
-                    une infraction aux règles de sécurité incendie en vigueur.
+                    {{ report.description }}
                 </p>
             </div>
-
-            {% if control.photos|length > 0 %}
-            <div class="photos-section">
-                <p class="photos-note">
-                    <strong>Pièces jointes :</strong> {{ control.photos|length }} photo(s) disponible(s) en annexe de ce document.
-                    Les photos originales sont conservées dans le système de gestion TWV (référence: TWV-FC-{{ control.id }}).
-                </p>
-            </div>
-            {% endif %}
         </div>
     </div>
+
+    <!-- Actions menées -->
+    {% if report.actionsTaken %}
+    <div class="section">
+        <div class="section-title">Actions Menées Suite à l'Incident</div>
+        <div class="section-content">
+            <div class="facts-box">
+                <p>{{ report.actionsTaken }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Dégâts -->
+    {% if report.damages %}
+    <div class="section">
+        <div class="section-title">Dégâts Matériels Constatés</div>
+        <div class="section-content">
+            <div class="facts-box">
+                <p>{{ report.damages }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Blessures -->
+    {% if report.injuries %}
+    <div class="section">
+        <div class="section-title">Blessures / Dommages Corporels</div>
+        <div class="section-content">
+            <div class="facts-box">
+                <p>{{ report.injuries }}</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
 
     <!-- Préjudice estimé -->
     <div class="section">
@@ -354,17 +414,25 @@
             <table class="info-table">
                 <tr>
                     <th>Nature du préjudice</th>
-                    <td>Dégradation volontaire / Détérioration d'équipement de sécurité incendie</td>
+                    <td>
+                        {% if report.damages %}Dégâts matériels{% endif %}
+                        {% if report.damages and report.injuries %} / {% endif %}
+                        {% if report.injuries %}Dommages corporels{% endif %}
+                        {% if not report.damages and not report.injuries %}À évaluer{% endif %}
+                    </td>
                 </tr>
                 <tr>
                     <th>Estimation du préjudice</th>
-                    <td>À évaluer (coût de remplacement/réparation de l'équipement)</td>
-                </tr>
-                <tr>
-                    <th>Conséquences</th>
-                    <td>Non-conformité aux normes de sécurité incendie - Risque pour la sécurité des personnes</td>
+                    <td>À évaluer (expertise à réaliser si nécessaire)</td>
                 </tr>
             </table>
+
+            {% if report.photos|length > 0 %}
+            <p class="photos-note">
+                <strong>Pièces jointes :</strong> {{ report.photos|length }} photo(s) disponible(s) en annexe de ce document.
+                Les photos originales sont conservées dans le système de gestion TWV (référence: TWV-IR-{{ report.id }}).
+            </p>
+            {% endif %}
         </div>
     </div>
 
@@ -385,7 +453,7 @@
     <div class="footer">
         <p><strong>Document généré automatiquement par le système de gestion TWV</strong></p>
         <p>Ce document doit être complété et signé avant présentation aux autorités compétentes.</p>
-        <p>Référence interne : TWV-FC-{{ control.id }}-{{ control.controlledAt|date('Ymd') }} | Généré le {{ "now"|date('d/m/Y à H:i') }}</p>
+        <p>Référence interne : TWV-IR-{{ report.id }}-{{ report.occurredAt|date('Ymd') }} | Généré le {{ "now"|date('d/m/Y à H:i') }}</p>
     </div>
 </body>
 </html>
