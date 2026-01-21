@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Mes Contrôles Incendie</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: DejaVu Sans, sans-serif;
+            font-size: 10px;
+            color: #333;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dc2626;
+            padding-bottom: 15px;
+        }
+        .header h1 {
+            font-size: 18px;
+            color: #dc2626;
+            margin-bottom: 5px;
+        }
+        .header .subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+        .header .agent-info {
+            font-size: 11px;
+            margin-top: 5px;
+            color: #333;
+            font-weight: bold;
+        }
+        .header .date-range {
+            font-size: 11px;
+            margin-top: 5px;
+            color: #333;
+        }
+        .stats {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .stat {
+            display: table-cell;
+            width: 33.33%;
+            text-align: center;
+            padding: 10px;
+            background: #f5f5f5;
+        }
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+        .stat-label {
+            font-size: 9px;
+            color: #666;
+        }
+        .stat.ok .stat-value { color: #10b981; }
+        .stat.anomaly .stat-value { color: #f59e0b; }
+        .stat.total .stat-value { color: #3b82f6; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        thead {
+            background: #dc2626;
+            color: white;
+        }
+        th {
+            padding: 8px 5px;
+            text-align: left;
+            font-size: 9px;
+            font-weight: bold;
+        }
+        td {
+            padding: 6px 5px;
+            border-bottom: 1px solid #ddd;
+            font-size: 9px;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            color: white;
+        }
+        .badge-ok { background: #10b981; }
+        .badge-anomaly { background: #f59e0b; }
+        .badge-hs { background: #ef4444; }
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 8px;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Mes Contrôles Incendie</h1>
+        <div class="subtitle">TWV - Sécurité Incendie</div>
+        <div class="agent-info">Agent: {{ agent.prenom }} {{ agent.nom }}</div>
+        <div class="date-range">
+            Période du {{ startDate|date('d/m/Y') }} au {{ endDate|date('d/m/Y') }}
+        </div>
+    </div>
+
+    {% set okCount = 0 %}
+    {% set anomalyCount = 0 %}
+    {% for control in controls %}
+        {% if control.status == 'ok' %}
+            {% set okCount = okCount + 1 %}
+        {% else %}
+            {% set anomalyCount = anomalyCount + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="stats">
+        <div class="stat total">
+            <div class="stat-value">{{ controls|length }}</div>
+            <div class="stat-label">TOTAL CONTRÔLES</div>
+        </div>
+        <div class="stat ok">
+            <div class="stat-value">{{ okCount }}</div>
+            <div class="stat-label">CONFORMES</div>
+        </div>
+        <div class="stat anomaly">
+            <div class="stat-value">{{ anomalyCount }}</div>
+            <div class="stat-label">ANOMALIES</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 15%">Date/Heure</th>
+                <th style="width: 18%">Type</th>
+                <th style="width: 10%">N°</th>
+                <th style="width: 15%">Secteur</th>
+                <th style="width: 12%">État</th>
+                <th style="width: 30%">Commentaire</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for control in controls %}
+            <tr>
+                <td>{{ control.controlledAt|date('d/m/Y H:i') }}</td>
+                <td>{{ control.equipment.type.name }}</td>
+                <td><strong>{{ control.equipment.number }}</strong></td>
+                <td>{{ control.equipment.sector }}</td>
+                <td>
+                    {% if control.status == 'ok' %}
+                        <span class="badge badge-ok">OK</span>
+                    {% elseif control.status == 'anomaly' %}
+                        <span class="badge badge-anomaly">Anomalie</span>
+                    {% else %}
+                        <span class="badge badge-hs">HS</span>
+                    {% endif %}
+                </td>
+                <td>{{ control.comment ?? '-' }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 20px;">Aucun contrôle pour cette période</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">
+        Document généré le {{ "now"|date('d/m/Y à H:i') }} - TWV Sécurité Incendie
+    </div>
+</body>
+</html>

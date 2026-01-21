@@ -23,6 +23,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 #[Route('/fire-control')]
 class FireControlController extends AbstractController
@@ -184,6 +186,49 @@ class FireControlController extends AbstractController
     {
         return $this->render('fire_control/history.html.twig', [
             'controls' => $repo->findByAgent($this->getUser(), 100),
+        ]);
+    }
+
+    #[Route('/history/export', name: 'fire_control_history_export', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
+    public function historyExport(Request $request, FireControlRepository $repo): Response
+    {
+        $startDate = $request->query->get('start');
+        $endDate = $request->query->get('end');
+
+        if (!$startDate || !$endDate) {
+            $this->addFlash('error', 'Veuillez sélectionner une plage de dates.');
+            return $this->redirectToRoute('fire_control_history');
+        }
+
+        $start = new \DateTime($startDate);
+        $end = new \DateTime($endDate . ' 23:59:59');
+
+        $controls = $repo->findByAgentAndDateRange($this->getUser(), $start, $end);
+
+        // Generate PDF
+        $html = $this->renderView('fire_control/export_pdf.html.twig', [
+            'controls' => $controls,
+            'startDate' => $start,
+            'endDate' => $end,
+            'agent' => $this->getUser(),
+        ]);
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'landscape');
+        $dompdf->render();
+
+        $filename = 'mes_controles_incendie_' . $start->format('Y-m-d') . '_' . $end->format('Y-m-d') . '.pdf';
+
+        return new Response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
 

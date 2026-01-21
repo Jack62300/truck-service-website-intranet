@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Dompdf\Dompdf;
+use Dompdf\Options;
 
 #[Route('/admin/fire')]
 class FireEquipmentAdminController extends AbstractController
@@ -191,6 +193,48 @@ class FireEquipmentAdminController extends AbstractController
     {
         return $this->render('admin/fire/controls/anomalies.html.twig', [
             'controls' => $repo->findWithAnomalies(100),
+        ]);
+    }
+
+    #[Route('/controls/export', name: 'admin_fire_controls_export', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_EQUIPMENT_CREATE)]
+    public function controlsExport(Request $request, FireControlRepository $repo): Response
+    {
+        $startDate = $request->query->get('start');
+        $endDate = $request->query->get('end');
+
+        if (!$startDate || !$endDate) {
+            $this->addFlash('error', 'Veuillez sélectionner une plage de dates.');
+            return $this->redirectToRoute('admin_fire_controls_index');
+        }
+
+        $start = new \DateTime($startDate);
+        $end = new \DateTime($endDate . ' 23:59:59');
+
+        $controls = $repo->findByDateRange($start, $end);
+
+        // Generate PDF
+        $html = $this->renderView('admin/fire/controls/export_pdf.html.twig', [
+            'controls' => $controls,
+            'startDate' => $start,
+            'endDate' => $end,
+        ]);
+
+        $options = new Options();
+        $options->set('isHtml5ParserEnabled', true);
+        $options->set('isRemoteEnabled', true);
+        $options->set('defaultFont', 'DejaVu Sans');
+
+        $dompdf = new Dompdf($options);
+        $dompdf->loadHtml($html);
+        $dompdf->setPaper('A4', 'landscape');
+        $dompdf->render();
+
+        $filename = 'controles_incendie_' . $start->format('Y-m-d') . '_' . $end->format('Y-m-d') . '.pdf';
+
+        return new Response($dompdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
     }
 

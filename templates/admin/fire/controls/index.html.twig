@@ -240,6 +240,63 @@
     font-size: 0.75rem;
     font-weight: 600;
 }
+
+/* Export Bar */
+.fire-admin-export-bar {
+    background: var(--twv-gray);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fire-admin-export-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fire-admin-export-label {
+    color: var(--twv-white);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fire-admin-export-label i {
+    color: #ef4444;
+}
+
+.fire-admin-export-date {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.9rem;
+}
+
+.fire-admin-export-date:focus {
+    outline: none;
+    border-color: var(--twv-primary);
+}
+
+.fire-admin-export-sep {
+    color: var(--twv-light-gray);
+}
+
+.fire-admin-btn-export {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.fire-admin-btn-export:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    color: white;
+}
 </style>
 {% endblock %}
 
@@ -262,6 +319,19 @@
                 <i class="fas fa-cogs"></i> Types
             </a>
         </div>
+    </div>
+
+    <!-- Export PDF Filter -->
+    <div class="fire-admin-export-bar">
+        <form action="{{ path('admin_fire_controls_export') }}" method="GET" class="fire-admin-export-form">
+            <span class="fire-admin-export-label"><i class="fas fa-file-pdf"></i> Exporter PDF:</span>
+            <input type="date" name="start" class="fire-admin-export-date" required>
+            <span class="fire-admin-export-sep">au</span>
+            <input type="date" name="end" class="fire-admin-export-date" required>
+            <button type="submit" class="fire-admin-btn fire-admin-btn-export">
+                <i class="fas fa-download"></i> Télécharger
+            </button>
+        </form>
     </div>
 
     <!-- Stats -->

@@ -170,6 +170,71 @@
     margin-bottom: 20px;
 }
 
+/* Export Bar */
+.fc-history-export-bar {
+    background: var(--twv-gray);
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fc-history-export-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.fc-history-export-label {
+    color: var(--twv-white);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fc-history-export-label i {
+    color: #ef4444;
+}
+
+.fc-history-export-date {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+    font-size: 0.9rem;
+}
+
+.fc-history-export-date:focus {
+    outline: none;
+    border-color: var(--twv-primary);
+}
+
+.fc-history-export-sep {
+    color: var(--twv-light-gray);
+}
+
+.fc-history-btn-export {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.fc-history-btn-export:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
 @media (max-width: 768px) {
     .fc-history-table thead {
         display: none;
@@ -199,6 +264,19 @@
         font-weight: 600;
         color: var(--twv-light-gray);
     }
+
+    .fc-history-export-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fc-history-export-date {
+        width: 100%;
+    }
+
+    .fc-history-btn-export {
+        justify-content: center;
+    }
 }
 </style>
 {% endblock %}
@@ -218,6 +296,19 @@
     </div>
 
     <div class="fc-history-container">
+        <!-- Export PDF Filter -->
+        <div class="fc-history-export-bar">
+            <form action="{{ path('fire_control_history_export') }}" method="GET" class="fc-history-export-form">
+                <span class="fc-history-export-label"><i class="fas fa-file-pdf"></i> Exporter PDF:</span>
+                <input type="date" name="start" class="fc-history-export-date" required>
+                <span class="fc-history-export-sep">au</span>
+                <input type="date" name="end" class="fc-history-export-date" required>
+                <button type="submit" class="fc-history-btn-export">
+                    <i class="fas fa-download"></i> Télécharger
+                </button>
+            </form>
+        </div>
+
         <div class="fc-history-table-container">
             <table class="fc-history-table">
                 <thead>

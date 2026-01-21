@@ -138,4 +138,41 @@ class FireControlRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
+    /**
+     * @return FireControl[]
+     */
+    public function findByDateRange(\DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('c')
+            ->join('c.equipment', 'e')
+            ->join('e.type', 't')
+            ->join('c.agent', 'a')
+            ->where('c.controlledAt >= :start')
+            ->andWhere('c.controlledAt <= :end')
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('c.controlledAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return FireControl[]
+     */
+    public function findByAgentAndDateRange(User $agent, \DateTimeInterface $start, \DateTimeInterface $end): array
+    {
+        return $this->createQueryBuilder('c')
+            ->join('c.equipment', 'e')
+            ->join('e.type', 't')
+            ->where('c.agent = :agent')
+            ->andWhere('c.controlledAt >= :start')
+            ->andWhere('c.controlledAt <= :end')
+            ->setParameter('agent', $agent)
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('c.controlledAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
 }
