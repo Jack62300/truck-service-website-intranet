@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\FireControl;
+use App\Entity\FireControlPhoto;
 use App\Entity\FireEquipment;
 use App\Form\FireControlType;
 use App\Repository\FireControlRepository;
@@ -11,10 +12,12 @@ use App\Repository\FireEquipmentTypeRepository;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\String\Slugger\SluggerInterface;
 
 #[Route('/fire-control')]
 class FireControlController extends AbstractController
@@ -92,7 +95,8 @@ class FireControlController extends AbstractController
     public function quickControl(
         Request $request,
         FireEquipmentRepository $equipmentRepo,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        SluggerInterface $slugger
     ): Response {
         $equipmentId = $request->request->get('equipment_id');
         $status = $request->request->get('status', FireControl::STATUS_OK);
@@ -120,6 +124,33 @@ class FireControlController extends AbstractController
         $control->setAgent($this->getUser());
         $control->setStatus($status);
         $control->setComment($comment ?: null);
+
+        // Gérer les photos (max 3)
+        $uploadedFiles = $request->files->get('photos', []);
+        if (is_array($uploadedFiles)) {
+            $uploadDir = $this->getParameter('kernel.project_dir') . '/public/uploads/fire_controls';
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            $photoCount = 0;
+            foreach ($uploadedFiles as $uploadedFile) {
+                if ($uploadedFile instanceof UploadedFile && $uploadedFile->isValid() && $photoCount < 3) {
+                    $originalFilename = pathinfo($uploadedFile->getClientOriginalName(), PATHINFO_FILENAME);
+                    $safeFilename = $slugger->slug($originalFilename);
+                    $newFilename = $safeFilename . '-' . uniqid() . '.' . $uploadedFile->guessExtension();
+
+                    $uploadedFile->move($uploadDir, $newFilename);
+
+                    $photo = new FireControlPhoto();
+                    $photo->setFilename($newFilename);
+                    $photo->setOriginalName($uploadedFile->getClientOriginalName());
+                    $control->addPhoto($photo);
+
+                    $photoCount++;
+                }
+            }
+        }
 
         $em->persist($control);
         $em->flush();

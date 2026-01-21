@@ -5,184 +5,695 @@
 {% block stylesheets %}
 {{ parent() }}
 <style>
-.fire-control-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-.fire-header { margin-bottom: 24px; }
-.fire-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--twv-white); }
-.fire-stats { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
-.fire-stat { background: var(--twv-gray); border-radius: 12px; padding: 16px 24px; display: flex; align-items: center; gap: 12px; }
-.fire-stat i { font-size: 1.5rem; }
-.fire-stat .value { font-size: 1.5rem; font-weight: 700; }
-.fire-stat .label { font-size: 0.85rem; color: var(--twv-light-gray); }
-.fire-stat.success i { color: #10b981; }
-.fire-stat.warning i { color: #f59e0b; }
-.fire-stat.info i { color: #3b82f6; }
+:root {
+    --fire-red: #dc2626;
+    --fire-orange: #ea580c;
+    --fire-yellow: #f59e0b;
+    --fire-dark: #1c1917;
+    --fire-gray: #292524;
+    --fire-light: #fafaf9;
+}
 
-.type-section { margin-bottom: 32px; }
-.type-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px 16px; border-radius: 10px; }
-.type-header h2 { margin: 0; font-size: 1.2rem; font-weight: 600; color: white; }
-.type-header .count { background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 0.85rem; }
+.fire-control-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d1f1f 50%, #1a1a1a 100%);
+}
 
-.equipment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
-.equipment-card { background: var(--twv-gray); border-radius: 10px; padding: 16px; transition: all 0.2s ease; }
-.equipment-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
-.equipment-card .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-.equipment-card .number { font-size: 1.2rem; font-weight: 700; color: var(--twv-white); }
-.equipment-card .sector { font-size: 0.85rem; color: var(--twv-light-gray); }
-.equipment-card .location { font-size: 0.8rem; color: var(--twv-light-gray); margin-top: 4px; }
-.equipment-card .last-control { font-size: 0.8rem; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--twv-dark-gray); }
-.equipment-card .actions { display: flex; gap: 8px; margin-top: 12px; }
-.equipment-card .btn-control { flex: 1; }
+.fire-header {
+    background: linear-gradient(135deg, var(--fire-red) 0%, var(--fire-orange) 100%);
+    padding: 24px 0;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+}
 
-.quick-control-form { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--twv-dark-gray); }
-.quick-control-form.active { display: block; }
-.status-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
-.status-btn { flex: 1; padding: 10px; border: 2px solid; border-radius: 8px; background: transparent; cursor: pointer; transition: all 0.2s; font-weight: 600; font-size: 0.85rem; }
-.status-btn.ok { border-color: #10b981; color: #10b981; }
-.status-btn.ok:hover, .status-btn.ok.active { background: #10b981; color: white; }
-.status-btn.anomaly { border-color: #f59e0b; color: #f59e0b; }
-.status-btn.anomaly:hover, .status-btn.anomaly.active { background: #f59e0b; color: white; }
-.status-btn.out { border-color: #ef4444; color: #ef4444; }
-.status-btn.out:hover, .status-btn.out.active { background: #ef4444; color: white; }
+.fire-header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
 
-.comment-field.comment-required textarea { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.1); }
-.comment-field.comment-required textarea::placeholder { color: #f59e0b; }
+.fire-header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.fire-header h1 i {
+    font-size: 2.2rem;
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.6)); }
+    50% { filter: drop-shadow(0 0 16px rgba(255,255,255,0.9)); }
+}
+
+.fire-header p {
+    color: rgba(255,255,255,0.9);
+    margin: 4px 0 0 0;
+    font-size: 0.95rem;
+}
+
+.fire-nav-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.fire-nav-btn {
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fire-nav-btn:hover {
+    background: rgba(255,255,255,0.25);
+    border-color: white;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.fire-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
+/* Stats Cards */
+.fire-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.fire-stat-card {
+    background: linear-gradient(135deg, var(--fire-gray) 0%, #3d3535 100%);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.fire-stat-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.fire-stat-icon.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }
+.fire-stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.fire-stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+
+.fire-stat-info h3 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+}
+
+.fire-stat-info span {
+    color: #a8a29e;
+    font-size: 0.85rem;
+}
+
+/* Type Sections */
+.fire-type-section {
+    margin-bottom: 32px;
+}
+
+.fire-type-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.fire-type-header i {
+    font-size: 1.4rem;
+}
+
+.fire-type-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+    flex: 1;
+}
+
+.fire-type-count {
+    background: rgba(255,255,255,0.2);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+}
+
+/* Equipment Grid */
+.fire-equipment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.fire-equipment-card {
+    background: linear-gradient(145deg, #2d2828 0%, #1f1b1b 100%);
+    border-radius: 16px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.fire-equipment-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--fire-red), var(--fire-orange));
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.fire-equipment-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.2);
+    border-color: rgba(220, 38, 38, 0.3);
+}
+
+.fire-equipment-card:hover::before {
+    opacity: 1;
+}
+
+.fire-equipment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.fire-equipment-number {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: white;
+}
+
+.fire-equipment-sector {
+    color: #a8a29e;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.fire-equipment-location {
+    color: #78716c;
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.fire-equipment-description {
+    color: #a8a29e;
+    font-size: 0.9rem;
+    margin: 8px 0;
+    padding: 8px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+}
+
+.fire-last-control {
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 0.85rem;
+    color: #a8a29e;
+}
+
+.fire-last-control strong {
+    color: #e7e5e4;
+}
+
+/* Control Button */
+.fire-btn-control {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--fire-red) 0%, var(--fire-orange) 100%);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+}
+
+.fire-btn-control:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+}
+
+.fire-btn-control i {
+    font-size: 1.1rem;
+}
+
+/* Quick Control Form */
+.fire-quick-form {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    animation: slideDown 0.3s ease;
+}
+
+.fire-quick-form.active {
+    display: block;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.fire-status-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.fire-status-btn {
+    padding: 14px 10px;
+    border: 2px solid;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.fire-status-btn i {
+    font-size: 1.3rem;
+}
+
+.fire-status-btn.ok {
+    border-color: #10b981;
+    color: #10b981;
+}
+
+.fire-status-btn.ok:hover, .fire-status-btn.ok.active {
+    background: #10b981;
+    color: white;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+.fire-status-btn.anomaly {
+    border-color: #f59e0b;
+    color: #f59e0b;
+}
+
+.fire-status-btn.anomaly:hover, .fire-status-btn.anomaly.active {
+    background: #f59e0b;
+    color: white;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.fire-status-btn.hs {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.fire-status-btn.hs:hover, .fire-status-btn.hs.active {
+    background: #ef4444;
+    color: white;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+/* Comment & Photo Fields */
+.fire-comment-field {
+    margin-bottom: 12px;
+}
+
+.fire-comment-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.3);
+    color: white;
+    font-size: 0.95rem;
+    resize: vertical;
+    transition: border-color 0.2s;
+}
+
+.fire-comment-field textarea:focus {
+    outline: none;
+    border-color: var(--fire-orange);
+}
+
+.fire-comment-field textarea::placeholder {
+    color: #78716c;
+}
+
+.fire-comment-field.required textarea {
+    border-color: var(--fire-orange);
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.fire-comment-field.required textarea::placeholder {
+    color: var(--fire-orange);
+}
+
+/* Photo Upload */
+.fire-photo-upload {
+    display: none;
+    margin-bottom: 16px;
+    padding: 16px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 2px dashed var(--fire-orange);
+    border-radius: 10px;
+}
+
+.fire-photo-upload.active {
+    display: block;
+    animation: slideDown 0.3s ease;
+}
+
+.fire-photo-upload label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: var(--fire-orange);
+    font-weight: 600;
+}
+
+.fire-photo-upload label i {
+    font-size: 2rem;
+}
+
+.fire-photo-upload input[type="file"] {
+    display: none;
+}
+
+.fire-photo-preview {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+}
+
+.fire-photo-preview img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 2px solid var(--fire-orange);
+}
+
+.fire-btn-submit {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    border: none;
+    border-radius: 10px;
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.fire-btn-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+/* Status Badge */
+.fire-status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.fire-status-badge.success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.fire-status-badge.warning {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+}
+
+.fire-status-badge.danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+/* Empty State */
+.fire-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: #78716c;
+}
+
+.fire-empty i {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .fire-header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .fire-header h1 {
+        font-size: 1.6rem;
+    }
+
+    .fire-nav-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .fire-equipment-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fire-status-buttons {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="fire-control-container">
+<div class="fire-control-page">
+    <!-- Header -->
     <div class="fire-header">
-        <div class="d-flex justify-content-between align-items-center">
+        <div class="fire-header-content">
             <div>
-                <h1><i class="fas fa-fire-extinguisher text-danger"></i> Contrôle Incendie</h1>
-                <p class="text-muted mb-0">Effectuez les contrôles des équipements de sécurité incendie</p>
+                <h1><i class="fas fa-fire-extinguisher"></i> Contrôle Incendie</h1>
+                <p>Inspection des équipements de sécurité incendie</p>
             </div>
-            <div class="d-flex gap-2">
-                <a href="{{ path('fire_control_today') }}" class="btn btn-outline-info">
+            <div class="fire-nav-buttons">
+                <a href="{{ path('fire_control_today') }}" class="fire-nav-btn">
                     <i class="fas fa-calendar-day"></i> Aujourd'hui
                 </a>
-                <a href="{{ path('fire_control_history') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-history"></i> Mon historique
+                <a href="{{ path('fire_control_history') }}" class="fire-nav-btn">
+                    <i class="fas fa-history"></i> Historique
                 </a>
             </div>
         </div>
     </div>
 
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
+    <div class="fire-container">
+        <!-- Flash Messages -->
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success mb-4">{{ message }}</div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger mb-4">{{ message }}</div>
+        {% endfor %}
 
-    {# Stats #}
-    <div class="fire-stats">
-        <div class="fire-stat info">
-            <i class="fas fa-clipboard-check"></i>
-            <div>
-                <div class="value">{{ todayControls }}</div>
-                <div class="label">Contrôles aujourd'hui</div>
+        <!-- Stats -->
+        <div class="fire-stats">
+            <div class="fire-stat-card">
+                <div class="fire-stat-icon blue">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <div class="fire-stat-info">
+                    <h3>{{ todayControls }}</h3>
+                    <span>Contrôles aujourd'hui</span>
+                </div>
+            </div>
+            <div class="fire-stat-card">
+                <div class="fire-stat-icon orange">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="fire-stat-info">
+                    <h3>{{ todayAnomalies }}</h3>
+                    <span>Anomalies détectées</span>
+                </div>
+            </div>
+            <div class="fire-stat-card">
+                <div class="fire-stat-icon green">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="fire-stat-info">
+                    <h3>{{ todayControls - todayAnomalies }}</h3>
+                    <span>Équipements conformes</span>
+                </div>
             </div>
         </div>
-        <div class="fire-stat warning">
-            <i class="fas fa-exclamation-triangle"></i>
-            <div>
-                <div class="value">{{ todayAnomalies }}</div>
-                <div class="label">Anomalies</div>
-            </div>
-        </div>
-        <div class="fire-stat success">
-            <i class="fas fa-check-circle"></i>
-            <div>
-                <div class="value">{{ todayControls - todayAnomalies }}</div>
-                <div class="label">Conformes</div>
-            </div>
-        </div>
-    </div>
 
-    {# Équipements par type #}
-    {% for typeName, group in groupedByType %}
-    <div class="type-section">
-        <div class="type-header" style="background: linear-gradient(135deg, {{ group.type.color ?? '#6c757d' }}, {{ group.type.color ?? '#6c757d' }}dd);">
-            {% if group.type.icon %}<i class="{{ group.type.icon }}"></i>{% endif %}
-            <h2>{{ typeName }}</h2>
-            <span class="count">{{ group.equipments|length }} équipements</span>
-        </div>
+        <!-- Equipment by Type -->
+        {% for typeName, group in groupedByType %}
+        <div class="fire-type-section">
+            <div class="fire-type-header" style="background: linear-gradient(135deg, {{ group.type.color ?? '#6c757d' }}, {{ group.type.color ?? '#6c757d' }}cc);">
+                {% if group.type.icon %}<i class="{{ group.type.icon }}"></i>{% endif %}
+                <h2>{{ typeName }}</h2>
+                <span class="fire-type-count">{{ group.equipments|length }} équipements</span>
+            </div>
 
-        <div class="equipment-grid">
-            {% for equipment in group.equipments %}
-            <div class="equipment-card" data-equipment-id="{{ equipment.id }}">
-                <div class="header">
-                    <div>
-                        <div class="number">{{ equipment.number }}</div>
-                        <div class="sector"><i class="fas fa-map-marker-alt"></i> {{ equipment.sector }}</div>
-                        {% if equipment.location %}
-                        <div class="location">{{ equipment.location }}</div>
+            <div class="fire-equipment-grid">
+                {% for equipment in group.equipments %}
+                <div class="fire-equipment-card" data-equipment-id="{{ equipment.id }}">
+                    <div class="fire-equipment-header">
+                        <div>
+                            <div class="fire-equipment-number">{{ equipment.number }}</div>
+                            <div class="fire-equipment-sector">
+                                <i class="fas fa-map-marker-alt"></i> {{ equipment.sector }}
+                            </div>
+                            {% if equipment.location %}
+                            <div class="fire-equipment-location">{{ equipment.location }}</div>
+                            {% endif %}
+                        </div>
+                        {% set lastControl = equipment.lastControl %}
+                        {% if lastControl %}
+                        <span class="fire-status-badge {{ lastControl.statusColor }}">{{ lastControl.statusLabel }}</span>
                         {% endif %}
                     </div>
-                    {% set lastControl = equipment.lastControl %}
-                    {% if lastControl %}
-                    <span class="badge bg-{{ lastControl.statusColor }}">{{ lastControl.statusLabel }}</span>
+
+                    {% if equipment.description %}
+                    <div class="fire-equipment-description">{{ equipment.description }}</div>
                     {% endif %}
-                </div>
 
-                {% if equipment.description %}
-                <p class="text-muted small mb-2">{{ equipment.description }}</p>
-                {% endif %}
-
-                {% if lastControl %}
-                <div class="last-control">
-                    <small style="color: #adb5bd;">
-                        Dernier contrôle: <strong style="color: #e9ecef;">{{ lastControl.controlledAt|date('d/m/Y à H:i') }}</strong>
+                    {% if lastControl %}
+                    <div class="fire-last-control">
+                        <i class="fas fa-clock"></i> Dernier contrôle: <strong>{{ lastControl.controlledAt|date('d/m/Y à H:i') }}</strong>
                         par {{ lastControl.agent.prenom }}
-                    </small>
-                </div>
-                {% endif %}
+                    </div>
+                    {% endif %}
 
-                <div class="actions">
-                    <button type="button" class="btn btn-primary btn-control" onclick="toggleQuickControl({{ equipment.id }})">
-                        <i class="fas fa-clipboard-check"></i> Contrôler
+                    <button type="button" class="fire-btn-control" onclick="toggleQuickControl({{ equipment.id }})">
+                        <i class="fas fa-clipboard-check"></i> Effectuer le contrôle
                     </button>
+
+                    <!-- Quick Control Form -->
+                    <div class="fire-quick-form" id="quick-form-{{ equipment.id }}">
+                        <form method="post" action="{{ path('fire_control_quick') }}" enctype="multipart/form-data">
+                            <input type="hidden" name="_token" value="{{ csrf_token('quick_control') }}">
+                            <input type="hidden" name="equipment_id" value="{{ equipment.id }}">
+                            <input type="hidden" name="status" value="ok" id="status-{{ equipment.id }}">
+
+                            <div class="fire-status-buttons">
+                                <button type="button" class="fire-status-btn ok active" onclick="setStatus({{ equipment.id }}, 'ok', this)">
+                                    <i class="fas fa-check-circle"></i>
+                                    Conforme
+                                </button>
+                                <button type="button" class="fire-status-btn anomaly" onclick="setStatus({{ equipment.id }}, 'anomaly', this)">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Anomalie
+                                </button>
+                                <button type="button" class="fire-status-btn hs" onclick="setStatus({{ equipment.id }}, 'out_of_service', this)">
+                                    <i class="fas fa-times-circle"></i>
+                                    Hors Service
+                                </button>
+                            </div>
+
+                            <div class="fire-comment-field" id="comment-field-{{ equipment.id }}">
+                                <textarea name="comment" id="comment-{{ equipment.id }}" rows="3" placeholder="Commentaire (obligatoire si anomalie/HS)..."></textarea>
+                            </div>
+
+                            <div class="fire-photo-upload" id="photo-upload-{{ equipment.id }}">
+                                <label>
+                                    <i class="fas fa-camera"></i>
+                                    <span>Ajouter des photos (max 3)</span>
+                                    <input type="file" name="photos[]" multiple accept="image/*" onchange="previewPhotos({{ equipment.id }}, this)">
+                                </label>
+                                <div class="fire-photo-preview" id="photo-preview-{{ equipment.id }}"></div>
+                            </div>
+
+                            <button type="submit" class="fire-btn-submit">
+                                <i class="fas fa-save"></i> Enregistrer le contrôle
+                            </button>
+                        </form>
+                    </div>
                 </div>
-
-                {# Formulaire de contrôle rapide #}
-                <div class="quick-control-form" id="quick-form-{{ equipment.id }}">
-                    <form method="post" action="{{ path('fire_control_quick') }}">
-                        <input type="hidden" name="_token" value="{{ csrf_token('quick_control') }}">
-                        <input type="hidden" name="equipment_id" value="{{ equipment.id }}">
-                        <input type="hidden" name="status" value="ok" id="status-{{ equipment.id }}">
-
-                        <div class="status-buttons">
-                            <button type="button" class="status-btn ok active" onclick="setStatus({{ equipment.id }}, 'ok', this)">
-                                <i class="fas fa-check"></i> Conforme
-                            </button>
-                            <button type="button" class="status-btn anomaly" onclick="setStatus({{ equipment.id }}, 'anomaly', this)">
-                                <i class="fas fa-exclamation"></i> Anomalie
-                            </button>
-                            <button type="button" class="status-btn out" onclick="setStatus({{ equipment.id }}, 'out_of_service', this)">
-                                <i class="fas fa-times"></i> HS
-                            </button>
-                        </div>
-
-                        <div class="mb-2 comment-field" id="comment-field-{{ equipment.id }}">
-                            <textarea name="comment" id="comment-{{ equipment.id }}" class="form-control form-control-sm" rows="2" placeholder="Commentaire (obligatoire si anomalie/HS)..."></textarea>
-                        </div>
-
-                        <button type="submit" class="btn btn-success btn-sm w-100">
-                            <i class="fas fa-save"></i> Enregistrer le contrôle
-                        </button>
-                    </form>
-                </div>
+                {% endfor %}
             </div>
-            {% endfor %}
         </div>
+        {% else %}
+        <div class="fire-empty">
+            <i class="fas fa-fire-extinguisher"></i>
+            <p>Aucun équipement à contrôler</p>
+        </div>
+        {% endfor %}
     </div>
-    {% else %}
-    <div class="text-center py-5">
-        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
-        <p class="text-muted">Aucun équipement à contrôler</p>
-    </div>
-    {% endfor %}
 </div>
 
 <script>
@@ -194,20 +705,45 @@ function toggleQuickControl(id) {
 function setStatus(equipmentId, status, btn) {
     document.getElementById('status-' + equipmentId).value = status;
     const form = document.getElementById('quick-form-' + equipmentId);
-    form.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
+    form.querySelectorAll('.fire-status-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    // Afficher indication si commentaire obligatoire
     const commentField = document.getElementById('comment-field-' + equipmentId);
+    const photoUpload = document.getElementById('photo-upload-' + equipmentId);
     const commentTextarea = document.getElementById('comment-' + equipmentId);
+
     if (status === 'anomaly' || status === 'out_of_service') {
-        commentField.classList.add('comment-required');
+        commentField.classList.add('required');
+        photoUpload.classList.add('active');
         commentTextarea.setAttribute('required', 'required');
-        commentTextarea.placeholder = 'Commentaire OBLIGATOIRE...';
+        commentTextarea.placeholder = 'Commentaire OBLIGATOIRE - Décrivez le problème...';
     } else {
-        commentField.classList.remove('comment-required');
+        commentField.classList.remove('required');
+        photoUpload.classList.remove('active');
         commentTextarea.removeAttribute('required');
         commentTextarea.placeholder = 'Commentaire (optionnel)...';
+    }
+}
+
+function previewPhotos(equipmentId, input) {
+    const preview = document.getElementById('photo-preview-' + equipmentId);
+    preview.innerHTML = '';
+
+    if (input.files) {
+        const files = Array.from(input.files).slice(0, 3);
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                preview.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        if (input.files.length > 3) {
+            alert('Maximum 3 photos autorisées. Seules les 3 premières seront envoyées.');
+        }
     }
 }
 </script>

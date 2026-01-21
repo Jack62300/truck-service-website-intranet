@@ -2,105 +2,348 @@
 
 {% block title %}Types d'équipements incendie{% endblock %}
 
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.fire-admin-page {
+    padding: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.fire-admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.fire-admin-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--twv-white);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.fire-admin-header h1 i {
+    color: #ef4444;
+}
+
+.fire-admin-header p {
+    color: var(--twv-light-gray);
+    margin: 4px 0 0 0;
+}
+
+.fire-admin-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.fire-admin-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.fire-admin-btn-primary {
+    background: linear-gradient(135deg, var(--twv-primary), #1d4ed8);
+    color: white;
+}
+
+.fire-admin-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+.fire-admin-btn-secondary {
+    background: var(--twv-gray);
+    color: var(--twv-white);
+    border: 1px solid var(--twv-light-gray);
+}
+
+.fire-admin-btn-secondary:hover {
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+}
+
+/* Table */
+.fire-admin-table-container {
+    background: var(--twv-gray);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fire-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.fire-admin-table thead {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.fire-admin-table th {
+    padding: 14px 16px;
+    text-align: left;
+    font-weight: 600;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.fire-admin-table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+}
+
+.fire-admin-table tbody tr:hover {
+    background: rgba(255,255,255,0.03);
+}
+
+.fire-admin-table td {
+    padding: 14px 16px;
+    color: var(--twv-white);
+    font-size: 0.9rem;
+}
+
+.fire-admin-badge {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.fire-admin-badge-success {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: white;
+}
+
+.fire-admin-badge-secondary {
+    background: var(--twv-dark-gray);
+    color: var(--twv-light-gray);
+}
+
+.fire-admin-badge-info {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: white;
+}
+
+.fire-admin-empty {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--twv-light-gray);
+}
+
+.fire-admin-empty i {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
+}
+
+.fire-admin-btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+.fire-admin-btn-sm-outline {
+    background: transparent;
+    border: 1px solid;
+}
+
+.fire-admin-btn-sm-outline-primary {
+    border-color: var(--twv-primary);
+    color: var(--twv-primary);
+}
+
+.fire-admin-btn-sm-outline-primary:hover {
+    background: var(--twv-primary);
+    color: white;
+}
+
+.fire-admin-btn-sm-outline-danger {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.fire-admin-btn-sm-outline-danger:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.fire-admin-icon-preview {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.fire-admin-color-badge {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-family: monospace;
+    color: white;
+}
+
+.fire-admin-alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fire-admin-alert-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+}
+
+.fire-admin-alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="container-fluid py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+<div class="fire-admin-page">
+    <!-- Header -->
+    <div class="fire-admin-header">
         <div>
-            <h1 class="h3 mb-1"><i class="fas fa-fire text-danger"></i> Types d'équipements incendie</h1>
-            <p class="text-muted mb-0">Gérer les catégories d'équipements (Extincteur, RIA, SSI...)</p>
+            <h1><i class="fas fa-cogs"></i> Types d'équipements incendie</h1>
+            <p>Gérer les catégories d'équipements (Extincteur, RIA, SSI...)</p>
         </div>
-        <a href="{{ path('admin_fire_types_new') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Nouveau type
-        </a>
+        <div class="fire-admin-actions">
+            <a href="{{ path('admin_fire_equipments_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
+                <i class="fas fa-fire-extinguisher"></i> Équipements
+            </a>
+            <a href="{{ path('admin_fire_controls_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
+                <i class="fas fa-clipboard-list"></i> Historique
+            </a>
+            <a href="{{ path('admin_fire_types_new') }}" class="fire-admin-btn fire-admin-btn-primary">
+                <i class="fas fa-plus"></i> Nouveau type
+            </a>
+        </div>
     </div>
 
+    <!-- Alerts -->
     {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
+        <div class="fire-admin-alert fire-admin-alert-success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+        </div>
     {% endfor %}
     {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
+        <div class="fire-admin-alert fire-admin-alert-danger">
+            <i class="fas fa-exclamation-circle"></i> {{ message }}
+        </div>
     {% endfor %}
 
-    <div class="card">
-        <div class="card-body p-0">
-            <table class="table table-hover mb-0">
-                <thead class="table-dark">
-                    <tr>
-                        <th>Ordre</th>
-                        <th>Nom</th>
-                        <th>Code</th>
-                        <th>Icône</th>
-                        <th>Couleur</th>
-                        <th>Équipements</th>
-                        <th>Statut</th>
-                        <th class="text-end">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for type in types %}
-                    <tr>
-                        <td>{{ type.displayOrder }}</td>
-                        <td>
-                            <strong>{{ type.name }}</strong>
-                        </td>
-                        <td>
-                            {% if type.code %}
-                                <span class="badge bg-secondary">{{ type.code }}</span>
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if type.icon %}
-                                <i class="{{ type.icon }}" style="color: {{ type.color ?? '#6c757d' }}"></i>
-                                <small class="text-muted ms-1">{{ type.icon }}</small>
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            {% if type.color %}
-                                <span class="badge" style="background-color: {{ type.color }}">{{ type.color }}</span>
-                            {% else %}
-                                <span class="text-muted">-</span>
-                            {% endif %}
-                        </td>
-                        <td>
-                            <span class="badge bg-info">{{ type.equipments|length }}</span>
-                        </td>
-                        <td>
-                            {% if type.isActive %}
-                                <span class="badge bg-success">Actif</span>
-                            {% else %}
-                                <span class="badge bg-secondary">Inactif</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-end">
-                            <a href="{{ path('admin_fire_types_edit', {id: type.id}) }}" class="btn btn-sm btn-outline-primary">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <form method="post" action="{{ path('admin_fire_types_delete', {id: type.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce type ?');">
-                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ type.id) }}">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="8" class="text-center py-4 text-muted">
-                            <i class="fas fa-inbox fa-2x mb-2"></i>
+    <!-- Table -->
+    <div class="fire-admin-table-container">
+        <table class="fire-admin-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px">Ordre</th>
+                    <th>Type</th>
+                    <th>Code</th>
+                    <th>Icône</th>
+                    <th>Couleur</th>
+                    <th>Équipements</th>
+                    <th>Statut</th>
+                    <th style="width: 120px; text-align: right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for type in types %}
+                <tr>
+                    <td>
+                        <span class="fire-admin-badge fire-admin-badge-secondary">{{ type.displayOrder }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ type.name }}</strong>
+                    </td>
+                    <td>
+                        {% if type.code %}
+                            <span class="fire-admin-badge fire-admin-badge-secondary">{{ type.code }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if type.icon %}
+                            <div class="fire-admin-icon-preview" style="background-color: {{ type.color ?? '#6c757d' }}20; color: {{ type.color ?? '#6c757d' }}">
+                                <i class="{{ type.icon }}"></i>
+                            </div>
+                            <small class="text-muted ms-2">{{ type.icon }}</small>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if type.color %}
+                            <span class="fire-admin-color-badge" style="background-color: {{ type.color }}">{{ type.color }}</span>
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fire-admin-badge fire-admin-badge-info">{{ type.equipments|length }}</span>
+                    </td>
+                    <td>
+                        {% if type.isActive %}
+                            <span class="fire-admin-badge fire-admin-badge-success">Actif</span>
+                        {% else %}
+                            <span class="fire-admin-badge fire-admin-badge-secondary">Inactif</span>
+                        {% endif %}
+                    </td>
+                    <td style="text-align: right">
+                        <a href="{{ path('admin_fire_types_edit', {id: type.id}) }}" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-primary" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form method="post" action="{{ path('admin_fire_types_delete', {id: type.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce type ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ type.id) }}">
+                            <button type="submit" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-danger" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8">
+                        <div class="fire-admin-empty">
+                            <i class="fas fa-inbox"></i>
                             <p>Aucun type d'équipement configuré</p>
-                            <a href="{{ path('admin_fire_types_new') }}" class="btn btn-primary btn-sm">
-                                Créer le premier type
+                            <a href="{{ path('admin_fire_types_new') }}" class="fire-admin-btn fire-admin-btn-primary">
+                                <i class="fas fa-plus"></i> Créer le premier type
                             </a>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 </div>
 {% endblock %}

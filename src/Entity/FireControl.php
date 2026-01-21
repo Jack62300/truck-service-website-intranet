@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\FireControlRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: FireControlRepository::class)]
@@ -35,9 +37,14 @@ class FireControl
     #[ORM\Column(type: 'datetime_immutable')]
     private ?\DateTimeImmutable $controlledAt = null;
 
+    /** @var Collection<int, FireControlPhoto> */
+    #[ORM\OneToMany(mappedBy: 'control', targetEntity: FireControlPhoto::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $photos;
+
     public function __construct()
     {
         $this->controlledAt = new \DateTimeImmutable();
+        $this->photos = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -142,5 +149,37 @@ class FireControl
             self::STATUS_OUT_OF_SERVICE => 'danger',
             default => 'secondary',
         };
+    }
+
+    /**
+     * @return Collection<int, FireControlPhoto>
+     */
+    public function getPhotos(): Collection
+    {
+        return $this->photos;
+    }
+
+    public function addPhoto(FireControlPhoto $photo): static
+    {
+        if (!$this->photos->contains($photo)) {
+            $this->photos->add($photo);
+            $photo->setControl($this);
+        }
+        return $this;
+    }
+
+    public function removePhoto(FireControlPhoto $photo): static
+    {
+        if ($this->photos->removeElement($photo)) {
+            if ($photo->getControl() === $this) {
+                $photo->setControl(null);
+            }
+        }
+        return $this;
+    }
+
+    public function hasPhotos(): bool
+    {
+        return !$this->photos->isEmpty();
     }
 }
