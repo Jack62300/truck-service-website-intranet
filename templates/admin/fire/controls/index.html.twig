@@ -345,7 +345,7 @@
                     </td>
                     <td>
                         {% if control.comment %}
-                            <small>{{ control.comment|u.truncate(50) }}</small>
+                            <small>{{ control.comment|length > 50 ? control.comment|slice(0, 50) ~ '...' : control.comment }}</small>
                         {% else %}
                             <span class="text-muted">-</span>
                         {% endif %}

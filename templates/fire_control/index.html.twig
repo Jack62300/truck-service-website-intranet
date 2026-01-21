@@ -874,7 +874,7 @@
                                 <span class="fc-item-sector">{{ control.equipment.sector }}</span>
                             </div>
                             {% if control.comment %}
-                            <div class="fc-item-location">{{ control.comment|u.truncate(40, '...') }}</div>
+                            <div class="fc-item-location">{{ control.comment|length > 40 ? control.comment|slice(0, 40) ~ '...' : control.comment }}</div>
                             {% endif %}
                         </div>
                         <div class="fc-item-time">{{ control.controlledAt|date('H:i') }}</div>

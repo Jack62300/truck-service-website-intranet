@@ -339,7 +339,7 @@
                             {{ point.name }}
                         </div>
                         {% if point.description %}
-                        <div class="fire-cp-desc">{{ point.description|u.truncate(100, '...') }}</div>
+                        <div class="fire-cp-desc">{{ point.description|length > 100 ? point.description|slice(0, 100) ~ '...' : point.description }}</div>
                         {% endif %}
                     </div>
                     <div class="fire-cp-badges">
