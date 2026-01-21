@@ -43,6 +43,9 @@
 .status-btn.anomaly:hover, .status-btn.anomaly.active { background: #f59e0b; color: white; }
 .status-btn.out { border-color: #ef4444; color: #ef4444; }
 .status-btn.out:hover, .status-btn.out.active { background: #ef4444; color: white; }
+
+.comment-field.comment-required textarea { border-color: #f59e0b; background-color: rgba(245, 158, 11, 0.1); }
+.comment-field.comment-required textarea::placeholder { color: #f59e0b; }
 </style>
 {% endblock %}
 
@@ -129,8 +132,8 @@
 
                 {% if lastControl %}
                 <div class="last-control">
-                    <small class="text-muted">
-                        Dernier contrôle: {{ lastControl.controlledAt|date('d/m/Y à H:i') }}
+                    <small style="color: #adb5bd;">
+                        Dernier contrôle: <strong style="color: #e9ecef;">{{ lastControl.controlledAt|date('d/m/Y à H:i') }}</strong>
                         par {{ lastControl.agent.prenom }}
                     </small>
                 </div>
@@ -161,8 +164,8 @@
                             </button>
                         </div>
 
-                        <div class="mb-2">
-                            <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Commentaire (optionnel)..."></textarea>
+                        <div class="mb-2 comment-field" id="comment-field-{{ equipment.id }}">
+                            <textarea name="comment" id="comment-{{ equipment.id }}" class="form-control form-control-sm" rows="2" placeholder="Commentaire (obligatoire si anomalie/HS)..."></textarea>
                         </div>
 
                         <button type="submit" class="btn btn-success btn-sm w-100">
@@ -193,6 +196,19 @@ function setStatus(equipmentId, status, btn) {
     const form = document.getElementById('quick-form-' + equipmentId);
     form.querySelectorAll('.status-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+
+    // Afficher indication si commentaire obligatoire
+    const commentField = document.getElementById('comment-field-' + equipmentId);
+    const commentTextarea = document.getElementById('comment-' + equipmentId);
+    if (status === 'anomaly' || status === 'out_of_service') {
+        commentField.classList.add('comment-required');
+        commentTextarea.setAttribute('required', 'required');
+        commentTextarea.placeholder = 'Commentaire OBLIGATOIRE...';
+    } else {
+        commentField.classList.remove('comment-required');
+        commentTextarea.removeAttribute('required');
+        commentTextarea.placeholder = 'Commentaire (optionnel)...';
+    }
 }
 </script>
 {% endblock %}

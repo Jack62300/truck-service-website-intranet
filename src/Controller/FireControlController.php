@@ -109,6 +109,12 @@ class FireControlController extends AbstractController
             return $this->redirectToRoute('fire_control_index');
         }
 
+        // Vérifier que le commentaire est obligatoire si anomalie ou HS
+        if (in_array($status, [FireControl::STATUS_ANOMALY, FireControl::STATUS_OUT_OF_SERVICE], true) && empty(trim($comment))) {
+            $this->addFlash('error', 'Le commentaire est obligatoire en cas d\'anomalie ou d\'équipement hors service.');
+            return $this->redirectToRoute('fire_control_index');
+        }
+
         $control = new FireControl();
         $control->setEquipment($equipment);
         $control->setAgent($this->getUser());

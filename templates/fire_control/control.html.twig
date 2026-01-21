@@ -78,7 +78,7 @@
             <li class="list-group-item d-flex justify-content-between align-items-center">
                 <div>
                     <span class="badge bg-{{ control.statusColor }}">{{ control.statusLabel }}</span>
-                    <small class="text-muted ms-2">{{ control.controlledAt|date('d/m/Y à H:i') }}</small>
+                    <small class="ms-2" style="color: #adb5bd;">{{ control.controlledAt|date('d/m/Y à H:i') }}</small>
                 </div>
                 <small class="text-muted">{{ control.agent.prenom }}</small>
             </li>

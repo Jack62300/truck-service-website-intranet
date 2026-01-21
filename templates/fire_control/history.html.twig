@@ -30,8 +30,8 @@
                     {% for control in controls %}
                     <tr>
                         <td>
-                            <strong>{{ control.controlledAt|date('d/m/Y') }}</strong>
-                            <small class="text-muted d-block">{{ control.controlledAt|date('H:i') }}</small>
+                            <strong class="text-white">{{ control.controlledAt|date('d/m/Y') }}</strong>
+                            <small class="d-block" style="color: #adb5bd;">{{ control.controlledAt|date('H:i') }}</small>
                         </td>
                         <td>
                             <span class="badge" style="background-color: {{ control.equipment.type.color ?? '#6c757d' }}">

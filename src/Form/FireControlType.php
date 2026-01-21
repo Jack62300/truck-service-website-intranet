@@ -7,6 +7,9 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 class FireControlType extends AbstractType
@@ -27,8 +30,26 @@ class FireControlType extends AbstractType
                     'rows' => 3,
                     'placeholder' => 'Observations, anomalies constatées...',
                 ],
+                'help' => 'Obligatoire en cas d\'anomalie ou d\'équipement hors service.',
             ])
         ;
+
+        // Validation: commentaire obligatoire si anomalie ou HS
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event) {
+            $data = $event->getData();
+            $form = $event->getForm();
+
+            if ($data instanceof FireControl) {
+                $status = $data->getStatus();
+                $comment = $data->getComment();
+
+                if (in_array($status, [FireControl::STATUS_ANOMALY, FireControl::STATUS_OUT_OF_SERVICE], true)) {
+                    if (empty(trim($comment ?? ''))) {
+                        $form->get('comment')->addError(new FormError('Le commentaire est obligatoire en cas d\'anomalie ou d\'équipement hors service.'));
+                    }
+                }
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void
