@@ -40,10 +40,15 @@ class FireEquipmentType
     #[ORM\OneToMany(mappedBy: 'type', targetEntity: FireEquipment::class)]
     private Collection $equipments;
 
+    #[ORM\OneToMany(mappedBy: 'type', targetEntity: FireControlPoint::class)]
+    #[ORM\OrderBy(['displayOrder' => 'ASC', 'name' => 'ASC'])]
+    private Collection $controlPoints;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->equipments = new ArrayCollection();
+        $this->controlPoints = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -134,6 +139,22 @@ class FireEquipmentType
     public function getEquipments(): Collection
     {
         return $this->equipments;
+    }
+
+    /**
+     * @return Collection<int, FireControlPoint>
+     */
+    public function getControlPoints(): Collection
+    {
+        return $this->controlPoints;
+    }
+
+    /**
+     * @return Collection<int, FireControlPoint>
+     */
+    public function getActiveControlPoints(): Collection
+    {
+        return $this->controlPoints->filter(fn(FireControlPoint $cp) => $cp->isActive());
     }
 
     public function __toString(): string

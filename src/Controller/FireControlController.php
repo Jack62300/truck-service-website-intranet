@@ -4,8 +4,12 @@ namespace App\Controller;
 
 use App\Entity\FireControl;
 use App\Entity\FireControlPhoto;
+use App\Entity\FireControlPoint;
+use App\Entity\FireControlResult;
 use App\Entity\FireEquipment;
+use App\Entity\FireEquipmentType;
 use App\Form\FireControlType;
+use App\Repository\FireControlPointRepository;
 use App\Repository\FireControlRepository;
 use App\Repository\FireEquipmentRepository;
 use App\Repository\FireEquipmentTypeRepository;
@@ -13,6 +17,7 @@ use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -31,27 +36,29 @@ class FireControlController extends AbstractController
     ): Response {
         $equipments = $equipmentRepo->findAllActive();
         $types = $typeRepo->findAllActive();
-        $sectors = $equipmentRepo->findAllSectors();
+        $todayControls = $controlRepo->findTodayControls();
 
-        // Grouper les équipements par type
-        $groupedByType = [];
+        // Create a set of equipment IDs controlled today
+        $controlledTodayIds = [];
+        foreach ($todayControls as $control) {
+            $controlledTodayIds[$control->getEquipment()->getId()] = true;
+        }
+
+        // Separate equipments into "to control" and "controlled today"
+        $toControl = [];
         foreach ($equipments as $equipment) {
-            $typeName = $equipment->getType()->getName();
-            if (!isset($groupedByType[$typeName])) {
-                $groupedByType[$typeName] = [
-                    'type' => $equipment->getType(),
-                    'equipments' => [],
-                ];
+            if (!isset($controlledTodayIds[$equipment->getId()])) {
+                $toControl[] = $equipment;
             }
-            $groupedByType[$typeName]['equipments'][] = $equipment;
         }
 
         return $this->render('fire_control/index.html.twig', [
-            'groupedByType' => $groupedByType,
+            'toControl' => $toControl,
+            'todayHistory' => $todayControls,
             'types' => $types,
-            'sectors' => $sectors,
-            'todayControls' => $controlRepo->countTodayControls(),
+            'todayControlsCount' => count($todayControls),
             'todayAnomalies' => $controlRepo->countTodayAnomalies(),
+            'totalEquipments' => count($equipments),
         ]);
     }
 
@@ -95,6 +102,7 @@ class FireControlController extends AbstractController
     public function quickControl(
         Request $request,
         FireEquipmentRepository $equipmentRepo,
+        FireControlPointRepository $pointRepo,
         EntityManagerInterface $em,
         SluggerInterface $slugger
     ): Response {
@@ -124,6 +132,25 @@ class FireControlController extends AbstractController
         $control->setAgent($this->getUser());
         $control->setStatus($status);
         $control->setComment($comment ?: null);
+
+        // Handle checkpoint results
+        $checkpointResults = $request->request->all('checkpoints');
+        $checkpointComments = $request->request->all('checkpoint_comments');
+
+        if (!empty($checkpointResults)) {
+            foreach ($checkpointResults as $pointId => $isOk) {
+                $point = $pointRepo->find($pointId);
+                if ($point && $point->getType() === $equipment->getType()) {
+                    $result = new FireControlResult();
+                    $result->setControlPoint($point);
+                    $result->setIsOk($isOk === '1' || $isOk === 'true');
+                    if (isset($checkpointComments[$pointId]) && !empty($checkpointComments[$pointId])) {
+                        $result->setComment($checkpointComments[$pointId]);
+                    }
+                    $control->addResult($result);
+                }
+            }
+        }
 
         // Gérer les photos (max 3)
         $uploadedFiles = $request->files->get('photos', []);
@@ -180,6 +207,32 @@ class FireControlController extends AbstractController
     {
         return $this->render('fire_control/today.html.twig', [
             'controls' => $repo->findTodayControls(),
+        ]);
+    }
+
+    #[Route('/api/checkpoints/{id}', name: 'fire_control_api_checkpoints', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
+    public function getCheckpoints(FireEquipmentType $type, FireControlPointRepository $pointRepo): JsonResponse
+    {
+        $points = $pointRepo->findActiveByType($type);
+
+        $data = [];
+        foreach ($points as $point) {
+            $data[] = [
+                'id' => $point->getId(),
+                'name' => $point->getName(),
+                'description' => $point->getDescription(),
+                'isRequired' => $point->isRequired(),
+                'displayOrder' => $point->getDisplayOrder(),
+            ];
+        }
+
+        return $this->json([
+            'type' => [
+                'id' => $type->getId(),
+                'name' => $type->getName(),
+            ],
+            'checkpoints' => $data,
         ]);
     }
 }

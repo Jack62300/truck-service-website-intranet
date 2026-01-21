@@ -1,0 +1,389 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Points de contrôle incendie{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.fire-admin-page {
+    padding: 24px;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+.fire-admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.fire-admin-header h1 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--twv-white);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.fire-admin-header h1 i {
+    color: #ef4444;
+}
+
+.fire-admin-header p {
+    color: var(--twv-light-gray);
+    margin: 4px 0 0 0;
+}
+
+.fire-admin-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.fire-admin-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.fire-admin-btn-primary {
+    background: linear-gradient(135deg, var(--twv-primary), #1d4ed8);
+    color: white;
+}
+
+.fire-admin-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    color: white;
+}
+
+.fire-admin-btn-secondary {
+    background: var(--twv-gray);
+    color: var(--twv-white);
+    border: 1px solid var(--twv-light-gray);
+}
+
+.fire-admin-btn-secondary:hover {
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+}
+
+/* Type Section */
+.fire-cp-type-section {
+    margin-bottom: 32px;
+}
+
+.fire-cp-type-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    border-radius: 10px 10px 0 0;
+    color: white;
+}
+
+.fire-cp-type-header i {
+    font-size: 1.2rem;
+}
+
+.fire-cp-type-header h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+}
+
+.fire-cp-type-count {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Points List */
+.fire-cp-list {
+    background: var(--twv-gray);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    border-top: none;
+}
+
+.fire-cp-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+}
+
+.fire-cp-item:last-child {
+    border-bottom: none;
+}
+
+.fire-cp-item:hover {
+    background: rgba(255,255,255,0.03);
+}
+
+.fire-cp-order {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: var(--twv-dark-gray);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--twv-light-gray);
+    font-size: 0.9rem;
+    margin-right: 16px;
+}
+
+.fire-cp-info {
+    flex: 1;
+}
+
+.fire-cp-name {
+    font-weight: 600;
+    color: var(--twv-white);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fire-cp-desc {
+    color: var(--twv-light-gray);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.fire-cp-badges {
+    display: flex;
+    gap: 8px;
+    margin-right: 16px;
+}
+
+.fire-cp-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.fire-cp-badge-required {
+    background: rgba(245, 158, 11, 0.2);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.fire-cp-badge-optional {
+    background: rgba(107, 114, 128, 0.2);
+    color: #9ca3af;
+}
+
+.fire-cp-badge-active {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+.fire-cp-badge-inactive {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.fire-cp-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.fire-admin-btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+}
+
+.fire-admin-btn-sm-outline {
+    background: transparent;
+    border: 1px solid;
+}
+
+.fire-admin-btn-sm-outline-primary {
+    border-color: var(--twv-primary);
+    color: var(--twv-primary);
+}
+
+.fire-admin-btn-sm-outline-primary:hover {
+    background: var(--twv-primary);
+    color: white;
+}
+
+.fire-admin-btn-sm-outline-danger {
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+.fire-admin-btn-sm-outline-danger:hover {
+    background: #ef4444;
+    color: white;
+}
+
+.fire-cp-empty {
+    padding: 24px;
+    text-align: center;
+    color: var(--twv-light-gray);
+}
+
+.fire-cp-empty i {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    opacity: 0.5;
+}
+
+.fire-admin-alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fire-admin-alert-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+}
+
+.fire-admin-alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+
+.fire-no-types {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--twv-gray);
+    border-radius: 12px;
+    color: var(--twv-light-gray);
+}
+
+.fire-no-types i {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="fire-admin-page">
+    <!-- Header -->
+    <div class="fire-admin-header">
+        <div>
+            <h1><i class="fas fa-tasks"></i> Points de contrôle</h1>
+            <p>Définir les points à vérifier pour chaque type d'équipement</p>
+        </div>
+        <div class="fire-admin-actions">
+            <a href="{{ path('admin_fire_types_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
+                <i class="fas fa-cogs"></i> Types
+            </a>
+            <a href="{{ path('admin_fire_equipments_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
+                <i class="fas fa-fire-extinguisher"></i> Équipements
+            </a>
+            <a href="{{ path('admin_fire_control_points_new') }}" class="fire-admin-btn fire-admin-btn-primary">
+                <i class="fas fa-plus"></i> Nouveau point
+            </a>
+        </div>
+    </div>
+
+    <!-- Alerts -->
+    {% for message in app.flashes('success') %}
+        <div class="fire-admin-alert fire-admin-alert-success">
+            <i class="fas fa-check-circle"></i> {{ message }}
+        </div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="fire-admin-alert fire-admin-alert-danger">
+            <i class="fas fa-exclamation-circle"></i> {{ message }}
+        </div>
+    {% endfor %}
+
+    <!-- Control Points by Type -->
+    {% if types|length > 0 %}
+        {% for typeId, group in pointsByType %}
+        <div class="fire-cp-type-section">
+            <div class="fire-cp-type-header" style="background: linear-gradient(135deg, {{ group.type.color ?? '#6b7280' }}, {{ group.type.color ?? '#6b7280' }}cc);">
+                {% if group.type.icon %}<i class="{{ group.type.icon }}"></i>{% endif %}
+                <h2>{{ group.type.name }}</h2>
+                <span class="fire-cp-type-count">{{ group.points|length }} point{{ group.points|length > 1 ? 's' : '' }}</span>
+            </div>
+            <div class="fire-cp-list">
+                {% for point in group.points %}
+                <div class="fire-cp-item">
+                    <div class="fire-cp-order">{{ point.displayOrder }}</div>
+                    <div class="fire-cp-info">
+                        <div class="fire-cp-name">
+                            {{ point.name }}
+                        </div>
+                        {% if point.description %}
+                        <div class="fire-cp-desc">{{ point.description|u.truncate(100, '...') }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="fire-cp-badges">
+                        {% if point.isRequired %}
+                            <span class="fire-cp-badge fire-cp-badge-required">Obligatoire</span>
+                        {% else %}
+                            <span class="fire-cp-badge fire-cp-badge-optional">Optionnel</span>
+                        {% endif %}
+                        {% if point.isActive %}
+                            <span class="fire-cp-badge fire-cp-badge-active">Actif</span>
+                        {% else %}
+                            <span class="fire-cp-badge fire-cp-badge-inactive">Inactif</span>
+                        {% endif %}
+                    </div>
+                    <div class="fire-cp-actions">
+                        <a href="{{ path('admin_fire_control_points_edit', {id: point.id}) }}" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-primary" title="Modifier">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form method="post" action="{{ path('admin_fire_control_points_delete', {id: point.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce point de contrôle ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ point.id) }}">
+                            <button type="submit" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-danger" title="Supprimer">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% else %}
+                <div class="fire-cp-empty">
+                    <i class="fas fa-clipboard-list"></i>
+                    <p>Aucun point de contrôle pour ce type</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="fire-no-types">
+            <i class="fas fa-inbox"></i>
+            <p>Aucun type d'équipement configuré</p>
+            <p>Créez d'abord des types d'équipements pour pouvoir ajouter des points de contrôle.</p>
+            <a href="{{ path('admin_fire_types_new') }}" class="fire-admin-btn fire-admin-btn-primary mt-3">
+                <i class="fas fa-plus"></i> Créer un type
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

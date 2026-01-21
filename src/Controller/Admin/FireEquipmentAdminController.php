@@ -2,10 +2,13 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\FireControlPoint;
 use App\Entity\FireEquipment;
 use App\Entity\FireEquipmentType;
+use App\Form\FireControlPointFormType;
 use App\Form\FireEquipmentType as FireEquipmentForm;
 use App\Form\FireEquipmentTypeType;
+use App\Repository\FireControlPointRepository;
 use App\Repository\FireControlRepository;
 use App\Repository\FireEquipmentRepository;
 use App\Repository\FireEquipmentTypeRepository;
@@ -189,5 +192,89 @@ class FireEquipmentAdminController extends AbstractController
         return $this->render('admin/fire/controls/anomalies.html.twig', [
             'controls' => $repo->findWithAnomalies(100),
         ]);
+    }
+
+    // =========================================
+    // POINTS DE CONTRÔLE
+    // =========================================
+
+    #[Route('/control-points', name: 'admin_fire_control_points_index', methods: ['GET'])]
+    #[IsGranted(Permission::FIRE_TYPE_ADMIN)]
+    public function controlPointsIndex(
+        FireControlPointRepository $pointRepo,
+        FireEquipmentTypeRepository $typeRepo
+    ): Response {
+        // Group control points by type
+        $types = $typeRepo->findAllOrdered();
+        $pointsByType = [];
+
+        foreach ($types as $type) {
+            $points = $pointRepo->findByType($type);
+            $pointsByType[$type->getId()] = [
+                'type' => $type,
+                'points' => $points,
+            ];
+        }
+
+        return $this->render('admin/fire/control_points/index.html.twig', [
+            'pointsByType' => $pointsByType,
+            'types' => $types,
+        ]);
+    }
+
+    #[Route('/control-points/new', name: 'admin_fire_control_points_new', methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::FIRE_TYPE_ADMIN)]
+    public function controlPointsNew(Request $request, EntityManagerInterface $em): Response
+    {
+        $point = new FireControlPoint();
+        $form = $this->createForm(FireControlPointFormType::class, $point);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->persist($point);
+            $em->flush();
+
+            $this->addFlash('success', 'Point de contrôle créé avec succès.');
+            return $this->redirectToRoute('admin_fire_control_points_index');
+        }
+
+        return $this->render('admin/fire/control_points/form.html.twig', [
+            'form' => $form,
+            'point' => $point,
+        ]);
+    }
+
+    #[Route('/control-points/{id}/edit', name: 'admin_fire_control_points_edit', methods: ['GET', 'POST'])]
+    #[IsGranted(Permission::FIRE_TYPE_ADMIN)]
+    public function controlPointsEdit(Request $request, FireControlPoint $point, EntityManagerInterface $em): Response
+    {
+        $form = $this->createForm(FireControlPointFormType::class, $point);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $em->flush();
+
+            $this->addFlash('success', 'Point de contrôle modifié avec succès.');
+            return $this->redirectToRoute('admin_fire_control_points_index');
+        }
+
+        return $this->render('admin/fire/control_points/form.html.twig', [
+            'form' => $form,
+            'point' => $point,
+        ]);
+    }
+
+    #[Route('/control-points/{id}/delete', name: 'admin_fire_control_points_delete', methods: ['POST'])]
+    #[IsGranted(Permission::FIRE_TYPE_ADMIN)]
+    public function controlPointsDelete(Request $request, FireControlPoint $point, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('delete'.$point->getId(), $request->request->get('_token'))) {
+            $em->remove($point);
+            $em->flush();
+
+            $this->addFlash('success', 'Point de contrôle supprimé avec succès.');
+        }
+
+        return $this->redirectToRoute('admin_fire_control_points_index');
     }
 }

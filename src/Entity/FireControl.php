@@ -41,10 +41,15 @@ class FireControl
     #[ORM\OneToMany(mappedBy: 'control', targetEntity: FireControlPhoto::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
     private Collection $photos;
 
+    /** @var Collection<int, FireControlResult> */
+    #[ORM\OneToMany(mappedBy: 'control', targetEntity: FireControlResult::class, cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $results;
+
     public function __construct()
     {
         $this->controlledAt = new \DateTimeImmutable();
         $this->photos = new ArrayCollection();
+        $this->results = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -181,5 +186,47 @@ class FireControl
     public function hasPhotos(): bool
     {
         return !$this->photos->isEmpty();
+    }
+
+    /**
+     * @return Collection<int, FireControlResult>
+     */
+    public function getResults(): Collection
+    {
+        return $this->results;
+    }
+
+    public function addResult(FireControlResult $result): static
+    {
+        if (!$this->results->contains($result)) {
+            $this->results->add($result);
+            $result->setControl($this);
+        }
+        return $this;
+    }
+
+    public function removeResult(FireControlResult $result): static
+    {
+        if ($this->results->removeElement($result)) {
+            if ($result->getControl() === $this) {
+                $result->setControl(null);
+            }
+        }
+        return $this;
+    }
+
+    public function hasFailedCheckpoints(): bool
+    {
+        return $this->results->exists(fn($key, FireControlResult $r) => !$r->isOk());
+    }
+
+    public function getFailedCheckpointsCount(): int
+    {
+        return $this->results->filter(fn(FireControlResult $r) => !$r->isOk())->count();
+    }
+
+    public function getPassedCheckpointsCount(): int
+    {
+        return $this->results->filter(fn(FireControlResult $r) => $r->isOk())->count();
     }
 }

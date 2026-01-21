@@ -238,6 +238,9 @@
             <a href="{{ path('admin_fire_equipments_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
                 <i class="fas fa-fire-extinguisher"></i> Équipements
             </a>
+            <a href="{{ path('admin_fire_control_points_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
+                <i class="fas fa-tasks"></i> Points de contrôle
+            </a>
             <a href="{{ path('admin_fire_controls_index') }}" class="fire-admin-btn fire-admin-btn-secondary">
                 <i class="fas fa-clipboard-list"></i> Historique
             </a>
@@ -270,6 +273,7 @@
                     <th>Icône</th>
                     <th>Couleur</th>
                     <th>Équipements</th>
+                    <th>Points ctrl.</th>
                     <th>Statut</th>
                     <th style="width: 120px; text-align: right">Actions</th>
                 </tr>
@@ -311,6 +315,9 @@
                         <span class="fire-admin-badge fire-admin-badge-info">{{ type.equipments|length }}</span>
                     </td>
                     <td>
+                        <span class="fire-admin-badge fire-admin-badge-secondary">{{ type.controlPoints|length }}</span>
+                    </td>
+                    <td>
                         {% if type.isActive %}
                             <span class="fire-admin-badge fire-admin-badge-success">Actif</span>
                         {% else %}
@@ -331,7 +338,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="8">
+                    <td colspan="9">
                         <div class="fire-admin-empty">
                             <i class="fas fa-inbox"></i>
                             <p>Aucun type d'équipement configuré</p>

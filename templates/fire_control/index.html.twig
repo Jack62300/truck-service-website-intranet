@@ -6,28 +6,29 @@
 {{ parent() }}
 <style>
 :root {
-    --fire-red: #dc2626;
-    --fire-orange: #ea580c;
-    --fire-yellow: #f59e0b;
-    --fire-dark: #1c1917;
-    --fire-gray: #292524;
-    --fire-light: #fafaf9;
+    --fc-ok: #10b981;
+    --fc-anomaly: #f59e0b;
+    --fc-hs: #ef4444;
+    --fc-dark: #1c1917;
+    --fc-gray: #292524;
+    --fc-light-gray: #a8a29e;
 }
 
-.fire-control-page {
+.fc-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #1a1a1a 0%, #2d1f1f 50%, #1a1a1a 100%);
+    background: linear-gradient(135deg, #1a1a1a 0%, #1f1f1f 100%);
 }
 
-.fire-header {
-    background: linear-gradient(135deg, var(--fire-red) 0%, var(--fire-orange) 100%);
-    padding: 24px 0;
-    margin-bottom: 24px;
-    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.4);
+/* Header */
+.fc-header {
+    background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%);
+    padding: 20px 0;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.3);
 }
 
-.fire-header-content {
-    max-width: 1400px;
+.fc-header-content {
+    max-width: 1600px;
     margin: 0 auto;
     padding: 0 20px;
     display: flex;
@@ -37,289 +38,476 @@
     gap: 16px;
 }
 
-.fire-header h1 {
-    font-size: 2rem;
+.fc-header h1 {
+    font-size: 1.6rem;
     font-weight: 800;
     color: white;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
     display: flex;
     align-items: center;
     gap: 12px;
     margin: 0;
 }
 
-.fire-header h1 i {
-    font-size: 2.2rem;
-    animation: pulse-glow 2s ease-in-out infinite;
-}
-
-@keyframes pulse-glow {
-    0%, 100% { filter: drop-shadow(0 0 8px rgba(255,255,255,0.6)); }
-    50% { filter: drop-shadow(0 0 16px rgba(255,255,255,0.9)); }
-}
-
-.fire-header p {
-    color: rgba(255,255,255,0.9);
-    margin: 4px 0 0 0;
-    font-size: 0.95rem;
-}
-
-.fire-nav-buttons {
+.fc-nav-buttons {
     display: flex;
     gap: 10px;
 }
 
-.fire-nav-btn {
+.fc-nav-btn {
     background: rgba(255,255,255,0.15);
     border: 2px solid rgba(255,255,255,0.3);
     color: white;
-    padding: 10px 18px;
-    border-radius: 10px;
+    padding: 8px 16px;
+    border-radius: 8px;
     font-weight: 600;
     text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     transition: all 0.2s;
+    font-size: 0.9rem;
+}
+
+.fc-nav-btn:hover {
+    background: rgba(255,255,255,0.25);
+    border-color: white;
+    color: white;
+}
+
+/* Container */
+.fc-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+}
+
+/* Stats */
+.fc-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.fc-stat {
+    background: var(--fc-gray);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fc-stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.fc-stat-icon.blue { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+.fc-stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.fc-stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+.fc-stat-icon.red { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
+
+.fc-stat-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: white;
+}
+
+.fc-stat-label {
+    font-size: 0.8rem;
+    color: var(--fc-light-gray);
+}
+
+/* Split View */
+.fc-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 1024px) {
+    .fc-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+.fc-panel {
+    background: var(--fc-gray);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+.fc-panel-header {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: white;
+}
+
+.fc-panel-header.blue {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.fc-panel-header.gray {
+    background: linear-gradient(135deg, #4b5563, #374151);
+}
+
+.fc-panel-header i {
+    font-size: 1.1rem;
+}
+
+.fc-panel-count {
+    background: rgba(255,255,255,0.2);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-left: auto;
+}
+
+.fc-panel-body {
+    max-height: 600px;
+    overflow-y: auto;
+}
+
+/* List Items */
+.fc-item {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.2s;
+    cursor: pointer;
+}
+
+.fc-item:last-child {
+    border-bottom: none;
+}
+
+.fc-item:hover {
+    background: rgba(255,255,255,0.03);
+}
+
+.fc-item-type {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: white;
+    margin-right: 12px;
+    white-space: nowrap;
+}
+
+.fc-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.fc-item-main {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.fire-nav-btn:hover {
-    background: rgba(255,255,255,0.25);
-    border-color: white;
-    color: white;
-    transform: translateY(-2px);
-}
-
-.fire-container {
-    max-width: 1400px;
-    margin: 0 auto;
-    padding: 0 20px 40px;
-}
-
-/* Stats Cards */
-.fire-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 32px;
-}
-
-.fire-stat-card {
-    background: linear-gradient(135deg, var(--fire-gray) 0%, #3d3535 100%);
-    border-radius: 16px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    border: 1px solid rgba(255,255,255,0.1);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-}
-
-.fire-stat-icon {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-}
-
-.fire-stat-icon.blue { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }
-.fire-stat-icon.orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
-.fire-stat-icon.green { background: linear-gradient(135deg, #10b981, #059669); color: white; }
-
-.fire-stat-info h3 {
-    font-size: 1.8rem;
+.fc-item-number {
     font-weight: 700;
     color: white;
-    margin: 0;
+    font-size: 0.95rem;
 }
 
-.fire-stat-info span {
-    color: #a8a29e;
+.fc-item-sector {
+    color: var(--fc-light-gray);
     font-size: 0.85rem;
 }
 
-/* Type Sections */
-.fire-type-section {
-    margin-bottom: 32px;
+.fc-item-location {
+    color: #78716c;
+    font-size: 0.8rem;
+    margin-top: 2px;
 }
 
-.fire-type-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 20px;
-    border-radius: 12px;
-    margin-bottom: 16px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+.fc-item-time {
+    color: var(--fc-light-gray);
+    font-size: 0.8rem;
+    margin-right: 12px;
+    text-align: right;
 }
 
-.fire-type-header i {
-    font-size: 1.4rem;
-}
-
-.fire-type-header h2 {
-    font-size: 1.3rem;
+.fc-item-status {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 0.75rem;
     font-weight: 700;
     color: white;
-    margin: 0;
-    flex: 1;
 }
 
-.fire-type-count {
-    background: rgba(255,255,255,0.2);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 0.85rem;
+.fc-item-status.success { background: var(--fc-ok); }
+.fc-item-status.warning { background: var(--fc-anomaly); }
+.fc-item-status.danger { background: var(--fc-hs); }
+
+.fc-item-btn {
+    background: linear-gradient(135deg, #dc2626, #ea580c);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
     font-weight: 600;
-    color: white;
-}
-
-/* Equipment Grid */
-.fire-equipment-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-}
-
-.fire-equipment-card {
-    background: linear-gradient(145deg, #2d2828 0%, #1f1b1b 100%);
-    border-radius: 16px;
-    padding: 20px;
-    border: 1px solid rgba(255,255,255,0.08);
-    transition: all 0.3s ease;
-    position: relative;
-    overflow: hidden;
-}
-
-.fire-equipment-card::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--fire-red), var(--fire-orange));
-    opacity: 0;
-    transition: opacity 0.3s;
-}
-
-.fire-equipment-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.2);
-    border-color: rgba(220, 38, 38, 0.3);
-}
-
-.fire-equipment-card:hover::before {
-    opacity: 1;
-}
-
-.fire-equipment-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 12px;
-}
-
-.fire-equipment-number {
-    font-size: 1.4rem;
-    font-weight: 800;
-    color: white;
-}
-
-.fire-equipment-sector {
-    color: #a8a29e;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
+    cursor: pointer;
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 4px;
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
-.fire-equipment-location {
-    color: #78716c;
-    font-size: 0.85rem;
-    margin-top: 4px;
-}
-
-.fire-equipment-description {
-    color: #a8a29e;
-    font-size: 0.9rem;
-    margin: 8px 0;
-    padding: 8px;
-    background: rgba(0,0,0,0.2);
-    border-radius: 8px;
-}
-
-.fire-last-control {
-    padding-top: 12px;
-    margin-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    font-size: 0.85rem;
-    color: #a8a29e;
-}
-
-.fire-last-control strong {
-    color: #e7e5e4;
-}
-
-/* Control Button */
-.fire-btn-control {
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
-    background: linear-gradient(135deg, var(--fire-red) 0%, var(--fire-orange) 100%);
-    border: none;
-    border-radius: 10px;
-    color: white;
-    font-weight: 700;
-    font-size: 1rem;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+.fc-item-btn:hover {
+    transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
 }
 
-.fire-btn-control:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
+.fc-empty {
+    padding: 40px 20px;
+    text-align: center;
+    color: var(--fc-light-gray);
 }
 
-.fire-btn-control i {
-    font-size: 1.1rem;
+.fc-empty i {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+    opacity: 0.5;
 }
 
-/* Quick Control Form */
-.fire-quick-form {
+/* Modal */
+.fc-modal-overlay {
     display: none;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255,255,255,0.1);
-    animation: slideDown 0.3s ease;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 1000;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    overflow-y: auto;
 }
 
-.fire-quick-form.active {
+.fc-modal-overlay.active {
+    display: flex;
+}
+
+.fc-modal {
+    background: var(--fc-gray);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 600px;
+    margin: 40px auto;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+.fc-modal-header {
+    background: linear-gradient(135deg, #dc2626, #ea580c);
+    padding: 20px;
+    color: white;
+}
+
+.fc-modal-header h2 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fc-modal-header p {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.fc-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fc-modal-body {
+    padding: 20px;
+}
+
+/* Checkpoints */
+.fc-checkpoints-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fc-checkpoint {
+    background: rgba(0,0,0,0.3);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-left: 3px solid #4b5563;
+}
+
+.fc-checkpoint.required {
+    border-left-color: var(--fc-anomaly);
+}
+
+.fc-checkpoint-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.fc-checkpoint-name {
+    font-weight: 600;
+    color: white;
+    font-size: 0.9rem;
+    flex: 1;
+}
+
+.fc-checkpoint-name .required-badge {
+    background: var(--fc-anomaly);
+    color: white;
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    margin-left: 8px;
+    font-weight: 700;
+}
+
+.fc-checkpoint-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.fc-checkpoint-btn {
+    padding: 6px 14px;
+    border: 2px solid;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+}
+
+.fc-checkpoint-btn.ok {
+    border-color: var(--fc-ok);
+    color: var(--fc-ok);
+}
+
+.fc-checkpoint-btn.ok:hover, .fc-checkpoint-btn.ok.active {
+    background: var(--fc-ok);
+    color: white;
+}
+
+.fc-checkpoint-btn.nok {
+    border-color: var(--fc-hs);
+    color: var(--fc-hs);
+}
+
+.fc-checkpoint-btn.nok:hover, .fc-checkpoint-btn.nok.active {
+    background: var(--fc-hs);
+    color: white;
+}
+
+.fc-checkpoint-desc {
+    font-size: 0.8rem;
+    color: var(--fc-light-gray);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.fc-checkpoint-comment {
+    margin-top: 8px;
+    display: none;
+}
+
+.fc-checkpoint-comment.active {
     display: block;
 }
 
-@keyframes slideDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
+.fc-checkpoint-comment input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    background: rgba(0,0,0,0.2);
+    color: white;
+    font-size: 0.85rem;
 }
 
-.fire-status-buttons {
+.fc-checkpoint-comment input::placeholder {
+    color: #78716c;
+}
+
+/* No checkpoints message */
+.fc-no-checkpoints {
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    color: #93c5fd;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+/* Global Status */
+.fc-global-status {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.fc-global-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 12px;
+}
+
+.fc-status-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 10px;
     margin-bottom: 16px;
 }
 
-.fire-status-btn {
+.fc-status-btn {
     padding: 14px 10px;
     border: 2px solid;
     border-radius: 10px;
@@ -334,399 +522,570 @@
     gap: 6px;
 }
 
-.fire-status-btn i {
-    font-size: 1.3rem;
+.fc-status-btn i {
+    font-size: 1.4rem;
 }
 
-.fire-status-btn.ok {
-    border-color: #10b981;
-    color: #10b981;
+.fc-status-btn.ok {
+    border-color: var(--fc-ok);
+    color: var(--fc-ok);
 }
 
-.fire-status-btn.ok:hover, .fire-status-btn.ok.active {
-    background: #10b981;
+.fc-status-btn.ok:hover, .fc-status-btn.ok.active {
+    background: var(--fc-ok);
     color: white;
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
 }
 
-.fire-status-btn.anomaly {
-    border-color: #f59e0b;
-    color: #f59e0b;
+.fc-status-btn.anomaly {
+    border-color: var(--fc-anomaly);
+    color: var(--fc-anomaly);
 }
 
-.fire-status-btn.anomaly:hover, .fire-status-btn.anomaly.active {
-    background: #f59e0b;
+.fc-status-btn.anomaly:hover, .fc-status-btn.anomaly.active {
+    background: var(--fc-anomaly);
     color: white;
     box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
 }
 
-.fire-status-btn.hs {
-    border-color: #ef4444;
-    color: #ef4444;
+.fc-status-btn.hs {
+    border-color: var(--fc-hs);
+    color: var(--fc-hs);
 }
 
-.fire-status-btn.hs:hover, .fire-status-btn.hs.active {
-    background: #ef4444;
+.fc-status-btn.hs:hover, .fc-status-btn.hs.active {
+    background: var(--fc-hs);
     color: white;
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
 }
 
-/* Comment & Photo Fields */
-.fire-comment-field {
-    margin-bottom: 12px;
+/* Comment & Photos */
+.fc-comment-section {
+    margin-bottom: 16px;
 }
 
-.fire-comment-field textarea {
+.fc-comment-section label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.fc-comment-section textarea {
     width: 100%;
     padding: 12px;
     border: 2px solid rgba(255,255,255,0.1);
     border-radius: 10px;
     background: rgba(0,0,0,0.3);
     color: white;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     resize: vertical;
-    transition: border-color 0.2s;
+    min-height: 80px;
 }
 
-.fire-comment-field textarea:focus {
-    outline: none;
-    border-color: var(--fire-orange);
-}
-
-.fire-comment-field textarea::placeholder {
+.fc-comment-section textarea::placeholder {
     color: #78716c;
 }
 
-.fire-comment-field.required textarea {
-    border-color: var(--fire-orange);
+.fc-comment-section.required textarea {
+    border-color: var(--fc-anomaly);
     background: rgba(245, 158, 11, 0.1);
 }
 
-.fire-comment-field.required textarea::placeholder {
-    color: var(--fire-orange);
-}
-
-/* Photo Upload */
-.fire-photo-upload {
+.fc-photo-section {
     display: none;
     margin-bottom: 16px;
-    padding: 16px;
-    background: rgba(245, 158, 11, 0.1);
-    border: 2px dashed var(--fire-orange);
-    border-radius: 10px;
 }
 
-.fire-photo-upload.active {
+.fc-photo-section.active {
     display: block;
-    animation: slideDown 0.3s ease;
 }
 
-.fire-photo-upload label {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+.fc-photo-upload {
+    border: 2px dashed var(--fc-anomaly);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
     cursor: pointer;
-    color: var(--fire-orange);
-    font-weight: 600;
+    transition: background 0.2s;
 }
 
-.fire-photo-upload label i {
+.fc-photo-upload:hover {
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.fc-photo-upload i {
     font-size: 2rem;
+    color: var(--fc-anomaly);
+    margin-bottom: 8px;
 }
 
-.fire-photo-upload input[type="file"] {
+.fc-photo-upload span {
+    display: block;
+    color: var(--fc-anomaly);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.fc-photo-upload input {
     display: none;
 }
 
-.fire-photo-preview {
+.fc-photo-preview {
     display: flex;
     gap: 8px;
     margin-top: 12px;
     flex-wrap: wrap;
 }
 
-.fire-photo-preview img {
+.fc-photo-preview img {
     width: 60px;
     height: 60px;
     object-fit: cover;
     border-radius: 8px;
-    border: 2px solid var(--fire-orange);
+    border: 2px solid var(--fc-anomaly);
 }
 
-.fire-btn-submit {
-    width: 100%;
+/* Modal Actions */
+.fc-modal-actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px;
+    background: rgba(0,0,0,0.2);
+    border-top: 1px solid rgba(255,255,255,0.05);
+}
+
+.fc-btn-cancel {
+    flex: 1;
     padding: 14px;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-    border: none;
+    border: 2px solid rgba(255,255,255,0.2);
     border-radius: 10px;
+    background: transparent;
     color: white;
-    font-weight: 700;
-    font-size: 1rem;
+    font-weight: 600;
+    font-size: 0.95rem;
     cursor: pointer;
     transition: all 0.2s;
+}
+
+.fc-btn-cancel:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.fc-btn-submit {
+    flex: 2;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--fc-ok), #059669);
+    color: white;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
+    transition: all 0.2s;
 }
 
-.fire-btn-submit:hover {
+.fc-btn-submit:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
 }
 
-/* Status Badge */
-.fire-status-badge {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-}
-
-.fire-status-badge.success {
-    background: linear-gradient(135deg, #10b981, #059669);
-    color: white;
-}
-
-.fire-status-badge.warning {
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: white;
-}
-
-.fire-status-badge.danger {
-    background: linear-gradient(135deg, #ef4444, #dc2626);
-    color: white;
-}
-
-/* Empty State */
-.fire-empty {
-    text-align: center;
-    padding: 60px 20px;
-    color: #78716c;
-}
-
-.fire-empty i {
-    font-size: 4rem;
+/* Alerts */
+.fc-alert {
+    padding: 12px 16px;
+    border-radius: 8px;
     margin-bottom: 16px;
-    opacity: 0.5;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fc-alert-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+}
+
+.fc-alert-error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
 }
 
 /* Responsive */
 @media (max-width: 768px) {
-    .fire-header-content {
+    .fc-header-content {
         flex-direction: column;
         text-align: center;
     }
 
-    .fire-header h1 {
-        font-size: 1.6rem;
+    .fc-header h1 {
+        font-size: 1.4rem;
     }
 
-    .fire-nav-buttons {
+    .fc-nav-buttons {
         width: 100%;
         justify-content: center;
     }
 
-    .fire-equipment-grid {
+    .fc-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .fc-status-grid {
         grid-template-columns: 1fr;
     }
 
-    .fire-status-buttons {
-        grid-template-columns: 1fr;
+    .fc-item {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .fc-item-time {
+        order: -1;
+        width: 100%;
+        text-align: left;
+        margin-right: 0;
     }
 }
 </style>
 {% endblock %}
 
 {% block body %}
-<div class="fire-control-page">
+<div class="fc-page">
     <!-- Header -->
-    <div class="fire-header">
-        <div class="fire-header-content">
-            <div>
-                <h1><i class="fas fa-fire-extinguisher"></i> Contrôle Incendie</h1>
-                <p>Inspection des équipements de sécurité incendie</p>
-            </div>
-            <div class="fire-nav-buttons">
-                <a href="{{ path('fire_control_today') }}" class="fire-nav-btn">
+    <div class="fc-header">
+        <div class="fc-header-content">
+            <h1><i class="fas fa-fire-extinguisher"></i> Contrôle Incendie</h1>
+            <div class="fc-nav-buttons">
+                <a href="{{ path('fire_control_today') }}" class="fc-nav-btn">
                     <i class="fas fa-calendar-day"></i> Aujourd'hui
                 </a>
-                <a href="{{ path('fire_control_history') }}" class="fire-nav-btn">
+                <a href="{{ path('fire_control_history') }}" class="fc-nav-btn">
                     <i class="fas fa-history"></i> Historique
                 </a>
             </div>
         </div>
     </div>
 
-    <div class="fire-container">
-        <!-- Flash Messages -->
+    <div class="fc-container">
+        <!-- Alerts -->
         {% for message in app.flashes('success') %}
-            <div class="alert alert-success mb-4">{{ message }}</div>
+            <div class="fc-alert fc-alert-success">
+                <i class="fas fa-check-circle"></i> {{ message }}
+            </div>
         {% endfor %}
         {% for message in app.flashes('error') %}
-            <div class="alert alert-danger mb-4">{{ message }}</div>
+            <div class="fc-alert fc-alert-error">
+                <i class="fas fa-exclamation-circle"></i> {{ message }}
+            </div>
         {% endfor %}
 
         <!-- Stats -->
-        <div class="fire-stats">
-            <div class="fire-stat-card">
-                <div class="fire-stat-icon blue">
-                    <i class="fas fa-clipboard-check"></i>
-                </div>
-                <div class="fire-stat-info">
-                    <h3>{{ todayControls }}</h3>
-                    <span>Contrôles aujourd'hui</span>
+        <div class="fc-stats">
+            <div class="fc-stat">
+                <div class="fc-stat-icon blue"><i class="fas fa-clipboard-list"></i></div>
+                <div>
+                    <div class="fc-stat-value">{{ toControl|length }}</div>
+                    <div class="fc-stat-label">À contrôler</div>
                 </div>
             </div>
-            <div class="fire-stat-card">
-                <div class="fire-stat-icon orange">
-                    <i class="fas fa-exclamation-triangle"></i>
-                </div>
-                <div class="fire-stat-info">
-                    <h3>{{ todayAnomalies }}</h3>
-                    <span>Anomalies détectées</span>
+            <div class="fc-stat">
+                <div class="fc-stat-icon green"><i class="fas fa-check-circle"></i></div>
+                <div>
+                    <div class="fc-stat-value">{{ todayControlsCount }}</div>
+                    <div class="fc-stat-label">Contrôlés</div>
                 </div>
             </div>
-            <div class="fire-stat-card">
-                <div class="fire-stat-icon green">
-                    <i class="fas fa-check-circle"></i>
+            <div class="fc-stat">
+                <div class="fc-stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
+                <div>
+                    <div class="fc-stat-value">{{ todayAnomalies }}</div>
+                    <div class="fc-stat-label">Anomalies</div>
                 </div>
-                <div class="fire-stat-info">
-                    <h3>{{ todayControls - todayAnomalies }}</h3>
-                    <span>Équipements conformes</span>
+            </div>
+            <div class="fc-stat">
+                <div class="fc-stat-icon red"><i class="fas fa-fire-extinguisher"></i></div>
+                <div>
+                    <div class="fc-stat-value">{{ totalEquipments }}</div>
+                    <div class="fc-stat-label">Total</div>
                 </div>
             </div>
         </div>
 
-        <!-- Equipment by Type -->
-        {% for typeName, group in groupedByType %}
-        <div class="fire-type-section">
-            <div class="fire-type-header" style="background: linear-gradient(135deg, {{ group.type.color ?? '#6c757d' }}, {{ group.type.color ?? '#6c757d' }}cc);">
-                {% if group.type.icon %}<i class="{{ group.type.icon }}"></i>{% endif %}
-                <h2>{{ typeName }}</h2>
-                <span class="fire-type-count">{{ group.equipments|length }} équipements</span>
-            </div>
-
-            <div class="fire-equipment-grid">
-                {% for equipment in group.equipments %}
-                <div class="fire-equipment-card" data-equipment-id="{{ equipment.id }}">
-                    <div class="fire-equipment-header">
-                        <div>
-                            <div class="fire-equipment-number">{{ equipment.number }}</div>
-                            <div class="fire-equipment-sector">
-                                <i class="fas fa-map-marker-alt"></i> {{ equipment.sector }}
+        <!-- Split View -->
+        <div class="fc-split">
+            <!-- À Contrôler -->
+            <div class="fc-panel">
+                <div class="fc-panel-header blue">
+                    <i class="fas fa-clipboard-check"></i>
+                    À contrôler
+                    <span class="fc-panel-count">{{ toControl|length }}</span>
+                </div>
+                <div class="fc-panel-body">
+                    {% for equipment in toControl %}
+                    <div class="fc-item" onclick="openControlModal({{ equipment.id }}, '{{ equipment.type.name|e('js') }}', '{{ equipment.number|e('js') }}', '{{ equipment.sector|e('js') }}', '{{ equipment.location|e('js') }}', {{ equipment.type.id }}, '{{ equipment.type.color ?? '#6b7280' }}')">
+                        <span class="fc-item-type" style="background: {{ equipment.type.color ?? '#6b7280' }}">
+                            {{ equipment.type.code ?? equipment.type.name[:3]|upper }}
+                        </span>
+                        <div class="fc-item-info">
+                            <div class="fc-item-main">
+                                <span class="fc-item-number">{{ equipment.number }}</span>
+                                <span class="fc-item-sector">{{ equipment.sector }}</span>
                             </div>
                             {% if equipment.location %}
-                            <div class="fire-equipment-location">{{ equipment.location }}</div>
+                            <div class="fc-item-location">{{ equipment.location }}</div>
                             {% endif %}
                         </div>
-                        {% set lastControl = equipment.lastControl %}
-                        {% if lastControl %}
-                        <span class="fire-status-badge {{ lastControl.statusColor }}">{{ lastControl.statusLabel }}</span>
-                        {% endif %}
+                        <button type="button" class="fc-item-btn" onclick="event.stopPropagation(); openControlModal({{ equipment.id }}, '{{ equipment.type.name|e('js') }}', '{{ equipment.number|e('js') }}', '{{ equipment.sector|e('js') }}', '{{ equipment.location|e('js') }}', {{ equipment.type.id }}, '{{ equipment.type.color ?? '#6b7280' }}')">
+                            <i class="fas fa-clipboard-check"></i> Contrôler
+                        </button>
                     </div>
-
-                    {% if equipment.description %}
-                    <div class="fire-equipment-description">{{ equipment.description }}</div>
-                    {% endif %}
-
-                    {% if lastControl %}
-                    <div class="fire-last-control">
-                        <i class="fas fa-clock"></i> Dernier contrôle: <strong>{{ lastControl.controlledAt|date('d/m/Y à H:i') }}</strong>
-                        par {{ lastControl.agent.prenom }}
+                    {% else %}
+                    <div class="fc-empty">
+                        <i class="fas fa-check-circle"></i>
+                        <p>Tous les équipements ont été contrôlés !</p>
                     </div>
-                    {% endif %}
-
-                    <button type="button" class="fire-btn-control" onclick="toggleQuickControl({{ equipment.id }})">
-                        <i class="fas fa-clipboard-check"></i> Effectuer le contrôle
-                    </button>
-
-                    <!-- Quick Control Form -->
-                    <div class="fire-quick-form" id="quick-form-{{ equipment.id }}">
-                        <form method="post" action="{{ path('fire_control_quick') }}" enctype="multipart/form-data">
-                            <input type="hidden" name="_token" value="{{ csrf_token('quick_control') }}">
-                            <input type="hidden" name="equipment_id" value="{{ equipment.id }}">
-                            <input type="hidden" name="status" value="ok" id="status-{{ equipment.id }}">
-
-                            <div class="fire-status-buttons">
-                                <button type="button" class="fire-status-btn ok active" onclick="setStatus({{ equipment.id }}, 'ok', this)">
-                                    <i class="fas fa-check-circle"></i>
-                                    Conforme
-                                </button>
-                                <button type="button" class="fire-status-btn anomaly" onclick="setStatus({{ equipment.id }}, 'anomaly', this)">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                    Anomalie
-                                </button>
-                                <button type="button" class="fire-status-btn hs" onclick="setStatus({{ equipment.id }}, 'out_of_service', this)">
-                                    <i class="fas fa-times-circle"></i>
-                                    Hors Service
-                                </button>
-                            </div>
-
-                            <div class="fire-comment-field" id="comment-field-{{ equipment.id }}">
-                                <textarea name="comment" id="comment-{{ equipment.id }}" rows="3" placeholder="Commentaire (obligatoire si anomalie/HS)..."></textarea>
-                            </div>
-
-                            <div class="fire-photo-upload" id="photo-upload-{{ equipment.id }}">
-                                <label>
-                                    <i class="fas fa-camera"></i>
-                                    <span>Ajouter des photos (max 3)</span>
-                                    <input type="file" name="photos[]" multiple accept="image/*" onchange="previewPhotos({{ equipment.id }}, this)">
-                                </label>
-                                <div class="fire-photo-preview" id="photo-preview-{{ equipment.id }}"></div>
-                            </div>
-
-                            <button type="submit" class="fire-btn-submit">
-                                <i class="fas fa-save"></i> Enregistrer le contrôle
-                            </button>
-                        </form>
-                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
+            </div>
+
+            <!-- Historique du jour -->
+            <div class="fc-panel">
+                <div class="fc-panel-header gray">
+                    <i class="fas fa-history"></i>
+                    Historique du jour
+                    <span class="fc-panel-count">{{ todayHistory|length }}</span>
+                </div>
+                <div class="fc-panel-body">
+                    {% for control in todayHistory %}
+                    <div class="fc-item">
+                        <span class="fc-item-type" style="background: {{ control.equipment.type.color ?? '#6b7280' }}">
+                            {{ control.equipment.type.code ?? control.equipment.type.name[:3]|upper }}
+                        </span>
+                        <div class="fc-item-info">
+                            <div class="fc-item-main">
+                                <span class="fc-item-number">{{ control.equipment.number }}</span>
+                                <span class="fc-item-sector">{{ control.equipment.sector }}</span>
+                            </div>
+                            {% if control.comment %}
+                            <div class="fc-item-location">{{ control.comment|u.truncate(40, '...') }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="fc-item-time">{{ control.controlledAt|date('H:i') }}</div>
+                        <span class="fc-item-status {{ control.statusColor }}">{{ control.statusLabel }}</span>
+                    </div>
+                    {% else %}
+                    <div class="fc-empty">
+                        <i class="fas fa-clipboard-list"></i>
+                        <p>Aucun contrôle effectué aujourd'hui</p>
+                    </div>
+                    {% endfor %}
+                </div>
             </div>
         </div>
-        {% else %}
-        <div class="fire-empty">
-            <i class="fas fa-fire-extinguisher"></i>
-            <p>Aucun équipement à contrôler</p>
+    </div>
+</div>
+
+<!-- Control Modal -->
+<div class="fc-modal-overlay" id="controlModal">
+    <div class="fc-modal">
+        <div class="fc-modal-header" style="position: relative;">
+            <h2><i class="fas fa-clipboard-check"></i> <span id="modalTitle">Contrôle</span></h2>
+            <p id="modalSubtitle">-</p>
+            <button type="button" class="fc-modal-close" onclick="closeControlModal()">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
-        {% endfor %}
+
+        <form method="post" action="{{ path('fire_control_quick') }}" enctype="multipart/form-data">
+            <input type="hidden" name="_token" value="{{ csrf_token('quick_control') }}">
+            <input type="hidden" name="equipment_id" id="modalEquipmentId">
+            <input type="hidden" name="status" id="modalStatus" value="ok">
+
+            <div class="fc-modal-body">
+                <!-- Checkpoints Container -->
+                <div id="checkpointsContainer">
+                    <div class="fc-checkpoints-title">
+                        <i class="fas fa-tasks"></i> Points de contrôle
+                    </div>
+                    <div id="checkpointsList">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+
+                <!-- Global Status -->
+                <div class="fc-global-status">
+                    <div class="fc-global-title">État global de l'équipement</div>
+                    <div class="fc-status-grid">
+                        <button type="button" class="fc-status-btn ok active" onclick="setGlobalStatus('ok', this)">
+                            <i class="fas fa-check-circle"></i>
+                            Conforme
+                        </button>
+                        <button type="button" class="fc-status-btn anomaly" onclick="setGlobalStatus('anomaly', this)">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            Anomalie
+                        </button>
+                        <button type="button" class="fc-status-btn hs" onclick="setGlobalStatus('out_of_service', this)">
+                            <i class="fas fa-times-circle"></i>
+                            Hors Service
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Comment -->
+                <div class="fc-comment-section" id="commentSection">
+                    <label for="controlComment">Commentaire</label>
+                    <textarea name="comment" id="controlComment" placeholder="Commentaire (optionnel)..."></textarea>
+                </div>
+
+                <!-- Photos -->
+                <div class="fc-photo-section" id="photoSection">
+                    <label class="fc-photo-upload">
+                        <i class="fas fa-camera"></i>
+                        <span>Ajouter des photos (max 3)</span>
+                        <input type="file" name="photos[]" multiple accept="image/*" onchange="previewPhotos(this)">
+                    </label>
+                    <div class="fc-photo-preview" id="photoPreview"></div>
+                </div>
+            </div>
+
+            <div class="fc-modal-actions">
+                <button type="button" class="fc-btn-cancel" onclick="closeControlModal()">
+                    Annuler
+                </button>
+                <button type="submit" class="fc-btn-submit">
+                    <i class="fas fa-save"></i> Enregistrer
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script>
-function toggleQuickControl(id) {
-    const form = document.getElementById('quick-form-' + id);
-    form.classList.toggle('active');
+let currentCheckpoints = [];
+
+function openControlModal(equipmentId, typeName, number, sector, location, typeId, typeColor) {
+    document.getElementById('modalEquipmentId').value = equipmentId;
+    document.getElementById('modalTitle').textContent = typeName + ' ' + number;
+    document.getElementById('modalSubtitle').textContent = sector + (location ? ' - ' + location : '');
+    document.getElementById('modalStatus').value = 'ok';
+
+    // Reset form
+    document.getElementById('controlComment').value = '';
+    document.getElementById('photoPreview').innerHTML = '';
+    document.querySelectorAll('.fc-status-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelector('.fc-status-btn.ok').classList.add('active');
+    document.getElementById('commentSection').classList.remove('required');
+    document.getElementById('commentSection').querySelector('textarea').placeholder = 'Commentaire (optionnel)...';
+    document.getElementById('photoSection').classList.remove('active');
+
+    // Load checkpoints for this equipment type
+    loadCheckpoints(typeId);
+
+    document.getElementById('controlModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
 }
 
-function setStatus(equipmentId, status, btn) {
-    document.getElementById('status-' + equipmentId).value = status;
-    const form = document.getElementById('quick-form-' + equipmentId);
-    form.querySelectorAll('.fire-status-btn').forEach(b => b.classList.remove('active'));
+function closeControlModal() {
+    document.getElementById('controlModal').classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function loadCheckpoints(typeId) {
+    const container = document.getElementById('checkpointsList');
+    container.innerHTML = '<div style="text-align: center; padding: 20px; color: #a8a29e;"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>';
+
+    fetch('/fire-control/api/checkpoints/' + typeId)
+        .then(response => response.json())
+        .then(data => {
+            currentCheckpoints = data.checkpoints;
+            renderCheckpoints();
+        })
+        .catch(error => {
+            container.innerHTML = '<div class="fc-no-checkpoints"><i class="fas fa-info-circle"></i> Aucun point de contrôle défini pour ce type</div>';
+        });
+}
+
+function renderCheckpoints() {
+    const container = document.getElementById('checkpointsList');
+
+    if (currentCheckpoints.length === 0) {
+        container.innerHTML = '<div class="fc-no-checkpoints"><i class="fas fa-info-circle"></i> Aucun point de contrôle défini pour ce type</div>';
+        return;
+    }
+
+    let html = '';
+    currentCheckpoints.forEach((cp, index) => {
+        const requiredClass = cp.isRequired ? 'required' : '';
+        const requiredBadge = cp.isRequired ? '<span class="required-badge">OBLIGATOIRE</span>' : '';
+
+        html += `
+            <div class="fc-checkpoint ${requiredClass}" data-checkpoint-id="${cp.id}">
+                <div class="fc-checkpoint-header">
+                    <span class="fc-checkpoint-name">${index + 1}. ${cp.name}${requiredBadge}</span>
+                    <div class="fc-checkpoint-buttons">
+                        <button type="button" class="fc-checkpoint-btn ok active" onclick="setCheckpointStatus(${cp.id}, true, this)">OK</button>
+                        <button type="button" class="fc-checkpoint-btn nok" onclick="setCheckpointStatus(${cp.id}, false, this)">NOK</button>
+                    </div>
+                </div>
+                <input type="hidden" name="checkpoints[${cp.id}]" value="1" id="checkpoint-value-${cp.id}">
+                ${cp.description ? `<div class="fc-checkpoint-desc">${cp.description}</div>` : ''}
+                <div class="fc-checkpoint-comment" id="checkpoint-comment-${cp.id}">
+                    <input type="text" name="checkpoint_comments[${cp.id}]" placeholder="Commentaire sur ce point...">
+                </div>
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function setCheckpointStatus(checkpointId, isOk, btn) {
+    const checkpoint = btn.closest('.fc-checkpoint');
+    checkpoint.querySelectorAll('.fc-checkpoint-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
 
-    const commentField = document.getElementById('comment-field-' + equipmentId);
-    const photoUpload = document.getElementById('photo-upload-' + equipmentId);
-    const commentTextarea = document.getElementById('comment-' + equipmentId);
+    document.getElementById('checkpoint-value-' + checkpointId).value = isOk ? '1' : '0';
 
-    if (status === 'anomaly' || status === 'out_of_service') {
-        commentField.classList.add('required');
-        photoUpload.classList.add('active');
-        commentTextarea.setAttribute('required', 'required');
-        commentTextarea.placeholder = 'Commentaire OBLIGATOIRE - Décrivez le problème...';
+    // Show comment field if NOK
+    const commentDiv = document.getElementById('checkpoint-comment-' + checkpointId);
+    if (!isOk) {
+        commentDiv.classList.add('active');
     } else {
-        commentField.classList.remove('required');
-        photoUpload.classList.remove('active');
-        commentTextarea.removeAttribute('required');
-        commentTextarea.placeholder = 'Commentaire (optionnel)...';
+        commentDiv.classList.remove('active');
     }
 }
 
-function previewPhotos(equipmentId, input) {
-    const preview = document.getElementById('photo-preview-' + equipmentId);
+function setGlobalStatus(status, btn) {
+    document.getElementById('modalStatus').value = status;
+    document.querySelectorAll('.fc-status-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const commentSection = document.getElementById('commentSection');
+    const textarea = commentSection.querySelector('textarea');
+    const photoSection = document.getElementById('photoSection');
+
+    if (status === 'anomaly' || status === 'out_of_service') {
+        commentSection.classList.add('required');
+        textarea.placeholder = 'Commentaire OBLIGATOIRE - Décrivez le problème...';
+        textarea.setAttribute('required', 'required');
+        photoSection.classList.add('active');
+    } else {
+        commentSection.classList.remove('required');
+        textarea.placeholder = 'Commentaire (optionnel)...';
+        textarea.removeAttribute('required');
+        photoSection.classList.remove('active');
+    }
+}
+
+function previewPhotos(input) {
+    const preview = document.getElementById('photoPreview');
     preview.innerHTML = '';
 
     if (input.files) {
@@ -746,5 +1105,19 @@ function previewPhotos(equipmentId, input) {
         }
     }
 }
+
+// Close modal on overlay click
+document.getElementById('controlModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeControlModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeControlModal();
+    }
+});
 </script>
 {% endblock %}
