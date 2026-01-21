@@ -67,6 +67,9 @@ final class RolePermissionMapper
             // Parking
             Permission::PARKING_VIEW,
             Permission::PARKING_CREATE,
+            // Contrôle incendie
+            Permission::FIRE_CONTROL_VIEW,
+            Permission::FIRE_CONTROL_CREATE,
         ],
 
         // ROLE_RONDIER: permissions spécifiques aux rondes
@@ -187,6 +190,13 @@ final class RolePermissionMapper
             Permission::CLIENT_CREATE,
             Permission::CLIENT_EDIT,
             Permission::CLIENT_DELETE,
+            // Contrôle incendie admin
+            Permission::FIRE_CONTROL_VIEW,
+            Permission::FIRE_CONTROL_CREATE,
+            Permission::FIRE_EQUIPMENT_CREATE,
+            Permission::FIRE_EQUIPMENT_EDIT,
+            Permission::FIRE_EQUIPMENT_DELETE,
+            Permission::FIRE_TYPE_ADMIN,
         ],
 
         // ROLE_DEV: toutes les permissions (hérité de ROLE_ADMIN)
