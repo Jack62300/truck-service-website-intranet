@@ -1,18 +1,214 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Rapport envoyé{% endblock %}
+{% block title %}Rapport envoyé - TWV{% endblock %}
+
+{% block stylesheets %}
+<style>
+.success-page {
+    min-height: 100vh;
+    background: var(--twv-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.success-card {
+    background: var(--twv-gray);
+    border-radius: 16px;
+    padding: 3rem;
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(16, 185, 129, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    animation: scaleIn 0.4s ease-out;
+}
+
+.success-icon i {
+    font-size: 2.5rem;
+    color: #10b981;
+}
+
+@keyframes scaleIn {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.success-title {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+}
+
+.success-message {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.success-reference {
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.success-reference-label {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.25rem;
+}
+
+.success-reference-value {
+    color: var(--twv-yellow);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.success-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    padding: 0.75rem;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 8px;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+}
+
+.success-info i {
+    color: #3b82f6;
+}
+
+.success-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-success-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: var(--twv-yellow);
+    color: #1a1a1a;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-success-primary:hover {
+    background: #d4a900;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(242, 195, 0, 0.3);
+    color: #1a1a1a;
+}
+
+.btn-success-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.btn-success-secondary:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+@media (max-width: 576px) {
+    .success-card {
+        padding: 2rem 1.5rem;
+    }
+
+    .success-actions {
+        flex-direction: column;
+    }
+
+    .btn-success-primary,
+    .btn-success-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
 
 {% block body %}
-<div class="container" style="max-width:800px;margin:30px auto;">
-    <h1>Rapport envoyé</h1>
+<div class="success-page">
+    <div class="success-card">
+        <div class="success-icon">
+            <i class="fas fa-check"></i>
+        </div>
 
-    <p>Le rapport a bien été enregistré.</p>
-    <p><strong>Référence :</strong> #{{ report.id }}</p>
+        <h1 class="success-title">{{ 'incident.success.title'|trans|default('Rapport envoyé') }}</h1>
 
-    <p>Il est désormais consultable uniquement par l’administration.</p>
+        <p class="success-message">
+            {{ 'incident.success.message'|trans|default('Votre rapport d\'incident a été enregistré avec succès.') }}
+        </p>
 
-    <a class="btn btn-secondary" href="{{ path('incident_report_new') }}">
-        Créer un autre rapport
-    </a>
+        <div class="success-reference">
+            <div class="success-reference-label">{{ 'incident.success.reference'|trans|default('Référence') }}</div>
+            <div class="success-reference-value">#{{ report.id }}</div>
+        </div>
+
+        <div class="success-info">
+            <i class="fas fa-lock"></i>
+            <span>{{ 'incident.success.admin_only'|trans|default('Ce rapport est consultable uniquement par l\'administration.') }}</span>
+        </div>
+
+        <div class="success-actions">
+            <a href="{{ path('app_dashboard') }}" class="btn-success-primary">
+                <i class="fas fa-home"></i>
+                {{ 'incident.success.back_dashboard'|trans|default('Retour au tableau de bord') }}
+            </a>
+            <a href="{{ path('incident_report_new') }}" class="btn-success-secondary">
+                <i class="fas fa-plus"></i>
+                {{ 'incident.success.new_report'|trans|default('Nouveau rapport') }}
+            </a>
+        </div>
+    </div>
 </div>
 {% endblock %}
