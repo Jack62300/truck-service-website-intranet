@@ -536,6 +536,13 @@ incident:
         medium: "Moyenne"
         high: "Élevée"
         critical: "Critique"
+    success:
+        title: "Rapport envoyé"
+        message: "Votre rapport d'incident a été enregistré avec succès."
+        reference: "Référence"
+        admin_only: "Ce rapport est consultable uniquement par l'administration."
+        back_home: "Retour à l'accueil"
+        new_report: "Nouveau rapport"
 
 # =====================================================
 # RONDES DE PATROUILLE

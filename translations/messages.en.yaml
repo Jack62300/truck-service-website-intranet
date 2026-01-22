@@ -536,6 +536,13 @@ incident:
         medium: "Medium"
         high: "High"
         critical: "Critical"
+    success:
+        title: "Report sent"
+        message: "Your incident report has been successfully recorded."
+        reference: "Reference"
+        admin_only: "This report is only viewable by administration."
+        back_home: "Back to home"
+        new_report: "New report"
 
 # =====================================================
 # PATROL ROUNDS
