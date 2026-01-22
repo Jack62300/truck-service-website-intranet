@@ -1056,3 +1056,114 @@
         padding-left: 24px !important;
     }
 }
+
+/* =====================================================
+   LANGUAGE SELECTOR (Drapeaux)
+   ===================================================== */
+
+.language-selector {
+    position: relative;
+    margin-right: 8px;
+}
+
+.language-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-smooth);
+    padding: 0;
+    overflow: hidden;
+}
+
+.language-btn:hover {
+    border-color: var(--twv-yellow);
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(242, 195, 0, 0.3);
+}
+
+.language-btn img {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.language-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    padding: 8px;
+    display: none;
+    z-index: 1050;
+    min-width: 50px;
+}
+
+.language-dropdown.show {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: slideDown 0.2s ease-out;
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all var(--transition-smooth);
+    border: 2px solid transparent;
+}
+
+.language-option:hover {
+    background: rgba(242, 195, 0, 0.1);
+    border-color: var(--twv-yellow);
+    transform: scale(1.05);
+}
+
+.language-option.active {
+    background: rgba(242, 195, 0, 0.15);
+    border-color: var(--twv-yellow);
+}
+
+.language-option img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .language-selector {
+        margin-right: 4px;
+    }
+
+    .language-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    .language-btn img {
+        width: 18px;
+        height: 18px;
+    }
+
+    .language-option img {
+        width: 24px;
+        height: 24px;
+    }
+}

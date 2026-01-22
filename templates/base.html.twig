@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -489,6 +489,27 @@
                     </li>
                 {% endif %}
 
+                {# ========== SÉLECTEUR DE LANGUE ========== #}
+                <li class="nav-item">
+                    <div class="language-selector">
+                        <button class="language-btn" id="langToggle" title="{{ 'navbar.change_language'|trans|default('Changer de langue') }}">
+                            {% if app.request.locale == 'en' %}
+                                <img src="data:image/svg+xml,{{ '<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 30%22><clipPath id=%22s%22><path d=%22M0,0 v30 h60 v-30 z%22/></clipPath><clipPath id=%22t%22><path d=%22M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z%22/></clipPath><g clip-path=%22url(%23s)%22><path d=%22M0,0 v30 h60 v-30 z%22 fill=%22%23012169%22/><path d=%22M0,0 L60,30 M60,0 L0,30%22 stroke=%22%23fff%22 stroke-width=%226%22/><path d=%22M0,0 L60,30 M60,0 L0,30%22 clip-path=%22url(%23t)%22 stroke=%22%23C8102E%22 stroke-width=%224%22/><path d=%22M30,0 v30 M0,15 h60%22 stroke=%22%23fff%22 stroke-width=%2210%22/><path d=%22M30,0 v30 M0,15 h60%22 stroke=%22%23C8102E%22 stroke-width=%226%22/></g></svg>'|url_encode }}" alt="EN">
+                            {% else %}
+                                <img src="data:image/svg+xml,{{ '<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 2%22><rect width=%221%22 height=%222%22 fill=%22%23002395%22/><rect x=%221%22 width=%221%22 height=%222%22 fill=%22%23fff%22/><rect x=%222%22 width=%221%22 height=%222%22 fill=%22%23ED2939%22/></svg>'|url_encode }}" alt="FR">
+                            {% endif %}
+                        </button>
+                        <div class="language-dropdown" id="langDropdown">
+                            <a href="{{ path('app_change_locale', {locale: 'fr'}) }}" class="language-option {{ app.request.locale == 'fr' ? 'active' : '' }}" title="Français">
+                                <img src="data:image/svg+xml,{{ '<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 3 2%22><rect width=%221%22 height=%222%22 fill=%22%23002395%22/><rect x=%221%22 width=%221%22 height=%222%22 fill=%22%23fff%22/><rect x=%222%22 width=%221%22 height=%222%22 fill=%22%23ED2939%22/></svg>'|url_encode }}" alt="FR">
+                            </a>
+                            <a href="{{ path('app_change_locale', {locale: 'en'}) }}" class="language-option {{ app.request.locale == 'en' ? 'active' : '' }}" title="English">
+                                <img src="data:image/svg+xml,{{ '<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 30%22><clipPath id=%22s%22><path d=%22M0,0 v30 h60 v-30 z%22/></clipPath><clipPath id=%22t%22><path d=%22M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z%22/></clipPath><g clip-path=%22url(%23s)%22><path d=%22M0,0 v30 h60 v-30 z%22 fill=%22%23012169%22/><path d=%22M0,0 L60,30 M60,0 L0,30%22 stroke=%22%23fff%22 stroke-width=%226%22/><path d=%22M0,0 L60,30 M60,0 L0,30%22 clip-path=%22url(%23t)%22 stroke=%22%23C8102E%22 stroke-width=%224%22/><path d=%22M30,0 v30 M0,15 h60%22 stroke=%22%23fff%22 stroke-width=%2210%22/><path d=%22M30,0 v30 M0,15 h60%22 stroke=%22%23C8102E%22 stroke-width=%226%22/></g></svg>'|url_encode }}" alt="EN">
+                            </a>
+                        </div>
+                    </div>
+                </li>
+
                 {# ========== BOUTON SOS ========== #}
                 <li class="nav-item">
                     <button id="panicBtn" class="btn btn-danger btn-sm" style="margin: 0 10px;">
@@ -908,6 +929,24 @@
     // Mise à jour toutes les 30 secondes
     setInterval(updateAlertBadge, 30000);
     {% endif %}
+
+    {# Script pour le sélecteur de langue #}
+    const langToggle = document.getElementById('langToggle');
+    const langDropdown = document.getElementById('langDropdown');
+
+    if (langToggle && langDropdown) {
+        langToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            langDropdown.classList.toggle('show');
+        });
+
+        // Fermer au clic en dehors
+        document.addEventListener('click', function(e) {
+            if (!langToggle.contains(e.target) && !langDropdown.contains(e.target)) {
+                langDropdown.classList.remove('show');
+            }
+        });
+    }
 
     {# Script pour le modal de contact téléphone #}
     const phoneContactModal = document.getElementById('phoneContactModal');

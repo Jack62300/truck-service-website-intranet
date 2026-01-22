@@ -48,6 +48,10 @@ services:
         exclude: "../src/EventSubscriber/{EntityLoggerSubscriber.php}"
         tags: ["kernel.event_subscriber"]
 
+    App\EventSubscriber\LocaleSubscriber:
+        arguments:
+            $defaultLocale: '%kernel.default_locale%'
+
     App\Service\TaskNotifier:
         arguments:
             $taskAlertTo: '%task_alert_to%'
