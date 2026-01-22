@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TWV - Schéma Base de Données</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a2e;
+            color: white;
+        }
+        h1 {
+            text-align: center;
+            color: #f2c300;
+        }
+        .info {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #888;
+        }
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        button {
+            background: #f2c300;
+            color: #1a1a2e;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #e0b000;
+        }
+        #diagram {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            overflow: auto;
+            max-width: 100%;
+        }
+        .mermaid {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>TWV - Schéma Base de Données</h1>
+    <p class="info">82 entités - Généré le </p>
+
+    <div class="controls">
+        <button onclick="downloadSVG()">Télécharger SVG</button>
+        <button onclick="downloadPNG()">Télécharger PNG</button>
+        <button onclick="window.print()">Imprimer / PDF</button>
+    </div>
+
+    <div id="diagram">
+        <pre class="mermaid">
+erDiagram
+    AccountingEntry {
+        integer id
+        integer entryNumber
+        date_immutable entryDate
+        string label
+        decimal amount
+        string type
+        string paymentMethod
+        string ?category
+        string ...
+    }
+    ActionLog {
+        integer id
+        string actionType
+        string description
+        text ?details
+        string ?entityType
+        integer ?entityId
+        string ipAddress
+        string ?userAgent
+        string ...
+    }
+    AdminChatMessage {
+        integer id
+        text message
+        datetime_immutable createdAt
+    }
+    Article {
+        integer id
+        string nom
+        text ?description
+        string ?reference
+        string ?photo
+        boolean isActive
+        datetime_immutable createdAt
+    }
+    BikeControl {
+        integer id
+        string shift
+        datetime_immutable controlledAt
+        date controlDate
+        integer bikeNumber
+        string status
+        json ?issues
+        text ?notes
+        string ...
+    }
+    BonIntervention {
+        integer id
+        string reference
+        date date
+        time timeStart
+        time ?timeEnd
+        string interventionType
+        text description
+        text ?materialsUsed
+        string ...
+    }
+    CashClosure {
+        integer id
+        datetime_immutable closureDate
+        decimal totalCash
+        decimal totalBook
+        decimal difference
+        decimal totalRecettes
+        decimal totalDepenses
+        integer entriesCount
+        string ...
+    }
+    CashInitialization {
+        integer id
+        date_immutable initDate
+        integer coins001
+        integer coins002
+        integer coins005
+        integer coins010
+        integer coins020
+        integer coins050
+        string ...
+    }
+    CashRegister {
+        integer id
+        date_immutable date
+        integer coins001
+        integer coins002
+        integer coins005
+        integer coins010
+        integer coins020
+        integer coins050
+        string ...
+    }
+    Category {
+        integer id
+        string name
+    }
+    Checkpoint {
+        integer id
+        string identifier
+        string label
+        string type
+        text ?instructions
+        string ?qrToken
+        datetime_immutable ?qrGeneratedAt
+        string sector
+        string ...
+    }
+    CheckpointScan {
+        integer id
+        datetime_immutable scannedAt
+        decimal ?latitude
+        decimal ?longitude
+        integer ?accuracy
+        boolean isValid
+        text ?errorMessage
+        boolean hasAnomaly
+        string ...
+    }
+    Client {
+        integer id
+        string name
+        string type
+        string ?contactName
+        string ?contactEmail
+        string ?contactPhone
+        text ?address
+        text ?notes
+        string ...
+    }
+    ClientPhoto {
+        integer id
+        string filename
+        string ?originalName
+        string ?caption
+        integer ?position
+        datetime_immutable createdAt
+    }
+    Commande {
+        integer id
+        string status
+        text ?commentaire
+        datetime_immutable createdAt
+        datetime_immutable ?validatedAt
+    }
+    CommandeItem {
+        integer id
+        integer quantite
+    }
+    ConsigneValidation {
+        integer id
+        datetime_immutable validatedAt
+    }
+    Consumable {
+        integer id
+        string name
+        string type
+        string ?unit
+        decimal currentStock
+        decimal ?initialStock
+        decimal ?alertThreshold
+        string ?location
+        string ...
+    }
+    ConsumableLog {
+        integer id
+        string action
+        decimal quantity
+        decimal stockBefore
+        decimal stockAfter
+        text ?note
+        datetime_immutable createdAt
+    }
+    Controle {
+        integer id
+        string agent
+        datetime_immutable dateHeure
+    }
+    ControleItem {
+        integer id
+        string libelle
+        integer position
+        boolean actif
+    }
+    ControleItemResultat {
+        integer id
+        boolean ok
+        text ?commentaire
+    }
+    ControleVehicule {
+        integer id
+        string agent
+        datetime_immutable dateControle
+        time_immutable heurePrise
+        time_immutable ?heureFin
+        boolean valide
+        boolean bruitSuspect
+        boolean problemeFreinage
+        string ...
+    }
+    ControleVelo {
+        integer id
+        integer numeroVelo
+        text ?observation
+    }
+    DriverBan {
+        integer id
+        string plate
+        string company
+        string ?photoFilename
+        string lastName
+        string firstName
+        integer ?duration
+        string ?durationUnit
+        string ...
+    }
+    EmailContact {
+        integer id
+        string type
+        string email
+        string ?name
+        string ?description
+        boolean isActive
+        datetime_immutable createdAt
+        datetime_immutable ?updatedAt
+    }
+    EmailLog {
+        integer id
+        string type
+        string recipient
+        string subject
+        text ?body
+        string status
+        text ?errorMessage
+        datetime_immutable sentAt
+        string ...
+    }
+    EntryLog {
+        integer id
+        string nom
+        string prenom
+        string fonction
+        string plaque
+        string modeleVehicule
+        boolean badgeVisiteur
+        datetime_immutable dateEntree
+        string ...
+    }
+    EntryMotif {
+        integer id
+        string label
+    }
+    EntryType {
+        integer id
+        string name
+    }
+    FireControl {
+        integer id
+        string status
+        text ?comment
+        datetime_immutable controlledAt
+    }
+    FireControlPhoto {
+        integer id
+        string filename
+        string ?originalName
+        datetime_immutable uploadedAt
+    }
+    FireControlPoint {
+        integer id
+        string name
+        text ?description
+        boolean isRequired
+        integer displayOrder
+        boolean isActive
+        datetime_immutable createdAt
+    }
+    FireControlResult {
+        integer id
+        boolean isOk
+        text ?comment
+    }
+    FireEquipment {
+        integer id
+        string number
+        string sector
+        text ?description
+        string ?location
+        date ?lastMaintenanceDate
+        date ?nextMaintenanceDate
+        boolean isActive
+        string ...
+    }
+    FireEquipmentType {
+        integer id
+        string name
+        string ?code
+        string ?icon
+        string ?color
+        boolean isActive
+        integer displayOrder
+        datetime_immutable createdAt
+    }
+    Fonction {
+        integer id
+        string label
+        boolean active
+    }
+    IncidentPhoto {
+        integer id
+        string filename
+        string ?originalName
+        datetime_immutable createdAt
+    }
+    IncidentReport {
+        integer id
+        string type
+        string title
+        datetime_immutable occurredAt
+        datetime_immutable createdAt
+        string ?location
+        string ?vehicleRef
+        string ?severity
+        string ...
+    }
+    InternalAlert {
+        integer id
+        string type
+        string priority
+        string title
+        text message
+        json ?metadata
+        boolean isRead
+        datetime_immutable createdAt
+        string ...
+    }
+    Key {
+        integer id
+        string number
+        string description
+        boolean isAvailable
+    }
+    KeyLoan {
+        integer id
+        string borrowerName
+        string plateOrService
+        datetime_immutable loanedAt
+        datetime_immutable ?returnedAt
+        boolean alertSent
+    }
+    MainLog {
+        integer id
+        string shiftName
+        datetime_immutable shiftStartAt
+        datetime_immutable shiftEndAt
+        datetime_immutable createdAt
+        boolean isClosed
+        datetime_immutable ?closedAt
+    }
+    MainLogEntry {
+        integer id
+        datetime_immutable createdAt
+        text description
+        boolean isAutomatic
+    }
+    MissedRoundAlert {
+        integer id
+        date_immutable missedDate
+        time_immutable scheduledTime
+        datetime_immutable alertSentAt
+        boolean notificationSent
+        boolean emailSent
+        datetime_immutable ?resolvedAt
+        text ?notes
+    }
+    MonthlyAccountingClosure {
+        integer id
+        integer year
+        integer month
+        date_immutable periodStart
+        date_immutable periodEnd
+        decimal totalRecettes
+        decimal totalDepenses
+        decimal balance
+        string ...
+    }
+    NicolinCount {
+        integer id
+        date_immutable countDate
+        integer week
+        integer year
+        integer countP1
+        integer countP2
+        integer countLog
+        integer countWashStation
+        string ...
+    }
+    Notification {
+        integer id
+        text message
+        datetime createdAt
+    }
+    NotificationPush {
+        integer id
+        string type
+        string niveau
+        text message
+        datetime_immutable createdAt
+        datetime_immutable ?expiresAt
+        boolean isActive
+    }
+    NotificationPushRead {
+        integer id
+        datetime_immutable readAt
+    }
+    PanicAlert {
+        integer id
+        datetime_immutable createdAt
+        text ?message
+        decimal ?latitude
+        decimal ?longitude
+        integer ?accuracy
+        boolean isActive
+        datetime_immutable ?resolvedAt
+    }
+    PanicAlertRead {
+        integer id
+        datetime_immutable readAt
+    }
+    ParkingCounter {
+        string keyName
+        integer value
+    }
+    ParkingData {
+        integer id
+        string dataKey
+        json data
+        datetime_immutable updatedAt
+    }
+    ParkingSpot {
+        integer id
+        string parking
+        integer number
+        string ?plate
+        string ?company
+        boolean isFrigo
+        boolean isCalle
+        datetime updatedAt
+    }
+    PassageConsigne {
+        integer id
+        string titre
+        datetime_immutable createdAt
+        text description
+        json ?photos
+        string sector
+    }
+    PatrolRoute {
+        integer id
+        string name
+        text ?description
+        boolean isActive
+        string sector
+        datetime_immutable createdAt
+        datetime_immutable updatedAt
+    }
+    PhoneNumber {
+        integer id
+        string name
+        string ?shortNumber
+        string externalNumber
+        string ?logo
+        string ?email
+    }
+    PlanningAgentColor {
+        integer id
+        string colorHex
+    }
+    PlanningCalendarToken {
+        integer id
+        string token
+        boolean enabled
+        datetime_immutable createdAt
+    }
+    PlanningShift {
+        integer id
+        datetime_immutable startAt
+        datetime_immutable endAt
+        string site
+        string poste
+        string statut
+        text ?commentaire
+        datetime_immutable createdAt
+        string ...
+    }
+    RoundExecution {
+        integer id
+        string status
+        datetime_immutable startedAt
+        datetime_immutable ?completedAt
+        text ?signatureData
+        string ?photoFilename
+        text ?notes
+    }
+    RouteCheckpoint {
+        integer id
+        integer sequenceOrder
+        datetime_immutable createdAt
+    }
+    ScheduledRound {
+        integer id
+        time_immutable scheduledTime
+        integer toleranceMinutes
+        boolean isActive
+        string ?recurringPattern
+        datetime_immutable createdAt
+        datetime_immutable updatedAt
+    }
+    Setting {
+        string name
+        text value
+    }
+    ShiftConfiguration {
+        integer id
+        string shiftType
+        string label
+        time startTime
+        time endTime
+        datetime updatedAt
+    }
+    ShiftOverride {
+        integer id
+        date_immutable overrideDate
+        string shift
+        boolean enabled
+    }
+    ShiftType {
+        integer id
+        string name
+        time startTime
+        time endTime
+        string color
+        boolean isActive
+        text ?description
+        datetime_immutable createdAt
+    }
+    Site {
+        integer id
+        string name
+        text ?address
+        string ?city
+        string ?postalCode
+        string ?contactName
+        string ?contactEmail
+        string ?contactPhone
+        string ...
+    }
+    SiteActivity {
+        integer id
+        datetime lastActivityAt
+    }
+    SiteKey {
+        integer id
+        string ?plombNumber
+        string label
+        string reference
+    }
+    SitePhoto {
+        integer id
+        string filename
+        string ?originalName
+        string ?caption
+        integer ?position
+        datetime_immutable createdAt
+    }
+    TaskBoard {
+        integer id
+        date_immutable boardDate
+        string shift
+        datetime_immutable ?savedAt
+        string ?pdfPath
+        boolean locked
+    }
+    TaskRun {
+        integer id
+        date_immutable businessDate
+        string shift
+        datetime_immutable scheduledAt
+        datetime_immutable ?startedAt
+        datetime_immutable ?endedAt
+        string technicalSummary
+        string ?controlStatus
+        string ...
+    }
+    TaskTemplate {
+        integer id
+        string title
+        string shift
+        time_immutable plannedTime
+        boolean hasPointage
+        boolean active
+        text ?notes
+    }
+    Tasks {
+        integer id
+        string title
+        datetime_immutable scheduledAt
+        date_immutable ?runDate
+        datetime_immutable ?startedAt
+        datetime_immutable ?endedAt
+        string agent1
+        string ?agent2
+        string ...
+    }
+    TimeOff {
+        integer id
+        date startDate
+        date endDate
+        string type
+        string status
+        text ?reason
+        text ?rejectionReason
+        datetime_immutable ?approvedAt
+        string ...
+    }
+    TimeOffBalance {
+        integer id
+        integer year
+        string type
+        float balance
+        text ?comment
+        datetime_immutable createdAt
+        datetime_immutable updatedAt
+    }
+    TruckBlockage {
+        integer id
+        string truckPlate
+        text reason
+        boolean isClosed
+        datetime_immutable ?closedAt
+        datetime_immutable createdAt
+    }
+    User {
+        integer id
+        string email
+        json roles
+        json permissions
+        string password
+        string ?avatarName
+        datetime_immutable ?avatarUpdatedAt
+        string ?googleAuthenticatorSecret
+        string ...
+    }
+    WorkShiftConfig {
+        integer id
+        string dayStart
+        string nightStart
+        string timezone
+        integer earlyStartMinutes
+        integer lateStartMinutes
+    }
+    File {
+        string ?name
+        string ?originalName
+        string ?mimeType
+        integer ?size
+        simple_array ?dimensions
+    }
+    AccountingEntry }o--|| User : "cancelledBy"
+    AccountingEntry }o--|| User : "createdBy"
+    AccountingEntry }o--|| User : "updatedBy"
+    ActionLog }o--|| User : "user"
+    AdminChatMessage }o--|| User : "author"
+    BikeControl }o--|| User : "controlledBy"
+    BonIntervention }o--|| Site : "site"
+    BonIntervention }o--|| User : "agent"
+    BonIntervention }o--|| User : "createdBy"
+    CashClosure }o--|| User : "closedBy"
+    CashInitialization }o--|| User : "createdBy"
+    CashRegister }o--|| User : "countedBy"
+    Checkpoint }o--|| Client : "client"
+    Checkpoint }o--|| User : "createdBy"
+    CheckpointScan }o--|| RoundExecution : "roundExecution"
+    CheckpointScan }o--|| Checkpoint : "checkpoint"
+    CheckpointScan }o--|| RouteCheckpoint : "routeCheckpoint"
+    ClientPhoto }o--|| Client : "client"
+    Commande }o--|| User : "user"
+    Commande }o--|| User : "validatedBy"
+    CommandeItem }o--|| Commande : "commande"
+    CommandeItem }o--|| Article : "article"
+    ConsigneValidation }o--|| User : "user"
+    ConsigneValidation }o--|| PassageConsigne : "consigne"
+    ConsumableLog }o--|| Consumable : "consumable"
+    ConsumableLog }o--|| User : "author"
+    ControleItemResultat }o--|| ControleVehicule : "controle"
+    ControleItemResultat }o--|| ControleItem : "item"
+    ControleVelo }o--|| Controle : "controle"
+    DriverBan }o--|| User : "createdBy"
+    DriverBan }o--|| User : "validatedBy"
+    EmailLog }o--|| User : "sentBy"
+    EntryLog }o--|| EntryType : "typeEntree"
+    EntryLog }o--|| EntryMotif : "motif"
+    FireControl }o--|| FireEquipment : "equipment"
+    FireControl }o--|| User : "agent"
+    FireControlPhoto }o--|| FireControl : "control"
+    FireControlPoint }o--|| FireEquipmentType : "type"
+    FireControlResult }o--|| FireControl : "control"
+    FireControlResult }o--|| FireControlPoint : "controlPoint"
+    FireEquipment }o--|| FireEquipmentType : "type"
+    IncidentPhoto }o--|| IncidentReport : "report"
+    IncidentReport }o--|| User : "author"
+    IncidentReport }o--o{ User : "agents"
+    InternalAlert }o--|| User : "targetUser"
+    InternalAlert }o--|| User : "triggeredBy"
+    KeyLoan }o--|| Key : "keyEntity"
+    KeyLoan }o--|| User : "agent"
+    MainLog }o--|| User : "createdBy"
+    MainLog }o--|| User : "closedBy"
+    MainLogEntry }o--|| MainLog : "mainLog"
+    MainLogEntry }o--|| User : "author"
+    MainLogEntry }o--|| IncidentReport : "sourceReport"
+    MissedRoundAlert }o--|| ScheduledRound : "scheduledRound"
+    MissedRoundAlert }o--|| User : "resolvedBy"
+    MonthlyAccountingClosure }o--|| User : "closedBy"
+    NicolinCount }o--|| User : "createdBy"
+    NicolinCount }o--|| User : "validatedBy"
+    NicolinCount }o--|| User : "completedBy"
+    NotificationPush }o--|| User : "targetUser"
+    NotificationPush }o--|| User : "createdBy"
+    NotificationPushRead }o--|| NotificationPush : "notification"
+    NotificationPushRead }o--|| User : "user"
+    PanicAlert }o--|| User : "triggeredBy"
+    PanicAlert }o--|| User : "resolvedBy"
+    PanicAlertRead }o--|| PanicAlert : "panicAlert"
+    PanicAlertRead }o--|| User : "user"
+    PassageConsigne }o--|| User : "createdBy"
+    PatrolRoute }o--|| Client : "client"
+    PatrolRoute }o--|| User : "createdBy"
+    PatrolRoute }o--|| User : "updatedBy"
+    PhoneNumber }o--|| Category : "category"
+    PlanningAgentColor ||--|| User : "user"
+    PlanningCalendarToken ||--|| User : "user"
+    PlanningShift }o--o{ User : "agents"
+    PlanningShift }o--|| User : "createdBy"
+    PlanningShift }o--|| User : "updatedBy"
+    RoundExecution }o--|| ScheduledRound : "scheduledRound"
+    RoundExecution }o--|| PatrolRoute : "route"
+    RoundExecution }o--|| User : "agent"
+    RouteCheckpoint }o--|| PatrolRoute : "route"
+    RouteCheckpoint }o--|| Checkpoint : "checkpoint"
+    ScheduledRound }o--|| PatrolRoute : "route"
+    ScheduledRound }o--o{ User : "agents"
+    ScheduledRound }o--|| User : "createdBy"
+    ShiftConfiguration }o--|| User : "updatedBy"
+    Site }o--|| Client : "client"
+    SiteKey }o--|| Site : "site"
+    SitePhoto }o--|| Site : "site"
+    TaskRun }o--|| TaskTemplate : "template"
+    Tasks }o--|| TaskTemplate : "template"
+    Tasks }o--|| TaskBoard : "board"
+    TimeOff }o--|| User : "user"
+    TimeOff }o--|| User : "approvedBy"
+    TimeOffBalance }o--|| User : "user"
+    TimeOffBalance }o--|| User : "updatedBy"
+    TruckBlockage }o--|| User : "closedBy"
+    TruckBlockage }o--|| User : "createdBy"
+    User }o--|| Fonction : "fonction"
+
+        </pre>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            er: {
+                diagramPadding: 20,
+                layoutDirection: 'TB',
+                minEntityWidth: 100,
+                minEntityHeight: 75,
+                entityPadding: 15,
+                useMaxWidth: true
+            }
+        });
+
+        function downloadSVG() {
+            const svg = document.querySelector('#diagram svg');
+            if (svg) {
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const blob = new Blob([svgData], {type: 'image/svg+xml'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'twv_database_schema.svg';
+                a.click();
+            }
+        }
+
+        function downloadPNG() {
+            const svg = document.querySelector('#diagram svg');
+            if (svg) {
+                const svgData = new XMLSerializer().serializeToString(svg);
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+
+                img.onload = function() {
+                    canvas.width = img.width * 2;
+                    canvas.height = img.height * 2;
+                    ctx.fillStyle = 'white';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/png');
+                    a.download = 'twv_database_schema.png';
+                    a.click();
+                };
+
+                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+            }
+        }
+    </script>
+</body>
+</html>
