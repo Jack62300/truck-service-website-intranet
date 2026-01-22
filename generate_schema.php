@@ -6,11 +6,6 @@
 require_once __DIR__ . '/vendor/autoload.php';
 
 use Doctrine\ORM\Mapping\ClassMetadata;
-use Symfony\Component\Dotenv\Dotenv;
-
-// Charger l'environnement
-$dotenv = new Dotenv();
-$dotenv->loadEnv(__DIR__ . '/.env');
 
 // Boot kernel
 $kernel = new \App\Kernel($_SERVER['APP_ENV'] ?? 'dev', (bool)($_SERVER['APP_DEBUG'] ?? true));
@@ -29,17 +24,27 @@ $relations = [];
 
 foreach ($metadata as $meta) {
     /** @var ClassMetadata $meta */
-    $tableName = $meta->getTableName();
     $shortName = $meta->getReflectionClass()->getShortName();
 
     $entities[$shortName] = [];
 
-    // Colonnes
+    // Colonnes (max 6 pour lisibilité)
+    $fieldCount = 0;
     foreach ($meta->getFieldNames() as $field) {
+        if ($fieldCount >= 6) break;
         $mapping = $meta->getFieldMapping($field);
         $type = $mapping['type'] ?? 'string';
-        $nullable = ($mapping['nullable'] ?? false) ? '?' : '';
-        $entities[$shortName][] = "$type $nullable$field";
+        // Nettoyer le type pour Mermaid
+        $type = str_replace(['_immutable', 'datetime', 'date'], ['', 'datetime', 'date'], $type);
+        $type = preg_replace('/[^a-zA-Z0-9]/', '', $type);
+        if (empty($type)) $type = 'string';
+
+        // Nettoyer le nom du champ
+        $cleanField = preg_replace('/[^a-zA-Z0-9_]/', '', $field);
+        if (!empty($cleanField)) {
+            $entities[$shortName][] = "$type $cleanField";
+        }
+        $fieldCount++;
     }
 
     // Relations
@@ -47,17 +52,18 @@ foreach ($metadata as $meta) {
         $targetEntity = $assoc['targetEntity'];
         $targetShort = (new \ReflectionClass($targetEntity))->getShortName();
 
+        // Nettoyer le nom de l'association
+        $cleanAssocName = preg_replace('/[^a-zA-Z0-9_]/', '', $assocName);
+
         if ($assoc['type'] === ClassMetadata::MANY_TO_ONE) {
-            $relations[] = "$shortName }o--|| $targetShort : \"$assocName\"";
-        } elseif ($assoc['type'] === ClassMetadata::ONE_TO_MANY) {
-            // Skip inverse side
+            $relations[] = "    $shortName }o--|| $targetShort : $cleanAssocName";
         } elseif ($assoc['type'] === ClassMetadata::MANY_TO_MANY) {
             if ($assoc['isOwningSide'] ?? false) {
-                $relations[] = "$shortName }o--o{ $targetShort : \"$assocName\"";
+                $relations[] = "    $shortName }o--o{ $targetShort : $cleanAssocName";
             }
         } elseif ($assoc['type'] === ClassMetadata::ONE_TO_ONE) {
             if ($assoc['isOwningSide'] ?? false) {
-                $relations[] = "$shortName ||--|| $targetShort : \"$assocName\"";
+                $relations[] = "    $shortName ||--|| $targetShort : $cleanAssocName";
             }
         }
     }
@@ -66,19 +72,20 @@ foreach ($metadata as $meta) {
 // Écrire les entités
 foreach ($entities as $name => $fields) {
     $mermaid .= "    $name {\n";
-    foreach (array_slice($fields, 0, 8) as $field) { // Limiter à 8 champs pour lisibilité
+    foreach ($fields as $field) {
         $mermaid .= "        $field\n";
-    }
-    if (count($fields) > 8) {
-        $mermaid .= "        string ...\n";
     }
     $mermaid .= "    }\n";
 }
 
-// Écrire les relations
-foreach ($relations as $relation) {
-    $mermaid .= "    $relation\n";
+// Écrire les relations (dédupliquées)
+$uniqueRelations = array_unique($relations);
+foreach ($uniqueRelations as $relation) {
+    $mermaid .= "$relation\n";
 }
+
+$generationDate = date('d/m/Y H:i');
+$entityCount = count($entities);
 
 // Créer le fichier HTML
 $html = <<<HTML
@@ -88,8 +95,9 @@ $html = <<<HTML
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TWV - Schéma Base de Données</title>
-    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -100,6 +108,7 @@ $html = <<<HTML
         h1 {
             text-align: center;
             color: #f2c300;
+            margin-bottom: 10px;
         }
         .info {
             text-align: center;
@@ -119,6 +128,7 @@ $html = <<<HTML
             cursor: pointer;
             border-radius: 5px;
             font-weight: bold;
+            font-size: 14px;
         }
         button:hover {
             background: #e0b000;
@@ -128,26 +138,31 @@ $html = <<<HTML
             padding: 20px;
             border-radius: 10px;
             overflow: auto;
-            max-width: 100%;
+            max-height: 80vh;
         }
         .mermaid {
             text-align: center;
+        }
+        @media print {
+            body { background: white; padding: 0; }
+            .controls { display: none; }
+            h1 { color: #333; }
+            #diagram { max-height: none; overflow: visible; }
         }
     </style>
 </head>
 <body>
     <h1>TWV - Schéma Base de Données</h1>
-    <p class="info">82 entités - Généré le {$date}</p>
+    <p class="info">{$entityCount} entités - Généré le {$generationDate}</p>
 
     <div class="controls">
         <button onclick="downloadSVG()">Télécharger SVG</button>
-        <button onclick="downloadPNG()">Télécharger PNG</button>
         <button onclick="window.print()">Imprimer / PDF</button>
     </div>
 
     <div id="diagram">
         <pre class="mermaid">
-$mermaid
+{$mermaid}
         </pre>
     </div>
 
@@ -161,56 +176,33 @@ $mermaid
                 minEntityWidth: 100,
                 minEntityHeight: 75,
                 entityPadding: 15,
-                useMaxWidth: true
-            }
+                useMaxWidth: false
+            },
+            securityLevel: 'loose'
         });
 
         function downloadSVG() {
-            const svg = document.querySelector('#diagram svg');
-            if (svg) {
-                const svgData = new XMLSerializer().serializeToString(svg);
-                const blob = new Blob([svgData], {type: 'image/svg+xml'});
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = 'twv_database_schema.svg';
-                a.click();
-            }
-        }
-
-        function downloadPNG() {
-            const svg = document.querySelector('#diagram svg');
-            if (svg) {
-                const svgData = new XMLSerializer().serializeToString(svg);
-                const canvas = document.createElement('canvas');
-                const ctx = canvas.getContext('2d');
-                const img = new Image();
-
-                img.onload = function() {
-                    canvas.width = img.width * 2;
-                    canvas.height = img.height * 2;
-                    ctx.fillStyle = 'white';
-                    ctx.fillRect(0, 0, canvas.width, canvas.height);
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
+            setTimeout(() => {
+                const svg = document.querySelector('#diagram svg');
+                if (svg) {
+                    const svgData = new XMLSerializer().serializeToString(svg);
+                    const blob = new Blob([svgData], {type: 'image/svg+xml'});
+                    const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
-                    a.href = canvas.toDataURL('image/png');
-                    a.download = 'twv_database_schema.png';
+                    a.href = url;
+                    a.download = 'twv_database_schema.svg';
                     a.click();
-                };
-
-                img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
-            }
+                    URL.revokeObjectURL(url);
+                } else {
+                    alert('Le diagramme n\\'est pas encore chargé');
+                }
+            }, 500);
         }
     </script>
 </body>
 </html>
 HTML;
 
-$generationDate = date('d/m/Y H:i');
-$html = str_replace('{$date}', $generationDate, $html);
-
 file_put_contents(__DIR__ . '/public/database_schema.html', $html);
 
-echo "Schéma généré: public/database_schema.html\n";
-echo "Ouvrez ce fichier dans votre navigateur pour visualiser et exporter.\n";
+echo "Schéma généré avec $entityCount entités: public/database_schema.html\n";
