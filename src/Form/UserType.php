@@ -92,6 +92,7 @@ class UserType extends AbstractType
         $resolver->setDefaults([
             'data_class' => User::class,
             'admin_mode' => false,
+            'allow_extra_fields' => true, // Permet les champs permissions[] gérés manuellement
         ]);
     }
 }
