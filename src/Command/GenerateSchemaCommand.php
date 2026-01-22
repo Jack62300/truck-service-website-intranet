@@ -18,6 +18,7 @@ class GenerateSchemaCommand extends Command
 {
     public function __construct(
         private EntityManagerInterface $em,
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%kernel.project_dir%')]
         private string $projectDir
     ) {
         parent::__construct();
