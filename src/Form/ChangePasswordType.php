@@ -14,12 +14,12 @@ final class ChangePasswordType extends AbstractType
         $builder
             ->add('currentPassword', PasswordType::class, [
                 'mapped' => false,
-                'label' => 'Mot de passe actuel',
+                'label' => 'form.current_password',
                 'constraints' => [new Assert\NotBlank()],
             ])
             ->add('newPassword', PasswordType::class, [
                 'mapped' => false,
-                'label' => 'Nouveau mot de passe',
+                'label' => 'form.new_password',
                 'constraints' => [
                     new Assert\NotBlank(),
                     new Assert\Length(min: 8),

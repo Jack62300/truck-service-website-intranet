@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Administration - Modifier Utilisateur{% endblock %}
+{% block title %}{{ 'admin.edit_a_user'|trans }}{% endblock %}
 
 {% block stylesheets %}
 	<link rel="stylesheet" href="{{ asset('css/admin-user-form.css') }}">
@@ -13,12 +13,12 @@
 		<!-- Header Section -->
 		<div class="form-header">
 			<div>
-				<h1>Modifier un Utilisateur</h1>
+				<h1>{{ 'admin.edit_a_user'|trans }}</h1>
 				<p class="header-subtitle">{{ user.email }}</p>
 			</div>
 			<a href="{{ path('admin_users_index') }}" class="btn-back">
 				<i class="fas fa-arrow-left"></i>
-				Retour
+				{{ 'admin.back'|trans }}
 			</a>
 		</div>
 
@@ -28,7 +28,7 @@
 				<div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
 					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
 					{{ message }}
-					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'admin.close'|trans }}"></button>
 				</div>
 			{% endfor %}
 		{% endfor %}
@@ -37,7 +37,7 @@
 		<div class="alert alert-info" role="alert">
 			<i class="fas fa-info-circle"></i>
 			<div class="alert-content">
-				<strong>Mot de passe :</strong> Laissez vide pour conserver le mot de passe actuel
+				<strong>{{ 'profile.change_password'|trans }} :</strong> {{ 'admin.password_info'|trans }}
 			</div>
 		</div>
 
@@ -49,7 +49,7 @@
 				{% if form.vars.errors|length > 0 %}
 					<div class="alert alert-danger" role="alert">
 						<i class="fas fa-exclamation-circle"></i>
-						<strong>Erreur(s) de validation :</strong>
+						<strong>{{ 'admin.validation_errors'|trans }} :</strong>
 						<ul class="mb-0 mt-2">
 							{% for error in form.vars.errors %}
 								<li>{{ error.message }}</li>
@@ -62,7 +62,7 @@
 				{% if not form.vars.valid and form.vars.submitted %}
 					<div class="alert alert-warning" role="alert">
 						<i class="fas fa-bug"></i>
-						<strong>Le formulaire contient des erreurs :</strong>
+						<strong>{{ 'admin.form_has_errors'|trans }} :</strong>
 						<ul class="mb-0 mt-2">
 							{% for child in form.children %}
 								{% if child.vars.errors|length > 0 %}
@@ -218,7 +218,7 @@
 					
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Attribuez un rôle à cet utilisateur
+						{{ 'admin.assign_role'|trans }}
 					</p>
 					
 					{% if form.roles.vars.errors|length > 0 %}
@@ -248,7 +248,7 @@
 					
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Laissez vide pour conserver le mot de passe actuel
+						{{ 'admin.leave_password_empty'|trans }}
 					</p>
 					
 					{% if form.password.vars.errors|length > 0 %}
@@ -280,12 +280,12 @@
 								{% if child.vars.value == '1' or child.vars.value == 'true' %}
 									<span class="toggle-label toggle-on">
 										<i class="fas fa-check"></i>
-										Actif
+										{{ 'admin.active'|trans }}
 									</span>
 								{% else %}
 									<span class="toggle-label toggle-off">
 										<i class="fas fa-times"></i>
-										Inactif
+										{{ 'admin.inactive'|trans }}
 									</span>
 								{% endif %}
 							</label>
@@ -294,7 +294,7 @@
 
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Activez pour permettre à cet utilisateur d'accéder au système
+						{{ 'admin.activate_user_help'|trans }}
 					</p>
 				</div>
 
@@ -311,11 +311,11 @@
 								{{ form_widget(child, { attr: { class: 'form-check-input' } }) }}
 								<label for="{{ child.vars.id }}" class="form-check-label">
 									{% if child.vars.value == 'exploitation' %}
-										<i class="fas fa-industry text-primary"></i> Exploitation
+										<i class="fas fa-industry text-primary"></i> {{ 'admin.exploitation'|trans }}
 									{% elseif child.vars.value == 'securite' %}
-										<i class="fas fa-shield-alt text-success"></i> Sécurité
+										<i class="fas fa-shield-alt text-success"></i> {{ 'admin.security'|trans }}
 									{% else %}
-										<i class="fas fa-crown text-warning"></i> Administration
+										<i class="fas fa-crown text-warning"></i> {{ 'admin.administration'|trans }}
 									{% endif %}
 								</label>
 							</div>
@@ -341,13 +341,13 @@
 				<div class="form-group permissions-section">
 					<label class="form-label">
 						<i class="fas fa-key"></i>
-						Permissions
+						{{ 'admin.permissions'|trans }}
 					</label>
 
 					<p class="form-help-text mb-3">
 						<i class="fas fa-info-circle"></i>
-						<span class="badge bg-primary me-1">Rôle</span> = permission accordée par le rôle de base
-						<span class="badge bg-success ms-2 me-1">+</span> = permission supplémentaire explicite
+						<span class="badge bg-primary me-1">{{ 'admin.roles'|trans }}</span> = {{ 'admin.permissions_role_badge'|trans }}
+						<span class="badge bg-success ms-2 me-1">+</span> = {{ 'admin.permissions_explicit_badge'|trans }}
 					</p>
 
 					{% set rolePermissions = get_role_permissions(user) %}
@@ -392,10 +392,10 @@
 											<label for="perm_{{ permCode }}" class="form-check-label">
 												{{ permLabel }}
 												{% if isFromRole %}
-													<span class="badge bg-primary badge-sm ms-1" title="Accordée par le rôle {{ user.roles|first }}">Rôle</span>
+													<span class="badge bg-primary badge-sm ms-1" title="{{ 'admin.granted_by_role'|trans }} {{ user.roles|first }}">{{ 'admin.roles'|trans }}</span>
 												{% endif %}
 												{% if isExplicit %}
-													<span class="badge bg-success badge-sm ms-1" title="Permission supplémentaire">+</span>
+													<span class="badge bg-success badge-sm ms-1" title="{{ 'admin.additional_permission'|trans }}">+</span>
 												{% endif %}
 											</label>
 										</div>
@@ -411,11 +411,11 @@
 				<div class="form-actions">
 					<button class="btn-submit" type="submit">
 						<i class="fas fa-save"></i>
-						Enregistrer les modifications
+						{{ 'admin.save_changes'|trans }}
 					</button>
 					<a class="btn-cancel" href="{{ path('admin_users_index') }}">
 						<i class="fas fa-times"></i>
-						Annuler
+						{{ 'admin.cancel'|trans }}
 					</a>
 				</div>
 

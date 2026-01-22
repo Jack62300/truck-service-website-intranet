@@ -21,65 +21,68 @@ class UserType extends AbstractType
         $admin = (bool) $options['admin_mode'];
 
         $builder
-            ->add('email', EmailType::class, ['label' => 'Email'])
-            ->add('prenom', TextType::class, ['label' => 'Prénom'])
-            ->add('nom', TextType::class, ['label' => 'Nom'])
-            ->add('matricule', TextType::class, ['label' => 'Matricule'])
+            ->add('email', EmailType::class, ['label' => 'form.email'])
+            ->add('prenom', TextType::class, ['label' => 'form.first_name'])
+            ->add('nom', TextType::class, ['label' => 'form.last_name'])
+            ->add('matricule', TextType::class, ['label' => 'form.employee_id'])
             ->add('fonction', EntityType::class, [
                 'class' => Fonction::class,
                 'choice_label' => 'label',
-                'placeholder' => '— Sélectionner —',
+                'placeholder' => 'form.select_placeholder',
                 'required' => false,
-                'label' => 'Fonction',
+                'label' => 'form.function',
             ])
             ->add('password', PasswordType::class, [
                 'mapped' => false,
                 'required' => $admin,
-                'label' => 'Mot de passe',
+                'label' => 'form.password',
             ]);
 
         if ($admin) {
             $builder
                ->add('roles', ChoiceType::class, [
                     'choices' => [
-                        'Utilisateur' => 'ROLE_USER',
-                        'Rondier' => 'ROLE_RONDIER',
-                        'Support' => 'ROLE_SUPPORT',
-                        'Chef d\'équipe' => 'ROLE_CHEF_EQUIPE',
-                        'Comptabilité' => 'ROLE_COMPTA',
-                        'Bureau' => 'ROLE_BUREAU',
-                        'Administrateur' => 'ROLE_ADMIN',
+                        'form.role_user' => 'ROLE_USER',
+                        'form.role_rondier' => 'ROLE_RONDIER',
+                        'form.role_support' => 'ROLE_SUPPORT',
+                        'form.role_chef_equipe' => 'ROLE_CHEF_EQUIPE',
+                        'form.role_compta' => 'ROLE_COMPTA',
+                        'form.role_bureau' => 'ROLE_BUREAU',
+                        'form.role_admin' => 'ROLE_ADMIN',
                     ],
                     'multiple' => false,
                     'expanded' => false,
-                    'label' => 'Rôle de base',
-                    'help' => 'Le rôle définit les permissions par défaut. Les permissions supplémentaires ci-dessous peuvent étendre ces droits.',
+                    'label' => 'form.base_role',
+                    'help' => 'form.role_help',
+                    'choice_translation_domain' => 'messages',
                 ])
 
                 // Note: Le champ 'permissions' est géré manuellement dans le template et controller
                 // car il utilise des checkboxes personnalisées avec des données du RolePermissionMapper
 
                 ->add('isActive', ChoiceType::class, [
-                    'label' => 'Compte actif',
+                    'label' => 'form.account_active',
                     'choices' => [
-                        'Actif' => true,
-                        'Inactif' => false,
+                        'form.active' => true,
+                        'form.inactive' => false,
                     ],
                     'expanded' => true,
                     'multiple' => false,
+                    'choice_translation_domain' => 'messages',
                 ])
 
                 ->add('allowedSectors', ChoiceType::class, [
-                    'label' => 'Secteurs autorisés',
+                    'label' => 'form.allowed_sectors',
                     'choices' => [
-                        'Exploitation' => User::SECTOR_EXPLOITATION,
-                        'Sécurité' => User::SECTOR_SECURITE,
-                        'Administration (Accès total)' => User::SECTOR_ADMINISTRATION,
+                        'form.exploitation' => User::SECTOR_EXPLOITATION,
+                        'form.security' => User::SECTOR_SECURITE,
+                        'form.administration_full' => User::SECTOR_ADMINISTRATION,
                     ],
                     'multiple' => true,
                     'expanded' => true,
                     'required' => true,
-                    'help' => 'Sélectionnez les secteurs auxquels cet utilisateur peut se connecter. Administration donne accès à tous les secteurs.',
+                    'help' => 'form.sectors_help',
+                    'choice_translation_domain' => 'messages',
                 ]);
 
             // Fix roles (array <-> string)

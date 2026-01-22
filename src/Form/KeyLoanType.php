@@ -13,10 +13,10 @@ class KeyLoanType extends AbstractType
     {
         $builder
             ->add('borrowerName', TextType::class, [
-                'label' => 'Nom / Prénom',
+                'label' => 'keys.borrower_name',
             ])
             ->add('plateOrService', TextType::class, [
-                'label' => 'Plaque / Service',
+                'label' => 'keys.plate_or_service',
             ]);
     }
 

@@ -80,6 +80,7 @@ navbar:
     logout: "Déconnexion"
     login: "Connexion"
     change_language: "Changer de langue"
+    faq: "FAQ"
 
 # =====================================================
 # SECTIONS MENU GESTION
@@ -823,6 +824,186 @@ admin:
     settings: "Paramètres"
     action_logs: "Journaux d'action"
     connected_users: "Utilisateurs connectés"
+    # Dashboard specific
+    online: "en ligne"
+    online_count: "%count% en ligne"
+    sos_alerts_active: "%count% alerte(s) SOS active(s)"
+    low_stock_consumables: "%count% consommable(s) en stock bas"
+    rounds_today: "Rondes aujourd'hui"
+    keys_borrowed: "Clés empruntées"
+    active_tasks: "Tâches en cours"
+    team_online: "Équipe en ligne"
+    connected: "Connectés"
+    offline: "Hors ligne"
+    no_user_connected: "Aucun utilisateur connecté"
+    everyone_connected: "Tout le monde est connecté"
+    statistics: "Statistiques"
+    incident_reports: "Rapports incidents"
+    controls_this_month: "Contrôles ce mois"
+    open_mainlog: "Main courante ouverte"
+    active_users: "Utilisateurs actifs"
+    parking_plan: "Plan Parking"
+    total_occupied: "Total occupé"
+    dirty_spots: "Places sales"
+    admin_chat: "Chat Admin"
+    no_messages: "Aucun message"
+    write_message: "Écrivez votre message..."
+    entries_today: "Entrées aujourd'hui"
+    exits_today: "Sorties aujourd'hui"
+    parking_spots: "Places parking"
+    wedges: "Cales"
+    trailers: "Remorques"
+    # User management (extended)
+    user_management: "Administration des Utilisateurs"
+    user_search_management: "Recherche, gestion des rôles et désactivation"
+    functions: "Fonctions"
+    add_user: "Ajouter un utilisateur"
+    search: "Recherche"
+    search_placeholder: "Email, nom, prénom, matricule"
+    status: "Statut"
+    all: "Tous"
+    active_users_filter: "Actifs"
+    inactive_users_filter: "Inactifs"
+    filter: "Filtrer"
+    reset: "Réinitialiser"
+    email: "Email"
+    name_firstname: "Nom / Prénom"
+    matricule: "Matricule"
+    function: "Fonction"
+    status_col: "Statut"
+    twofa: "2FA"
+    actions: "Actions"
+    active: "Actif"
+    inactive: "Inactif"
+    enabled: "Activé"
+    disabled: "Désactivé"
+    pending: "En attente"
+    deactivate_user: "Désactiver l'utilisateur"
+    reactivate_user: "Réactiver l'utilisateur"
+    reset_2fa_confirm: "Êtes-vous sûr de vouloir réinitialiser le 2FA de %name% ? L'utilisateur devra le reconfigurer à sa prochaine connexion."
+    users_count: "%count% utilisateur(s)"
+    previous: "Précédent"
+    next: "Suivant"
+    no_users: "Aucun utilisateur"
+    no_users_display: "Il n'y a pas d'utilisateur à afficher."
+    create_first_user: "Créer le premier utilisateur"
+    # Edit user form
+    edit_a_user: "Modifier un Utilisateur"
+    back: "Retour"
+    close: "Fermer"
+    password_info: "Laissez vide pour conserver le mot de passe actuel"
+    validation_errors: "Erreur(s) de validation"
+    form_has_errors: "Le formulaire contient des erreurs"
+    assign_role: "Attribuez un rôle à cet utilisateur"
+    leave_password_empty: "Laissez vide pour conserver le mot de passe actuel"
+    activate_user_help: "Activez pour permettre à cet utilisateur d'accéder au système"
+    permissions_role_badge: "permission accordée par le rôle de base"
+    permissions_explicit_badge: "permission supplémentaire explicite"
+    save_changes: "Enregistrer les modifications"
+    cancel: "Annuler"
+    exploitation: "Exploitation"
+    security: "Sécurité"
+    administration: "Administration"
+    granted_by_role: "Accordée par le rôle"
+    additional_permission: "Permission supplémentaire"
+    # New user
+    create_user: "Créer l'utilisateur"
+    add_new_user: "Ajoutez un nouvel utilisateur au système"
+    password_requirements: "Minimum 8 caractères. Utilisez des majuscules, minuscules et chiffres."
+    select_additional_permissions: "Sélectionnez les permissions supplémentaires pour cet utilisateur. Le rôle attribuera automatiquement des permissions de base."
+
+# Form labels
+form:
+    email: "Email"
+    first_name: "Prénom"
+    last_name: "Nom"
+    employee_id: "Matricule"
+    function: "Fonction"
+    select_placeholder: "— Sélectionner —"
+    password: "Mot de passe"
+    base_role: "Rôle de base"
+    role_help: "Le rôle définit les permissions par défaut. Les permissions supplémentaires ci-dessous peuvent étendre ces droits."
+    account_active: "Compte actif"
+    active: "Actif"
+    inactive: "Inactif"
+    allowed_sectors: "Secteurs autorisés"
+    sectors_help: "Sélectionnez les secteurs auxquels cet utilisateur peut se connecter. Administration donne accès à tous les secteurs."
+    exploitation: "Exploitation"
+    security: "Sécurité"
+    administration_full: "Administration (Accès total)"
+    # Roles
+    role_user: "Utilisateur"
+    role_rondier: "Rondier"
+    role_support: "Support"
+    role_chef_equipe: "Chef d'équipe"
+    role_compta: "Comptabilité"
+    role_bureau: "Bureau"
+    role_admin: "Administrateur"
+    current_password: "Mot de passe actuel"
+    new_password: "Nouveau mot de passe"
+
+# Admin Menu Categories
+admin_menu:
+    planning:
+        title: "Planning & Congés"
+        admin_planning: "Planning Admin"
+        validate_vacations: "Valider Congés"
+        planning_stats: "Statistiques Planning"
+        vacation_balances: "Soldes de Congés"
+    surveillance:
+        title: "Clients & Sites"
+        clients: "Clients / Télésurveillance"
+        sites: "Sites de surveillance"
+        intervention_orders: "Bons d'intervention"
+    security:
+        title: "Sécurité & Alertes"
+        sos_alerts: "Alertes SOS"
+        incident_reports: "Rapports incidents"
+    rounds:
+        title: "Rondes de Patrouille"
+        history: "Historique rondes"
+        scheduled: "Rondes planifiées"
+        routes: "Parcours"
+        checkpoints: "Points de contrôle"
+    operations:
+        title: "Opérations"
+        entries_exits: "Entrées / Sorties"
+        mainlog: "Main courante"
+        keys: "Gestion des clés"
+        tasks: "Tâches"
+        tasks_history: "Historique tâches"
+        vehicle_controls: "Contrôles véhicules"
+        bike_controls: "Contrôles vélos"
+        fire_control: "Contrôle incendie"
+    logistics:
+        title: "Parking & Stock"
+        consumables: "Consommables"
+        cash_register: "Caisse"
+        nicolin_count: "Comptage Nicolin"
+    communication:
+        title: "Communication"
+        phones: "Téléphones"
+        push_notifications: "Notifications Push"
+        email_contacts: "Contacts Email"
+    users:
+        title: "Utilisateurs"
+        user_management: "Gestion utilisateurs"
+        functions: "Fonctions"
+        bans: "Bannissements"
+    shop:
+        title: "Boutique"
+        orders: "Commandes"
+        articles: "Articles"
+    config:
+        title: "Configuration"
+        shift_hours: "Horaires postes"
+        categories: "Catégories"
+        task_templates: "Templates tâches"
+        entry_types: "Types d'entrée"
+        motifs: "Motifs"
+        fire_equipment_types: "Types équip. incendie"
+        fire_equipment: "Équipements incendie"
+        system_logs: "Logs système"
 
 # =====================================================
 # PARKING
@@ -885,3 +1066,171 @@ months:
     october: "Octobre"
     november: "Novembre"
     december: "Décembre"
+
+# =====================================================
+# FAQ - FOIRE AUX QUESTIONS
+# =====================================================
+faq:
+    title: "Foire Aux Questions"
+    subtitle: "Trouvez rapidement les réponses à vos questions"
+    search_placeholder: "Rechercher une question..."
+    toc_title: "Sommaire"
+    no_results: "Aucun résultat trouvé"
+    no_results_hint: "Essayez avec d'autres mots-clés ou consultez les catégories"
+
+    # Contact Form
+    contact:
+        title: "Vous n'avez pas trouvé votre réponse ?"
+        subtitle: "Contactez-nous et nous vous répondrons dans les plus brefs délais"
+        name: "Nom complet"
+        name_placeholder: "Votre nom"
+        name_required: "Le nom est obligatoire"
+        email: "Adresse email"
+        email_placeholder: "votre@email.com"
+        email_required: "L'email est obligatoire"
+        email_invalid: "Veuillez entrer une adresse email valide"
+        category: "Catégorie"
+        category_required: "La catégorie est obligatoire"
+        categories:
+            bug: "Signaler un bug"
+            feature: "Demande de fonctionnalité"
+            question: "Question générale"
+            other: "Autre"
+        message: "Votre message"
+        message_placeholder: "Décrivez votre problème ou question en détail..."
+        message_required: "Le message est obligatoire"
+        submit: "Envoyer le message"
+        success: "Votre message a été envoyé avec succès ! Nous vous répondrons rapidement."
+        error: "Une erreur est survenue lors de l'envoi. Veuillez réessayer."
+        email_subject: "Contact FAQ - %name% - %category%"
+        email_body: |
+            Nouveau message depuis la FAQ TWV
+
+            De: %name%
+            Email: %email%
+            Catégorie: %category%
+            Date: %date%
+
+            Message:
+            %message%
+
+    # FAQ Categories
+    categories:
+        general:
+            title: "Questions Générales"
+            q1: "Qu'est-ce que TWV ?"
+            a1: "TWV (The Watch Vault) est une plateforme de gestion complète pour les agents de sécurité et de surveillance. Elle permet de gérer le planning, les rondes, les contrôles, les incidents et bien plus encore."
+            q2: "Comment accéder à l'application ?"
+            a2: "L'application est accessible via un navigateur web. Connectez-vous avec vos identifiants fournis par votre responsable. L'application fonctionne sur ordinateur, tablette et smartphone."
+            q3: "Quels navigateurs sont supportés ?"
+            a3: "TWV fonctionne sur tous les navigateurs modernes : Chrome, Firefox, Safari, Edge. Nous recommandons d'utiliser la dernière version de votre navigateur pour une expérience optimale."
+            q4: "L'application est-elle disponible en plusieurs langues ?"
+            a4: "Oui, TWV est disponible en français et en anglais. Vous pouvez changer la langue à tout moment via le sélecteur de langue dans la barre de navigation (drapeaux)."
+
+        account:
+            title: "Mon Compte"
+            q1: "Comment modifier mon mot de passe ?"
+            a1: "Accédez à votre profil via le menu en haut à droite, puis cliquez sur 'Modifier le mot de passe'. Entrez votre ancien mot de passe et le nouveau deux fois pour confirmer."
+            q2: "Comment modifier ma photo de profil ?"
+            a2: "Dans votre profil, cliquez sur votre photo actuelle ou l'espace prévu. Sélectionnez une nouvelle image depuis votre appareil. Les formats JPG, PNG sont acceptés."
+            q3: "J'ai oublié mon mot de passe, que faire ?"
+            a3: "Sur la page de connexion, cliquez sur 'Mot de passe oublié'. Entrez votre email et suivez les instructions reçues par mail. Contactez votre responsable si vous ne recevez pas l'email."
+            q4: "Comment configurer l'authentification à deux facteurs (2FA) ?"
+            a4: "Dans votre profil, section Sécurité, activez l'authentification 2FA. Scannez le QR code avec une application comme Google Authenticator ou Authy. Entrez le code généré pour confirmer."
+
+        planning:
+            title: "Planning & Horaires"
+            q1: "Comment consulter mon planning ?"
+            a1: "Cliquez sur 'Mon Planning' dans le menu de votre profil. Vous verrez vos shifts sur une vue calendrier. Les shifts de jour sont en bleu, les shifts de nuit en violet."
+            q2: "Comment exporter mon planning ?"
+            a2: "Dans votre planning, cliquez sur le bouton 'Exporter' ou 'iCal'. Vous pouvez télécharger un fichier PDF ou synchroniser avec votre agenda (Google, Apple, Outlook)."
+            q3: "Comment voir qui travaille sur mon site ?"
+            a3: "Dans le planning, filtrez par site pour voir tous les agents assignés. Vous pouvez aussi consulter la vue 'Planning par site' si vous avez les permissions nécessaires."
+            q4: "Comment demander un échange de shift ?"
+            a4: "Contactez directement votre responsable pour toute demande d'échange de shift. Les échanges doivent être validés par un administrateur pour être pris en compte."
+            q5: "Que signifient les couleurs dans le planning ?"
+            a5: "Bleu = shift de jour, Violet = shift de nuit, Vert = congés approuvés, Orange = congés en attente, Rouge = absence non justifiée, Gris = jour de repos."
+
+        timeoff:
+            title: "Congés & Absences"
+            q1: "Comment faire une demande de congés ?"
+            a1: "Allez dans 'Mes Congés', cliquez sur 'Nouvelle demande'. Sélectionnez les dates, le type de congé et ajoutez un commentaire si nécessaire. Soumettez et attendez la validation."
+            q2: "Quels types de congés puis-je demander ?"
+            a2: "Les types disponibles dépendent de votre configuration : Congés payés, RTT, Congés sans solde, Récupération, Maladie, Événement familial, Formation. Chacun peut avoir des règles différentes."
+            q3: "Comment voir mon solde de congés ?"
+            a3: "Votre solde est visible dans la section 'Mes Congés'. Vous verrez le nombre de jours acquis, pris et restants pour chaque type de congé."
+            q4: "Comment annuler une demande de congés ?"
+            a4: "Tant que votre demande n'est pas validée, vous pouvez l'annuler depuis 'Mes Congés'. Cliquez sur la demande et utilisez le bouton 'Annuler'. Une fois validée, contactez votre responsable."
+
+        controls:
+            title: "Contrôles"
+            q1: "Comment effectuer un contrôle véhicule ?"
+            a1: "Menu Contrôle > Contrôle Véhicule. Scannez le QR code ou entrez manuellement la plaque. Vérifiez les points de contrôle, prenez des photos si nécessaire, puis validez."
+            q2: "Comment signaler un problème lors d'un contrôle ?"
+            a2: "Lors du contrôle, si un point n'est pas conforme, cochez 'Non conforme' et ajoutez un commentaire explicatif. Ajoutez des photos pour documenter le problème."
+            q3: "Comment faire un contrôle incendie ?"
+            a3: "Menu Contrôle > Contrôle Incendie. Sélectionnez l'équipement à contrôler. Vérifiez chaque point de contrôle (pression, date, état). Indiquez l'état : Conforme, Anomalie ou Hors Service."
+            q4: "Comment consulter l'historique des contrôles ?"
+            a4: "Chaque section de contrôle dispose d'un historique. Vous pouvez filtrer par date, équipement ou agent. Les contrôles avec anomalies sont mis en évidence."
+            q5: "Quelle est la fréquence des contrôles à effectuer ?"
+            a5: "La fréquence dépend du type d'équipement et de la réglementation. Les équipements incendie doivent généralement être contrôlés mensuellement. Consultez votre responsable pour les détails."
+
+        rounds:
+            title: "Rondes de Surveillance"
+            q1: "Comment démarrer une ronde ?"
+            a1: "Menu Contrôle > Rondes de contrôle. Sélectionnez le parcours de ronde assigné et cliquez sur 'Démarrer'. Suivez l'itinéraire et validez chaque point de passage."
+            q2: "Comment valider un checkpoint ?"
+            a2: "À chaque point de contrôle, scannez le QR code ou le tag NFC avec votre téléphone. L'application enregistrera automatiquement l'heure et la position GPS."
+            q3: "Que faire si je ne peux pas scanner un checkpoint ?"
+            a3: "Si le QR code est endommagé ou inaccessible, utilisez l'option 'Validation manuelle' et ajoutez un commentaire expliquant la raison. Signalez le problème à votre responsable."
+            q4: "Comment voir mes rondes précédentes ?"
+            a4: "Dans 'Rondes de contrôle', accédez à l'onglet 'Historique'. Vous verrez toutes vos rondes avec les détails : durée, checkpoints validés, anomalies signalées."
+
+        keys:
+            title: "Gestion des Clés"
+            q1: "Comment emprunter une clé ?"
+            a1: "Menu Outils > Gestion des Clés. Sélectionnez la clé disponible et cliquez 'Emprunter'. Signez si demandé. La clé apparaîtra dans vos emprunts en cours."
+            q2: "Comment restituer une clé ?"
+            a2: "Dans Gestion des Clés, trouvez la clé dans vos emprunts et cliquez 'Restituer'. Si un autre agent doit la prendre, il peut la reprendre directement à son nom."
+            q3: "Que se passe-t-il si je garde une clé trop longtemps ?"
+            a3: "Après un délai défini (généralement 1h), une alerte est envoyée à l'administration. Assurez-vous de restituer ou justifier la durée prolongée d'emprunt."
+
+        incidents:
+            title: "Incidents & Rapports"
+            q1: "Comment créer un rapport d'incident ?"
+            a1: "Menu Action Rapide > Nouveau Rapport. Remplissez les informations : type d'incident, lieu, description, personnes impliquées. Ajoutez des photos ou documents si nécessaire."
+            q2: "Quels types d'incidents dois-je signaler ?"
+            a2: "Signalez tout événement anormal : intrusion, vol, dégradation, accident, comportement suspect, défaillance d'équipement, problème de sécurité. En cas de doute, signalez."
+            q3: "Comment consulter mes rapports précédents ?"
+            a3: "Vos rapports sont accessibles dans la section Incidents. Filtrez par date ou type pour retrouver un rapport spécifique."
+            q4: "Puis-je modifier un rapport après l'avoir soumis ?"
+            a4: "Non, une fois soumis, un rapport ne peut plus être modifié pour garantir l'intégrité des données. Créez un nouveau rapport avec les corrections si nécessaire."
+
+        sos:
+            title: "Alertes SOS"
+            q1: "Comment déclencher une alerte SOS ?"
+            a1: "Cliquez sur le bouton rouge 'SOS' dans la barre de navigation. L'alerte est envoyée immédiatement avec votre position GPS. Utilisez uniquement en cas d'urgence réelle."
+            q2: "Que se passe-t-il quand je déclenche une alerte SOS ?"
+            a2: "Votre position GPS est enregistrée et une notification est envoyée immédiatement à tous les responsables et agents autorisés. Un email d'alerte est également envoyé."
+            q3: "Comment annuler une alerte SOS déclenchée par erreur ?"
+            a3: "Contactez immédiatement votre responsable pour signaler l'erreur. Ils pourront clôturer l'alerte et informer les personnes notifiées."
+
+        shop:
+            title: "Boutique & Commandes"
+            q1: "Comment commander du matériel ?"
+            a1: "Menu Outils > Commander du matériel. Parcourez les articles disponibles, ajoutez au panier et validez la commande. Elle sera soumise à validation par un responsable."
+            q2: "Comment suivre ma commande ?"
+            a2: "Dans la boutique, consultez 'Mes commandes' pour voir le statut : En attente, Validée, En préparation, Livrée. Vous serez notifié à chaque changement de statut."
+            q3: "Puis-je annuler une commande ?"
+            a3: "Tant que la commande n'est pas validée, vous pouvez l'annuler depuis 'Mes commandes'. Une fois validée, contactez votre responsable."
+
+        technical:
+            title: "Problèmes Techniques"
+            q1: "L'application ne charge pas, que faire ?"
+            a1: "Vérifiez votre connexion internet. Videz le cache de votre navigateur (Ctrl+Maj+Suppr). Essayez un autre navigateur. Si le problème persiste, contactez le support."
+            q2: "Mes notifications ne fonctionnent pas"
+            a2: "Vérifiez que les notifications sont autorisées dans les paramètres de votre navigateur. Assurez-vous que TWV n'est pas bloqué. Rechargez la page et réautorisez si demandé."
+            q3: "Comment vider le cache de l'application ?"
+            a3: "Dans votre navigateur : Chrome/Edge = Ctrl+Maj+Suppr, Firefox = Ctrl+Maj+Suppr, Safari = Préférences > Confidentialité > Gérer les données. Sélectionnez TWV et supprimez."
+            q4: "Le GPS ne fonctionne pas sur mon appareil"
+            a4: "Vérifiez que la localisation est activée sur votre appareil. Autorisez TWV à accéder à la position dans les paramètres du navigateur. En intérieur, le GPS peut être imprécis."

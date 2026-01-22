@@ -80,6 +80,7 @@ navbar:
     logout: "Logout"
     login: "Login"
     change_language: "Change language"
+    faq: "FAQ"
 
 # =====================================================
 # MANAGEMENT MENU SECTIONS
@@ -823,6 +824,186 @@ admin:
     settings: "Settings"
     action_logs: "Action logs"
     connected_users: "Connected users"
+    # Dashboard specific
+    online: "online"
+    online_count: "%count% online"
+    sos_alerts_active: "%count% active SOS alert(s)"
+    low_stock_consumables: "%count% consumable(s) low in stock"
+    rounds_today: "Rounds today"
+    keys_borrowed: "Keys borrowed"
+    active_tasks: "Active tasks"
+    team_online: "Team online"
+    connected: "Connected"
+    offline: "Offline"
+    no_user_connected: "No user connected"
+    everyone_connected: "Everyone is connected"
+    statistics: "Statistics"
+    incident_reports: "Incident reports"
+    controls_this_month: "Controls this month"
+    open_mainlog: "Open main log"
+    active_users: "Active users"
+    parking_plan: "Parking Plan"
+    total_occupied: "Total occupied"
+    dirty_spots: "Dirty spots"
+    admin_chat: "Admin Chat"
+    no_messages: "No messages"
+    write_message: "Write your message..."
+    entries_today: "Entries today"
+    exits_today: "Exits today"
+    parking_spots: "Parking spots"
+    wedges: "Wedges"
+    trailers: "Trailers"
+    # User management (extended)
+    user_management: "User Administration"
+    user_search_management: "Search, role management and deactivation"
+    functions: "Functions"
+    add_user: "Add user"
+    search: "Search"
+    search_placeholder: "Email, name, first name, employee ID"
+    status: "Status"
+    all: "All"
+    active_users_filter: "Active"
+    inactive_users_filter: "Inactive"
+    filter: "Filter"
+    reset: "Reset"
+    email: "Email"
+    name_firstname: "Name / First name"
+    matricule: "Employee ID"
+    function: "Function"
+    status_col: "Status"
+    twofa: "2FA"
+    actions: "Actions"
+    active: "Active"
+    inactive: "Inactive"
+    enabled: "Enabled"
+    disabled: "Disabled"
+    pending: "Pending"
+    deactivate_user: "Deactivate user"
+    reactivate_user: "Reactivate user"
+    reset_2fa_confirm: "Are you sure you want to reset 2FA for %name%? The user will need to reconfigure it on their next login."
+    users_count: "%count% user(s)"
+    previous: "Previous"
+    next: "Next"
+    no_users: "No users"
+    no_users_display: "There are no users to display."
+    create_first_user: "Create first user"
+    # Edit user form
+    edit_a_user: "Edit User"
+    back: "Back"
+    close: "Close"
+    password_info: "Leave empty to keep current password"
+    validation_errors: "Validation error(s)"
+    form_has_errors: "The form contains errors"
+    assign_role: "Assign a role to this user"
+    leave_password_empty: "Leave empty to keep current password"
+    activate_user_help: "Enable to allow this user to access the system"
+    permissions_role_badge: "permission granted by base role"
+    permissions_explicit_badge: "explicit additional permission"
+    save_changes: "Save changes"
+    cancel: "Cancel"
+    exploitation: "Operations"
+    security: "Security"
+    administration: "Administration"
+    granted_by_role: "Granted by role"
+    additional_permission: "Additional permission"
+    # New user
+    create_user: "Create user"
+    add_new_user: "Add a new user to the system"
+    password_requirements: "Minimum 8 characters. Use uppercase, lowercase and numbers."
+    select_additional_permissions: "Select additional permissions for this user. The role will automatically assign base permissions."
+
+# Form labels
+form:
+    email: "Email"
+    first_name: "First name"
+    last_name: "Last name"
+    employee_id: "Employee ID"
+    function: "Function"
+    select_placeholder: "— Select —"
+    password: "Password"
+    base_role: "Base role"
+    role_help: "The role defines default permissions. Additional permissions below can extend these rights."
+    account_active: "Account active"
+    active: "Active"
+    inactive: "Inactive"
+    allowed_sectors: "Allowed sectors"
+    sectors_help: "Select the sectors this user can log into. Administration grants access to all sectors."
+    exploitation: "Operations"
+    security: "Security"
+    administration_full: "Administration (Full access)"
+    # Roles
+    role_user: "User"
+    role_rondier: "Patrol agent"
+    role_support: "Support"
+    role_chef_equipe: "Team leader"
+    role_compta: "Accounting"
+    role_bureau: "Office"
+    role_admin: "Administrator"
+    current_password: "Current password"
+    new_password: "New password"
+
+# Admin Menu Categories
+admin_menu:
+    planning:
+        title: "Planning & Time Off"
+        admin_planning: "Admin Planning"
+        validate_vacations: "Validate Time Off"
+        planning_stats: "Planning Statistics"
+        vacation_balances: "Time Off Balances"
+    surveillance:
+        title: "Clients & Sites"
+        clients: "Clients / Monitoring"
+        sites: "Surveillance Sites"
+        intervention_orders: "Intervention Orders"
+    security:
+        title: "Security & Alerts"
+        sos_alerts: "SOS Alerts"
+        incident_reports: "Incident Reports"
+    rounds:
+        title: "Patrol Rounds"
+        history: "Round History"
+        scheduled: "Scheduled Rounds"
+        routes: "Routes"
+        checkpoints: "Checkpoints"
+    operations:
+        title: "Operations"
+        entries_exits: "Entries / Exits"
+        mainlog: "Main Log"
+        keys: "Key Management"
+        tasks: "Tasks"
+        tasks_history: "Task History"
+        vehicle_controls: "Vehicle Controls"
+        bike_controls: "Bike Controls"
+        fire_control: "Fire Control"
+    logistics:
+        title: "Parking & Stock"
+        consumables: "Consumables"
+        cash_register: "Cash Register"
+        nicolin_count: "Nicolin Count"
+    communication:
+        title: "Communication"
+        phones: "Phones"
+        push_notifications: "Push Notifications"
+        email_contacts: "Email Contacts"
+    users:
+        title: "Users"
+        user_management: "User Management"
+        functions: "Functions"
+        bans: "Bans"
+    shop:
+        title: "Shop"
+        orders: "Orders"
+        articles: "Articles"
+    config:
+        title: "Configuration"
+        shift_hours: "Shift Hours"
+        categories: "Categories"
+        task_templates: "Task Templates"
+        entry_types: "Entry Types"
+        motifs: "Reasons"
+        fire_equipment_types: "Fire Equipment Types"
+        fire_equipment: "Fire Equipment"
+        system_logs: "System Logs"
 
 # =====================================================
 # PARKING
@@ -885,3 +1066,171 @@ months:
     october: "October"
     november: "November"
     december: "December"
+
+# =====================================================
+# FAQ - FREQUENTLY ASKED QUESTIONS
+# =====================================================
+faq:
+    title: "Frequently Asked Questions"
+    subtitle: "Find quick answers to your questions"
+    search_placeholder: "Search for a question..."
+    toc_title: "Table of Contents"
+    no_results: "No results found"
+    no_results_hint: "Try different keywords or browse the categories"
+
+    # Contact Form
+    contact:
+        title: "Didn't find your answer?"
+        subtitle: "Contact us and we'll get back to you as soon as possible"
+        name: "Full name"
+        name_placeholder: "Your name"
+        name_required: "Name is required"
+        email: "Email address"
+        email_placeholder: "your@email.com"
+        email_required: "Email is required"
+        email_invalid: "Please enter a valid email address"
+        category: "Category"
+        category_required: "Category is required"
+        categories:
+            bug: "Report a bug"
+            feature: "Feature request"
+            question: "General question"
+            other: "Other"
+        message: "Your message"
+        message_placeholder: "Describe your issue or question in detail..."
+        message_required: "Message is required"
+        submit: "Send message"
+        success: "Your message has been sent successfully! We'll get back to you soon."
+        error: "An error occurred while sending. Please try again."
+        email_subject: "FAQ Contact - %name% - %category%"
+        email_body: |
+            New message from TWV FAQ
+
+            From: %name%
+            Email: %email%
+            Category: %category%
+            Date: %date%
+
+            Message:
+            %message%
+
+    # FAQ Categories
+    categories:
+        general:
+            title: "General Questions"
+            q1: "What is TWV?"
+            a1: "TWV (The Watch Vault) is a comprehensive management platform for security and surveillance agents. It allows you to manage scheduling, patrol rounds, controls, incidents and much more."
+            q2: "How do I access the application?"
+            a2: "The application is accessible via a web browser. Log in with the credentials provided by your supervisor. The application works on computers, tablets and smartphones."
+            q3: "Which browsers are supported?"
+            a3: "TWV works on all modern browsers: Chrome, Firefox, Safari, Edge. We recommend using the latest version of your browser for the best experience."
+            q4: "Is the application available in multiple languages?"
+            a4: "Yes, TWV is available in French and English. You can change the language at any time via the language selector in the navigation bar (flags)."
+
+        account:
+            title: "My Account"
+            q1: "How do I change my password?"
+            a1: "Go to your profile via the menu at the top right, then click on 'Change password'. Enter your old password and the new one twice to confirm."
+            q2: "How do I change my profile picture?"
+            a2: "In your profile, click on your current photo or the designated area. Select a new image from your device. JPG, PNG formats are accepted."
+            q3: "I forgot my password, what should I do?"
+            a3: "On the login page, click 'Forgot password'. Enter your email and follow the instructions received by email. Contact your supervisor if you don't receive the email."
+            q4: "How do I set up two-factor authentication (2FA)?"
+            a4: "In your profile, Security section, enable 2FA authentication. Scan the QR code with an app like Google Authenticator or Authy. Enter the generated code to confirm."
+
+        planning:
+            title: "Planning & Schedules"
+            q1: "How do I view my schedule?"
+            a1: "Click on 'My Schedule' in your profile menu. You'll see your shifts on a calendar view. Day shifts are in blue, night shifts in purple."
+            q2: "How do I export my schedule?"
+            a2: "In your schedule, click the 'Export' or 'iCal' button. You can download a PDF file or sync with your calendar (Google, Apple, Outlook)."
+            q3: "How do I see who's working at my site?"
+            a3: "In the schedule, filter by site to see all assigned agents. You can also check the 'Schedule by site' view if you have the necessary permissions."
+            q4: "How do I request a shift swap?"
+            a4: "Contact your supervisor directly for any shift swap requests. Swaps must be approved by an administrator to be taken into account."
+            q5: "What do the colors in the schedule mean?"
+            a5: "Blue = day shift, Purple = night shift, Green = approved leave, Orange = pending leave, Red = unexcused absence, Gray = day off."
+
+        timeoff:
+            title: "Leave & Absences"
+            q1: "How do I request time off?"
+            a1: "Go to 'My Leave', click on 'New request'. Select the dates, leave type and add a comment if needed. Submit and wait for approval."
+            q2: "What types of leave can I request?"
+            a2: "Available types depend on your configuration: Paid leave, Overtime recovery, Unpaid leave, Recovery time, Sick leave, Family event, Training. Each may have different rules."
+            q3: "How do I view my leave balance?"
+            a3: "Your balance is visible in the 'My Leave' section. You'll see the number of days earned, taken and remaining for each leave type."
+            q4: "How do I cancel a leave request?"
+            a4: "As long as your request is not approved, you can cancel it from 'My Leave'. Click on the request and use the 'Cancel' button. Once approved, contact your supervisor."
+
+        controls:
+            title: "Controls"
+            q1: "How do I perform a vehicle control?"
+            a1: "Menu Control > Vehicle Control. Scan the QR code or manually enter the license plate. Check the control points, take photos if necessary, then validate."
+            q2: "How do I report an issue during a control?"
+            a2: "During the control, if a point is not compliant, check 'Non-compliant' and add an explanatory comment. Add photos to document the issue."
+            q3: "How do I perform a fire control?"
+            a3: "Menu Control > Fire Control. Select the equipment to check. Verify each control point (pressure, date, condition). Indicate the status: Compliant, Anomaly or Out of Service."
+            q4: "How do I view control history?"
+            a4: "Each control section has a history. You can filter by date, equipment or agent. Controls with anomalies are highlighted."
+            q5: "What is the frequency of controls to perform?"
+            a5: "The frequency depends on the equipment type and regulations. Fire equipment should generally be checked monthly. Consult your supervisor for details."
+
+        rounds:
+            title: "Patrol Rounds"
+            q1: "How do I start a patrol round?"
+            a1: "Menu Control > Patrol Rounds. Select the assigned patrol route and click 'Start'. Follow the route and validate each checkpoint."
+            q2: "How do I validate a checkpoint?"
+            a2: "At each checkpoint, scan the QR code or NFC tag with your phone. The application will automatically record the time and GPS position."
+            q3: "What if I can't scan a checkpoint?"
+            a3: "If the QR code is damaged or inaccessible, use the 'Manual validation' option and add a comment explaining the reason. Report the issue to your supervisor."
+            q4: "How do I view my previous rounds?"
+            a4: "In 'Patrol Rounds', access the 'History' tab. You'll see all your rounds with details: duration, validated checkpoints, reported anomalies."
+
+        keys:
+            title: "Key Management"
+            q1: "How do I borrow a key?"
+            a1: "Menu Tools > Key Management. Select the available key and click 'Borrow'. Sign if requested. The key will appear in your current loans."
+            q2: "How do I return a key?"
+            a2: "In Key Management, find the key in your loans and click 'Return'. If another agent needs to take it, they can take it directly in their name."
+            q3: "What happens if I keep a key too long?"
+            a3: "After a defined delay (usually 1 hour), an alert is sent to administration. Make sure to return or justify the extended loan duration."
+
+        incidents:
+            title: "Incidents & Reports"
+            q1: "How do I create an incident report?"
+            a1: "Menu Quick Action > New Report. Fill in the information: incident type, location, description, people involved. Add photos or documents if necessary."
+            q2: "What types of incidents should I report?"
+            a2: "Report any abnormal event: intrusion, theft, damage, accident, suspicious behavior, equipment failure, security issue. When in doubt, report it."
+            q3: "How do I view my previous reports?"
+            a3: "Your reports are accessible in the Incidents section. Filter by date or type to find a specific report."
+            q4: "Can I modify a report after submitting it?"
+            a4: "No, once submitted, a report cannot be modified to ensure data integrity. Create a new report with corrections if necessary."
+
+        sos:
+            title: "SOS Alerts"
+            q1: "How do I trigger an SOS alert?"
+            a1: "Click the red 'SOS' button in the navigation bar. The alert is sent immediately with your GPS position. Use only in case of real emergency."
+            q2: "What happens when I trigger an SOS alert?"
+            a2: "Your GPS position is recorded and a notification is immediately sent to all authorized supervisors and agents. An alert email is also sent."
+            q3: "How do I cancel an accidentally triggered SOS alert?"
+            a3: "Contact your supervisor immediately to report the error. They can close the alert and inform the notified parties."
+
+        shop:
+            title: "Shop & Orders"
+            q1: "How do I order equipment?"
+            a1: "Menu Tools > Order Equipment. Browse available items, add to cart and validate the order. It will be submitted for approval by a supervisor."
+            q2: "How do I track my order?"
+            a2: "In the shop, check 'My orders' to see the status: Pending, Approved, In preparation, Delivered. You'll be notified of each status change."
+            q3: "Can I cancel an order?"
+            a3: "As long as the order is not approved, you can cancel it from 'My orders'. Once approved, contact your supervisor."
+
+        technical:
+            title: "Technical Issues"
+            q1: "The application won't load, what should I do?"
+            a1: "Check your internet connection. Clear your browser cache (Ctrl+Shift+Delete). Try another browser. If the problem persists, contact support."
+            q2: "My notifications aren't working"
+            a2: "Check that notifications are allowed in your browser settings. Make sure TWV is not blocked. Reload the page and re-authorize if prompted."
+            q3: "How do I clear the application cache?"
+            a3: "In your browser: Chrome/Edge = Ctrl+Shift+Delete, Firefox = Ctrl+Shift+Delete, Safari = Preferences > Privacy > Manage Website Data. Select TWV and delete."
+            q4: "GPS isn't working on my device"
+            a4: "Check that location is enabled on your device. Allow TWV to access location in browser settings. Indoors, GPS may be inaccurate."

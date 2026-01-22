@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Administration - Créer Utilisateur{% endblock %}
+{% block title %}{{ 'admin.new_user'|trans }}{% endblock %}
 
 {% block stylesheets %}
 	<link rel="stylesheet" href="{{ asset('css/admin-user-form.css') }}">
@@ -13,12 +13,12 @@
 		<!-- Header Section -->
 		<div class="form-header">
 			<div>
-				<h1>Créer un Utilisateur</h1>
-				<p class="header-subtitle">Ajoutez un nouvel utilisateur au système</p>
+				<h1>{{ 'admin.new_user'|trans }}</h1>
+				<p class="header-subtitle">{{ 'admin.add_new_user'|trans }}</p>
 			</div>
 			<a href="{{ path('admin_users_index') }}" class="btn-back">
 				<i class="fas fa-arrow-left"></i>
-				Retour
+				{{ 'admin.back'|trans }}
 			</a>
 		</div>
 
@@ -28,7 +28,7 @@
 				<div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
 					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% elseif label == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
 					{{ message }}
-					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'admin.close'|trans }}"></button>
 				</div>
 			{% endfor %}
 		{% endfor %}
@@ -41,7 +41,7 @@
 				{% if form.vars.errors|length > 0 %}
 					<div class="alert alert-danger" role="alert">
 						<i class="fas fa-exclamation-circle"></i>
-						<strong>Erreur(s) de validation :</strong>
+						<strong>{{ 'admin.validation_errors'|trans }} :</strong>
 						<ul class="mb-0 mt-2">
 							{% for error in form.vars.errors %}
 								<li>{{ error.message }}</li>
@@ -54,7 +54,7 @@
 				{% if not form.vars.valid and form.vars.submitted %}
 					<div class="alert alert-warning" role="alert">
 						<i class="fas fa-bug"></i>
-						<strong>Le formulaire contient des erreurs :</strong>
+						<strong>{{ 'admin.form_has_errors'|trans }} :</strong>
 						<ul class="mb-0 mt-2">
 							{% for child in form.children %}
 								{% if child.vars.errors|length > 0 %}
@@ -210,7 +210,7 @@
 					
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Attribuez un rôle à cet utilisateur
+						{{ 'admin.assign_role'|trans }}
 					</p>
 					
 					{% if form.roles.vars.errors|length > 0 %}
@@ -240,7 +240,7 @@
 					
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Minimum 8 caractères. Utilisez des majuscules, minuscules et chiffres.
+						{{ 'admin.password_requirements'|trans }}
 					</p>
 					
 					{% if form.password.vars.errors|length > 0 %}
@@ -272,12 +272,12 @@
 								{% if child.vars.value == '1' or child.vars.value == 'true' %}
 									<span class="toggle-label toggle-on">
 										<i class="fas fa-check"></i>
-										Actif
+										{{ 'admin.active'|trans }}
 									</span>
 								{% else %}
 									<span class="toggle-label toggle-off">
 										<i class="fas fa-times"></i>
-										Inactif
+										{{ 'admin.inactive'|trans }}
 									</span>
 								{% endif %}
 							</label>
@@ -286,7 +286,7 @@
 
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						Activez pour permettre à cet utilisateur d'accéder au système
+						{{ 'admin.activate_user_help'|trans }}
 					</p>
 				</div>
 
@@ -303,11 +303,11 @@
 								{{ form_widget(child, { attr: { class: 'form-check-input' } }) }}
 								<label for="{{ child.vars.id }}" class="form-check-label">
 									{% if child.vars.value == 'exploitation' %}
-										<i class="fas fa-industry text-primary"></i> Exploitation
+										<i class="fas fa-industry text-primary"></i> {{ 'admin.exploitation'|trans }}
 									{% elseif child.vars.value == 'securite' %}
-										<i class="fas fa-shield-alt text-success"></i> Sécurité
+										<i class="fas fa-shield-alt text-success"></i> {{ 'admin.security'|trans }}
 									{% else %}
-										<i class="fas fa-crown text-warning"></i> Administration
+										<i class="fas fa-crown text-warning"></i> {{ 'admin.administration'|trans }}
 									{% endif %}
 								</label>
 							</div>
@@ -333,12 +333,12 @@
 				<div class="form-group permissions-section">
 					<label class="form-label">
 						<i class="fas fa-key"></i>
-						Permissions
+						{{ 'admin.permissions'|trans }}
 					</label>
 
 					<p class="form-help-text mb-3">
 						<i class="fas fa-info-circle"></i>
-						Sélectionnez les permissions supplémentaires pour cet utilisateur. Le rôle attribuera automatiquement des permissions de base.
+						{{ 'admin.select_additional_permissions'|trans }}
 					</p>
 
 					{% set allPermissionsGrouped = get_all_permissions_grouped() %}
@@ -375,11 +375,11 @@
 				<div class="form-actions">
 					<button class="btn-submit" type="submit">
 						<i class="fas fa-check"></i>
-						Créer l'utilisateur
+						{{ 'admin.create_user'|trans }}
 					</button>
 					<a class="btn-cancel" href="{{ path('admin_users_index') }}">
 						<i class="fas fa-times"></i>
-						Annuler
+						{{ 'admin.cancel'|trans }}
 					</a>
 				</div>
       {{ form_widget(form._token) }}

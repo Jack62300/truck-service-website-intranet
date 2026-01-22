@@ -1,0 +1,555 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'faq.title'|trans }} - TWV{% endblock %}
+
+{% block stylesheets %}
+<style>
+    .faq-page {
+        padding: 2rem 0;
+        min-height: 100vh;
+        background: var(--twv-dark);
+    }
+
+    .faq-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .faq-header h1 {
+        color: #fff;
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .faq-header p {
+        color: var(--twv-gray-text);
+        font-size: 1.1rem;
+    }
+
+    /* Table of contents */
+    .faq-toc {
+        background: var(--twv-gray);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .faq-toc h3 {
+        color: var(--twv-yellow);
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .faq-toc-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.5rem;
+    }
+
+    .faq-toc-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 6px;
+        color: #fff;
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .faq-toc-item:hover {
+        background: var(--twv-yellow);
+        color: var(--twv-dark);
+    }
+
+    .faq-toc-item i {
+        width: 20px;
+        text-align: center;
+    }
+
+    /* FAQ Categories */
+    .faq-category {
+        margin-bottom: 2rem;
+    }
+
+    .faq-category-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem;
+        background: var(--twv-gray);
+        border-radius: 12px 12px 0 0;
+        border-left: 4px solid var(--twv-yellow);
+    }
+
+    .faq-category-header i {
+        font-size: 1.5rem;
+    }
+
+    .faq-category-header h2 {
+        margin: 0;
+        font-size: 1.3rem;
+        color: #fff;
+    }
+
+    .faq-category-header.color-info { border-left-color: #0dcaf0; }
+    .faq-category-header.color-info i { color: #0dcaf0; }
+    .faq-category-header.color-primary { border-left-color: #0d6efd; }
+    .faq-category-header.color-primary i { color: #0d6efd; }
+    .faq-category-header.color-success { border-left-color: #198754; }
+    .faq-category-header.color-success i { color: #198754; }
+    .faq-category-header.color-warning { border-left-color: #ffc107; }
+    .faq-category-header.color-warning i { color: #ffc107; }
+    .faq-category-header.color-danger { border-left-color: #dc3545; }
+    .faq-category-header.color-danger i { color: #dc3545; }
+    .faq-category-header.color-purple { border-left-color: #6f42c1; }
+    .faq-category-header.color-purple i { color: #6f42c1; }
+    .faq-category-header.color-pink { border-left-color: #d63384; }
+    .faq-category-header.color-pink i { color: #d63384; }
+    .faq-category-header.color-secondary { border-left-color: #6c757d; }
+    .faq-category-header.color-secondary i { color: #6c757d; }
+
+    .faq-questions {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 0 0 12px 12px;
+        border: 1px solid var(--twv-gray);
+        border-top: none;
+    }
+
+    .faq-item {
+        border-bottom: 1px solid var(--twv-gray);
+    }
+
+    .faq-item:last-child {
+        border-bottom: none;
+    }
+
+    .faq-question {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        cursor: pointer;
+        transition: background 0.2s;
+        color: #fff;
+    }
+
+    .faq-question:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .faq-question-text {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 500;
+    }
+
+    .faq-question-text::before {
+        content: "Q";
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: var(--twv-yellow);
+        color: var(--twv-dark);
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 0.8rem;
+    }
+
+    .faq-toggle {
+        color: var(--twv-yellow);
+        transition: transform 0.3s;
+    }
+
+    .faq-item.active .faq-toggle {
+        transform: rotate(180deg);
+    }
+
+    .faq-answer {
+        display: none;
+        padding: 0 1.25rem 1rem 3.5rem;
+        color: var(--twv-gray-text);
+        line-height: 1.6;
+    }
+
+    .faq-item.active .faq-answer {
+        display: block;
+    }
+
+    .faq-answer::before {
+        content: "R";
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        background: #198754;
+        color: #fff;
+        border-radius: 4px;
+        font-weight: bold;
+        font-size: 0.8rem;
+        margin-right: 0.75rem;
+        vertical-align: middle;
+    }
+
+    /* Contact Form */
+    .contact-section {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 2px solid var(--twv-gray);
+    }
+
+    .contact-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .contact-header h2 {
+        color: #fff;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .contact-header p {
+        color: var(--twv-gray-text);
+    }
+
+    .contact-form-wrapper {
+        background: var(--twv-gray);
+        border-radius: 12px;
+        padding: 2rem;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .contact-form-wrapper .form-label {
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .contact-form-wrapper .form-control,
+    .contact-form-wrapper .form-select {
+        background: var(--twv-dark);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff;
+    }
+
+    .contact-form-wrapper .form-control:focus,
+    .contact-form-wrapper .form-select:focus {
+        background: var(--twv-dark);
+        border-color: var(--twv-yellow);
+        color: #fff;
+        box-shadow: 0 0 0 0.2rem rgba(242, 195, 0, 0.25);
+    }
+
+    .contact-form-wrapper .form-control::placeholder {
+        color: var(--twv-gray-text);
+    }
+
+    .contact-success {
+        background: rgba(25, 135, 84, 0.2);
+        border: 1px solid #198754;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        color: #198754;
+        text-align: center;
+    }
+
+    .contact-error {
+        background: rgba(220, 53, 69, 0.2);
+        border: 1px solid #dc3545;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        color: #dc3545;
+        text-align: center;
+    }
+
+    /* Search */
+    .faq-search {
+        margin-bottom: 2rem;
+    }
+
+    .faq-search-input {
+        background: var(--twv-gray);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 1rem 1.25rem 1rem 3rem;
+        width: 100%;
+        color: #fff;
+        font-size: 1.1rem;
+        transition: border-color 0.2s;
+    }
+
+    .faq-search-input:focus {
+        outline: none;
+        border-color: var(--twv-yellow);
+    }
+
+    .faq-search-input::placeholder {
+        color: var(--twv-gray-text);
+    }
+
+    .faq-search-wrapper {
+        position: relative;
+    }
+
+    .faq-search-wrapper i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--twv-gray-text);
+    }
+
+    .faq-no-results {
+        text-align: center;
+        padding: 2rem;
+        color: var(--twv-gray-text);
+        display: none;
+    }
+
+    /* Back to top */
+    .back-to-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        width: 50px;
+        height: 50px;
+        background: var(--twv-yellow);
+        color: var(--twv-dark);
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+        z-index: 100;
+    }
+
+    .back-to-top:hover {
+        transform: scale(1.1);
+    }
+
+    .back-to-top.visible {
+        display: flex;
+    }
+
+    @media (max-width: 768px) {
+        .faq-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .faq-toc-list {
+            grid-template-columns: 1fr;
+        }
+
+        .contact-form-wrapper {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="faq-page">
+    <div class="container">
+        {# Header #}
+        <div class="faq-header">
+            <h1><i class="fas fa-question-circle text-warning"></i> {{ 'faq.title'|trans }}</h1>
+            <p>{{ 'faq.subtitle'|trans }}</p>
+        </div>
+
+        {# Search #}
+        <div class="faq-search">
+            <div class="faq-search-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" class="faq-search-input" id="faqSearch" placeholder="{{ 'faq.search_placeholder'|trans }}">
+            </div>
+        </div>
+
+        {# Table of Contents #}
+        <div class="faq-toc">
+            <h3><i class="fas fa-list"></i> {{ 'faq.toc_title'|trans }}</h3>
+            <div class="faq-toc-list">
+                {% for key, category in faqCategories %}
+                <a href="#faq-{{ key }}" class="faq-toc-item">
+                    <i class="{{ category.icon }}"></i>
+                    <span>{{ category.title }}</span>
+                </a>
+                {% endfor %}
+                <a href="#contact-section" class="faq-toc-item">
+                    <i class="fas fa-envelope"></i>
+                    <span>{{ 'faq.contact.title'|trans }}</span>
+                </a>
+            </div>
+        </div>
+
+        {# No results message #}
+        <div class="faq-no-results" id="noResults">
+            <i class="fas fa-search fa-3x mb-3"></i>
+            <h4>{{ 'faq.no_results'|trans }}</h4>
+            <p>{{ 'faq.no_results_hint'|trans }}</p>
+        </div>
+
+        {# FAQ Categories #}
+        {% for key, category in faqCategories %}
+        <div class="faq-category" id="faq-{{ key }}">
+            <div class="faq-category-header color-{{ category.color }}">
+                <i class="{{ category.icon }}"></i>
+                <h2>{{ category.title }}</h2>
+            </div>
+            <div class="faq-questions">
+                {% for qa in category.questions %}
+                <div class="faq-item">
+                    <div class="faq-question" onclick="toggleFaq(this)">
+                        <span class="faq-question-text">{{ qa.q }}</span>
+                        <i class="fas fa-chevron-down faq-toggle"></i>
+                    </div>
+                    <div class="faq-answer">{{ qa.a|nl2br }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+
+        {# Contact Form #}
+        <div class="contact-section" id="contact-section">
+            <div class="contact-header">
+                <h2><i class="fas fa-envelope text-warning"></i> {{ 'faq.contact.title'|trans }}</h2>
+                <p>{{ 'faq.contact.subtitle'|trans }}</p>
+            </div>
+
+            <div class="contact-form-wrapper">
+                {% if contactSuccess %}
+                <div class="contact-success">
+                    <i class="fas fa-check-circle"></i> {{ 'faq.contact.success'|trans }}
+                </div>
+                {% endif %}
+
+                {% if contactError %}
+                <div class="contact-error">
+                    <i class="fas fa-exclamation-circle"></i> {{ contactError }}
+                </div>
+                {% endif %}
+
+                {{ form_start(contactForm, {'attr': {'class': 'contact-form'}}) }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(contactForm.name) }}
+                            {{ form_widget(contactForm.name) }}
+                            {{ form_errors(contactForm.name) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_label(contactForm.email) }}
+                            {{ form_widget(contactForm.email) }}
+                            {{ form_errors(contactForm.email) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(contactForm.category) }}
+                        {{ form_widget(contactForm.category) }}
+                        {{ form_errors(contactForm.category) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_label(contactForm.message) }}
+                        {{ form_widget(contactForm.message) }}
+                        {{ form_errors(contactForm.message) }}
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="fas fa-paper-plane"></i> {{ 'faq.contact.submit'|trans }}
+                        </button>
+                    </div>
+                {{ form_end(contactForm) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# Back to top button #}
+<button class="back-to-top" id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+    <i class="fas fa-chevron-up"></i>
+</button>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+// Toggle FAQ items
+function toggleFaq(element) {
+    const item = element.closest('.faq-item');
+    item.classList.toggle('active');
+}
+
+// Search functionality
+const searchInput = document.getElementById('faqSearch');
+const noResults = document.getElementById('noResults');
+
+searchInput.addEventListener('input', function() {
+    const query = this.value.toLowerCase().trim();
+    const categories = document.querySelectorAll('.faq-category');
+    let hasResults = false;
+
+    categories.forEach(category => {
+        const items = category.querySelectorAll('.faq-item');
+        let categoryHasMatch = false;
+
+        items.forEach(item => {
+            const question = item.querySelector('.faq-question-text').textContent.toLowerCase();
+            const answer = item.querySelector('.faq-answer').textContent.toLowerCase();
+
+            if (question.includes(query) || answer.includes(query)) {
+                item.style.display = '';
+                categoryHasMatch = true;
+                hasResults = true;
+
+                // Open matching items when searching
+                if (query.length > 2) {
+                    item.classList.add('active');
+                }
+            } else {
+                item.style.display = 'none';
+                item.classList.remove('active');
+            }
+        });
+
+        category.style.display = categoryHasMatch || query === '' ? '' : 'none';
+    });
+
+    noResults.style.display = hasResults || query === '' ? 'none' : 'block';
+});
+
+// Back to top button visibility
+window.addEventListener('scroll', function() {
+    const backToTop = document.getElementById('backToTop');
+    if (window.scrollY > 300) {
+        backToTop.classList.add('visible');
+    } else {
+        backToTop.classList.remove('visible');
+    }
+});
+
+// Smooth scroll for TOC links
+document.querySelectorAll('.faq-toc-item').forEach(link => {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+});
+</script>
+{% endblock %}

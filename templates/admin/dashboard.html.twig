@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Dashboard Admin{% endblock %}
+{% block title %}{{ 'admin.dashboard'|trans }} Admin{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -16,7 +16,7 @@
         <div class="header-left">
             <h1 class="dashboard-title">
                 <i class="fas fa-tachometer-alt"></i>
-                Dashboard
+                {{ 'admin.dashboard'|trans }}
             </h1>
             <span class="dashboard-date">{{ "now"|date_fr('l d F Y') }}</span>
         </div>
@@ -24,7 +24,7 @@
             <div class="header-stats">
                 <div class="header-stat">
                     <i class="fas fa-users"></i>
-                    <span>{{ connectedUsers|length }} en ligne</span>
+                    <span>{{ 'admin.online_count'|trans({'%count%': connectedUsers|length}) }}</span>
                 </div>
                 <div class="header-stat">
                     <i class="fas fa-clock"></i>
@@ -40,13 +40,13 @@
         {% if stats.activePanicAlerts > 0 %}
         <a href="{{ path('admin_panic_dashboard') }}" class="alert-item alert-danger">
             <i class="fas fa-exclamation-triangle"></i>
-            <span>{{ stats.activePanicAlerts }} alerte{{ stats.activePanicAlerts > 1 ? 's' : '' }} SOS active{{ stats.activePanicAlerts > 1 ? 's' : '' }}</span>
+            <span>{{ 'admin.sos_alerts_active'|trans({'%count%': stats.activePanicAlerts}) }}</span>
         </a>
         {% endif %}
         {% if stats.lowStockConsumables > 0 %}
         <a href="{{ path('consumable_index') }}" class="alert-item alert-warning">
             <i class="fas fa-boxes"></i>
-            <span>{{ stats.lowStockConsumables }} consommable{{ stats.lowStockConsumables > 1 ? 's' : '' }} en stock bas</span>
+            <span>{{ 'admin.low_stock_consumables'|trans({'%count%': stats.lowStockConsumables}) }}</span>
         </a>
         {% endif %}
     </div>
@@ -78,7 +78,7 @@
             </div>
             <div class="stat-info">
                 <span class="stat-value">{{ stats.roundsToday }}</span>
-                <span class="stat-label">Rondes aujourd'hui</span>
+                <span class="stat-label">{{ 'admin.rounds_today'|trans }}</span>
             </div>
         </div>
         <div class="quick-stat-card">
@@ -87,7 +87,7 @@
             </div>
             <div class="stat-info">
                 <span class="stat-value">{{ stats.keysBorrowed }}</span>
-                <span class="stat-label">Clés empruntées</span>
+                <span class="stat-label">{{ 'admin.keys_borrowed'|trans }}</span>
             </div>
         </div>
         <div class="quick-stat-card">
@@ -96,7 +96,7 @@
             </div>
             <div class="stat-info">
                 <span class="stat-value">{{ stats.activeTasks }}</span>
-                <span class="stat-label">Tâches en cours</span>
+                <span class="stat-label">{{ 'admin.active_tasks'|trans }}</span>
             </div>
         </div>
         {# <div class="quick-stat-card">
@@ -149,7 +149,7 @@
             {# === UTILISATEURS CONNECTÉS === #}
             <section class="sidebar-section users-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-users"></i> Équipe en ligne</h3>
+                    <h3><i class="fas fa-users"></i> {{ 'admin.team_online'|trans }}</h3>
                     <span class="online-count">{{ connectedUsers|length }}</span>
                 </div>
 
@@ -158,7 +158,7 @@
                     <div class="users-group">
                         <button class="users-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#connectedUsers" aria-expanded="true">
                             <span class="toggle-indicator online"></span>
-                            <span>Connectés ({{ connectedUsers|length }})</span>
+                            <span>{{ 'admin.connected'|trans }} ({{ connectedUsers|length }})</span>
                             <i class="fas fa-chevron-down"></i>
                         </button>
                         <div id="connectedUsers" class="collapse show users-list">
@@ -173,7 +173,7 @@
                                 <span class="user-time">{{ user.lastActivityAt ? user.lastActivityAt|date('H:i') : '' }}</span>
                             </div>
                             {% else %}
-                            <div class="empty-message">Aucun utilisateur connecté</div>
+                            <div class="empty-message">{{ 'admin.no_user_connected'|trans }}</div>
                             {% endfor %}
                         </div>
                     </div>
@@ -182,7 +182,7 @@
                     <div class="users-group">
                         <button class="users-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#disconnectedUsers" aria-expanded="false">
                             <span class="toggle-indicator offline"></span>
-                            <span>Hors ligne ({{ disconnectedUsers|length }})</span>
+                            <span>{{ 'admin.offline'|trans }} ({{ disconnectedUsers|length }})</span>
                             <i class="fas fa-chevron-down"></i>
                         </button>
                         <div id="disconnectedUsers" class="collapse users-list">
@@ -199,7 +199,7 @@
                                 {% endif %}
                             </div>
                             {% else %}
-                            <div class="empty-message">Tout le monde est connecté</div>
+                            <div class="empty-message">{{ 'admin.everyone_connected'|trans }}</div>
                             {% endfor %}
                         </div>
                     </div>
@@ -209,23 +209,23 @@
             {# === STATISTIQUES DÉTAILLÉES === #}
             <section class="sidebar-section stats-section">
                 <div class="section-header">
-                    <h3><i class="fas fa-chart-bar"></i> Statistiques</h3>
+                    <h3><i class="fas fa-chart-bar"></i> {{ 'admin.statistics'|trans }}</h3>
                 </div>
                 <div class="stats-list">
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-file-alt"></i> Rapports incidents</span>
+                        <span class="stat-name"><i class="fas fa-file-alt"></i> {{ 'admin.incident_reports'|trans }}</span>
                         <span class="stat-number">{{ stats.totalReports }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-car"></i> Contrôles ce mois</span>
+                        <span class="stat-name"><i class="fas fa-car"></i> {{ 'admin.controls_this_month'|trans }}</span>
                         <span class="stat-number">{{ stats.controleThisMonth }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-book"></i> Main courante ouverte</span>
+                        <span class="stat-name"><i class="fas fa-book"></i> {{ 'admin.open_mainlog'|trans }}</span>
                         <span class="stat-number">{{ stats.openLogs }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-user-check"></i> Utilisateurs actifs</span>
+                        <span class="stat-name"><i class="fas fa-user-check"></i> {{ 'admin.active_users'|trans }}</span>
                         <span class="stat-number">{{ stats.activeUsers }}</span>
                     </div>
                 </div>
@@ -235,12 +235,12 @@
             <section class="sidebar-section stats-section">
                 <div class="section-header">
                     <a href="{{ path('parking_plan') }}" style="text-decoration: none; color: inherit;">
-                        <h3><i class="fas fa-parking"></i> Plan Parking</h3>
+                        <h3><i class="fas fa-parking"></i> {{ 'admin.parking_plan'|trans }}</h3>
                     </a>
                 </div>
                 <div class="stats-list">
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-truck"></i> Total occupé</span>
+                        <span class="stat-name"><i class="fas fa-truck"></i> {{ 'admin.total_occupied'|trans }}</span>
                         <span class="stat-number">{{ stats.parkingTotal }}/{{ stats.parkingCapacity }}</span>
                     </div>
                     <div class="stat-row">
@@ -260,15 +260,15 @@
                         <span class="stat-number">{{ stats.parkingExtra.filled }}/{{ stats.parkingExtra.total }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-cubes" style="color: #fbbf24;"></i> Cales</span>
+                        <span class="stat-name"><i class="fas fa-cubes" style="color: #fbbf24;"></i> {{ 'admin.wedges'|trans }}</span>
                         <span class="stat-number">{{ stats.parkingCales }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-trailer" style="color: #34d399;"></i> Remorques</span>
+                        <span class="stat-name"><i class="fas fa-trailer" style="color: #34d399;"></i> {{ 'admin.trailers'|trans }}</span>
                         <span class="stat-number">{{ stats.parkingRemorques }}</span>
                     </div>
                     <div class="stat-row">
-                        <span class="stat-name"><i class="fas fa-broom" style="color: #ef4444;"></i> Places sales</span>
+                        <span class="stat-name"><i class="fas fa-broom" style="color: #ef4444;"></i> {{ 'admin.dirty_spots'|trans }}</span>
                         <span class="stat-number">{{ stats.parkingSales }}</span>
                     </div>
                 </div>
@@ -279,7 +279,7 @@
                 <div class="admin-chat-container">
                     <div class="admin-chat-header">
                         <i class="fas fa-comments"></i>
-                        <span>Chat Admin</span>
+                        <span>{{ 'admin.admin_chat'|trans }}</span>
                         <div class="admin-chat-status">
                             <span class="status-dot"></span>
                         </div>
@@ -287,12 +287,12 @@
                     <div id="admin-chat-messages" class="admin-chat-messages">
                         <div class="chat-empty-state">
                             <i class="fas fa-comments"></i>
-                            <p>Aucun message</p>
+                            <p>{{ 'admin.no_messages'|trans }}</p>
                         </div>
                     </div>
                     <form id="admin-chat-form" class="admin-chat-form">
                         <div class="chat-input-wrapper">
-                            <textarea id="admin-chat-input" class="chat-input" placeholder="Écrivez votre message..." rows="3" maxlength="500"></textarea>
+                            <textarea id="admin-chat-input" class="chat-input" placeholder="{{ 'admin.write_message'|trans }}" rows="3" maxlength="500"></textarea>
                             <div class="emoji-picker-wrapper">
                                 <button type="button" class="emoji-toggle-btn" id="emoji-toggle-btn">😊</button>
                                 <div class="emoji-picker" id="emoji-picker">

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Administration - Utilisateurs{% endblock %}
+{% block title %}{{ 'admin.user_management'|trans }}{% endblock %}
 
 {% block stylesheets %}
 	<link rel="stylesheet" href="{{ asset('css/admin-users.css') }}">
@@ -16,18 +16,18 @@
 		<!-- Header Section -->
 		<div class="admin-header">
 			<div>
-				<h1>Administration des Utilisateurs</h1>
-				<p class="header-subtitle">Recherche, gestion des rôles et désactivation</p>
+				<h1>{{ 'admin.user_management'|trans }}</h1>
+				<p class="header-subtitle">{{ 'admin.user_search_management'|trans }}</p>
 			</div>
 
 			<div class="header-actions">
 				<a href="{{ path('admin_fonctions_index') }}" class="btn-outline-warning">
 					<i class="fas fa-briefcase"></i>
-					Fonctions
+					{{ 'admin.functions'|trans }}
 				</a>
 				<a href="{{ path('admin_users_new') }}" class="btn-primary">
 					<i class="fas fa-user-plus"></i>
-					Ajouter un utilisateur
+					{{ 'admin.add_user'|trans }}
 				</a>
 			</div>
 		</div>
@@ -46,27 +46,27 @@
 		<div class="filter-card">
 			<form method="get" action="{{ path('admin_users_index') }}" class="filter-form">
 				<div class="filter-group">
-					<label class="filter-label">Recherche</label>
-					<input type="text" name="q" value="{{ q }}" class="filter-input" placeholder="Email, nom, prénom, matricule">
+					<label class="filter-label">{{ 'admin.search'|trans }}</label>
+					<input type="text" name="q" value="{{ q }}" class="filter-input" placeholder="{{ 'admin.search_placeholder'|trans }}">
 				</div>
 
 				<div class="filter-group">
-					<label class="filter-label">Statut</label>
+					<label class="filter-label">{{ 'admin.status'|trans }}</label>
 					<select name="active" class="filter-select">
-						<option value="" {{ active == '' ? 'selected' : '' }}>Tous</option>
-						<option value="1" {{ active == '1' ? 'selected' : '' }}>Actifs</option>
-						<option value="0" {{ active == '0' ? 'selected' : '' }}>Inactifs</option>
+						<option value="" {{ active == '' ? 'selected' : '' }}>{{ 'admin.all'|trans }}</option>
+						<option value="1" {{ active == '1' ? 'selected' : '' }}>{{ 'admin.active_users_filter'|trans }}</option>
+						<option value="0" {{ active == '0' ? 'selected' : '' }}>{{ 'admin.inactive_users_filter'|trans }}</option>
 					</select>
 				</div>
 
 				<div class="filter-actions">
 					<button class="btn-filter" type="submit">
 						<i class="fas fa-search"></i>
-						Filtrer
+						{{ 'admin.filter'|trans }}
 					</button>
 					<a class="btn-reset" href="{{ path('admin_users_index') }}">
 						<i class="fas fa-redo"></i>
-						Réinitialiser
+						{{ 'admin.reset'|trans }}
 					</a>
 				</div>
 			</form>
@@ -81,35 +81,35 @@
 							<tr>
 								<th class="col-email">
 									<i class="fas fa-envelope"></i>
-									Email
+									{{ 'admin.email'|trans }}
 								</th>
 								<th class="col-name">
 									<i class="fas fa-user"></i>
-									Nom / Prénom
+									{{ 'admin.name_firstname'|trans }}
 								</th>
 								<th class="col-matricule">
 									<i class="fas fa-id-card"></i>
-									Matricule
+									{{ 'admin.matricule'|trans }}
 								</th>
 								<th class="col-fonction">
 									<i class="fas fa-briefcase"></i>
-									Fonction
+									{{ 'admin.function'|trans }}
 								</th>
 								<th class="col-roles">
 									<i class="fas fa-shield-alt"></i>
-									Rôles
+									{{ 'admin.roles'|trans }}
 								</th>
 								<th class="col-status">
 									<i class="fas fa-toggle-on"></i>
-									Statut
+									{{ 'admin.status_col'|trans }}
 								</th>
 								<th class="col-2fa">
 									<i class="fas fa-lock"></i>
-									2FA
+									{{ 'admin.twofa'|trans }}
 								</th>
 								<th class="col-actions">
 									<i class="fas fa-cog"></i>
-									Actions
+									{{ 'admin.actions'|trans }}
 								</th>
 							</tr>
 						</thead>
@@ -145,28 +145,28 @@
 										{% if u.isActive %}
 											<span class="status-badge status-active">
 												<i class="fas fa-check-circle"></i>
-												Actif
+												{{ 'admin.active'|trans }}
 											</span>
 										{% else %}
 											<span class="status-badge status-inactive">
 												<i class="fas fa-times-circle"></i>
-												Inactif
+												{{ 'admin.inactive'|trans }}
 											</span>
 										{% endif %}
 									</td>
 									<td class="cell-2fa">
 										{% if u.isTwoFactorEnabled %}
-											<span class="status-badge status-2fa-enabled" title="2FA activé">
+											<span class="status-badge status-2fa-enabled" title="{{ 'admin.twofa'|trans }} {{ 'admin.enabled'|trans|lower }}">
 												<i class="fas fa-shield-alt"></i>
-												Activé
+												{{ 'admin.enabled'|trans }}
 											</span>
 										{% else %}
-											<span class="status-badge status-2fa-disabled" title="2FA désactivé">
+											<span class="status-badge status-2fa-disabled" title="{{ 'admin.twofa'|trans }} {{ 'admin.disabled'|trans|lower }}">
 												<i class="fas fa-shield-alt"></i>
 												{% if u.isTwoFactorRequired %}
-													<span style="color: orange;">En attente</span>
+													<span style="color: orange;">{{ 'admin.pending'|trans }}</span>
 												{% else %}
-													Désactivé
+													{{ 'admin.disabled'|trans }}
 												{% endif %}
 											</span>
 										{% endif %}
@@ -175,7 +175,7 @@
 										<div class="action-buttons">
 											<a class="btn-action btn-edit"
 												href="{{ path('admin_users_edit', {id: u.id}) }}"
-												title="Modifier l'utilisateur">
+												title="{{ 'admin.edit_user'|trans }}">
 												<i class="fas fa-edit"></i>
 											</a>
 
@@ -185,7 +185,7 @@
 												<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
 												<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
 													type="submit"
-													title="{{ u.isActive ? 'Désactiver l\'utilisateur' : 'Réactiver l\'utilisateur' }}">
+													title="{{ u.isActive ? 'admin.deactivate_user'|trans : 'admin.reactivate_user'|trans }}">
 													<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
 												</button>
 											</form>
@@ -194,11 +194,11 @@
 												<form method="post"
 													action="{{ path('admin_users_reset_2fa', {id: u.id}) }}"
 													style="display: inline;"
-													onsubmit="return confirm('Êtes-vous sûr de vouloir réinitialiser le 2FA de {{ u.prenom }} {{ u.nom }} ? L\'utilisateur devra le reconfigurer à sa prochaine connexion.');">
+													onsubmit="return confirm('{{ 'admin.reset_2fa_confirm'|trans({'%name%': u.prenom ~ ' ' ~ u.nom})|e('js') }}');">
 													<input type="hidden" name="_token" value="{{ csrf_token('reset_2fa_' ~ u.id) }}">
 													<button class="btn-action btn-reset-2fa"
 														type="submit"
-														title="Réinitialiser le 2FA">
+														title="{{ 'admin.reset_2fa'|trans }}">
 														<i class="fas fa-redo"></i>
 													</button>
 												</form>
@@ -214,7 +214,7 @@
 				<!-- Pagination & Info -->
 				<div class="table-footer">
 					<div class="users-count">
-						<strong>{{ total }}</strong> utilisateur(s)
+						<strong>{{ total }}</strong> {{ 'admin.users_count'|trans({'%count%': ''}) }}
 					</div>
 
 					<nav aria-label="Pagination">
@@ -223,7 +223,7 @@
 							<li class="page-item {% if page <= 1 %}disabled{% endif %}">
 								<a class="page-link" href="{{ path('admin_users_index', baseParams|merge({page: page-1})) }}">
 									<i class="fas fa-chevron-left"></i>
-									Précédent
+									{{ 'admin.previous'|trans }}
 								</a>
 							</li>
 
@@ -235,7 +235,7 @@
 
 							<li class="page-item {% if page >= pages %}disabled{% endif %}">
 								<a class="page-link" href="{{ path('admin_users_index', baseParams|merge({page: page+1})) }}">
-									Suivant
+									{{ 'admin.next'|trans }}
 									<i class="fas fa-chevron-right"></i>
 								</a>
 							</li>
@@ -246,11 +246,11 @@
 				<!-- Empty State -->
 				<div class="empty-state">
 					<i class="fas fa-inbox"></i>
-					<h3>Aucun utilisateur</h3>
-					<p>Il n'y a pas d'utilisateur à afficher.</p>
+					<h3>{{ 'admin.no_users'|trans }}</h3>
+					<p>{{ 'admin.no_users_display'|trans }}</p>
 					<a class="btn-primary" href="{{ path('admin_users_new') }}">
 						<i class="fas fa-user-plus"></i>
-						Créer le premier utilisateur
+						{{ 'admin.create_first_user'|trans }}
 					</a>
 				</div>
 			{% endif %}
