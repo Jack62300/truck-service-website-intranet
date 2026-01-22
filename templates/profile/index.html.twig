@@ -1,161 +1,907 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ 'profile.title'|trans }}
-{% endblock %}
+
+{% block title %}{{ 'profile.title'|trans }} - {{ user.prenom }} {{ user.nom }}{% endblock %}
+
 {% block stylesheets %}
-	<link rel="stylesheet" href="{{ asset('css/profile.css') }}">
+<style>
+/* ========================================
+   PROFILE PAGE - PROFESSIONAL REDESIGN
+   ======================================== */
+
+.profile-page {
+    min-height: 100vh;
+    background: var(--twv-dark);
+    padding: 0;
+}
+
+/* ========== HEADER SECTION ========== */
+.profile-hero {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+    padding: 3rem 0 5rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23f2c300' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.5;
+}
+
+.profile-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.profile-avatar-wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.profile-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--twv-yellow);
+    object-fit: cover;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.profile-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 4px solid var(--twv-yellow);
+    background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: var(--twv-yellow);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.profile-status-badge {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 3px solid #1a1a2e;
+}
+
+.profile-name {
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 1rem 0 0.25rem;
+}
+
+.profile-role {
+    color: var(--twv-yellow);
+    font-size: 1rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.profile-email {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.95rem;
+    margin-top: 0.5rem;
+}
+
+.profile-matricule {
+    display: inline-block;
+    background: rgba(242, 195, 0, 0.15);
+    color: var(--twv-yellow);
+    padding: 0.35rem 1rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-top: 1rem;
+    border: 1px solid rgba(242, 195, 0, 0.3);
+}
+
+/* ========== MAIN CONTENT ========== */
+.profile-content {
+    margin-top: -3rem;
+    padding-bottom: 3rem;
+    position: relative;
+    z-index: 2;
+}
+
+/* ========== NAVIGATION TABS ========== */
+.profile-nav {
+    background: var(--twv-gray);
+    border-radius: 12px;
+    padding: 0.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.profile-nav-item {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.875rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.7);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.profile-nav-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+}
+
+.profile-nav-item.active {
+    background: var(--twv-yellow);
+    color: #1a1a1a;
+}
+
+.profile-nav-item i {
+    font-size: 1rem;
+}
+
+/* ========== SECTIONS ========== */
+.profile-section {
+    display: none;
+}
+
+.profile-section.active {
+    display: block;
+}
+
+/* ========== CARDS ========== */
+.profile-card {
+    background: var(--twv-gray);
+    border-radius: 12px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.profile-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.profile-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+}
+
+.profile-card-icon.yellow { background: rgba(242, 195, 0, 0.15); color: var(--twv-yellow); }
+.profile-card-icon.blue { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+.profile-card-icon.green { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+.profile-card-icon.red { background: rgba(239, 68, 68, 0.15); color: #ef4444; }
+.profile-card-icon.purple { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+
+.profile-card-title {
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.profile-card-subtitle {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+/* ========== FORM STYLES ========== */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.25rem;
+}
+
+.form-group {
+    margin-bottom: 1.25rem;
+}
+
+.form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-label {
+    display: block;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.15);
+}
+
+.form-control::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.form-hint {
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+}
+
+/* ========== BUTTONS ========== */
+.btn-profile {
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary-profile {
+    background: var(--twv-yellow);
+    color: #1a1a1a;
+}
+
+.btn-primary-profile:hover {
+    background: #d4a900;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(242, 195, 0, 0.3);
+}
+
+.btn-secondary-profile {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
+.btn-secondary-profile:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.btn-danger-profile {
+    background: rgba(239, 68, 68, 0.15);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger-profile:hover {
+    background: rgba(239, 68, 68, 0.25);
+}
+
+/* ========== AVATAR UPLOAD ========== */
+.avatar-upload-section {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.avatar-preview {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px solid rgba(242, 195, 0, 0.3);
+    object-fit: cover;
+}
+
+.avatar-preview-placeholder {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    border: 3px dashed rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.3);
+    font-size: 2rem;
+}
+
+.avatar-upload-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.avatar-upload-info h4 {
+    color: #fff;
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+}
+
+.avatar-upload-info p {
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+}
+
+/* ========== 2FA SECTION ========== */
+.twofa-status {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+
+.twofa-status.enabled {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.twofa-status.disabled {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.twofa-status-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.twofa-status.enabled .twofa-status-icon {
+    background: rgba(16, 185, 129, 0.2);
+    color: #10b981;
+}
+
+.twofa-status.disabled .twofa-status-icon {
+    background: rgba(239, 68, 68, 0.2);
+    color: #ef4444;
+}
+
+.twofa-status-text h4 {
+    margin: 0;
+    font-size: 1rem;
+    color: #fff;
+}
+
+.twofa-status-text p {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.qr-code-wrapper {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: inline-block;
+    margin: 1rem 0;
+}
+
+.qr-code-wrapper img {
+    display: block;
+    max-width: 200px;
+}
+
+.code-input-group {
+    display: flex;
+    gap: 0.75rem;
+    max-width: 300px;
+}
+
+.code-input-group .form-control {
+    text-align: center;
+    font-size: 1.25rem;
+    letter-spacing: 0.5rem;
+    font-weight: 600;
+}
+
+/* ========== QUICK LINKS ========== */
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.quick-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.quick-link:hover {
+    background: rgba(242, 195, 0, 0.1);
+    border-color: rgba(242, 195, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.quick-link-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.quick-link-text h4 {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.quick-link-text p {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+/* ========== ALERTS ========== */
+.profile-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+
+.profile-alert.danger {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.profile-alert.success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.profile-alert.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.profile-alert-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.profile-alert.danger .profile-alert-icon { color: #ef4444; }
+.profile-alert.success .profile-alert-icon { color: #10b981; }
+.profile-alert.warning .profile-alert-icon { color: #f59e0b; }
+
+.profile-alert-content h4 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    color: #fff;
+}
+
+.profile-alert-content p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 768px) {
+    .profile-hero {
+        padding: 2rem 0 4rem;
+    }
+
+    .profile-avatar,
+    .profile-avatar-placeholder {
+        width: 100px;
+        height: 100px;
+    }
+
+    .profile-name {
+        font-size: 1.5rem;
+    }
+
+    .profile-nav {
+        flex-direction: column;
+    }
+
+    .profile-nav-item {
+        justify-content: flex-start;
+    }
+
+    .avatar-upload-section {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .code-input-group {
+        flex-direction: column;
+        max-width: 100%;
+    }
+}
+</style>
 {% endblock %}
+
 {% block body %}
-	<div class="profile-container">
-		<div class="container-lg">
-			<!-- Header -->
-			<div class="profile-header">
-				<h1>{{ 'profile.title'|trans }}</h1>
-				<p>{{ 'profile.manage_settings'|trans }}</p>
-			</div>
+<div class="profile-page">
+    <!-- Hero Section -->
+    <div class="profile-hero">
+        <div class="container">
+            <div class="profile-hero-content text-center">
+                <div class="profile-avatar-wrapper">
+                    {% if user.avatarName %}
+                        <img src="{{ asset('uploads/avatars/' ~ user.avatarName) }}" alt="{{ user.prenom }}" class="profile-avatar">
+                    {% else %}
+                        <div class="profile-avatar-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    <div class="profile-status-badge"></div>
+                </div>
+                <h1 class="profile-name">{{ user.prenom }} {{ user.nom }}</h1>
+                <div class="profile-role">{{ user_grade(user.roles) }}</div>
+                <div class="profile-email">{{ user.email }}</div>
+                {% if user.matricule %}
+                    <div class="profile-matricule">
+                        <i class="fas fa-id-badge"></i> {{ user.matricule }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
 
-			<!-- Alerts -->
-			{% for label, messages in app.flashes %}
-				{% for msg in messages %}
-					<div class="alert alert-{{ label }}" role="alert">{{ msg }}</div>
-				{% endfor %}
-			{% endfor %}
+    <!-- Main Content -->
+    <div class="profile-content">
+        <div class="container">
+            <!-- Flash Messages -->
+            {% for label, messages in app.flashes %}
+                {% for msg in messages %}
+                    <div class="profile-alert {{ label }}">
+                        <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} profile-alert-icon"></i>
+                        <div class="profile-alert-content">
+                            <p>{{ msg }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endfor %}
 
-			<!-- 2FA Required Alert -->
-			{% if not user.isGoogleAuthenticatorEnabled %}
-				<div class="alert alert-danger d-flex align-items-center" role="alert" style="background: linear-gradient(135deg, #dc3545, #c82333); border: none; color: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem;">
-					<div style="font-size: 2.5rem; margin-right: 1.5rem;">
-						<i class="fas fa-shield-alt"></i>
-					</div>
-					<div>
-						<h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">{{ 'profile.2fa.required_title'|trans }}</h4>
-						<p style="margin: 0; opacity: 0.95;">
-							{{ 'profile.2fa.required_message'|trans }}
-						</p>
-					</div>
-				</div>
-			{% endif %}
+            <!-- 2FA Required Alert -->
+            {% if not user.isGoogleAuthenticatorEnabled %}
+                <div class="profile-alert danger">
+                    <i class="fas fa-shield-alt profile-alert-icon"></i>
+                    <div class="profile-alert-content">
+                        <h4>{{ 'profile.2fa.required_title'|trans }}</h4>
+                        <p>{{ 'profile.2fa.required_message'|trans }}</p>
+                    </div>
+                </div>
+            {% endif %}
 
-			<!-- Informations Card -->
-			<div class="profile-card">
-				<h2>{{ 'profile.personal_info'|trans }}</h2>
-				<div class="info-group">
-					<span class="info-label">{{ 'profile.email'|trans }}</span>
-					<div class="info-value">{{ user.email }}</div>
-				</div>
-			</div>
+            <!-- Navigation Tabs -->
+            <div class="profile-nav">
+                <button class="profile-nav-item active" data-tab="overview">
+                    <i class="fas fa-home"></i>
+                    <span>{{ 'profile.tab_overview'|trans|default('Vue d\'ensemble') }}</span>
+                </button>
+                <button class="profile-nav-item" data-tab="account">
+                    <i class="fas fa-user-edit"></i>
+                    <span>{{ 'profile.tab_account'|trans|default('Mon compte') }}</span>
+                </button>
+                <button class="profile-nav-item" data-tab="security">
+                    <i class="fas fa-lock"></i>
+                    <span>{{ 'profile.tab_security'|trans|default('Sécurité') }}</span>
+                </button>
+            </div>
 
-			<!-- Planning & Congés Card -->
-			<div class="profile-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
-				<h2 style="color: white;">
-					<i class="fas fa-calendar-alt"></i> {{ 'profile.planning_vacations'|trans }}
-				</h2>
-				<p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">
-					{{ 'profile.planning_vacations_desc'|trans }}
-				</p>
-				<div class="row g-3">
-					<div class="col-md-6">
-						<a href="{{ path('app_profile_planning') }}" class="btn btn-light btn-lg w-100" style="background: white; color: #667eea;">
-							<i class="fas fa-calendar-user"></i> {{ 'profile.my_planning'|trans }}
-						</a>
-					</div>
-					<div class="col-md-6">
-						<a href="{{ path('time_off_index') }}" class="btn btn-light btn-lg w-100" style="background: white; color: #764ba2;">
-							<i class="fas fa-umbrella-beach"></i> {{ 'profile.my_vacations'|trans }}
-						</a>
-					</div>
-					<div class="col-12">
-						<a href="{{ path('planning_calendar') }}" class="btn btn-outline-light w-100">
-							<i class="fas fa-calendar-week"></i> {{ 'profile.team_planning'|trans }}
-						</a>
-					</div>
-				</div>
-			</div>
+            <!-- Tab: Overview -->
+            <div class="profile-section active" id="tab-overview">
+                <!-- Quick Links -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon blue">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">{{ 'profile.quick_access'|trans|default('Accès rapide') }}</h3>
+                            <p class="profile-card-subtitle">{{ 'profile.quick_access_desc'|trans|default('Vos raccourcis personnels') }}</p>
+                        </div>
+                    </div>
+                    <div class="quick-links">
+                        <a href="{{ path('app_profile_planning') }}" class="quick-link">
+                            <div class="quick-link-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="quick-link-text">
+                                <h4>{{ 'profile.my_planning'|trans }}</h4>
+                                <p>{{ 'profile.view_shifts'|trans|default('Voir mes shifts') }}</p>
+                            </div>
+                        </a>
+                        <a href="{{ path('time_off_index') }}" class="quick-link">
+                            <div class="quick-link-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                                <i class="fas fa-umbrella-beach"></i>
+                            </div>
+                            <div class="quick-link-text">
+                                <h4>{{ 'profile.my_vacations'|trans }}</h4>
+                                <p>{{ 'profile.manage_leave'|trans|default('Gérer mes congés') }}</p>
+                            </div>
+                        </a>
+                        <a href="{{ path('planning_calendar') }}" class="quick-link">
+                            <div class="quick-link-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="quick-link-text">
+                                <h4>{{ 'profile.team_planning'|trans }}</h4>
+                                <p>{{ 'profile.view_team'|trans|default('Planning équipe') }}</p>
+                            </div>
+                        </a>
+                        <a href="{{ path('app_faq') }}" class="quick-link">
+                            <div class="quick-link-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <div class="quick-link-text">
+                                <h4>FAQ</h4>
+                                <p>{{ 'profile.help_support'|trans|default('Aide & Support') }}</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
 
-			<!-- Avatar Card -->
-			<div class="profile-card">
-				<h2>{{ 'profile.avatar'|trans }}</h2>
-				<div class="avatar-section">
-					<div class="avatar-container">
-						{% if user.avatarName %}
-							<img src="{{ asset('uploads/avatars/' ~ user.avatarName) }}" alt="avatar" class="avatar-image">
-						{% else %}
-							<div class="avatar-placeholder">👤</div>
-						{% endif %}
-					</div>
+                <!-- Account Info Summary -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon yellow">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">{{ 'profile.account_info'|trans|default('Informations du compte') }}</h3>
+                            <p class="profile-card-subtitle">{{ 'profile.account_info_desc'|trans|default('Résumé de votre profil') }}</p>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">{{ 'profile.full_name'|trans|default('Nom complet') }}</label>
+                            <div class="form-control" style="background: rgba(0,0,0,0.2); cursor: default;">
+                                {{ user.prenom }} {{ user.nom }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ 'profile.email'|trans }}</label>
+                            <div class="form-control" style="background: rgba(0,0,0,0.2); cursor: default;">
+                                {{ user.email }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ 'profile.role'|trans|default('Rôle') }}</label>
+                            <div class="form-control" style="background: rgba(0,0,0,0.2); cursor: default;">
+                                {{ user_grade(user.roles) }}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">{{ 'profile.2fa_status'|trans|default('Double authentification') }}</label>
+                            <div class="form-control" style="background: rgba(0,0,0,0.2); cursor: default;">
+                                {% if user.isGoogleAuthenticatorEnabled %}
+                                    <span style="color: #10b981;"><i class="fas fa-check-circle"></i> {{ 'profile.2fa.enabled'|trans }}</span>
+                                {% else %}
+                                    <span style="color: #ef4444;"><i class="fas fa-times-circle"></i> {{ 'profile.2fa.disabled'|trans }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-					{{ form_start(avatarForm, {'attr': {'novalidate': 'novalidate'}}) }}
-						<div class="form-group">
-							<label for="{{ avatarForm.avatarFile.vars.id }}" class="form-label">{{ 'profile.change_avatar'|trans }}</label>
-							{{ form_widget(avatarForm.avatarFile, {'attr': {'class': 'form-control', 'accept': 'image/*'}}) }}
-							<small class="info-text">{{ 'profile.avatar_formats'|trans }}</small>
-						</div>
-						<button type="submit" class="btn btn-primary">{{ 'profile.update_avatar'|trans }}</button>
-					{{ form_end(avatarForm) }}
-				</div>
-			</div>
+            <!-- Tab: Account -->
+            <div class="profile-section" id="tab-account">
+                <!-- Avatar Card -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon purple">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">{{ 'profile.avatar'|trans }}</h3>
+                            <p class="profile-card-subtitle">{{ 'profile.avatar_desc'|trans|default('Personnalisez votre photo de profil') }}</p>
+                        </div>
+                    </div>
+                    {{ form_start(avatarForm, {'attr': {'novalidate': 'novalidate'}}) }}
+                    <div class="avatar-upload-section">
+                        {% if user.avatarName %}
+                            <img src="{{ asset('uploads/avatars/' ~ user.avatarName) }}" alt="Avatar" class="avatar-preview">
+                        {% else %}
+                            <div class="avatar-preview-placeholder">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                        <div class="avatar-upload-info">
+                            <h4>{{ 'profile.change_avatar'|trans }}</h4>
+                            <p>{{ 'profile.avatar_formats'|trans }}</p>
+                            {{ form_widget(avatarForm.avatarFile, {'attr': {'class': 'form-control', 'accept': 'image/*'}}) }}
+                            <div style="margin-top: 1rem;">
+                                <button type="submit" class="btn-profile btn-primary-profile">
+                                    <i class="fas fa-upload"></i> {{ 'profile.update_avatar'|trans }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {{ form_end(avatarForm) }}
+                </div>
+            </div>
 
-			<!-- Password Card -->
-			<div class="profile-card">
-				<h2>{{ 'profile.security'|trans }}</h2>
-				{{ form_start(passwordForm, {'attr': {'novalidate': 'novalidate'}}) }}
-					<div class="form-group">
-						{{ form_label(passwordForm.currentPassword, 'profile.current_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
-						{{ form_widget(passwordForm.currentPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
-					</div>
-					<div class="form-group">
-						{{ form_label(passwordForm.newPassword, 'profile.new_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
-						{{ form_widget(passwordForm.newPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
-					</div>
-					<button type="submit" class="btn btn-primary">{{ 'profile.update_password'|trans }}</button>
-				{{ form_end(passwordForm) }}
-			</div>
+            <!-- Tab: Security -->
+            <div class="profile-section" id="tab-security">
+                <!-- Password Card -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon green">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">{{ 'profile.change_password'|trans|default('Modifier le mot de passe') }}</h3>
+                            <p class="profile-card-subtitle">{{ 'profile.password_desc'|trans|default('Sécurisez votre compte avec un mot de passe fort') }}</p>
+                        </div>
+                    </div>
+                    {{ form_start(passwordForm, {'attr': {'novalidate': 'novalidate'}}) }}
+                    <div class="form-row">
+                        <div class="form-group">
+                            {{ form_label(passwordForm.currentPassword, 'profile.current_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(passwordForm.currentPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
+                        </div>
+                        <div class="form-group">
+                            {{ form_label(passwordForm.newPassword, 'profile.new_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(passwordForm.newPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
+                            <p class="form-hint">{{ 'profile.password_hint'|trans|default('Minimum 8 caractères recommandés') }}</p>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-profile btn-primary-profile">
+                        <i class="fas fa-save"></i> {{ 'profile.update_password'|trans }}
+                    </button>
+                    {{ form_end(passwordForm) }}
+                </div>
 
-			<!-- 2FA Card -->
-			<div class="profile-card">
-				<h2>{{ 'profile.2fa.title'|trans }}</h2>
-				<p class="info-text">Google Authenticator</p>
+                <!-- 2FA Card -->
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon red">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">{{ 'profile.2fa.title'|trans }}</h3>
+                            <p class="profile-card-subtitle">Google Authenticator</p>
+                        </div>
+                    </div>
 
-				{% if user.isGoogleAuthenticatorEnabled %}
-					<div class="info-group">
-						<span class="info-label">{{ 'common.status'|trans }}</span>
-						<div>
-							<span class="status-badge status-enabled">{{ 'profile.2fa.enabled'|trans }}</span>
-						</div>
-					</div>
+                    {% if user.isGoogleAuthenticatorEnabled %}
+                        <div class="twofa-status enabled">
+                            <div class="twofa-status-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="twofa-status-text">
+                                <h4>{{ 'profile.2fa.enabled'|trans }}</h4>
+                                <p>{{ 'profile.2fa.enabled_desc'|trans|default('Votre compte est protégé par la double authentification') }}</p>
+                            </div>
+                        </div>
 
-					{% if user.isTwoFactorRequired %}
-						<div class="alert alert-danger" role="alert">
-							{{ 'profile.2fa.cannot_disable'|trans }}
-						</div>
-					{% else %}
-						<form method="post" action="{{ path('app_profile_2fa_disable') }}">
-							<button type="submit" class="btn btn-secondary">{{ 'profile.2fa.disable'|trans }}</button>
-						</form>
-					{% endif %}
-				{% else %}
-					<div class="info-group">
-						<span class="info-label">{{ 'common.status'|trans }}</span>
-						<div>
-							<span class="status-badge status-disabled">{{ 'profile.2fa.disabled'|trans }}</span>
-						</div>
-					</div>
+                        {% if user.isTwoFactorRequired %}
+                            <div class="profile-alert warning">
+                                <i class="fas fa-lock profile-alert-icon"></i>
+                                <div class="profile-alert-content">
+                                    <p>{{ 'profile.2fa.cannot_disable'|trans }}</p>
+                                </div>
+                            </div>
+                        {% else %}
+                            <form method="post" action="{{ path('app_profile_2fa_disable') }}">
+                                <button type="submit" class="btn-profile btn-danger-profile">
+                                    <i class="fas fa-times"></i> {{ 'profile.2fa.disable'|trans }}
+                                </button>
+                            </form>
+                        {% endif %}
+                    {% else %}
+                        <div class="twofa-status disabled">
+                            <div class="twofa-status-icon">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="twofa-status-text">
+                                <h4>{{ 'profile.2fa.disabled'|trans }}</h4>
+                                <p>{{ 'profile.2fa.disabled_desc'|trans|default('Activez la 2FA pour sécuriser votre compte') }}</p>
+                            </div>
+                        </div>
 
-					<p class="info-text">{{ 'profile.2fa.scan_qr'|trans }}</p>
+                        <p style="color: rgba(255,255,255,0.7); margin-bottom: 1rem;">
+                            {{ 'profile.2fa.scan_qr'|trans }}
+                        </p>
 
-					<div class="qr-code-container">
-						<img src="{{ qrDataUri }}" alt="QR Code Google Authenticator">
-					</div>
+                        <div class="text-center">
+                            <div class="qr-code-wrapper">
+                                <img src="{{ qrDataUri }}" alt="QR Code Google Authenticator">
+                            </div>
+                        </div>
 
-					<form method="post" action="{{ path('app_profile_2fa_enable') }}">
-						<div class="form-group">
-							<label for="code" class="form-label">{{ 'profile.2fa.auth_code'|trans }}</label>
-							<input type="text" class="form-control" id="code" name="code" inputmode="numeric" placeholder="000000" maxlength="6" required>
-							<small class="info-text">{{ 'profile.2fa.enter_6_digits'|trans }}</small>
-						</div>
-						<button type="submit" class="btn btn-primary">{{ 'profile.2fa.enable'|trans }}</button>
-					</form>
-				{% endif %}
-			</div>
-		</div>
-	</div>
+                        <form method="post" action="{{ path('app_profile_2fa_enable') }}" style="margin-top: 1.5rem;">
+                            <div class="form-group">
+                                <label for="code" class="form-label">{{ 'profile.2fa.auth_code'|trans }}</label>
+                                <div class="code-input-group">
+                                    <input type="text" class="form-control" id="code" name="code" inputmode="numeric" placeholder="000000" maxlength="6" required>
+                                    <button type="submit" class="btn-profile btn-primary-profile">
+                                        <i class="fas fa-check"></i> {{ 'profile.2fa.enable'|trans }}
+                                    </button>
+                                </div>
+                                <p class="form-hint">{{ 'profile.2fa.enter_6_digits'|trans }}</p>
+                            </div>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const navItems = document.querySelectorAll('.profile-nav-item');
+    const sections = document.querySelectorAll('.profile-section');
+
+    navItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const tabId = this.dataset.tab;
+
+            // Update nav items
+            navItems.forEach(nav => nav.classList.remove('active'));
+            this.classList.add('active');
+
+            // Update sections
+            sections.forEach(section => {
+                section.classList.remove('active');
+                if (section.id === 'tab-' + tabId) {
+                    section.classList.add('active');
+                }
+            });
+        });
+    });
+});
+</script>
 {% endblock %}
