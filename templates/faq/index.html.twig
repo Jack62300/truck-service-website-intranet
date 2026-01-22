@@ -233,16 +233,28 @@
 
     .contact-form-wrapper .form-control,
     .contact-form-wrapper .form-select {
-        background: var(--twv-dark);
+        background: var(--twv-dark) !important;
         border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #fff;
+        color: #fff !important;
+    }
+
+    .contact-form-wrapper .form-select option {
+        background: #1a1a1a !important;
+        color: #fff !important;
+        padding: 10px;
+    }
+
+    .contact-form-wrapper .form-select option:hover,
+    .contact-form-wrapper .form-select option:checked {
+        background: #f2c300 !important;
+        color: #1a1a1a !important;
     }
 
     .contact-form-wrapper .form-control:focus,
     .contact-form-wrapper .form-select:focus {
-        background: var(--twv-dark);
+        background: var(--twv-dark) !important;
         border-color: var(--twv-yellow);
-        color: #fff;
+        color: #fff !important;
         box-shadow: 0 0 0 0.2rem rgba(242, 195, 0, 0.25);
     }
 
