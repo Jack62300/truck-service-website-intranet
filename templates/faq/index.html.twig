@@ -196,92 +196,6 @@
         vertical-align: middle;
     }
 
-    /* Contact Form */
-    .contact-section {
-        margin-top: 3rem;
-        padding-top: 2rem;
-        border-top: 2px solid var(--twv-gray);
-    }
-
-    .contact-header {
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-
-    .contact-header h2 {
-        color: #fff;
-        font-size: 1.8rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .contact-header p {
-        color: var(--twv-gray-text);
-    }
-
-    .contact-form-wrapper {
-        background: var(--twv-gray);
-        border-radius: 12px;
-        padding: 2rem;
-        max-width: 700px;
-        margin: 0 auto;
-    }
-
-    .contact-form-wrapper .form-label {
-        color: #fff;
-        font-weight: 500;
-    }
-
-    .contact-form-wrapper .form-control,
-    .contact-form-wrapper .form-select {
-        background: var(--twv-dark) !important;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        color: #fff !important;
-    }
-
-    .contact-form-wrapper .form-select option {
-        background: #1a1a1a !important;
-        color: #fff !important;
-        padding: 10px;
-    }
-
-    .contact-form-wrapper .form-select option:hover,
-    .contact-form-wrapper .form-select option:checked {
-        background: #f2c300 !important;
-        color: #1a1a1a !important;
-    }
-
-    .contact-form-wrapper .form-control:focus,
-    .contact-form-wrapper .form-select:focus {
-        background: var(--twv-dark) !important;
-        border-color: var(--twv-yellow);
-        color: #fff !important;
-        box-shadow: 0 0 0 0.2rem rgba(242, 195, 0, 0.25);
-    }
-
-    .contact-form-wrapper .form-control::placeholder {
-        color: var(--twv-gray-text);
-    }
-
-    .contact-success {
-        background: rgba(25, 135, 84, 0.2);
-        border: 1px solid #198754;
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        color: #198754;
-        text-align: center;
-    }
-
-    .contact-error {
-        background: rgba(220, 53, 69, 0.2);
-        border: 1px solid #dc3545;
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 1rem;
-        color: #dc3545;
-        text-align: center;
-    }
-
     /* Search */
     .faq-search {
         margin-bottom: 2rem;
@@ -398,10 +312,6 @@
                     <span>{{ category.title }}</span>
                 </a>
                 {% endfor %}
-                <a href="#contact-section" class="faq-toc-item">
-                    <i class="fas fa-envelope"></i>
-                    <span>{{ 'faq.contact.title'|trans }}</span>
-                </a>
             </div>
         </div>
 
@@ -433,60 +343,6 @@
         </div>
         {% endfor %}
 
-        {# Contact Form #}
-        <div class="contact-section" id="contact-section">
-            <div class="contact-header">
-                <h2><i class="fas fa-envelope text-warning"></i> {{ 'faq.contact.title'|trans }}</h2>
-                <p>{{ 'faq.contact.subtitle'|trans }}</p>
-            </div>
-
-            <div class="contact-form-wrapper">
-                {% if contactSuccess %}
-                <div class="contact-success">
-                    <i class="fas fa-check-circle"></i> {{ 'faq.contact.success'|trans }}
-                </div>
-                {% endif %}
-
-                {% if contactError %}
-                <div class="contact-error">
-                    <i class="fas fa-exclamation-circle"></i> {{ contactError }}
-                </div>
-                {% endif %}
-
-                {{ form_start(contactForm, {'attr': {'class': 'contact-form'}}) }}
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            {{ form_label(contactForm.name) }}
-                            {{ form_widget(contactForm.name) }}
-                            {{ form_errors(contactForm.name) }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            {{ form_label(contactForm.email) }}
-                            {{ form_widget(contactForm.email) }}
-                            {{ form_errors(contactForm.email) }}
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form_label(contactForm.category) }}
-                        {{ form_widget(contactForm.category) }}
-                        {{ form_errors(contactForm.category) }}
-                    </div>
-
-                    <div class="mb-3">
-                        {{ form_label(contactForm.message) }}
-                        {{ form_widget(contactForm.message) }}
-                        {{ form_errors(contactForm.message) }}
-                    </div>
-
-                    <div class="text-center">
-                        <button type="submit" class="btn btn-warning btn-lg">
-                            <i class="fas fa-paper-plane"></i> {{ 'faq.contact.submit'|trans }}
-                        </button>
-                    </div>
-                {{ form_end(contactForm) }}
-            </div>
-        </div>
     </div>
 </div>
 

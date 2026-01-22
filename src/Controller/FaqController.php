@@ -2,97 +2,25 @@
 
 namespace App\Controller;
 
-use App\Form\ContactFormType;
-use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 class FaqController extends AbstractController
 {
     public function __construct(
-        private TranslatorInterface $translator,
-        private MailerInterface $mailer,
-        private LoggerInterface $logger
+        private TranslatorInterface $translator
     ) {}
 
     #[Route('/faq', name: 'app_faq')]
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $contactForm = $this->createForm(ContactFormType::class);
-        $contactForm->handleRequest($request);
-
-        $contactSuccess = false;
-        $contactError = null;
-
-        if ($contactForm->isSubmitted() && $contactForm->isValid()) {
-            $data = $contactForm->getData();
-
-            try {
-                $categoryLabel = $this->translator->trans('faq.contact.categories.' . $data['category']);
-
-                $subject = sprintf('[TWV FAQ] %s - %s', $categoryLabel, $data['name']);
-
-                $body = sprintf(
-                    "Nouveau message depuis la FAQ TWV\n" .
-                    "================================\n\n" .
-                    "De: %s\n" .
-                    "Email: %s\n" .
-                    "Catégorie: %s\n" .
-                    "Date: %s\n\n" .
-                    "Message:\n" .
-                    "--------\n%s\n",
-                    $data['name'],
-                    $data['email'],
-                    $categoryLabel,
-                    (new \DateTime())->format('d/m/Y H:i'),
-                    $data['message']
-                );
-
-                $fromEmail = $_ENV['MAILER_FROM'] ?? 'noreply@twvwebsite.osc-fr1.scalingo.io';
-
-                $email = (new Email())
-                    ->from(new Address($fromEmail, 'TWV Contact'))
-                    ->to('devunity62400@gmail.com')
-                    ->replyTo(new Address($data['email'], $data['name']))
-                    ->subject($subject)
-                    ->text($body);
-
-                $this->mailer->send($email);
-                $contactSuccess = true;
-
-                $this->logger->info('FAQ contact email sent successfully', [
-                    'from' => $data['email'],
-                    'name' => $data['name'],
-                    'category' => $data['category']
-                ]);
-
-                // Reset the form after successful submission
-                $contactForm = $this->createForm(ContactFormType::class);
-
-            } catch (\Exception $e) {
-                $this->logger->error('FAQ contact email failed', [
-                    'error' => $e->getMessage(),
-                    'from' => $data['email'] ?? 'unknown',
-                    'trace' => $e->getTraceAsString()
-                ]);
-                $contactError = $this->translator->trans('faq.contact.error') . ' (' . $e->getMessage() . ')';
-            }
-        }
-
         // Build FAQ categories with questions
         $faqCategories = $this->buildFaqCategories();
 
         return $this->render('faq/index.html.twig', [
             'faqCategories' => $faqCategories,
-            'contactForm' => $contactForm->createView(),
-            'contactSuccess' => $contactSuccess,
-            'contactError' => $contactError,
         ]);
     }
 
