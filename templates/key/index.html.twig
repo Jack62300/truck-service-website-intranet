@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Gestion des clés{% endblock %}
+{% block title %}{{ 'keys.title'|trans }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -15,9 +15,9 @@
         <div class="key-management-title-wrapper">
             <h1 class="key-management-title">
                 <span class="key-management-icon">🔑</span>
-                Gestion des clés
+                {{ 'keys.title'|trans }}
             </h1>
-            <div class="key-management-subtitle">Suivi des prêts et restitutions</div>
+            <div class="key-management-subtitle">{{ 'keys.subtitle'|trans }}</div>
         </div>
     </div>
 
@@ -27,10 +27,10 @@
             <table class="key-table">
                 <thead>
                     <tr>
-                        <th class="key-col-number">Clé</th>
-                        <th class="key-col-description">Description</th>
-                        <th class="key-col-borrower">Emprunteur</th>
-                        <th class="key-col-action">Action</th>
+                        <th class="key-col-number">{{ 'keys.key'|trans }}</th>
+                        <th class="key-col-description">{{ 'common.description'|trans }}</th>
+                        <th class="key-col-borrower">{{ 'keys.borrower'|trans }}</th>
+                        <th class="key-col-action">{{ 'common.action'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -59,13 +59,13 @@
                                         {{ activeLoan.plateOrService }}
                                     </div>
                                     <div class="key-borrower-since">
-                                        Emprunté le {{ activeLoan.loanedAt|date('d/m/Y à H:i') }}
+                                        {{ 'keys.borrowed_on'|trans }} {{ activeLoan.loanedAt|date('d/m/Y') }} {{ 'common.at'|trans }} {{ activeLoan.loanedAt|date('H:i') }}
                                     </div>
                                 </div>
                             {% else %}
                                 <div class="key-available">
                                     <span class="key-available-icon">✓</span>
-                                    Disponible
+                                    {{ 'keys.available'|trans }}
                                 </div>
                             {% endif %}
                         </td>
@@ -78,7 +78,7 @@
                                     data-id="{{ key.id }}"
                                 >
                                     <span class="key-btn-icon">↩</span>
-                                    Restituer
+                                    {{ 'keys.return'|trans }}
                                 </button>
                             {% else %}
                                 <button
@@ -87,7 +87,7 @@
                                     data-id="{{ key.id }}"
                                 >
                                     <span class="key-btn-icon">→</span>
-                                    Prêter
+                                    {{ 'keys.loan'|trans }}
                                 </button>
                             {% endif %}
                         </td>
@@ -96,7 +96,7 @@
                     <tr>
                         <td colspan="4" class="key-empty-state">
                             <div class="key-empty-icon">🔑</div>
-                            <div class="key-empty-text">Aucune clé enregistrée</div>
+                            <div class="key-empty-text">{{ 'keys.no_keys'|trans }}</div>
                         </td>
                     </tr>
                 {% endfor %}

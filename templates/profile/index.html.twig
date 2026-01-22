@@ -1,5 +1,5 @@
 {% extends 'base.html.twig' %}
-{% block title %}Profil
+{% block title %}{{ 'profile.title'|trans }}
 {% endblock %}
 {% block stylesheets %}
 	<link rel="stylesheet" href="{{ asset('css/profile.css') }}">
@@ -9,8 +9,8 @@
 		<div class="container-lg">
 			<!-- Header -->
 			<div class="profile-header">
-				<h1>Profil</h1>
-				<p>Gérez vos paramètres et préférences personnelles</p>
+				<h1>{{ 'profile.title'|trans }}</h1>
+				<p>{{ 'profile.manage_settings'|trans }}</p>
 			</div>
 
 			<!-- Alerts -->
@@ -27,10 +27,9 @@
 						<i class="fas fa-shield-alt"></i>
 					</div>
 					<div>
-						<h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">Double authentification obligatoire</h4>
+						<h4 style="margin: 0 0 0.5rem 0; font-weight: 700;">{{ 'profile.2fa.required_title'|trans }}</h4>
 						<p style="margin: 0; opacity: 0.95;">
-							Pour accéder à l'application, vous devez activer la double authentification (2FA).
-							<br>Scannez le QR code ci-dessous avec Google Authenticator et validez avec un code.
+							{{ 'profile.2fa.required_message'|trans }}
 						</p>
 					</div>
 				</div>
@@ -38,9 +37,9 @@
 
 			<!-- Informations Card -->
 			<div class="profile-card">
-				<h2>Informations Personnelles</h2>
+				<h2>{{ 'profile.personal_info'|trans }}</h2>
 				<div class="info-group">
-					<span class="info-label">Adresse Email</span>
+					<span class="info-label">{{ 'profile.email'|trans }}</span>
 					<div class="info-value">{{ user.email }}</div>
 				</div>
 			</div>
@@ -48,25 +47,25 @@
 			<!-- Planning & Congés Card -->
 			<div class="profile-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
 				<h2 style="color: white;">
-					<i class="fas fa-calendar-alt"></i> Planning & Congés
+					<i class="fas fa-calendar-alt"></i> {{ 'profile.planning_vacations'|trans }}
 				</h2>
 				<p style="color: rgba(255,255,255,0.9); margin-bottom: 1.5rem;">
-					Consultez votre planning personnel et gérez vos demandes de congés
+					{{ 'profile.planning_vacations_desc'|trans }}
 				</p>
 				<div class="row g-3">
 					<div class="col-md-6">
 						<a href="{{ path('app_profile_planning') }}" class="btn btn-light btn-lg w-100" style="background: white; color: #667eea;">
-							<i class="fas fa-calendar-user"></i> Mon Planning
+							<i class="fas fa-calendar-user"></i> {{ 'profile.my_planning'|trans }}
 						</a>
 					</div>
 					<div class="col-md-6">
 						<a href="{{ path('time_off_index') }}" class="btn btn-light btn-lg w-100" style="background: white; color: #764ba2;">
-							<i class="fas fa-umbrella-beach"></i> Mes Congés
+							<i class="fas fa-umbrella-beach"></i> {{ 'profile.my_vacations'|trans }}
 						</a>
 					</div>
 					<div class="col-12">
 						<a href="{{ path('planning_calendar') }}" class="btn btn-outline-light w-100">
-							<i class="fas fa-calendar-week"></i> Planning Général de l'Équipe
+							<i class="fas fa-calendar-week"></i> {{ 'profile.team_planning'|trans }}
 						</a>
 					</div>
 				</div>
@@ -74,7 +73,7 @@
 
 			<!-- Avatar Card -->
 			<div class="profile-card">
-				<h2>Avatar</h2>
+				<h2>{{ 'profile.avatar'|trans }}</h2>
 				<div class="avatar-section">
 					<div class="avatar-container">
 						{% if user.avatarName %}
@@ -86,62 +85,62 @@
 
 					{{ form_start(avatarForm, {'attr': {'novalidate': 'novalidate'}}) }}
 						<div class="form-group">
-							<label for="{{ avatarForm.avatarFile.vars.id }}" class="form-label">Changer votre avatar</label>
+							<label for="{{ avatarForm.avatarFile.vars.id }}" class="form-label">{{ 'profile.change_avatar'|trans }}</label>
 							{{ form_widget(avatarForm.avatarFile, {'attr': {'class': 'form-control', 'accept': 'image/*'}}) }}
-							<small class="info-text">Formats acceptés : JPG, PNG (Max 5MB)</small>
+							<small class="info-text">{{ 'profile.avatar_formats'|trans }}</small>
 						</div>
-						<button type="submit" class="btn btn-primary">Mettre à jour l'avatar</button>
+						<button type="submit" class="btn btn-primary">{{ 'profile.update_avatar'|trans }}</button>
 					{{ form_end(avatarForm) }}
 				</div>
 			</div>
 
 			<!-- Password Card -->
 			<div class="profile-card">
-				<h2>Sécurité</h2>
+				<h2>{{ 'profile.security'|trans }}</h2>
 				{{ form_start(passwordForm, {'attr': {'novalidate': 'novalidate'}}) }}
 					<div class="form-group">
-						{{ form_label(passwordForm.currentPassword, 'Mot de passe actuel', {'label_attr': {'class': 'form-label'}}) }}
+						{{ form_label(passwordForm.currentPassword, 'profile.current_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
 						{{ form_widget(passwordForm.currentPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
 					</div>
 					<div class="form-group">
-						{{ form_label(passwordForm.newPassword, 'Nouveau mot de passe', {'label_attr': {'class': 'form-label'}}) }}
+						{{ form_label(passwordForm.newPassword, 'profile.new_password'|trans, {'label_attr': {'class': 'form-label'}}) }}
 						{{ form_widget(passwordForm.newPassword, {'attr': {'class': 'form-control', 'placeholder': '••••••••'}}) }}
 					</div>
-					<button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+					<button type="submit" class="btn btn-primary">{{ 'profile.update_password'|trans }}</button>
 				{{ form_end(passwordForm) }}
 			</div>
 
 			<!-- 2FA Card -->
 			<div class="profile-card">
-				<h2>Double Authentification</h2>
+				<h2>{{ 'profile.2fa.title'|trans }}</h2>
 				<p class="info-text">Google Authenticator</p>
 
 				{% if user.isGoogleAuthenticatorEnabled %}
 					<div class="info-group">
-						<span class="info-label">Statut</span>
+						<span class="info-label">{{ 'common.status'|trans }}</span>
 						<div>
-							<span class="status-badge status-enabled">Activée</span>
+							<span class="status-badge status-enabled">{{ 'profile.2fa.enabled'|trans }}</span>
 						</div>
 					</div>
 
 					{% if user.isTwoFactorRequired %}
 						<div class="alert alert-danger" role="alert">
-							La double authentification est obligatoire et ne peut pas être désactivée.
+							{{ 'profile.2fa.cannot_disable'|trans }}
 						</div>
 					{% else %}
 						<form method="post" action="{{ path('app_profile_2fa_disable') }}">
-							<button type="submit" class="btn btn-secondary">Désactiver</button>
+							<button type="submit" class="btn btn-secondary">{{ 'profile.2fa.disable'|trans }}</button>
 						</form>
 					{% endif %}
 				{% else %}
 					<div class="info-group">
-						<span class="info-label">Statut</span>
+						<span class="info-label">{{ 'common.status'|trans }}</span>
 						<div>
-							<span class="status-badge status-disabled">Désactivée</span>
+							<span class="status-badge status-disabled">{{ 'profile.2fa.disabled'|trans }}</span>
 						</div>
 					</div>
 
-					<p class="info-text">Scanne ce QR code dans Google Authenticator, puis saisis un code pour valider l'activation.</p>
+					<p class="info-text">{{ 'profile.2fa.scan_qr'|trans }}</p>
 
 					<div class="qr-code-container">
 						<img src="{{ qrDataUri }}" alt="QR Code Google Authenticator">
@@ -149,11 +148,11 @@
 
 					<form method="post" action="{{ path('app_profile_2fa_enable') }}">
 						<div class="form-group">
-							<label for="code" class="form-label">Code d'authentification</label>
+							<label for="code" class="form-label">{{ 'profile.2fa.auth_code'|trans }}</label>
 							<input type="text" class="form-control" id="code" name="code" inputmode="numeric" placeholder="000000" maxlength="6" required>
-							<small class="info-text">Entrez les 6 chiffres de votre authentificateur</small>
+							<small class="info-text">{{ 'profile.2fa.enter_6_digits'|trans }}</small>
 						</div>
-						<button type="submit" class="btn btn-primary">Activer la 2FA</button>
+						<button type="submit" class="btn btn-primary">{{ 'profile.2fa.enable'|trans }}</button>
 					</form>
 				{% endif %}
 			</div>

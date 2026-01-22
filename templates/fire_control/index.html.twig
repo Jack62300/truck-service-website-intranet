@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Contrôle Incendie{% endblock %}
+{% block title %}{{ 'fire_control.title'|trans }}{% endblock %}
 
 {% block stylesheets %}
 {{ parent() }}
@@ -953,13 +953,13 @@
     <!-- Header -->
     <div class="fc-header">
         <div class="fc-header-content">
-            <h1><i class="fas fa-fire-extinguisher"></i> Contrôle Incendie</h1>
+            <h1><i class="fas fa-fire-extinguisher"></i> {{ 'fire_control.title'|trans }}</h1>
             <div class="fc-nav-buttons">
                 <a href="{{ path('fire_control_today') }}" class="fc-nav-btn">
-                    <i class="fas fa-calendar-day"></i> Aujourd'hui
+                    <i class="fas fa-calendar-day"></i> {{ 'fire_control.today'|trans }}
                 </a>
                 <a href="{{ path('fire_control_history') }}" class="fc-nav-btn">
-                    <i class="fas fa-history"></i> Historique
+                    <i class="fas fa-history"></i> {{ 'common.history'|trans }}
                 </a>
             </div>
         </div>
@@ -984,28 +984,28 @@
                 <div class="fc-stat-icon blue"><i class="fas fa-fire-extinguisher"></i></div>
                 <div>
                     <div class="fc-stat-value">{{ equipments|length }}</div>
-                    <div class="fc-stat-label">Équipements</div>
+                    <div class="fc-stat-label">{{ 'fire_control.equipments'|trans }}</div>
                 </div>
             </div>
             <div class="fc-stat">
                 <div class="fc-stat-icon green"><i class="fas fa-check-circle"></i></div>
                 <div>
                     <div class="fc-stat-value">{{ todayControlsCount }}</div>
-                    <div class="fc-stat-label">Contrôlés</div>
+                    <div class="fc-stat-label">{{ 'fire_control.controlled'|trans }}</div>
                 </div>
             </div>
             <div class="fc-stat">
                 <div class="fc-stat-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
                 <div>
                     <div class="fc-stat-value">{{ todayAnomalies }}</div>
-                    <div class="fc-stat-label">Anomalies</div>
+                    <div class="fc-stat-label">{{ 'fire_control.anomalies'|trans }}</div>
                 </div>
             </div>
             <div class="fc-stat">
                 <div class="fc-stat-icon red"><i class="fas fa-fire-extinguisher"></i></div>
                 <div>
                     <div class="fc-stat-value">{{ totalEquipments }}</div>
-                    <div class="fc-stat-label">Total</div>
+                    <div class="fc-stat-label">{{ 'common.total'|trans }}</div>
                 </div>
             </div>
         </div>
@@ -1016,7 +1016,7 @@
             <div class="fc-panel">
                 <div class="fc-panel-header blue">
                     <i class="fas fa-clipboard-check"></i>
-                    À contrôler
+                    {{ 'fire_control.to_control'|trans }}
                     <span class="fc-panel-count">{{ equipments|length }}</span>
                 </div>
                 <div class="fc-panel-body">
@@ -1035,13 +1035,13 @@
                             {% endif %}
                         </div>
                         <button type="button" class="fc-item-btn" onclick="event.stopPropagation(); openControlModal({{ equipment.id }}, '{{ equipment.type.name|e('js') }}', '{{ equipment.number|e('js') }}', '{{ equipment.sector|e('js') }}', '{{ equipment.location|e('js') }}', {{ equipment.type.id }}, '{{ equipment.type.color ?? '#6b7280' }}')">
-                            <i class="fas fa-clipboard-check"></i> Contrôler
+                            <i class="fas fa-clipboard-check"></i> {{ 'fire_control.control'|trans }}
                         </button>
                     </div>
                     {% else %}
                     <div class="fc-empty">
                         <i class="fas fa-inbox"></i>
-                        <p>Aucun équipement configuré</p>
+                        <p>{{ 'fire_control.no_equipment'|trans }}</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -1051,7 +1051,7 @@
             <div class="fc-panel">
                 <div class="fc-panel-header gray">
                     <i class="fas fa-history"></i>
-                    Historique du jour
+                    {{ 'fire_control.today_history'|trans }}
                     <span class="fc-panel-count">{{ todayHistory|length }}</span>
                 </div>
                 <div class="fc-panel-body">
@@ -1080,7 +1080,7 @@
                     {% else %}
                     <div class="fc-empty">
                         <i class="fas fa-clipboard-list"></i>
-                        <p>Aucun contrôle effectué aujourd'hui</p>
+                        <p>{{ 'fire_control.no_controls_today'|trans }}</p>
                     </div>
                     {% endfor %}
                 </div>
@@ -1093,7 +1093,7 @@
 <div class="fc-modal-overlay" id="controlModal">
     <div class="fc-modal">
         <div class="fc-modal-header" style="position: relative;">
-            <h2><i class="fas fa-clipboard-check"></i> <span id="modalTitle">Contrôle</span></h2>
+            <h2><i class="fas fa-clipboard-check"></i> <span id="modalTitle">{{ 'fire_control.control'|trans }}</span></h2>
             <p id="modalSubtitle">-</p>
             <button type="button" class="fc-modal-close" onclick="closeControlModal()">
                 <i class="fas fa-times"></i>
@@ -1109,7 +1109,7 @@
                 <!-- Checkpoints Container -->
                 <div id="checkpointsContainer">
                     <div class="fc-checkpoints-title">
-                        <i class="fas fa-tasks"></i> Points de contrôle
+                        <i class="fas fa-tasks"></i> {{ 'fire_control.checkpoints'|trans }}
                     </div>
                     <div id="checkpointsList">
                         <!-- Filled dynamically -->
@@ -1118,34 +1118,34 @@
 
                 <!-- Global Status -->
                 <div class="fc-global-status">
-                    <div class="fc-global-title">État global de l'équipement</div>
+                    <div class="fc-global-title">{{ 'fire_control.global_status'|trans }}</div>
                     <div class="fc-status-grid">
                         <button type="button" class="fc-status-btn ok active" onclick="setGlobalStatus('ok', this)">
                             <i class="fas fa-check-circle"></i>
-                            Conforme
+                            {{ 'fire_control.status.ok'|trans }}
                         </button>
                         <button type="button" class="fc-status-btn anomaly" onclick="setGlobalStatus('anomaly', this)">
                             <i class="fas fa-exclamation-triangle"></i>
-                            Anomalie
+                            {{ 'fire_control.status.anomaly'|trans }}
                         </button>
                         <button type="button" class="fc-status-btn hs" onclick="setGlobalStatus('out_of_service', this)">
                             <i class="fas fa-times-circle"></i>
-                            Hors Service
+                            {{ 'fire_control.status.out_of_service'|trans }}
                         </button>
                     </div>
                 </div>
 
                 <!-- Comment -->
                 <div class="fc-comment-section" id="commentSection">
-                    <label for="controlComment">Commentaire</label>
-                    <textarea name="comment" id="controlComment" placeholder="Commentaire (optionnel)..."></textarea>
+                    <label for="controlComment">{{ 'common.comment'|trans }}</label>
+                    <textarea name="comment" id="controlComment" placeholder="{{ 'fire_control.comment_optional'|trans }}"></textarea>
                 </div>
 
                 <!-- Photos -->
                 <div class="fc-photo-section" id="photoSection">
                     <label class="fc-photo-upload">
                         <i class="fas fa-camera"></i>
-                        <span>Ajouter des photos (max 3)</span>
+                        <span>{{ 'fire_control.add_photos'|trans }}</span>
                         <input type="file" name="photos[]" multiple accept="image/*" onchange="previewPhotos(this)">
                     </label>
                     <div class="fc-photo-preview" id="photoPreview"></div>
@@ -1154,10 +1154,10 @@
 
             <div class="fc-modal-actions">
                 <button type="button" class="fc-btn-cancel" onclick="closeControlModal()">
-                    Annuler
+                    {{ 'common.cancel'|trans }}
                 </button>
                 <button type="submit" class="fc-btn-submit">
-                    <i class="fas fa-save"></i> Enregistrer
+                    <i class="fas fa-save"></i> {{ 'common.save'|trans }}
                 </button>
             </div>
         </form>
@@ -1168,7 +1168,7 @@
 <div class="fc-modal-overlay" id="historyModal">
     <div class="fc-modal">
         <div class="fc-modal-header" id="historyModalHeader" style="position: relative;">
-            <h2><i class="fas fa-clipboard-list"></i> <span id="historyModalTitle">Détails</span></h2>
+            <h2><i class="fas fa-clipboard-list"></i> <span id="historyModalTitle">{{ 'common.details'|trans }}</span></h2>
             <p id="historyModalSubtitle">-</p>
             <button type="button" class="fc-modal-close" onclick="closeHistoryModal()">
                 <i class="fas fa-times"></i>
@@ -1179,41 +1179,41 @@
             <!-- Status and Time -->
             <div class="fc-history-info">
                 <div class="fc-history-row">
-                    <span class="fc-history-label"><i class="fas fa-clock"></i> Contrôlé à</span>
+                    <span class="fc-history-label"><i class="fas fa-clock"></i> {{ 'fire_control.controlled_at'|trans }}</span>
                     <span class="fc-history-value" id="historyTime">-</span>
                 </div>
                 <div class="fc-history-row">
-                    <span class="fc-history-label"><i class="fas fa-user"></i> Agent</span>
+                    <span class="fc-history-label"><i class="fas fa-user"></i> {{ 'common.agent'|trans }}</span>
                     <span class="fc-history-value" id="historyAgent">-</span>
                 </div>
                 <div class="fc-history-row">
-                    <span class="fc-history-label"><i class="fas fa-flag"></i> État</span>
+                    <span class="fc-history-label"><i class="fas fa-flag"></i> {{ 'common.status'|trans }}</span>
                     <span class="fc-history-value"><span class="fc-item-status" id="historyStatus">-</span></span>
                 </div>
             </div>
 
             <!-- Comment -->
             <div class="fc-history-section" id="historyCommentSection" style="display: none;">
-                <div class="fc-history-section-title"><i class="fas fa-comment"></i> Commentaire</div>
+                <div class="fc-history-section-title"><i class="fas fa-comment"></i> {{ 'common.comment'|trans }}</div>
                 <div class="fc-history-comment" id="historyComment"></div>
             </div>
 
             <!-- Checkpoint Results -->
             <div class="fc-history-section" id="historyCheckpointsSection" style="display: none;">
-                <div class="fc-history-section-title"><i class="fas fa-tasks"></i> Points de contrôle</div>
+                <div class="fc-history-section-title"><i class="fas fa-tasks"></i> {{ 'fire_control.checkpoints'|trans }}</div>
                 <div id="historyCheckpointsList"></div>
             </div>
 
             <!-- Photos -->
             <div class="fc-history-section" id="historyPhotosSection" style="display: none;">
-                <div class="fc-history-section-title"><i class="fas fa-camera"></i> Photos</div>
+                <div class="fc-history-section-title"><i class="fas fa-camera"></i> {{ 'common.photos'|trans }}</div>
                 <div class="fc-history-photos" id="historyPhotos"></div>
             </div>
         </div>
 
         <div class="fc-modal-actions">
             <button type="button" class="fc-btn-cancel" onclick="closeHistoryModal()" style="flex: 1;">
-                Fermer
+                {{ 'common.close'|trans }}
             </button>
         </div>
     </div>

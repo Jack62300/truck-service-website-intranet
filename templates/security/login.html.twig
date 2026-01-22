@@ -1,6 +1,6 @@
 {% extends 'baselogin.html.twig' %}
 
-{% block title %}Connexion Sécurisée - TWV{% endblock %}
+{% block title %}{{ 'auth.login.title'|trans }} - TWV{% endblock %}
 
 {% block body %}
 <div class="login-wrapper">
@@ -15,7 +15,7 @@
             <h1 class="card-title">
               <i class="fas fa-shield-alt"></i> TWV
             </h1>
-            <p class="mb-0">Accès Sécurisé au Système</p>
+            <p class="mb-0">{{ 'auth.login.secure_access'|trans }}</p>
           </div>
 
           <!-- Corps du formulaire -->
@@ -29,7 +29,7 @@
                   <div class="flex-grow-1">
                     {{ error.message }}
                   </div>
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'common.close'|trans }}"></button>
                 </div>
               {% endif %}
 
@@ -39,14 +39,14 @@
                   <div class="flex-grow-1">
                     {{ message }}
                   </div>
-                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'common.close'|trans }}"></button>
                 </div>
               {% endfor %}
 
               <!-- Champ Username -->
               <div class="mb-4">
                 <label for="username" class="form-label">
-                  <i class="fas fa-user"></i> Identifiant
+                  <i class="fas fa-user"></i> {{ 'auth.login.username'|trans }}
                 </label>
                 <div class="input-group input-group-lg">
                   <span class="input-group-text">
@@ -58,7 +58,7 @@
                     name="_username"
                     value="{{ last_username }}"
                     class="form-control"
-                    placeholder="Votre identifiant"
+                    placeholder="{{ 'auth.login.username_placeholder'|trans }}"
                     required
                     autocomplete="username"
                     autofocus
@@ -69,7 +69,7 @@
               <!-- Champ Mot de passe -->
               <div class="mb-4">
                 <label for="password" class="form-label">
-                  <i class="fas fa-lock"></i> Mot de passe
+                  <i class="fas fa-lock"></i> {{ 'auth.login.password'|trans }}
                 </label>
                 <div class="input-group input-group-lg">
                   <span class="input-group-text">
@@ -80,7 +80,7 @@
                     id="password"
                     name="_password"
                     class="form-control"
-                    placeholder="Votre mot de passe"
+                    placeholder="{{ 'auth.login.password_placeholder'|trans }}"
                     required
                     autocomplete="current-password"
                   >
@@ -92,11 +92,11 @@
                 <div class="form-check">
                   <input class="form-check-input" type="checkbox" id="remember_me" name="_remember_me">
                   <label class="form-check-label" for="remember_me">
-                    Se souvenir de moi
+                    {{ 'auth.login.remember_me'|trans }}
                   </label>
                 </div>
                 {# <a href="{{ path('app_forgot_password_request') }}" class="text-warning">
-                  <i class="fas fa-question-circle"></i> Mot de passe oublié ?
+                  <i class="fas fa-question-circle"></i> {{ 'auth.login.forgot_password'|trans }}
                 </a> #}
               </div>
 
@@ -106,7 +106,7 @@
               <!-- Bouton de connexion -->
               <button type="submit" class="btn btn-login btn-lg w-100">
                 <i class="fas fa-sign-in-alt me-2"></i>
-                Connexion
+                {{ 'auth.login.submit'|trans }}
                 <span><i class="fas fa-arrow-right"></i></span>
               </button>
             </form>
@@ -116,10 +116,10 @@
           <div class="card-footer text-center">
             <p class="small mb-0">
               <i class="fas fa-info-circle me-1"></i>
-              Accès réservé au personnel autorisé
+              {{ 'auth.login.authorized_only'|trans }}
             </p>
             <p class="small mb-0 mt-2 text-secondary">
-              Création de compte via l'administrateur
+              {{ 'auth.login.account_via_admin'|trans }}
             </p>
           </div>
 

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Main Courante{% endblock %}
+{% block title %}{{ 'mainlog.title'|trans }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -9,13 +9,13 @@
 
 {% block body %}
 <div class="mainlog-agent-container">
-    
+
     {# En-tête #}
     <div class="mainlog-agent-header">
         <div class="mainlog-agent-title-wrapper">
-            <h1 class="mainlog-agent-title">Registre de Main Courante</h1>
+            <h1 class="mainlog-agent-title">{{ 'mainlog.register'|trans }}</h1>
             <div class="mainlog-agent-ref">MC-{{ mainLog.id|str_pad(4, '0', 'left') }}</div>
-            <a href="{{path('admin_mainlog_index')}}"><button class="btn btn-info">Historique</button></a>
+            <a href="{{path('admin_mainlog_index')}}"><button class="btn btn-info">{{ 'common.history'|trans }}</button></a>
         </div>
     </div>
 
@@ -23,26 +23,26 @@
     <div class="mainlog-info-card">
         <div class="mainlog-info-row">
             <div class="mainlog-info-section">
-                <div class="mainlog-info-label">Poste assigné</div>
+                <div class="mainlog-info-label">{{ 'mainlog.assigned_post'|trans }}</div>
                 <div class="mainlog-info-value">{{ mainLog.shiftName }}</div>
             </div>
             <div class="mainlog-info-section">
-                <div class="mainlog-info-label">Période de vacation</div>
+                <div class="mainlog-info-label">{{ 'mainlog.shift_period'|trans }}</div>
                 <div class="mainlog-info-value">
-                    Du {{ mainLog.shiftStartAt|date('d/m/Y à H:i') }}<br>
-                    Au {{ mainLog.shiftEndAt|date('d/m/Y à H:i') }}
+                    {{ 'common.from'|trans }} {{ mainLog.shiftStartAt|date('d/m/Y') }} {{ 'common.at'|trans }} {{ mainLog.shiftStartAt|date('H:i') }}<br>
+                    {{ 'common.to'|trans }} {{ mainLog.shiftEndAt|date('d/m/Y') }} {{ 'common.at'|trans }} {{ mainLog.shiftEndAt|date('H:i') }}
                 </div>
             </div>
             <div class="mainlog-info-section mainlog-info-status">
-                <div class="mainlog-info-label">État</div>
+                <div class="mainlog-info-label">{{ 'common.status'|trans }}</div>
                 <div class="mainlog-info-value">
                     {% if mainLog.isClosed %}
-                        <span class="mainlog-status-badge mainlog-status-closed">Clôturée</span>
+                        <span class="mainlog-status-badge mainlog-status-closed">{{ 'mainlog.closed'|trans }}</span>
                     {% else %}
-                        <span class="mainlog-status-badge mainlog-status-open">En cours</span>
+                        <span class="mainlog-status-badge mainlog-status-open">{{ 'mainlog.in_progress'|trans }}</span>
                     {% endif %}
                     {% if mainLog.isClosed and mainLog.closedAt %}
-                        <div class="mainlog-closed-date">Clôturée le {{ mainLog.closedAt|date('d/m/Y à H:i') }}</div>
+                        <div class="mainlog-closed-date">{{ 'mainlog.closed_on'|trans }} {{ mainLog.closedAt|date('d/m/Y') }} {{ 'common.at'|trans }} {{ mainLog.closedAt|date('H:i') }}</div>
                     {% endif %}
                 </div>
             </div>
@@ -55,20 +55,20 @@
             <div class="mainlog-form-header">
                 <div class="mainlog-form-info">
                     <div class="mainlog-form-info-item">
-                        <span class="mainlog-form-label">Horodatage :</span>
-                        <span class="mainlog-form-value">{{ now|date('d/m/Y à H:i') }}</span>
-                        <span class="mainlog-form-badge">automatique</span>
+                        <span class="mainlog-form-label">{{ 'mainlog.timestamp'|trans }} :</span>
+                        <span class="mainlog-form-value">{{ now|date('d/m/Y') }} {{ 'common.at'|trans }} {{ now|date('H:i') }}</span>
+                        <span class="mainlog-form-badge">{{ 'mainlog.automatic'|trans }}</span>
                     </div>
                     <div class="mainlog-form-info-item">
-                        <span class="mainlog-form-label">Agent :</span>
+                        <span class="mainlog-form-label">{{ 'common.agent'|trans }} :</span>
                         <span class="mainlog-form-value">{{ app.user.prenom }} {{ app.user.nom }}</span>
-                        <span class="mainlog-form-badge">connecté</span>
+                        <span class="mainlog-form-badge">{{ 'mainlog.connected'|trans }}</span>
                     </div>
                 </div>
                 <form method="post" action="{{ path('mainlog_close') }}" class="mainlog-close-form">
                     <input type="hidden" name="_token" value="{{ csrf_token('close_mainlog') }}">
                     <button class="mainlog-btn-close" type="submit">
-                        Clôturer la vacation
+                        {{ 'mainlog.close_shift'|trans }}
                     </button>
                 </form>
             </div>
@@ -77,17 +77,17 @@
 
             {{ form_start(form, {'attr': {'class': 'mainlog-entry-form'}}) }}
                 <div class="mainlog-form-group">
-                    {{ form_label(form.description, 'Description de l\'événement', {'label_attr': {'class': 'mainlog-form-label-main'}}) }}
-                    {{ form_widget(form.description, {'attr': {'class': 'mainlog-textarea', 'placeholder': 'Décrivez précisément l\'événement, l\'observation ou l\'action effectuée...'}}) }}
+                    {{ form_label(form.description, 'mainlog.event_description'|trans, {'label_attr': {'class': 'mainlog-form-label-main'}}) }}
+                    {{ form_widget(form.description, {'attr': {'class': 'mainlog-textarea', 'placeholder': 'mainlog.event_placeholder'|trans}}) }}
                     {{ form_errors(form.description) }}
                 </div>
                 <div class="mainlog-form-footer">
                     <button class="mainlog-btn-submit" type="submit">
                         <span class="mainlog-btn-icon">✓</span>
-                        Enregistrer l'entrée
+                        {{ 'mainlog.save_entry'|trans }}
                     </button>
                     <div class="mainlog-form-notice">
-                        Les entrées sont définitives et horodatées par le serveur
+                        {{ 'mainlog.entries_final'|trans }}
                     </div>
                 </div>
             {{ form_end(form) }}
@@ -96,8 +96,8 @@
         <div class="mainlog-alert mainlog-alert-closed">
             <div class="mainlog-alert-icon">🔒</div>
             <div class="mainlog-alert-content">
-                <div class="mainlog-alert-title">Main courante clôturée</div>
-                <div class="mainlog-alert-text">Cette vacation est terminée. Aucune nouvelle entrée ne peut être ajoutée.</div>
+                <div class="mainlog-alert-title">{{ 'mainlog.log_closed'|trans }}</div>
+                <div class="mainlog-alert-text">{{ 'mainlog.shift_ended'|trans }}</div>
             </div>
         </div>
     {% endif %}
@@ -105,17 +105,17 @@
     {# Registre des entrées #}
     <div class="mainlog-register-card">
         <div class="mainlog-register-header">
-            <h2 class="mainlog-register-title">Registre des événements</h2>
-            <div class="mainlog-register-count">{{ mainLog.entries|length }} entrée(s)</div>
+            <h2 class="mainlog-register-title">{{ 'mainlog.event_register'|trans }}</h2>
+            <div class="mainlog-register-count">{{ mainLog.entries|length }} {{ 'mainlog.entries_count'|trans }}</div>
         </div>
 
         <div class="mainlog-register-table-wrapper">
             <table class="mainlog-register-table">
                 <thead>
                     <tr>
-                        <th class="mainlog-col-time">Heure</th>
-                        <th class="mainlog-col-event">Description de l'événement</th>
-                        <th class="mainlog-col-agent">Agent</th>
+                        <th class="mainlog-col-time">{{ 'common.time'|trans }}</th>
+                        <th class="mainlog-col-event">{{ 'mainlog.event_description'|trans }}</th>
+                        <th class="mainlog-col-agent">{{ 'common.agent'|trans }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -129,8 +129,8 @@
                                 {% if e.sourceReport %}
                                     <a href="{{ path('admin_incident_report_show', {'id': e.sourceReport.id}) }}"
                                        class="mainlog-report-link"
-                                       title="Voir le rapport d'incident">
-                                        <i class="fas fa-file-alt"></i> Rapport #{{ e.sourceReport.id }}
+                                       title="{{ 'mainlog.view_report'|trans }}">
+                                        <i class="fas fa-file-alt"></i> {{ 'mainlog.report'|trans }} #{{ e.sourceReport.id }}
                                     </a>
                                 {% endif %}
                                 <div class="mainlog-event-text">{{ e.description }}</div>
@@ -141,7 +141,7 @@
                         <tr>
                             <td colspan="3" class="mainlog-empty-register">
                                 <div class="mainlog-empty-icon">📝</div>
-                                <div class="mainlog-empty-text">Aucune entrée enregistrée pour le moment</div>
+                                <div class="mainlog-empty-text">{{ 'mainlog.no_entries'|trans }}</div>
                             </td>
                         </tr>
                     {% endfor %}

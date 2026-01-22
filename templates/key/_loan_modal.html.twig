@@ -1,9 +1,9 @@
 <div class="key-modal-header">
   <div class="key-modal-title-wrapper">
     <span class="key-modal-icon">🔑</span>
-    <h5 class="key-modal-title">Prêt de clé <span class="key-modal-number">{{ key.number }}</span></h5>
+    <h5 class="key-modal-title">{{ 'keys.loan_key'|trans }} <span class="key-modal-number">{{ key.number }}</span></h5>
   </div>
-  <button type="button" class="key-modal-close" data-bs-dismiss="modal" aria-label="Fermer">
+  <button type="button" class="key-modal-close" data-bs-dismiss="modal" aria-label="{{ 'common.close'|trans }}">
     <span>&times;</span>
   </button>
 </div>
@@ -11,11 +11,11 @@
 <div class="key-modal-body">
   <div class="key-modal-info">
     <div class="key-modal-info-row">
-      <span class="key-modal-info-label">Agent</span>
+      <span class="key-modal-info-label">{{ 'common.agent'|trans }}</span>
       <span class="key-modal-info-value">{{ app.user.prenom }} {{ app.user.nom }}</span>
     </div>
     <div class="key-modal-info-row">
-      <span class="key-modal-info-label">Date</span>
+      <span class="key-modal-info-label">{{ 'common.date'|trans }}</span>
       <span class="key-modal-info-value">{{ "now"|date("d/m/Y H:i") }}</span>
     </div>
   </div>
@@ -26,22 +26,22 @@
   }) }}
 
     <div class="key-modal-form-group">
-      <label class="key-modal-label" for="{{ form.borrowerName.vars.id }}">Nom de l'emprunteur</label>
+      <label class="key-modal-label" for="{{ form.borrowerName.vars.id }}">{{ 'keys.borrower_name'|trans }}</label>
       {{ form_widget(form.borrowerName, { attr: { class: 'key-modal-input', placeholder: 'Ex: Jean Dupont' } }) }}
     </div>
 
     <div class="key-modal-form-group">
-      <label class="key-modal-label" for="{{ form.plateOrService.vars.id }}">Plaque ou Service</label>
-      {{ form_widget(form.plateOrService, { attr: { class: 'key-modal-input', placeholder: 'Ex: AB-123-CD ou Maintenance' } }) }}
+      <label class="key-modal-label" for="{{ form.plateOrService.vars.id }}">{{ 'keys.plate_or_service'|trans }}</label>
+      {{ form_widget(form.plateOrService, { attr: { class: 'key-modal-input', placeholder: 'Ex: AB-123-CD' } }) }}
     </div>
 
     <div class="key-modal-footer">
       <button type="button" class="key-modal-btn key-modal-btn-cancel" data-bs-dismiss="modal">
-        Annuler
+        {{ 'common.cancel'|trans }}
       </button>
       <button type="submit" class="key-modal-btn key-modal-btn-submit">
         <span class="key-modal-btn-icon">✓</span>
-        Valider le prêt
+        {{ 'keys.validate_loan'|trans }}
       </button>
     </div>
 
