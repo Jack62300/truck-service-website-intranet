@@ -1067,17 +1067,17 @@
 }
 
 .language-btn {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50%;
-    width: 32px;
-    height: 32px;
+    border-radius: 6px;
+    width: 36px;
+    height: 28px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: all var(--transition-smooth);
-    padding: 0;
+    padding: 2px;
     overflow: hidden;
 }
 
@@ -1088,9 +1088,9 @@
 }
 
 .language-btn img {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
+    width: 24px;
+    height: 18px;
+    border-radius: 2px;
     object-fit: cover;
 }
 
@@ -1101,12 +1101,12 @@
     margin-top: 8px;
     background: var(--bg-muted);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 10px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
     padding: 8px;
     display: none;
     z-index: 1050;
-    min-width: 50px;
+    min-width: 80px;
 }
 
 .language-dropdown.show {
@@ -1119,31 +1119,39 @@
 .language-option {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 6px;
-    border-radius: 8px;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 6px;
     text-decoration: none;
     transition: all var(--transition-smooth);
     border: 2px solid transparent;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
 }
 
 .language-option:hover {
     background: rgba(242, 195, 0, 0.1);
     border-color: var(--twv-yellow);
-    transform: scale(1.05);
+    color: var(--twv-yellow);
 }
 
 .language-option.active {
     background: rgba(242, 195, 0, 0.15);
     border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
 }
 
 .language-option img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
+    width: 24px;
+    height: 18px;
+    border-radius: 2px;
     object-fit: cover;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.language-option span {
+    min-width: 20px;
 }
 
 /* Responsive */
@@ -1153,17 +1161,21 @@
     }
 
     .language-btn {
-        width: 28px;
-        height: 28px;
+        width: 32px;
+        height: 24px;
     }
 
     .language-btn img {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 15px;
+    }
+
+    .language-option {
+        padding: 6px 10px;
     }
 
     .language-option img {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 15px;
     }
 }
