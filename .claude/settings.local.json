@@ -38,7 +38,8 @@
       "Bash(tasklist:*)",
       "Bash(ls:*)",
       "Bash(del /f \"C:\\\\twvwebsite\\\\config\\\\services_local.yaml\")",
-      "Bash(find:*)"
+      "Bash(find:*)",
+      "Bash(npm audit:*)"
     ]
   }
 }
