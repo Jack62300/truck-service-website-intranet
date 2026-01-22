@@ -110,6 +110,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const geoData = bestPosition || { latitude: null, longitude: null, accuracy: null };
 
+        // Ajouter le token CSRF
+        geoData._token = '{{ csrf_token('panic_trigger') }}';
+
         try {
             const response = await fetch('{{ path('panic_trigger') }}', {
                 method: 'POST',
