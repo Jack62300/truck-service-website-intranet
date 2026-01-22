@@ -58,11 +58,9 @@ security:
     - { path: ^/logout, roles: PUBLIC_ACCESS }
     - { path: ^/2fa, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
 
-    # Routes admin spécifiques (du plus spécifique au moins spécifique)
-    - { path: ^/admin/main-courantes, roles: ROLE_USER }
-    - { path: ^/admin/nicolin, roles: ROLE_USER }
-    - { path: ^/admin/sites, roles: ROLE_RONDIER }
-    - { path: ^/admin, roles: ROLE_SUPPORT }
+    # Routes admin: tout utilisateur authentifié peut accéder
+    # Les permissions granulaires sont vérifiées par les voters/IsGranted dans les controllers
+    - { path: ^/admin, roles: ROLE_USER }
 
     # Routes spécifiques avant le catch-all
     - { path: ^/planning, roles: ROLE_USER }
