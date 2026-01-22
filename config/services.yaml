@@ -50,6 +50,7 @@ services:
 
     App\EventSubscriber\LocaleSubscriber:
         arguments:
+            $translator: '@translator'
             $defaultLocale: '%kernel.default_locale%'
 
     App\Service\TaskNotifier:

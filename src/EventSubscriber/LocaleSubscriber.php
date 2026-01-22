@@ -5,13 +5,16 @@ namespace App\EventSubscriber;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 class LocaleSubscriber implements EventSubscriberInterface
 {
     private string $defaultLocale;
+    private LocaleAwareInterface $translator;
 
-    public function __construct(string $defaultLocale = 'fr')
+    public function __construct(LocaleAwareInterface $translator, string $defaultLocale = 'fr')
     {
+        $this->translator = $translator;
         $this->defaultLocale = $defaultLocale;
     }
 
@@ -24,18 +27,25 @@ class LocaleSubscriber implements EventSubscriberInterface
         }
 
         // Récupérer la locale depuis la session
+        $locale = $this->defaultLocale;
+
         if ($request->hasSession()) {
-            $locale = $request->getSession()->get('_locale', $this->defaultLocale);
-            $request->setLocale($locale);
+            $session = $request->getSession();
+            if ($session->has('_locale')) {
+                $locale = $session->get('_locale');
+            }
         }
+
+        // Appliquer la locale à la requête et au translator
+        $request->setLocale($locale);
+        $this->translator->setLocale($locale);
     }
 
     public static function getSubscribedEvents(): array
     {
         return [
-            // Doit être exécuté après le SessionListener (priorité 128)
-            // mais avant le RouterListener (priorité 32)
-            KernelEvents::REQUEST => [['onKernelRequest', 20]],
+            // Priorité 100: après SessionListener (128) mais bien avant tout le reste
+            KernelEvents::REQUEST => [['onKernelRequest', 100]],
         ];
     }
 }
