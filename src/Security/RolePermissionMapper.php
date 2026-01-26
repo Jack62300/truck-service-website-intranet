@@ -70,6 +70,8 @@ final class RolePermissionMapper
             // Contrôle incendie
             Permission::FIRE_CONTROL_VIEW,
             Permission::FIRE_CONTROL_CREATE,
+            // Alertes QR d'urgence (tous peuvent voir)
+            Permission::EMERGENCY_QR_ALERTS_VIEW,
         ],
 
         // ROLE_RONDIER: permissions spécifiques aux rondes
@@ -115,6 +117,8 @@ final class RolePermissionMapper
             Permission::ACTION_LOG_VIEW,
             Permission::ENTRY_LOG_ADMIN,
             Permission::CONSIGNE_VALIDATE,
+            // Alertes QR d'urgence
+            Permission::EMERGENCY_QR_ALERTS_ACKNOWLEDGE,
         ],
 
         // ROLE_CHEF_EQUIPE: chef d'équipe - peut approuver congés et gérer planning
@@ -197,6 +201,12 @@ final class RolePermissionMapper
             Permission::FIRE_EQUIPMENT_EDIT,
             Permission::FIRE_EQUIPMENT_DELETE,
             Permission::FIRE_TYPE_ADMIN,
+            // QR codes d'urgence
+            Permission::EMERGENCY_QR_VIEW,
+            Permission::EMERGENCY_QR_CREATE,
+            Permission::EMERGENCY_QR_ADMIN,
+            Permission::EMERGENCY_QR_ALERTS_VIEW,
+            Permission::EMERGENCY_QR_ALERTS_ACKNOWLEDGE,
         ],
 
         // ROLE_DEV: toutes les permissions (hérité de ROLE_ADMIN)
