@@ -159,6 +159,17 @@ services:
             $secretKey: '%env(QR_CODE_SECRET_KEY)%'
             $appBaseUrl: '%env(APP_BASE_URL)%'
 
+    App\Service\TwilioWhatsAppService:
+        arguments:
+            $accountSid: '%env(TWILIO_ACCOUNT_SID)%'
+            $authToken: '%env(TWILIO_AUTH_TOKEN)%'
+            $fromNumber: '%env(TWILIO_WHATSAPP_FROM)%'
+            $emergencyRecipients: '%env(csv:EMERGENCY_WHATSAPP_RECIPIENTS)%'
+
+    App\Service\FirebasePushService:
+        arguments:
+            $serverKey: '%env(FIREBASE_SERVER_KEY)%'
+
     App\Service\RoundPhotoUploader:
         arguments:
             $targetDir: '%rounds_photo_directory%'
