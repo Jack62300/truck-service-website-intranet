@@ -154,6 +154,11 @@ services:
             $secretKey: '%env(QR_CODE_SECRET_KEY)%'
             $appBaseUrl: '%env(APP_BASE_URL)%'
 
+    App\Service\EmergencyQrCodeService:
+        arguments:
+            $secretKey: '%env(QR_CODE_SECRET_KEY)%'
+            $appBaseUrl: '%env(APP_BASE_URL)%'
+
     App\Service\RoundPhotoUploader:
         arguments:
             $targetDir: '%rounds_photo_directory%'

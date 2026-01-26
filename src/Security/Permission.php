@@ -209,6 +209,15 @@ final class Permission
     public const FIRE_EQUIPMENT_DELETE = 'FIRE_EQUIPMENT_DELETE';
     public const FIRE_TYPE_ADMIN = 'FIRE_TYPE_ADMIN';
 
+    // ============================================
+    // QR CODE URGENCE
+    // ============================================
+    public const EMERGENCY_QR_VIEW = 'EMERGENCY_QR_VIEW';
+    public const EMERGENCY_QR_CREATE = 'EMERGENCY_QR_CREATE';
+    public const EMERGENCY_QR_ADMIN = 'EMERGENCY_QR_ADMIN';
+    public const EMERGENCY_QR_ALERTS_VIEW = 'EMERGENCY_QR_ALERTS_VIEW';
+    public const EMERGENCY_QR_ALERTS_ACKNOWLEDGE = 'EMERGENCY_QR_ALERTS_ACKNOWLEDGE';
+
     /**
      * Retourne toutes les permissions groupées par module.
      * Utilisé pour l'interface d'administration des permissions.
@@ -364,6 +373,13 @@ final class Permission
                 self::FIRE_EQUIPMENT_EDIT => 'Modifier un équipement',
                 self::FIRE_EQUIPMENT_DELETE => 'Supprimer un équipement',
                 self::FIRE_TYPE_ADMIN => 'Gérer les types d\'équipements',
+            ],
+            'QR Code Urgence' => [
+                self::EMERGENCY_QR_VIEW => 'Voir les QR codes d\'urgence',
+                self::EMERGENCY_QR_CREATE => 'Créer un QR code d\'urgence',
+                self::EMERGENCY_QR_ADMIN => 'Admin: Gérer les QR codes',
+                self::EMERGENCY_QR_ALERTS_VIEW => 'Voir les alertes d\'urgence',
+                self::EMERGENCY_QR_ALERTS_ACKNOWLEDGE => 'Acquitter une alerte d\'urgence',
             ],
         ];
     }

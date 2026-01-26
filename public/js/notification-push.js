@@ -116,6 +116,14 @@ class NotificationPush {
                         this.shownSOSAlerts.add(sosId);
                         this.startSOSSound();
                     }
+                // Vérifier si c'est une alerte d'urgence QR Code
+                } else if (notification.type === 'emergency_qr') {
+                    const emergencyId = `emergency_qr_${notification.id}`;
+                    if (!this.shownSOSAlerts.has(emergencyId)) {
+                        this.showEmergencyQrAlert(notification);
+                        this.shownSOSAlerts.add(emergencyId);
+                        this.startSOSSound();
+                    }
                 } else {
                     // Notification normale
                     if (!this.shownNotifications.has(notification.id)) {
@@ -343,6 +351,114 @@ class NotificationPush {
         markReadBtn.addEventListener('click', () => {
             this.closeSOSToast(toast, alert.id);
         });
+    }
+
+    showEmergencyQrAlert(alert) {
+        const container = document.getElementById('notification-toast-container');
+
+        const toast = document.createElement('div');
+        toast.className = 'notification-toast toast-sos';
+        toast.setAttribute('data-emergency-qr-id', alert.id);
+
+        // Debug: Afficher les données reçues
+        console.log('Données Emergency QR reçues:', alert);
+
+        // Construire le HTML de la localisation si disponible
+        let locationHtml = '';
+        if (alert.hasLocation && alert.location) {
+            const lat = parseFloat(alert.location.latitude);
+            const lon = parseFloat(alert.location.longitude);
+            const accuracy = alert.location.accuracy;
+            const bbox = `${lon - 0.005},${lat - 0.005},${lon + 0.005},${lat + 0.005}`;
+
+            locationHtml = `
+                <div class="sos-location-section">
+                    <div class="sos-location-header">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>Position GPS</span>
+                        ${accuracy ? `<span class="sos-accuracy">±${accuracy}m</span>` : ''}
+                    </div>
+                    <div class="sos-map-container">
+                        <iframe
+                            class="sos-map-frame"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}"
+                            frameborder="0"
+                            scrolling="no"
+                            loading="eager">
+                        </iframe>
+                        <a href="https://www.google.com/maps?q=${lat},${lon}"
+                           target="_blank"
+                           class="sos-map-link">
+                            <i class="fas fa-external-link-alt"></i>
+                            Ouvrir dans Google Maps
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        toast.innerHTML = `
+            <div class="notification-toast-header">
+                <i class="fas fa-truck"></i>
+                <strong>🚨 ALERTE URGENCE (QR Code) 🚨</strong>
+            </div>
+            <div class="notification-toast-body">
+                <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
+                <p class="mb-0"><i class="fas fa-map-marker-alt"></i> Zone: ${this.escapeHtml(alert.zoneName)}</p>
+                ${locationHtml}
+            </div>
+            <div class="notification-toast-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">${this.formatTime(alert.createdAt)}</small>
+                    <button type="button" class="notification-toast-mark-read btn btn-sm" aria-label="Marquer comme vue">
+                        <i class="fas fa-check"></i> J'ai vu
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Animation d'entrée
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        container.appendChild(toast);
+
+        // Forcer le reflow pour l'animation
+        toast.offsetHeight;
+
+        // Animer l'entrée
+        requestAnimationFrame(() => {
+            toast.style.transition = 'all 0.3s ease';
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(0)';
+        });
+
+        // Bouton "J'ai vu"
+        const markReadBtn = toast.querySelector('.notification-toast-mark-read');
+        markReadBtn.addEventListener('click', () => {
+            this.closeEmergencyQrToast(toast, alert.id);
+        });
+    }
+
+    async closeEmergencyQrToast(toast, alertId) {
+        // Arrêter le son SOS
+        this.stopSOSSound();
+
+        // Animer la sortie
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+
+        // Ajouter à la liste des alertes lues pour éviter de la re-afficher
+        const emergencyId = `emergency_qr_${alertId}`;
+        this.shownSOSAlerts.add(emergencyId);
+        console.log(`Alerte Emergency QR ${alertId} marquée comme lue`);
+
+        // Attendre la fin de l'animation
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Retirer du DOM
+        if (toast.parentNode) {
+            toast.parentNode.removeChild(toast);
+        }
     }
 
     async closeToast(toast, notificationId) {

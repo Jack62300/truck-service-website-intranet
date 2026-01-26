@@ -1,0 +1,303 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}QR Codes d'Urgence{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .emergency-qr-page {
+            padding: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #f2c300;
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 10px;
+        }
+        .btn-new {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-new:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(220, 38, 38, 0.4);
+            color: white;
+        }
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        .qr-card {
+            background: #1e1e1e;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid #333;
+            transition: all 0.2s;
+        }
+        .qr-card:hover {
+            border-color: #f2c300;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        .qr-card.inactive {
+            opacity: 0.6;
+        }
+        .qr-card-header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid #333;
+        }
+        .qr-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            margin: 0 0 5px 0;
+        }
+        .qr-card-desc {
+            font-size: 0.85rem;
+            color: #888;
+            margin: 0;
+        }
+        .qr-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .qr-status.active {
+            background: #22543d;
+            color: #4ade80;
+        }
+        .qr-status.inactive {
+            background: #3f3f46;
+            color: #a1a1aa;
+        }
+        .qr-card-body {
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .qr-preview {
+            width: 120px;
+            height: 120px;
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            flex-shrink: 0;
+        }
+        .qr-preview img {
+            width: 100%;
+            height: 100%;
+        }
+        .qr-info {
+            flex: 1;
+        }
+        .qr-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 8px 0;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .qr-info-item i {
+            width: 16px;
+            color: #666;
+        }
+        .qr-card-footer {
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-action.primary {
+            background: #f2c300;
+            color: #1a1a1a;
+        }
+        .btn-action.secondary {
+            background: #333;
+            color: white;
+        }
+        .btn-action.danger {
+            background: #dc2626;
+            color: white;
+        }
+        .btn-action:hover {
+            transform: translateY(-1px);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #444;
+        }
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #888;
+        }
+        .alert-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #333;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .alert-link:hover {
+            background: #444;
+            color: white;
+        }
+        .alert-link .badge {
+            background: #dc2626;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="emergency-qr-page">
+    <div class="page-header">
+        <h1><i class="fas fa-qrcode"></i> QR Codes d'Urgence</h1>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <a href="{{ path('admin_emergency_alerts') }}" class="alert-link">
+                <i class="fas fa-bell"></i> Voir les alertes
+            </a>
+            <a href="{{ path('admin_emergency_qr_new') }}" class="btn-new">
+                <i class="fas fa-plus"></i> Nouveau QR Code
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    {% if qrCodes|length > 0 %}
+        <div class="qr-grid">
+            {% for qr in qrCodes %}
+                <div class="qr-card {{ not qr.isActive ? 'inactive' }}">
+                    <div class="qr-card-header">
+                        <div>
+                            <h3 class="qr-card-title">{{ qr.name }}</h3>
+                            {% if qr.description %}
+                                <p class="qr-card-desc">{{ qr.description|slice(0, 60) }}{{ qr.description|length > 60 ? '...' }}</p>
+                            {% endif %}
+                        </div>
+                        <span class="qr-status {{ qr.isActive ? 'active' : 'inactive' }}">
+                            {{ qr.isActive ? 'Actif' : 'Inactif' }}
+                        </span>
+                    </div>
+                    <div class="qr-card-body">
+                        {% if qr.token %}
+                            <div class="qr-preview">
+                                <img src="{{ qrService.generateQrCodeImage(qr, 200) }}" alt="QR Code">
+                            </div>
+                        {% endif %}
+                        <div class="qr-info">
+                            <div class="qr-info-item">
+                                <i class="fas fa-calendar"></i>
+                                Créé le {{ qr.createdAt|date('d/m/Y H:i') }}
+                            </div>
+                            <div class="qr-info-item">
+                                <i class="fas fa-user"></i>
+                                Par {{ qr.createdBy ? qr.createdBy.prenom ~ ' ' ~ qr.createdBy.nom : 'Système' }}
+                            </div>
+                            <div class="qr-info-item">
+                                <i class="fas fa-bell"></i>
+                                {{ qr.alertsCount }} alerte(s) déclenchée(s)
+                            </div>
+                            {% if qr.lastAlertAt %}
+                                <div class="qr-info-item">
+                                    <i class="fas fa-clock"></i>
+                                    Dernière alerte: {{ qr.lastAlertAt|date('d/m/Y H:i') }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="qr-card-footer">
+                        <a href="{{ path('admin_emergency_qr_download_pdf', {id: qr.id}) }}" class="btn-action primary">
+                            <i class="fas fa-download"></i> PDF
+                        </a>
+                        <a href="{{ path('admin_emergency_qr_edit', {id: qr.id}) }}" class="btn-action secondary">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+                        <form action="{{ path('admin_emergency_qr_toggle', {id: qr.id}) }}" method="post" style="display: inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('toggle_' ~ qr.id) }}">
+                            <button type="submit" class="btn-action secondary">
+                                <i class="fas fa-{{ qr.isActive ? 'pause' : 'play' }}"></i>
+                                {{ qr.isActive ? 'Désactiver' : 'Activer' }}
+                            </button>
+                        </form>
+                        <form action="{{ path('admin_emergency_qr_regenerate', {id: qr.id}) }}" method="post" style="display: inline;"
+                              onsubmit="return confirm('Attention: L\'ancien QR code ne fonctionnera plus. Continuer ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('regenerate_' ~ qr.id) }}">
+                            <button type="submit" class="btn-action secondary">
+                                <i class="fas fa-sync"></i> Régénérer
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-qrcode"></i>
+            <h3>Aucun QR Code d'urgence</h3>
+            <p>Créez votre premier QR code pour permettre aux chauffeurs de déclencher des alertes.</p>
+            <a href="{{ path('admin_emergency_qr_new') }}" class="btn-new" style="margin-top: 20px;">
+                <i class="fas fa-plus"></i> Créer un QR Code
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

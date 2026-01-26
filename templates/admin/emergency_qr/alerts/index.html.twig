@@ -1,0 +1,426 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Alertes d'Urgence{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        .alerts-page {
+            padding: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #f2c300;
+            margin: 0;
+        }
+        .page-header h1 i {
+            margin-right: 10px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-back, .btn-export {
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+        .btn-back {
+            background: #333;
+            color: white;
+        }
+        .btn-back:hover {
+            background: #444;
+            color: white;
+        }
+        .btn-export {
+            background: #059669;
+            color: white;
+        }
+        .btn-export:hover {
+            background: #047857;
+            color: white;
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+        .stat-card.danger {
+            border-color: #dc2626;
+            background: linear-gradient(135deg, #1e1e1e, rgba(220, 38, 38, 0.1));
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #f2c300;
+        }
+        .stat-card.danger .stat-number {
+            color: #ef4444;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 20px;
+        }
+        @media (max-width: 1200px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .filters-card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        .filters-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .filter-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #2a2a2a;
+            color: white;
+        }
+        .filter-group input:focus, .filter-group select:focus {
+            border-color: #f2c300;
+            outline: none;
+        }
+        .btn-filter {
+            padding: 10px 20px;
+            background: #f2c300;
+            color: #1a1a1a;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .alerts-list {
+            background: #1e1e1e;
+            border-radius: 12px;
+            border: 1px solid #333;
+            overflow: hidden;
+        }
+        .alert-item {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+        .alert-item:last-child {
+            border-bottom: none;
+        }
+        .alert-item.active {
+            background: rgba(220, 38, 38, 0.1);
+            border-left: 4px solid #dc2626;
+        }
+        .alert-info {
+            flex: 1;
+        }
+        .alert-zone {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 5px;
+        }
+        .alert-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #888;
+        }
+        .alert-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .alert-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .alert-status.active {
+            background: #dc2626;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+        .alert-status.resolved {
+            background: #22543d;
+            color: #4ade80;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-resolve {
+            padding: 8px 15px;
+            background: #059669;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-resolve:hover {
+            background: #047857;
+        }
+        .btn-map {
+            padding: 8px 15px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        .btn-map:hover {
+            background: #444;
+        }
+        .map-card {
+            background: #1e1e1e;
+            border-radius: 12px;
+            border: 1px solid #333;
+            overflow: hidden;
+        }
+        .map-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #333;
+            font-weight: 600;
+        }
+        #alertsMap {
+            height: 500px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #444;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+<div class="alerts-page">
+    <div class="page-header">
+        <h1><i class="fas fa-bell"></i> Historique des Alertes d'Urgence</h1>
+        <div class="header-actions">
+            <a href="{{ path('admin_emergency_qr') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> QR Codes
+            </a>
+            <a href="{{ path('admin_emergency_alerts_export_pdf', app.request.query.all) }}" class="btn-export">
+                <i class="fas fa-file-pdf"></i> Export PDF
+            </a>
+        </div>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+
+    <div class="stats-row">
+        <div class="stat-card {{ stats.active > 0 ? 'danger' : '' }}">
+            <div class="stat-number">{{ stats.active }}</div>
+            <div class="stat-label">Alertes actives</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.today }}</div>
+            <div class="stat-label">Aujourd'hui</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number">{{ stats.total }}</div>
+            <div class="stat-label">Total (filtré)</div>
+        </div>
+    </div>
+
+    <div class="filters-card">
+        <form method="get" class="filters-form">
+            <div class="filter-group">
+                <label>Date début</label>
+                <input type="date" name="from" value="{{ filters.from }}">
+            </div>
+            <div class="filter-group">
+                <label>Date fin</label>
+                <input type="date" name="to" value="{{ filters.to }}">
+            </div>
+            <div class="filter-group">
+                <label>Statut</label>
+                <select name="status">
+                    <option value="">Tous</option>
+                    <option value="active" {{ filters.status == 'active' ? 'selected' }}>Actives</option>
+                    <option value="resolved" {{ filters.status == 'resolved' ? 'selected' }}>Clôturées</option>
+                </select>
+            </div>
+            <button type="submit" class="btn-filter">
+                <i class="fas fa-filter"></i> Filtrer
+            </button>
+        </form>
+    </div>
+
+    <div class="content-grid">
+        <div class="alerts-list">
+            {% if alerts|length > 0 %}
+                {% for alert in alerts %}
+                    <div class="alert-item {{ alert.isActive ? 'active' : '' }}" data-lat="{{ alert.latitude }}" data-lng="{{ alert.longitude }}">
+                        <div class="alert-info">
+                            <div class="alert-zone">
+                                <i class="fas fa-map-marker-alt"></i> {{ alert.zoneName }}
+                            </div>
+                            <div class="alert-meta">
+                                <span><i class="fas fa-clock"></i> {{ alert.createdAt|date('d/m/Y H:i:s') }}</span>
+                                {% if alert.hasLocation %}
+                                    <span><i class="fas fa-crosshairs"></i> GPS: {{ alert.latitude|slice(0, 10) }}, {{ alert.longitude|slice(0, 10) }} (±{{ alert.accuracy ?? '?' }}m)</span>
+                                {% else %}
+                                    <span><i class="fas fa-question-circle"></i> Position non disponible</span>
+                                {% endif %}
+                                {% if alert.resolvedBy %}
+                                    <span><i class="fas fa-user-check"></i> Clôturé par {{ alert.resolvedBy.prenom }} le {{ alert.resolvedAt|date('d/m/Y H:i') }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="alert-status {{ alert.isActive ? 'active' : 'resolved' }}">
+                            {{ alert.isActive ? 'ACTIVE' : 'Clôturée' }}
+                        </span>
+                        <div class="alert-actions">
+                            {% if alert.hasLocation %}
+                                <a href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}" target="_blank" class="btn-map">
+                                    <i class="fas fa-external-link-alt"></i> Maps
+                                </a>
+                            {% endif %}
+                            {% if alert.isActive and is_granted('EMERGENCY_QR_ALERTS_ACKNOWLEDGE') %}
+                                <form action="{{ path('admin_emergency_alert_resolve', {id: alert.id}) }}" method="post" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('resolve_' ~ alert.id) }}">
+                                    <button type="submit" class="btn-resolve">
+                                        <i class="fas fa-check"></i> Clôturer
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle"></i>
+                    <h3>Aucune alerte</h3>
+                    <p>Aucune alerte d'urgence ne correspond aux filtres sélectionnés.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="map-card">
+            <div class="map-header">
+                <i class="fas fa-map"></i> Carte des alertes
+            </div>
+            <div id="alertsMap"></div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize map centered on a default location (adjust as needed)
+        const map = L.map('alertsMap').setView([48.8566, 2.3522], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // Add markers for each alert with location
+        const alerts = document.querySelectorAll('.alert-item[data-lat][data-lng]');
+        const markers = [];
+
+        alerts.forEach(function(alertEl) {
+            const lat = parseFloat(alertEl.dataset.lat);
+            const lng = parseFloat(alertEl.dataset.lng);
+
+            if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
+                const isActive = alertEl.classList.contains('active');
+                const zoneName = alertEl.querySelector('.alert-zone').textContent.trim();
+                const time = alertEl.querySelector('.alert-meta span').textContent.trim();
+
+                const marker = L.marker([lat, lng], {
+                    icon: L.divIcon({
+                        className: 'custom-marker',
+                        html: `<div style="background: ${isActive ? '#dc2626' : '#22543d'}; width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.3);"></div>`,
+                        iconSize: [24, 24],
+                        iconAnchor: [12, 12]
+                    })
+                }).addTo(map);
+
+                marker.bindPopup(`<strong>${zoneName}</strong><br>${time}<br>${isActive ? '<span style="color:red">ACTIVE</span>' : 'Clôturée'}`);
+                markers.push(marker);
+            }
+        });
+
+        // Fit map to markers if any
+        if (markers.length > 0) {
+            const group = L.featureGroup(markers);
+            map.fitBounds(group.getBounds().pad(0.1));
+        }
+    });
+</script>
+{% endblock %}

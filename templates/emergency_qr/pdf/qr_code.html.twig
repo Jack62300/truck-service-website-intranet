@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>QR Code Urgence - {{ qrCode.name }}</title>
+    <style>
+        @page {
+            margin: 20mm;
+        }
+        body {
+            font-family: DejaVu Sans, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        .container {
+            text-align: center;
+            padding: 20px;
+        }
+        .header {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+            padding: 30px;
+            margin: -20px -20px 30px -20px;
+            border-radius: 0 0 20px 20px;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        .header p {
+            font-size: 18px;
+            margin: 0;
+            opacity: 0.9;
+        }
+        .qr-section {
+            margin: 40px 0;
+        }
+        .qr-code {
+            display: inline-block;
+            padding: 20px;
+            background: white;
+            border: 4px solid #dc2626;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .qr-code img {
+            display: block;
+            width: 300px;
+            height: 300px;
+        }
+        .zone-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 30px 0 10px 0;
+        }
+        .zone-desc {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .instructions {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        .instructions h2 {
+            color: #b45309;
+            font-size: 20px;
+            margin: 0 0 15px 0;
+            text-align: center;
+        }
+        .instructions ul {
+            margin: 0;
+            padding-left: 25px;
+        }
+        .instructions li {
+            margin: 10px 0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .languages {
+            display: table;
+            width: 100%;
+            margin-top: 30px;
+            border-collapse: collapse;
+        }
+        .lang-col {
+            display: table-cell;
+            width: 50%;
+            padding: 15px;
+            vertical-align: top;
+            border: 1px solid #ddd;
+        }
+        .lang-col h3 {
+            font-size: 14px;
+            color: #666;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+        }
+        .lang-col p {
+            font-size: 13px;
+            margin: 0;
+            line-height: 1.5;
+        }
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            font-size: 11px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>URGENCE / EMERGENCY</h1>
+            <p>Scannez ce QR code en cas d'urgence</p>
+        </div>
+
+        <div class="qr-section">
+            <div class="qr-code">
+                <img src="{{ qrImage }}" alt="QR Code Urgence">
+            </div>
+        </div>
+
+        <div class="zone-name">{{ qrCode.name }}</div>
+        {% if qrCode.description %}
+            <div class="zone-desc">{{ qrCode.description }}</div>
+        {% endif %}
+
+        <div class="instructions">
+            <h2>Instructions / Instructions</h2>
+            <ul>
+                <li><strong>FR:</strong> En cas d'urgence, scannez ce QR code avec votre téléphone. Votre position sera transmise aux secours.</li>
+                <li><strong>EN:</strong> In case of emergency, scan this QR code with your phone. Your location will be sent to security.</li>
+                <li><strong>DE:</strong> Im Notfall scannen Sie diesen QR-Code mit Ihrem Telefon. Ihr Standort wird an die Sicherheit übermittelt.</li>
+                <li><strong>PL:</strong> W nagłych przypadkach zeskanuj ten kod QR telefonem. Twoja lokalizacja zostanie przesłana do ochrony.</li>
+            </ul>
+        </div>
+
+        <div class="languages">
+            <div class="lang-col">
+                <h3>Français</h3>
+                <p>1. Ouvrez l'appareil photo de votre téléphone<br>
+                2. Pointez vers le QR code<br>
+                3. Appuyez sur le bouton rouge<br>
+                4. Attendez les secours</p>
+            </div>
+            <div class="lang-col">
+                <h3>English</h3>
+                <p>1. Open your phone's camera<br>
+                2. Point at the QR code<br>
+                3. Press the red button<br>
+                4. Wait for help</p>
+            </div>
+        </div>
+
+        <div class="footer">
+            Généré le {{ "now"|date("d/m/Y H:i") }} | ID: {{ qrCode.id }}
+        </div>
+    </div>
+</body>
+</html>

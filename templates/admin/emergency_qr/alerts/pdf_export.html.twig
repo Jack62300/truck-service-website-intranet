@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Export Alertes d'Urgence</title>
+    <style>
+        body {
+            font-family: DejaVu Sans, Arial, sans-serif;
+            font-size: 10pt;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #dc2626;
+        }
+        .header h1 {
+            color: #dc2626;
+            font-size: 18pt;
+            margin: 0 0 10px 0;
+        }
+        .header p {
+            color: #666;
+            margin: 5px 0;
+            font-size: 9pt;
+        }
+        .filters-info {
+            background: #f5f5f5;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 9pt;
+        }
+        .filters-info strong {
+            color: #333;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th {
+            background: #dc2626;
+            color: white;
+            padding: 10px 8px;
+            text-align: left;
+            font-size: 9pt;
+        }
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 9pt;
+            vertical-align: top;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        .status-active {
+            background: #dc2626;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 8pt;
+            font-weight: bold;
+        }
+        .status-resolved {
+            background: #22543d;
+            color: #4ade80;
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 8pt;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+            text-align: center;
+            font-size: 8pt;
+            color: #888;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HISTORIQUE DES ALERTES D'URGENCE</h1>
+        <p>Exporté le {{ exportDate|date('d/m/Y à H:i') }}</p>
+    </div>
+
+    {% if filters.from or filters.to or filters.status %}
+        <div class="filters-info">
+            <strong>Filtres appliqués :</strong>
+            {% if filters.from %}Du {{ filters.from }}{% endif %}
+            {% if filters.to %}au {{ filters.to }}{% endif %}
+            {% if filters.status %}| Statut: {{ filters.status == 'active' ? 'Actives' : 'Clôturées' }}{% endif %}
+        </div>
+    {% endif %}
+
+    {% if alerts|length > 0 %}
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th style="width: 150px;">Zone</th>
+                    <th style="width: 130px;">Date/Heure</th>
+                    <th style="width: 180px;">Position GPS</th>
+                    <th style="width: 70px;">Statut</th>
+                    <th>Résolution</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in alerts %}
+                    <tr>
+                        <td>{{ alert.id }}</td>
+                        <td><strong>{{ alert.zoneName }}</strong></td>
+                        <td>{{ alert.createdAt|date('d/m/Y H:i:s') }}</td>
+                        <td>
+                            {% if alert.hasLocation %}
+                                {{ alert.latitude|slice(0, 10) }}, {{ alert.longitude|slice(0, 10) }}<br>
+                                <small>(±{{ alert.accuracy ?? '?' }}m)</small>
+                            {% else %}
+                                <em>Non disponible</em>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="{{ alert.isActive ? 'status-active' : 'status-resolved' }}">
+                                {{ alert.isActive ? 'ACTIVE' : 'Clôturée' }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if alert.resolvedBy %}
+                                {{ alert.resolvedBy.prenom }} {{ alert.resolvedBy.nom }}<br>
+                                <small>{{ alert.resolvedAt|date('d/m/Y H:i') }}</small>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="footer">
+            Total: {{ alerts|length }} alerte(s) | Document généré automatiquement
+        </div>
+    {% else %}
+        <div class="no-data">
+            <p>Aucune alerte ne correspond aux critères de recherche.</p>
+        </div>
+    {% endif %}
+</body>
+</html>
