@@ -180,6 +180,9 @@
         const btn = document.getElementById(`btn-validate-${id}`);
         if (!btn) return;
 
+        // Récupérer le token CSRF
+        const csrfToken = btn.getAttribute('data-csrf');
+
         // Désactiver le bouton pendant la requête
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> <span>Validation...</span>';
@@ -189,45 +192,25 @@
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
                 }
             });
 
             const data = await response.json();
 
             if (data.success) {
-                // Mettre à jour le bouton
-                btn.className = 'btn-already-validated';
-                btn.innerHTML = '<i class="fas fa-check-double"></i> <span>Validé</span>';
-                btn.disabled = true;
-
-                // Mettre à jour le compteur
-                const countEl = document.getElementById(`validations-count-${id}`);
-                if (countEl) {
-                    countEl.textContent = data.count;
-                }
-
-                // Mettre à jour la liste des validations
-                const listEl = document.getElementById(`validations-list-${id}`);
-                if (listEl && data.validations) {
-                    listEl.innerHTML = data.validations.map(v => `
-                        <div class="validation-badge" title="Validé le ${v.validatedAt}">
-                            ${v.user.avatar
-                                ? `<img src="/uploads/avatars/${v.user.avatar}" alt="${v.user.prenom}" class="validation-avatar">`
-                                : `<span class="validation-avatar-placeholder">${v.user.prenom.charAt(0)}</span>`
-                            }
-                            <span class="validation-name">${v.user.prenom}</span>
-                            <i class="fas fa-check-circle validation-check"></i>
-                        </div>
-                    `).join('');
-                }
-
-                // Mettre à jour le badge sur la carte (si présent)
-                updateCardValidationBadge(id, data.count);
+                // Recharger la page et rouvrir le modal
+                window.location.href = window.location.pathname + '?openModal=' + id;
+            } else if (data.error) {
+                // Erreur (CSRF invalide, etc.)
+                console.error('Erreur:', data.error);
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-check"></i> <span>Valider la lecture</span>';
+                alert('Erreur: ' + data.error);
             } else {
-                // Déjà validé
-                btn.className = 'btn-already-validated';
-                btn.innerHTML = '<i class="fas fa-check-double"></i> <span>Déjà validé</span>';
+                // Déjà validé - recharger aussi pour mettre à jour l'affichage
+                window.location.href = window.location.pathname + '?openModal=' + id;
             }
         } catch (error) {
             console.error('Erreur lors de la validation:', error);
@@ -246,6 +229,18 @@
             }
         }
     }
+
+    // Au chargement de la page, vérifier si on doit ouvrir un modal
+    document.addEventListener('DOMContentLoaded', function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const openModalId = urlParams.get('openModal');
+        if (openModalId) {
+            openConsigneModal(openModalId);
+            // Nettoyer l'URL sans recharger la page
+            const cleanUrl = window.location.pathname;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    });
 </script>
 
 {% endblock %}

@@ -93,7 +93,9 @@
                 </span>
             </div>
             {% if app.user and not pc.isValidatedBy(app.user) %}
-                <button type="button" class="btn-validate-consigne" id="btn-validate-{{ pc.id }}" onclick="validateConsigne('{{ pc.id }}')">
+                <button type="button" class="btn-validate-consigne" id="btn-validate-{{ pc.id }}"
+                        data-csrf="{{ csrf_token('validate_consigne_' ~ pc.id) }}"
+                        onclick="validateConsigne('{{ pc.id }}')">
                     <i class="fas fa-check"></i>
                     <span>Valider la lecture</span>
                 </button>
