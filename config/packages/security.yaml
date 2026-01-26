@@ -57,6 +57,7 @@ security:
     - { path: ^/login, roles: PUBLIC_ACCESS }
     - { path: ^/logout, roles: PUBLIC_ACCESS }
     - { path: ^/2fa, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
+    - { path: ^/api/emergency, roles: PUBLIC_ACCESS }
 
     # Routes admin: tout utilisateur authentifié peut accéder
     # Les permissions granulaires sont vérifiées par les voters/IsGranted dans les controllers
