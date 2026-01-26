@@ -199,12 +199,22 @@
                 (err) => {
                     gpsBtn.className = 'gps-btn error';
                     let msg = 'Erreur GPS';
-                    if (err.code === 1) msg = 'GPS refusé - Autorisez';
-                    if (err.code === 2) msg = 'GPS indisponible';
-                    if (err.code === 3) msg = 'Timeout GPS';
+                    let help = '';
+                    if (err.code === 1) {
+                        msg = 'GPS bloqué';
+                        help = '👆 Cliquez sur le cadenas 🔒 en haut → Position → Autoriser';
+                    }
+                    if (err.code === 2) {
+                        msg = 'GPS indisponible';
+                        help = 'Activez le GPS dans les paramètres du téléphone';
+                    }
+                    if (err.code === 3) {
+                        msg = 'GPS lent';
+                        help = 'Allez dehors et réessayez';
+                    }
                     gpsBtn.innerHTML = '<i class="fas fa-redo"></i> ' + msg;
                     gpsResult.className = 'gps-result err';
-                    gpsResult.textContent = 'Cliquez pour réessayer';
+                    gpsResult.innerHTML = help || 'Cliquez pour réessayer';
                 },
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
