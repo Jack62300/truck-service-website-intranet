@@ -52,7 +52,9 @@ class EmergencyQrAlertController extends AbstractController
             'success' => true,
             'alerts' => array_map(fn($a) => [
                 'id' => $a->getId(),
+                'type' => 'emergency_qr',
                 'zoneName' => $a->getQrCode()->getName(),
+                'message' => sprintf('ALERTE URGENCE - Zone: %s', $a->getQrCode()->getName()),
                 'createdAt' => $a->getCreatedAt()->format('Y-m-d H:i:s'),
                 'hasLocation' => $a->hasLocation(),
                 'location' => $a->hasLocation() ? [

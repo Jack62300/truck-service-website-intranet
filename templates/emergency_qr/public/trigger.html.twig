@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Alerte d'Urgence - {{ qrCode.name }}</title>
+    <title>Emergency Alert / Alerte d'Urgence - {{ qrCode.name }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * {
@@ -28,7 +28,7 @@
             text-align: center;
         }
         .header {
-            margin-bottom: 30px;
+            margin-bottom: 20px;
         }
         .header i {
             font-size: 3rem;
@@ -36,9 +36,12 @@
             margin-bottom: 15px;
         }
         .header h1 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            line-height: 1.3;
         }
+        .header h1 .fr { color: #fff; }
+        .header h1 .en { color: #aaa; font-size: 0.9em; }
         .zone-name {
             font-size: 1.2rem;
             color: #f2c300;
@@ -55,18 +58,18 @@
             background: linear-gradient(145deg, #ff4444, #cc0000);
             border: 8px solid #ff6666;
             color: white;
-            font-size: 1.3rem;
+            font-size: 1.1rem;
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 10px 40px rgba(255, 0, 0, 0.4),
                         inset 0 -5px 20px rgba(0, 0, 0, 0.3);
             transition: all 0.2s ease;
-            margin: 30px auto;
+            margin: 20px auto;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            line-height: 1.4;
+            line-height: 1.3;
         }
         .alert-btn:hover {
             transform: scale(1.05);
@@ -83,14 +86,16 @@
         }
         .alert-btn i {
             font-size: 2.5rem;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
+        .alert-btn .btn-text-fr { font-size: 1.1rem; }
+        .alert-btn .btn-text-en { font-size: 0.85rem; color: #ffcccc; margin-top: 3px; }
         .location-status {
-            margin-top: 20px;
+            margin-top: 15px;
             padding: 10px 20px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 20px;
-            font-size: 0.9rem;
+            font-size: 0.85rem;
             color: #aaa;
         }
         .location-status.success {
@@ -101,8 +106,12 @@
             color: #f87171;
             background: rgba(248, 113, 113, 0.1);
         }
+        .location-status.waiting {
+            color: #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+        }
         .status {
-            margin-top: 30px;
+            margin-top: 20px;
             padding: 20px;
             border-radius: 15px;
             display: none;
@@ -121,23 +130,41 @@
             border: 2px solid #f87171;
         }
         .status h3 {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             margin-bottom: 10px;
         }
         .status p {
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: #ccc;
+            margin: 5px 0;
         }
         .instructions {
-            margin-top: 30px;
+            margin-top: 20px;
             padding: 15px;
             background: rgba(255, 255, 255, 0.05);
             border-radius: 10px;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             color: #888;
+            text-align: left;
+        }
+        .instructions .lang-block {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .instructions .lang-block:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .instructions .lang-label {
+            font-weight: bold;
+            color: #f2c300;
+            margin-bottom: 5px;
+            display: block;
         }
         .instructions p {
-            margin: 5px 0;
+            margin: 3px 0;
         }
         .spinner {
             animation: spin 1s linear infinite;
@@ -146,33 +173,53 @@
             from { transform: rotate(0deg); }
             to { transform: rotate(360deg); }
         }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .alert-btn.pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <i class="fas fa-exclamation-triangle"></i>
-            <h1>Alerte d'Urgence</h1>
+            <h1>
+                <span class="fr">Alerte d'Urgence</span><br>
+                <span class="en">Emergency Alert</span>
+            </h1>
             <p class="zone-name"><i class="fas fa-map-marker-alt"></i> {{ qrCode.name }}</p>
             {% if qrCode.description %}
                 <p class="zone-desc">{{ qrCode.description }}</p>
             {% endif %}
         </div>
 
-        <button id="alertBtn" class="alert-btn" onclick="triggerAlert()">
+        <button id="alertBtn" class="alert-btn pulse" onclick="triggerAlert()">
             <i class="fas fa-hand-paper"></i>
-            APPUYER<br>POUR ALERTER
+            <span class="btn-text-fr">APPUYER POUR ALERTER</span>
+            <span class="btn-text-en">PRESS TO ALERT</span>
         </button>
 
-        <div class="location-status" id="locationStatus">
-            <i class="fas fa-spinner spinner"></i> Recherche de votre position GPS...
+        <div class="location-status waiting" id="locationStatus">
+            <i class="fas fa-spinner spinner"></i>
+            Recherche GPS... / Getting GPS...
         </div>
 
         <div id="status" class="status"></div>
 
         <div class="instructions">
-            <p><i class="fas fa-info-circle"></i> En cas d'urgence, appuyez sur le bouton rouge.</p>
-            <p>Les agents de sécurité seront immédiatement alertés avec votre position.</p>
+            <div class="lang-block">
+                <span class="lang-label">🇫🇷 Français</span>
+                <p><i class="fas fa-info-circle"></i> En cas d'urgence, appuyez sur le bouton rouge.</p>
+                <p>Les agents de sécurité seront immédiatement alertés avec votre position.</p>
+            </div>
+            <div class="lang-block">
+                <span class="lang-label">🇬🇧 English</span>
+                <p><i class="fas fa-info-circle"></i> In case of emergency, press the red button.</p>
+                <p>Security guards will be immediately alerted with your location.</p>
+            </div>
         </div>
     </div>
 
@@ -181,34 +228,75 @@
         let longitude = null;
         let accuracy = null;
         let locationReady = false;
+        let locationError = false;
+        let watchId = null;
 
-        // Get GPS location
+        // Get GPS location with watchPosition for better accuracy
         if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
+            const statusEl = document.getElementById('locationStatus');
+
+            // Use watchPosition for continuous updates and better accuracy
+            watchId = navigator.geolocation.watchPosition(
                 (pos) => {
                     latitude = pos.coords.latitude;
                     longitude = pos.coords.longitude;
                     accuracy = Math.round(pos.coords.accuracy);
                     locationReady = true;
-                    const statusEl = document.getElementById('locationStatus');
+                    locationError = false;
+
                     statusEl.className = 'location-status success';
-                    statusEl.innerHTML = `<i class="fas fa-check-circle"></i> Position GPS obtenue (±${accuracy}m)`;
+                    statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
+
+                    console.log('Position GPS:', latitude, longitude, 'Précision:', accuracy + 'm');
                 },
                 (err) => {
-                    const statusEl = document.getElementById('locationStatus');
+                    locationError = true;
                     statusEl.className = 'location-status error';
-                    statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> Position GPS non disponible';
+
+                    let errorMsg = '';
+                    switch(err.code) {
+                        case err.PERMISSION_DENIED:
+                            errorMsg = 'GPS refusé / GPS denied';
+                            break;
+                        case err.POSITION_UNAVAILABLE:
+                            errorMsg = 'GPS indisponible / GPS unavailable';
+                            break;
+                        case err.TIMEOUT:
+                            errorMsg = 'GPS timeout - Réessayez / Retry';
+                            break;
+                        default:
+                            errorMsg = 'Erreur GPS / GPS error';
+                    }
+                    statusEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMsg}`;
+                    console.error('Erreur géolocalisation:', err);
                 },
                 {
                     enableHighAccuracy: true,
-                    timeout: 15000,
+                    timeout: 30000,
                     maximumAge: 0
                 }
+            );
+
+            // Also try getCurrentPosition as fallback
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    if (!locationReady) {
+                        latitude = pos.coords.latitude;
+                        longitude = pos.coords.longitude;
+                        accuracy = Math.round(pos.coords.accuracy);
+                        locationReady = true;
+
+                        statusEl.className = 'location-status success';
+                        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
+                    }
+                },
+                () => {},
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         } else {
             const statusEl = document.getElementById('locationStatus');
             statusEl.className = 'location-status error';
-            statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> Géolocalisation non supportée';
+            statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> GPS non supporté / GPS not supported';
         }
 
         async function triggerAlert() {
@@ -216,7 +304,8 @@
             const status = document.getElementById('status');
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner spinner"></i><br>ENVOI...';
+            btn.classList.remove('pulse');
+            btn.innerHTML = '<i class="fas fa-spinner spinner"></i><br>ENVOI... / SENDING...';
 
             try {
                 const response = await fetch('{{ path('api_emergency_qr_trigger', {token: token}) }}', {
@@ -234,27 +323,37 @@
                 const data = await response.json();
 
                 if (data.success) {
+                    // Stop watching position
+                    if (watchId) {
+                        navigator.geolocation.clearWatch(watchId);
+                    }
+
                     status.className = 'status success';
                     status.style.display = 'block';
                     status.innerHTML = `
                         <i class="fas fa-check-circle"></i>
-                        <h3>Alerte envoyée !</h3>
-                        <p>Les secours ont été notifiés et arrivent.</p>
-                        <p style="margin-top: 10px; font-size: 0.85rem;">Restez à votre position si possible.</p>
+                        <h3>Alerte envoyée ! / Alert sent!</h3>
+                        <p>🇫🇷 Les secours ont été notifiés et arrivent.</p>
+                        <p>🇬🇧 Help has been notified and is on the way.</p>
+                        <p style="margin-top: 15px; font-size: 0.85rem; color: #4ade80;">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Restez à votre position / Stay at your location
+                        </p>
                     `;
-                    btn.innerHTML = '<i class="fas fa-check"></i><br>ENVOYÉ';
+                    btn.innerHTML = '<i class="fas fa-check"></i><br>ENVOYÉ / SENT';
                 } else {
-                    throw new Error(data.error || 'Erreur lors de l\'envoi');
+                    throw new Error(data.error || 'Erreur / Error');
                 }
             } catch (e) {
                 status.className = 'status error';
                 status.style.display = 'block';
                 status.innerHTML = `
-                    <h3>Erreur</h3>
+                    <h3>Erreur / Error</h3>
                     <p>${e.message}</p>
+                    <p style="margin-top: 10px;">Réessayez / Try again</p>
                 `;
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-redo"></i><br>RÉESSAYER';
+                btn.innerHTML = '<i class="fas fa-redo"></i><br>RÉESSAYER / RETRY';
             }
         }
     </script>

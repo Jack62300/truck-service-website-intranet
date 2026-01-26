@@ -186,6 +186,21 @@ class NotificationPush {
                     }
                 });
             }
+
+            // Vérifier les alertes QR d'urgence
+            const emergencyResponse = await fetch('/admin/emergency-alerts/api/unread');
+            const emergencyData = await emergencyResponse.json();
+
+            if (emergencyData.success && emergencyData.alerts.length > 0) {
+                emergencyData.alerts.forEach(alert => {
+                    const emergencyId = `emergency_qr_${alert.id}`;
+                    if (!this.shownSOSAlerts.has(emergencyId)) {
+                        this.showEmergencyQrAlert(alert);
+                        this.shownSOSAlerts.add(emergencyId);
+                        this.startSOSSound();
+                    }
+                });
+            }
         } catch (error) {
             console.error('Erreur lors de la récupération des notifications:', error);
         }
