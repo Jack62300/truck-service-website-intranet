@@ -3,14 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Emergency Alert / Alerte d'Urgence - {{ qrCode.name }}</title>
+    <title>🚨 Urgence - {{ qrCode.name }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
@@ -20,417 +16,233 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 15px;
         }
-        .container {
-            max-width: 400px;
-            width: 100%;
-            text-align: center;
-        }
-        .header {
-            margin-bottom: 20px;
-        }
-        .header i {
-            font-size: 3rem;
-            color: #ff4444;
+        .container { max-width: 380px; width: 100%; text-align: center; }
+
+        .header { margin-bottom: 15px; }
+        .header i { font-size: 2.5rem; color: #ff4444; }
+        .header h1 { font-size: 1.2rem; margin-top: 10px; }
+        .header .zone { font-size: 1rem; color: #f2c300; margin-top: 5px; }
+
+        /* GPS BUTTON */
+        .gps-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
             margin-bottom: 15px;
         }
-        .header h1 {
-            font-size: 1.5rem;
-            margin-bottom: 5px;
-            line-height: 1.3;
-        }
-        .header h1 .fr { color: #fff; }
-        .header h1 .en { color: #aaa; font-size: 0.9em; }
-        .zone-name {
-            font-size: 1.2rem;
-            color: #f2c300;
-            margin-bottom: 5px;
-        }
-        .zone-desc {
-            font-size: 0.9rem;
-            color: #888;
-        }
-        .alert-btn {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            background: linear-gradient(145deg, #ff4444, #cc0000);
-            border: 8px solid #ff6666;
-            color: white;
-            font-size: 1.1rem;
+        .gps-btn {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 2px solid #4ade80;
+            background: transparent;
+            color: #4ade80;
+            font-size: 1rem;
             font-weight: bold;
             cursor: pointer;
-            box-shadow: 0 10px 40px rgba(255, 0, 0, 0.4),
-                        inset 0 -5px 20px rgba(0, 0, 0, 0.3);
-            transition: all 0.2s ease;
-            margin: 20px auto;
+        }
+        .gps-btn:active { transform: scale(0.98); }
+        .gps-btn.loading {
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+        .gps-btn.success {
+            border-color: #4ade80;
+            background: rgba(74, 222, 128, 0.15);
+        }
+        .gps-btn.error {
+            border-color: #f87171;
+            color: #f87171;
+        }
+        .gps-result {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #888;
+        }
+        .gps-result.ok { color: #4ade80; }
+        .gps-result.err { color: #f87171; }
+        .skip-link {
+            display: block;
+            margin-top: 10px;
+            color: #666;
+            font-size: 0.75rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* ALERT BUTTON */
+        .alert-btn {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ff4444, #cc0000);
+            border: 6px solid #ff6666;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 30px rgba(255, 0, 0, 0.4);
+            margin: 10px auto;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            line-height: 1.3;
         }
-        .alert-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 15px 50px rgba(255, 0, 0, 0.5);
-        }
-        .alert-btn:active {
-            transform: scale(0.95);
-        }
+        .alert-btn:active { transform: scale(0.95); }
         .alert-btn:disabled {
-            background: linear-gradient(145deg, #666, #444);
-            border-color: #888;
-            cursor: not-allowed;
+            background: linear-gradient(145deg, #555, #333);
+            border-color: #666;
             box-shadow: none;
         }
-        .alert-btn i {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
-        }
-        .alert-btn .btn-text-fr { font-size: 1.1rem; }
-        .alert-btn .btn-text-en { font-size: 0.85rem; color: #ffcccc; margin-top: 3px; }
-        .location-status {
-            margin-top: 15px;
-            padding: 10px 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
-            font-size: 0.85rem;
-            color: #aaa;
-        }
-        .location-status.success {
-            color: #4ade80;
-            background: rgba(74, 222, 128, 0.1);
-        }
-        .location-status.error {
-            color: #f87171;
-            background: rgba(248, 113, 113, 0.1);
-        }
-        .location-status.waiting {
-            color: #fbbf24;
-            background: rgba(251, 191, 36, 0.1);
-        }
+        .alert-btn i { font-size: 2rem; margin-bottom: 5px; }
+        .alert-btn .sub { font-size: 0.7rem; color: #ffcccc; margin-top: 3px; }
+
+        /* STATUS */
         .status {
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
             display: none;
         }
         .status.success {
-            background: linear-gradient(135deg, #22543d, #166534);
+            background: rgba(34, 84, 61, 0.8);
             border: 2px solid #4ade80;
         }
-        .status.success i {
-            font-size: 3rem;
-            color: #4ade80;
-            margin-bottom: 15px;
-        }
         .status.error {
-            background: linear-gradient(135deg, #742a2a, #991b1b);
+            background: rgba(116, 42, 42, 0.8);
             border: 2px solid #f87171;
         }
-        .status h3 {
-            font-size: 1.2rem;
-            margin-bottom: 10px;
-        }
-        .status p {
-            font-size: 0.9rem;
-            color: #ccc;
-            margin: 5px 0;
-        }
-        .instructions {
-            margin-top: 20px;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            font-size: 0.8rem;
-            color: #888;
+        .status h3 { font-size: 1rem; margin-bottom: 5px; }
+        .status p { font-size: 0.8rem; color: #ccc; }
+
+        /* INSTRUCTIONS */
+        .info {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 8px;
+            font-size: 0.7rem;
+            color: #666;
             text-align: left;
         }
-        .instructions .lang-block {
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255,255,255,0.1);
-        }
-        .instructions .lang-block:last-child {
-            margin-bottom: 0;
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-        .instructions .lang-label {
-            font-weight: bold;
-            color: #f2c300;
-            margin-bottom: 5px;
-            display: block;
-        }
-        .instructions p {
-            margin: 3px 0;
-        }
-        .spinner {
-            animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-        }
-        .alert-btn.pulse {
-            animation: pulse 1.5s ease-in-out infinite;
-        }
+        .info b { color: #f2c300; }
+
+        .spin { animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <i class="fas fa-exclamation-triangle"></i>
-            <h1>
-                <span class="fr">Alerte d'Urgence</span><br>
-                <span class="en">Emergency Alert</span>
-            </h1>
-            <p class="zone-name"><i class="fas fa-map-marker-alt"></i> {{ qrCode.name }}</p>
-            {% if qrCode.description %}
-                <p class="zone-desc">{{ qrCode.description }}</p>
-            {% endif %}
+            <h1>Alerte d'Urgence / Emergency</h1>
+            <div class="zone"><i class="fas fa-map-marker-alt"></i> {{ qrCode.name }}</div>
         </div>
 
-        <button id="alertBtn" class="alert-btn pulse" onclick="triggerAlert()">
-            <i class="fas fa-hand-paper"></i>
-            <span class="btn-text-fr">APPUYER POUR ALERTER</span>
-            <span class="btn-text-en">PRESS TO ALERT</span>
+        <!-- ÉTAPE 1: GPS -->
+        <div class="gps-box">
+            <button class="gps-btn" id="gpsBtn" onclick="getGPS()">
+                <i class="fas fa-location-crosshairs"></i> Activer GPS
+            </button>
+            <div class="gps-result" id="gpsResult"></div>
+            <span class="skip-link" id="skipLink" onclick="skipGPS()">Continuer sans GPS</span>
+        </div>
+
+        <!-- ÉTAPE 2: ALERTE -->
+        <button class="alert-btn" id="alertBtn" onclick="sendAlert()">
+            <i class="fas fa-bell"></i>
+            ALERTER
+            <span class="sub">SEND ALERT</span>
         </button>
 
-        <div class="location-status waiting" id="locationStatus">
-            <i class="fas fa-spinner spinner"></i>
-            Recherche GPS... / Getting GPS...
-        </div>
+        <div class="status" id="status"></div>
 
-        <div id="status" class="status"></div>
-
-        <div class="instructions">
-            <div class="lang-block">
-                <span class="lang-label">🇫🇷 Français</span>
-                <p><i class="fas fa-info-circle"></i> En cas d'urgence, appuyez sur le bouton rouge.</p>
-                <p>Les agents de sécurité seront immédiatement alertés avec votre position.</p>
-            </div>
-            <div class="lang-block">
-                <span class="lang-label">🇬🇧 English</span>
-                <p><i class="fas fa-info-circle"></i> In case of emergency, press the red button.</p>
-                <p>Security guards will be immediately alerted with your location.</p>
-            </div>
+        <div class="info">
+            <b>🇫🇷</b> Cliquez sur GPS puis sur ALERTER.<br>
+            <b>🇬🇧</b> Click GPS then ALERT button.
         </div>
     </div>
 
     <script>
-        let latitude = null;
-        let longitude = null;
-        let accuracy = null;
-        let locationReady = false;
-        let locationError = false;
-        let watchId = null;
+        let lat = null, lon = null, acc = null;
+        const gpsBtn = document.getElementById('gpsBtn');
+        const gpsResult = document.getElementById('gpsResult');
+        const skipLink = document.getElementById('skipLink');
+        const alertBtn = document.getElementById('alertBtn');
+        const status = document.getElementById('status');
 
-        const statusEl = document.getElementById('locationStatus');
-
-        // Check if we're on HTTPS (required for geolocation)
-        if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
-            console.warn('Geolocation requires HTTPS');
-        }
-
-        async function requestLocation() {
+        function getGPS() {
             if (!navigator.geolocation) {
-                statusEl.className = 'location-status error';
-                statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> GPS non supporté / GPS not supported';
+                gpsBtn.className = 'gps-btn error';
+                gpsBtn.innerHTML = '<i class="fas fa-times"></i> GPS non supporté';
                 return;
             }
 
-            statusEl.className = 'location-status waiting';
-            statusEl.innerHTML = '<i class="fas fa-spinner spinner"></i> Recherche GPS... / Getting GPS...';
+            gpsBtn.className = 'gps-btn loading';
+            gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> Recherche...';
+            gpsResult.textContent = '';
 
-            // Check permission status first (if supported)
-            if (navigator.permissions && navigator.permissions.query) {
-                try {
-                    const permissionStatus = await navigator.permissions.query({ name: 'geolocation' });
-                    console.log('Permission status:', permissionStatus.state);
-
-                    if (permissionStatus.state === 'denied') {
-                        statusEl.className = 'location-status error';
-                        statusEl.innerHTML = `
-                            <i class="fas fa-exclamation-circle"></i>
-                            GPS bloqué / GPS blocked<br>
-                            <small style="font-size: 0.75rem;">Activez la localisation dans les paramètres / Enable location in settings</small>
-                        `;
-                        return;
-                    }
-
-                    // Listen for permission changes
-                    permissionStatus.onchange = () => {
-                        console.log('Permission changed to:', permissionStatus.state);
-                        if (permissionStatus.state === 'granted') {
-                            requestLocation();
-                        }
-                    };
-                } catch (e) {
-                    console.log('Permissions API not fully supported:', e);
-                }
-            }
-
-            // Request location - this should trigger the permission prompt
-            try {
-                // Use getCurrentPosition first to trigger permission prompt
-                navigator.geolocation.getCurrentPosition(
-                    (pos) => {
-                        latitude = pos.coords.latitude;
-                        longitude = pos.coords.longitude;
-                        accuracy = Math.round(pos.coords.accuracy);
-                        locationReady = true;
-                        locationError = false;
-
-                        statusEl.className = 'location-status success';
-                        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
-                        console.log('Position GPS:', latitude, longitude, 'Précision:', accuracy + 'm');
-
-                        // Now start watching for better accuracy
-                        startWatchingPosition();
-                    },
-                    (err) => {
-                        handleLocationError(err);
-                    },
-                    {
-                        enableHighAccuracy: true,
-                        timeout: 20000,
-                        maximumAge: 0
-                    }
-                );
-            } catch (e) {
-                console.error('Geolocation error:', e);
-                statusEl.className = 'location-status error';
-                statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> Erreur GPS / GPS error';
-            }
-        }
-
-        function startWatchingPosition() {
-            if (watchId) {
-                navigator.geolocation.clearWatch(watchId);
-            }
-
-            watchId = navigator.geolocation.watchPosition(
+            navigator.geolocation.getCurrentPosition(
                 (pos) => {
-                    latitude = pos.coords.latitude;
-                    longitude = pos.coords.longitude;
-                    accuracy = Math.round(pos.coords.accuracy);
-                    locationReady = true;
+                    lat = pos.coords.latitude;
+                    lon = pos.coords.longitude;
+                    acc = Math.round(pos.coords.accuracy);
 
-                    statusEl.className = 'location-status success';
-                    statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
+                    gpsBtn.className = 'gps-btn success';
+                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> GPS OK';
+                    gpsResult.className = 'gps-result ok';
+                    gpsResult.textContent = '±' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
+                    skipLink.style.display = 'none';
                 },
                 (err) => {
-                    // Only show error if we don't have a position yet
-                    if (!locationReady) {
-                        handleLocationError(err);
-                    }
+                    gpsBtn.className = 'gps-btn error';
+                    let msg = 'Erreur GPS';
+                    if (err.code === 1) msg = 'GPS refusé - Autorisez';
+                    if (err.code === 2) msg = 'GPS indisponible';
+                    if (err.code === 3) msg = 'Timeout GPS';
+                    gpsBtn.innerHTML = '<i class="fas fa-redo"></i> ' + msg;
+                    gpsResult.className = 'gps-result err';
+                    gpsResult.textContent = 'Cliquez pour réessayer';
                 },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 30000,
-                    maximumAge: 0
-                }
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
         }
 
-        function handleLocationError(err) {
-            locationError = true;
-            statusEl.className = 'location-status error';
-
-            let errorMsg = '';
-            let helpMsg = '';
-            switch(err.code) {
-                case 1: // PERMISSION_DENIED
-                    errorMsg = 'GPS refusé / GPS denied';
-                    helpMsg = 'Autorisez la localisation / Allow location access';
-                    break;
-                case 2: // POSITION_UNAVAILABLE
-                    errorMsg = 'GPS indisponible / GPS unavailable';
-                    helpMsg = 'Activez le GPS / Turn on GPS';
-                    break;
-                case 3: // TIMEOUT
-                    errorMsg = 'GPS lent / GPS slow';
-                    helpMsg = 'Patientez ou allez dehors / Wait or go outside';
-                    break;
-                default:
-                    errorMsg = 'Erreur GPS / GPS error';
-                    helpMsg = '';
-            }
-
-            statusEl.innerHTML = `
-                <i class="fas fa-exclamation-circle"></i> ${errorMsg}
-                ${helpMsg ? `<br><small style="font-size: 0.75rem;">${helpMsg}</small>` : ''}
-                <br><button onclick="requestLocation()" style="margin-top: 8px; padding: 5px 15px; border-radius: 15px; border: 1px solid #f87171; background: transparent; color: #f87171; cursor: pointer;">
-                    <i class="fas fa-redo"></i> Réessayer / Retry
-                </button>
-            `;
-            console.error('Erreur géolocalisation:', err);
+        function skipGPS() {
+            skipLink.style.display = 'none';
+            gpsBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> Sans GPS';
+            gpsBtn.disabled = true;
+            gpsResult.textContent = 'Position non disponible';
         }
 
-        // Start requesting location when page loads
-        requestLocation();
-
-        async function triggerAlert() {
-            const btn = document.getElementById('alertBtn');
-            const status = document.getElementById('status');
-
-            btn.disabled = true;
-            btn.classList.remove('pulse');
-            btn.innerHTML = '<i class="fas fa-spinner spinner"></i><br>ENVOI... / SENDING...';
+        async function sendAlert() {
+            alertBtn.disabled = true;
+            alertBtn.innerHTML = '<i class="fas fa-spinner spin"></i><br>ENVOI...';
 
             try {
-                const response = await fetch('{{ path('api_emergency_qr_trigger', {token: token}) }}', {
+                const res = await fetch('{{ path('api_emergency_qr_trigger', {token: token}) }}', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        latitude: latitude,
-                        longitude: longitude,
-                        accuracy: accuracy
-                    })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ latitude: lat, longitude: lon, accuracy: acc })
                 });
-
-                const data = await response.json();
+                const data = await res.json();
 
                 if (data.success) {
-                    // Stop watching position
-                    if (watchId) {
-                        navigator.geolocation.clearWatch(watchId);
-                    }
-
                     status.className = 'status success';
+                    status.innerHTML = '<h3><i class="fas fa-check-circle"></i> Alerte envoyée!</h3><p>Les secours arrivent. Restez ici.</p>';
                     status.style.display = 'block';
-                    status.innerHTML = `
-                        <i class="fas fa-check-circle"></i>
-                        <h3>Alerte envoyée ! / Alert sent!</h3>
-                        <p>🇫🇷 Les secours ont été notifiés et arrivent.</p>
-                        <p>🇬🇧 Help has been notified and is on the way.</p>
-                        <p style="margin-top: 15px; font-size: 0.85rem; color: #4ade80;">
-                            <i class="fas fa-map-marker-alt"></i>
-                            Restez à votre position / Stay at your location
-                        </p>
-                    `;
-                    btn.innerHTML = '<i class="fas fa-check"></i><br>ENVOYÉ / SENT';
+                    alertBtn.innerHTML = '<i class="fas fa-check"></i><br>ENVOYÉ';
                 } else {
-                    throw new Error(data.error || 'Erreur / Error');
+                    throw new Error(data.error || 'Erreur');
                 }
             } catch (e) {
                 status.className = 'status error';
+                status.innerHTML = '<h3>Erreur</h3><p>' + e.message + '</p>';
                 status.style.display = 'block';
-                status.innerHTML = `
-                    <h3>Erreur / Error</h3>
-                    <p>${e.message}</p>
-                    <p style="margin-top: 10px;">Réessayez / Try again</p>
-                `;
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-redo"></i><br>RÉESSAYER / RETRY';
+                alertBtn.disabled = false;
+                alertBtn.innerHTML = '<i class="fas fa-redo"></i><br>RÉESSAYER';
             }
         }
     </script>
