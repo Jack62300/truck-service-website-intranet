@@ -19,8 +19,7 @@ class EmergencyQrAlertManager
         private readonly HubInterface $hub,
         private readonly EmailNotificationService $emailNotificationService,
         private readonly UserRepository $userRepository,
-        private readonly TwilioWhatsAppService $whatsAppService,
-        private readonly FirebasePushService $fcmService,
+        private readonly DiscordWebhookService $discordService,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -80,32 +79,18 @@ class EmergencyQrAlertManager
             $this->logger->error("Erreur email alerte urgence: " . $e->getMessage());
         }
 
-        // 5) Envoyer notifications push FCM (réveil pour ceux qui n'ont pas le dashboard ouvert)
+        // 5) Envoyer alerte Discord (ping rôle SOS + carte GPS)
         try {
-            $fcmCount = $this->fcmService->sendEmergencyAlertToAll(
-                $qrCode->getName(),
-                $alert->hasLocation() ? (float)$alert->getLatitude() : null,
-                $alert->hasLocation() ? (float)$alert->getLongitude() : null,
-                $alert->getAccuracy(),
-                $alert->getId()
-            );
-            $this->logger->info("FCM: {$fcmCount} notifications envoyées pour alerte #{$alert->getId()}");
-        } catch (\Exception $e) {
-            $this->logger->error("Erreur FCM alerte urgence: " . $e->getMessage());
-        }
-
-        // 6) Envoyer WhatsApp via Twilio
-        try {
-            $waCount = $this->whatsAppService->sendEmergencyAlert(
+            $discordSent = $this->discordService->sendEmergencyAlert(
                 $qrCode->getName(),
                 $alert->hasLocation() ? (float)$alert->getLatitude() : null,
                 $alert->hasLocation() ? (float)$alert->getLongitude() : null,
                 $alert->getAccuracy(),
                 $alert->getCreatedAt()
             );
-            $this->logger->info("WhatsApp: {$waCount} messages envoyés pour alerte #{$alert->getId()}");
+            $this->logger->info("Discord: alerte " . ($discordSent ? 'envoyée' : 'échec') . " pour alerte #{$alert->getId()}");
         } catch (\Exception $e) {
-            $this->logger->error("Erreur WhatsApp alerte urgence: " . $e->getMessage());
+            $this->logger->error("Erreur Discord alerte urgence: " . $e->getMessage());
         }
 
         return $alert;

@@ -159,16 +159,10 @@ services:
             $secretKey: '%env(QR_CODE_SECRET_KEY)%'
             $appBaseUrl: '%env(APP_BASE_URL)%'
 
-    App\Service\TwilioWhatsAppService:
+    App\Service\DiscordWebhookService:
         arguments:
-            $accountSid: '%env(TWILIO_ACCOUNT_SID)%'
-            $authToken: '%env(TWILIO_AUTH_TOKEN)%'
-            $fromNumber: '%env(TWILIO_WHATSAPP_FROM)%'
-            $emergencyRecipients: '%env(csv:EMERGENCY_WHATSAPP_RECIPIENTS)%'
-
-    App\Service\FirebasePushService:
-        arguments:
-            $serverKey: '%env(FIREBASE_SERVER_KEY)%'
+            $webhookUrl: '%env(default::DISCORD_WEBHOOK_URL)%'
+            $sosRoleId: '%env(default::DISCORD_SOS_ROLE_ID)%'
 
     App\Service\RoundPhotoUploader:
         arguments:
