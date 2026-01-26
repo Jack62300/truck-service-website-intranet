@@ -231,44 +231,105 @@
         let locationError = false;
         let watchId = null;
 
-        // Get GPS location with watchPosition for better accuracy
-        if (navigator.geolocation) {
-            const statusEl = document.getElementById('locationStatus');
+        const statusEl = document.getElementById('locationStatus');
 
-            // Use watchPosition for continuous updates and better accuracy
+        // Check if we're on HTTPS (required for geolocation)
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost') {
+            console.warn('Geolocation requires HTTPS');
+        }
+
+        async function requestLocation() {
+            if (!navigator.geolocation) {
+                statusEl.className = 'location-status error';
+                statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> GPS non supporté / GPS not supported';
+                return;
+            }
+
+            statusEl.className = 'location-status waiting';
+            statusEl.innerHTML = '<i class="fas fa-spinner spinner"></i> Recherche GPS... / Getting GPS...';
+
+            // Check permission status first (if supported)
+            if (navigator.permissions && navigator.permissions.query) {
+                try {
+                    const permissionStatus = await navigator.permissions.query({ name: 'geolocation' });
+                    console.log('Permission status:', permissionStatus.state);
+
+                    if (permissionStatus.state === 'denied') {
+                        statusEl.className = 'location-status error';
+                        statusEl.innerHTML = `
+                            <i class="fas fa-exclamation-circle"></i>
+                            GPS bloqué / GPS blocked<br>
+                            <small style="font-size: 0.75rem;">Activez la localisation dans les paramètres / Enable location in settings</small>
+                        `;
+                        return;
+                    }
+
+                    // Listen for permission changes
+                    permissionStatus.onchange = () => {
+                        console.log('Permission changed to:', permissionStatus.state);
+                        if (permissionStatus.state === 'granted') {
+                            requestLocation();
+                        }
+                    };
+                } catch (e) {
+                    console.log('Permissions API not fully supported:', e);
+                }
+            }
+
+            // Request location - this should trigger the permission prompt
+            try {
+                // Use getCurrentPosition first to trigger permission prompt
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        latitude = pos.coords.latitude;
+                        longitude = pos.coords.longitude;
+                        accuracy = Math.round(pos.coords.accuracy);
+                        locationReady = true;
+                        locationError = false;
+
+                        statusEl.className = 'location-status success';
+                        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
+                        console.log('Position GPS:', latitude, longitude, 'Précision:', accuracy + 'm');
+
+                        // Now start watching for better accuracy
+                        startWatchingPosition();
+                    },
+                    (err) => {
+                        handleLocationError(err);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 20000,
+                        maximumAge: 0
+                    }
+                );
+            } catch (e) {
+                console.error('Geolocation error:', e);
+                statusEl.className = 'location-status error';
+                statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> Erreur GPS / GPS error';
+            }
+        }
+
+        function startWatchingPosition() {
+            if (watchId) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+
             watchId = navigator.geolocation.watchPosition(
                 (pos) => {
                     latitude = pos.coords.latitude;
                     longitude = pos.coords.longitude;
                     accuracy = Math.round(pos.coords.accuracy);
                     locationReady = true;
-                    locationError = false;
 
                     statusEl.className = 'location-status success';
                     statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
-
-                    console.log('Position GPS:', latitude, longitude, 'Précision:', accuracy + 'm');
                 },
                 (err) => {
-                    locationError = true;
-                    statusEl.className = 'location-status error';
-
-                    let errorMsg = '';
-                    switch(err.code) {
-                        case err.PERMISSION_DENIED:
-                            errorMsg = 'GPS refusé / GPS denied';
-                            break;
-                        case err.POSITION_UNAVAILABLE:
-                            errorMsg = 'GPS indisponible / GPS unavailable';
-                            break;
-                        case err.TIMEOUT:
-                            errorMsg = 'GPS timeout - Réessayez / Retry';
-                            break;
-                        default:
-                            errorMsg = 'Erreur GPS / GPS error';
+                    // Only show error if we don't have a position yet
+                    if (!locationReady) {
+                        handleLocationError(err);
                     }
-                    statusEl.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMsg}`;
-                    console.error('Erreur géolocalisation:', err);
                 },
                 {
                     enableHighAccuracy: true,
@@ -276,28 +337,44 @@
                     maximumAge: 0
                 }
             );
-
-            // Also try getCurrentPosition as fallback
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    if (!locationReady) {
-                        latitude = pos.coords.latitude;
-                        longitude = pos.coords.longitude;
-                        accuracy = Math.round(pos.coords.accuracy);
-                        locationReady = true;
-
-                        statusEl.className = 'location-status success';
-                        statusEl.innerHTML = `<i class="fas fa-check-circle"></i> GPS OK (±${accuracy}m)`;
-                    }
-                },
-                () => {},
-                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-            );
-        } else {
-            const statusEl = document.getElementById('locationStatus');
-            statusEl.className = 'location-status error';
-            statusEl.innerHTML = '<i class="fas fa-exclamation-circle"></i> GPS non supporté / GPS not supported';
         }
+
+        function handleLocationError(err) {
+            locationError = true;
+            statusEl.className = 'location-status error';
+
+            let errorMsg = '';
+            let helpMsg = '';
+            switch(err.code) {
+                case 1: // PERMISSION_DENIED
+                    errorMsg = 'GPS refusé / GPS denied';
+                    helpMsg = 'Autorisez la localisation / Allow location access';
+                    break;
+                case 2: // POSITION_UNAVAILABLE
+                    errorMsg = 'GPS indisponible / GPS unavailable';
+                    helpMsg = 'Activez le GPS / Turn on GPS';
+                    break;
+                case 3: // TIMEOUT
+                    errorMsg = 'GPS lent / GPS slow';
+                    helpMsg = 'Patientez ou allez dehors / Wait or go outside';
+                    break;
+                default:
+                    errorMsg = 'Erreur GPS / GPS error';
+                    helpMsg = '';
+            }
+
+            statusEl.innerHTML = `
+                <i class="fas fa-exclamation-circle"></i> ${errorMsg}
+                ${helpMsg ? `<br><small style="font-size: 0.75rem;">${helpMsg}</small>` : ''}
+                <br><button onclick="requestLocation()" style="margin-top: 8px; padding: 5px 15px; border-radius: 15px; border: 1px solid #f87171; background: transparent; color: #f87171; cursor: pointer;">
+                    <i class="fas fa-redo"></i> Réessayer / Retry
+                </button>
+            `;
+            console.error('Erreur géolocalisation:', err);
+        }
+
+        // Start requesting location when page loads
+        requestLocation();
 
         async function triggerAlert() {
             const btn = document.getElementById('alertBtn');
