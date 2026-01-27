@@ -3,162 +3,438 @@
 {% block title %}Détails Notification Push{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}">
+{{ parent() }}
+<style>
+.notification-detail-page {
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.detail-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.detail-header h1 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.detail-header h1 i {
+    color: var(--twv-yellow);
+}
+
+.detail-card {
+    background: linear-gradient(145deg, #1e222a, #252931);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+}
+
+.detail-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 2px solid var(--twv-yellow);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.detail-card-header.info {
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.15), rgba(242, 195, 0, 0.05));
+}
+
+.detail-card-header.success {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.15), rgba(76, 175, 80, 0.05));
+    border-bottom-color: #4caf50;
+}
+
+.detail-card-header.danger {
+    background: linear-gradient(135deg, rgba(244, 67, 54, 0.15), rgba(244, 67, 54, 0.05));
+    border-bottom-color: #f44336;
+}
+
+.detail-card-header h5 {
+    color: var(--twv-yellow);
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.detail-card-header.success h5 {
+    color: #4caf50;
+}
+
+.detail-card-header.danger h5 {
+    color: #f44336;
+}
+
+.detail-card-body {
+    padding: 1.25rem;
+}
+
+.info-row {
+    display: flex;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.info-row:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    width: 140px;
+    flex-shrink: 0;
+    color: var(--twv-yellow);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.info-value {
+    color: #e0e0e0;
+    flex: 1;
+}
+
+.badge-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.badge-type.general {
+    background: rgba(23, 162, 184, 0.2);
+    color: #4fc3f7;
+}
+
+.badge-type.specific {
+    background: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow);
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.stat-item h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stat-item h3.total {
+    color: var(--twv-yellow);
+}
+
+.stat-item h3.read {
+    color: #4caf50;
+}
+
+.stat-item h3.unread {
+    color: #f44336;
+}
+
+.stat-item small {
+    color: #a0a4ad;
+    font-size: 0.85rem;
+}
+
+.progress-bar-container {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    height: 25px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(135deg, #4caf50, #2e7d32);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: width 0.3s ease;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table thead th {
+    color: var(--twv-yellow);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    padding: 0.75rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.users-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.users-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.users-table tbody td {
+    padding: 0.75rem;
+    color: #e0e0e0;
+}
+
+.table-scroll {
+    max-height: 350px;
+    overflow-y: auto;
+}
+
+.empty-table {
+    text-align: center;
+    padding: 2rem;
+    color: #a0a4ad;
+    font-style: italic;
+}
+
+.btn-back-list {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.05);
+    color: #e0e0e0;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s ease;
+    margin-top: 1rem;
+}
+
+.btn-back-list:hover {
+    background: var(--twv-yellow);
+    color: #1a1d23;
+    border-color: var(--twv-yellow);
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .info-row {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .info-label {
+        width: 100%;
+    }
+}
+</style>
 {% endblock %}
 
 {% block body %}
-<div class="container-fluid py-4">
-    {% include '_partials/_back_button.html.twig' %}
+<div class="notification-detail-page">
+    <div class="container-lg">
+        {% include '_partials/_back_button.html.twig' %}
 
-    <div class="notifications-header mb-4">
-        <h1><i class="fas fa-bell"></i> Détails de la Notification</h1>
-    </div>
-
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <div class="notification-detail-card">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="mb-0">Informations</h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Type:</dt>
-                        <dd class="col-sm-8">
-                            {% if notification.type == 'GENERAL' %}
-                                <span class="badge bg-info">Général</span>
-                            {% else %}
-                                <span class="badge bg-warning">Spécifique</span>
-                            {% endif %}
-                        </dd>
-
-                        <dt class="col-sm-4">Cible:</dt>
-                        <dd class="col-sm-8">
-                            {% if notification.type == 'SPECIFIC' %}
-                                {{ notification.targetUser.prenom }} {{ notification.targetUser.nom }}
-                            {% else %}
-                                Tous les utilisateurs actifs
-                            {% endif %}
-                        </dd>
-
-                        <dt class="col-sm-4">Message:</dt>
-                        <dd class="col-sm-8">{{ notification.message }}</dd>
-
-                        <dt class="col-sm-4">Créée par:</dt>
-                        <dd class="col-sm-8">{{ notification.createdBy.prenom }} {{ notification.createdBy.nom }}</dd>
-
-                        <dt class="col-sm-4">Créée le:</dt>
-                        <dd class="col-sm-8">{{ notification.createdAt|date('d/m/Y à H:i') }}</dd>
-
-                        <dt class="col-sm-4">Expire le:</dt>
-                        <dd class="col-sm-8">
-                            {% if notification.expiresAt %}
-                                {{ notification.expiresAt|date('d/m/Y à H:i') }}
-                            {% else %}
-                                <span class="text-muted">Jamais</span>
-                            {% endif %}
-                        </dd>
-                    </dl>
-                </div>
-            </div>
+        <!-- Header -->
+        <div class="detail-header">
+            <h1>
+                <i class="fas fa-bell"></i>
+                Détails de la Notification
+            </h1>
         </div>
 
-        <div class="col-md-6">
-            <div class="notification-detail-card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0">Statistiques de Lecture</h5>
-                </div>
-                <div class="card-body">
-                    <div class="d-flex justify-content-around text-center">
-                        <div>
-                            <h3 class="text-primary">{{ stats.total }}</h3>
-                            <small class="text-muted">Total</small>
+        <div class="row">
+            <!-- Informations -->
+            <div class="col-lg-6 mb-4">
+                <div class="detail-card">
+                    <div class="detail-card-header info">
+                        <i class="fas fa-info-circle" style="color: var(--twv-yellow);"></i>
+                        <h5>Informations</h5>
+                    </div>
+                    <div class="detail-card-body">
+                        <div class="info-row">
+                            <div class="info-label">Type</div>
+                            <div class="info-value">
+                                {% if notification.type == 'GENERAL' %}
+                                    <span class="badge-type general">
+                                        <i class="fas fa-globe"></i> Général
+                                    </span>
+                                {% else %}
+                                    <span class="badge-type specific">
+                                        <i class="fas fa-user"></i> Spécifique
+                                    </span>
+                                {% endif %}
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-success">{{ stats.read }}</h3>
-                            <small class="text-muted">Lus</small>
+                        <div class="info-row">
+                            <div class="info-label">Cible</div>
+                            <div class="info-value">
+                                {% if notification.type == 'SPECIFIC' %}
+                                    {{ notification.targetUser.prenom }} {{ notification.targetUser.nom }}
+                                {% else %}
+                                    Tous les utilisateurs actifs
+                                {% endif %}
+                            </div>
                         </div>
-                        <div>
-                            <h3 class="text-danger">{{ stats.unread }}</h3>
-                            <small class="text-muted">Non lus</small>
+                        <div class="info-row">
+                            <div class="info-label">Message</div>
+                            <div class="info-value">{{ notification.message }}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Créée par</div>
+                            <div class="info-value">{{ notification.createdBy.prenom }} {{ notification.createdBy.nom }}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Créée le</div>
+                            <div class="info-value">{{ notification.createdAt|date('d/m/Y à H:i') }}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Expire le</div>
+                            <div class="info-value">
+                                {% if notification.expiresAt %}
+                                    {{ notification.expiresAt|date('d/m/Y à H:i') }}
+                                {% else %}
+                                    <span style="color: #a0a4ad; font-style: italic;">Jamais</span>
+                                {% endif %}
+                            </div>
                         </div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="progress mt-3" style="height: 25px;">
+            <!-- Statistiques -->
+            <div class="col-lg-6 mb-4">
+                <div class="detail-card">
+                    <div class="detail-card-header success">
+                        <i class="fas fa-chart-pie" style="color: #4caf50;"></i>
+                        <h5>Statistiques de Lecture</h5>
+                    </div>
+                    <div class="detail-card-body">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <h3 class="total">{{ stats.total }}</h3>
+                                <small>Total</small>
+                            </div>
+                            <div class="stat-item">
+                                <h3 class="read">{{ stats.read }}</h3>
+                                <small>Lus</small>
+                            </div>
+                            <div class="stat-item">
+                                <h3 class="unread">{{ stats.unread }}</h3>
+                                <small>Non lus</small>
+                            </div>
+                        </div>
+
                         {% set percentage = stats.total > 0 ? (stats.read / stats.total * 100)|round : 0 %}
-                        <div class="progress-bar bg-success" style="width: {{ percentage }}%">
-                            {{ percentage }}%
+                        <div class="progress-bar-container">
+                            <div class="progress-fill" style="width: {{ percentage }}%">
+                                {{ percentage }}%
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <div class="row mt-4">
-        <div class="col-md-6">
-            <div class="notification-detail-card">
-                <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="fas fa-check"></i> Utilisateurs ayant lu ({{ usersRead|length }})</h5>
+        <div class="row">
+            <!-- Utilisateurs ayant lu -->
+            <div class="col-lg-6 mb-4">
+                <div class="detail-card">
+                    <div class="detail-card-header success">
+                        <i class="fas fa-check" style="color: #4caf50;"></i>
+                        <h5>Utilisateurs ayant lu ({{ usersRead|length }})</h5>
+                    </div>
+                    <div class="detail-card-body">
+                        <div class="table-scroll">
+                            <table class="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Utilisateur</th>
+                                        <th>Lu le</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in usersRead %}
+                                        <tr>
+                                            <td>{{ item.user.prenom }} {{ item.user.nom }}</td>
+                                            <td>{{ item.readAt|date('d/m/Y H:i') }}</td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="2" class="empty-table">
+                                                Aucun utilisateur n'a encore lu
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Utilisateur</th>
-                                    <th>Lu le</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for item in usersRead %}
+            </div>
+
+            <!-- Utilisateurs n'ayant pas lu -->
+            <div class="col-lg-6 mb-4">
+                <div class="detail-card">
+                    <div class="detail-card-header danger">
+                        <i class="fas fa-times" style="color: #f44336;"></i>
+                        <h5>Utilisateurs n'ayant pas lu ({{ usersUnread|length }})</h5>
+                    </div>
+                    <div class="detail-card-body">
+                        <div class="table-scroll">
+                            <table class="users-table">
+                                <thead>
                                     <tr>
-                                        <td>{{ item.user.prenom }} {{ item.user.nom }}</td>
-                                        <td>{{ item.readAt|date('d/m/Y H:i') }}</td>
+                                        <th>Utilisateur</th>
+                                        <th>Fonction</th>
                                     </tr>
-                                {% else %}
-                                    <tr>
-                                        <td colspan="2" class="text-center text-muted">Aucun utilisateur n'a encore lu</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {% for user in usersUnread %}
+                                        <tr>
+                                            <td>{{ user.prenom }} {{ user.nom }}</td>
+                                            <td>{{ user.fonction ? user.fonction.label : 'N/A' }}</td>
+                                        </tr>
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="2" class="empty-table">
+                                                Tous les utilisateurs ont lu
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6">
-            <div class="notification-detail-card">
-                <div class="card-header bg-danger text-white">
-                    <h5 class="mb-0"><i class="fas fa-times"></i> Utilisateurs n'ayant pas lu ({{ usersUnread|length }})</h5>
-                </div>
-                <div class="card-body">
-                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                        <table class="table table-sm">
-                            <thead>
-                                <tr>
-                                    <th>Utilisateur</th>
-                                    <th>Fonction</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for user in usersUnread %}
-                                    <tr>
-                                        <td>{{ user.prenom }} {{ user.nom }}</td>
-                                        <td>{{ user.fonction ? user.fonction.label : 'N/A' }}</td>
-                                    </tr>
-                                {% else %}
-                                    <tr>
-                                        <td colspan="2" class="text-center text-muted">Tous les utilisateurs ont lu</td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <a href="{{ path('admin_notifications_index') }}" class="btn-back-list">
+            <i class="fas fa-arrow-left"></i>
+            Retour à la liste
+        </a>
     </div>
 </div>
 {% endblock %}

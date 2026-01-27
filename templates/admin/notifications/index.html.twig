@@ -3,101 +3,416 @@
 {% block title %}Notifications Push Admin{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}">
+{{ parent() }}
+<style>
+.notifications-page {
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.notifications-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.notifications-header h1 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.notifications-header h1 i {
+    color: var(--twv-yellow);
+}
+
+.btn-create {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, var(--twv-yellow), #e0b000);
+    color: #1a1d23;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-create:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(242, 195, 0, 0.3);
+    color: #1a1d23;
+}
+
+.notifications-card {
+    background: linear-gradient(145deg, #1e222a, #252931);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.notifications-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.notifications-table thead {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.notifications-table thead th {
+    color: var(--twv-yellow);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--twv-yellow);
+}
+
+.notifications-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    transition: background 0.2s ease;
+}
+
+.notifications-table tbody tr:hover {
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.notifications-table tbody td {
+    padding: 1rem;
+    color: #e0e0e0;
+    vertical-align: middle;
+}
+
+.badge-type {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.badge-type.general {
+    background: rgba(23, 162, 184, 0.2);
+    color: #4fc3f7;
+}
+
+.badge-type.specific {
+    background: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow);
+}
+
+.badge-niveau {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.badge-niveau.urgent {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+}
+
+.badge-niveau.consigne {
+    background: rgba(23, 162, 184, 0.2);
+    color: #17a2b8;
+}
+
+.badge-niveau.rappel {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.badge-niveau.information {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.message-cell {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.stats-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.badge-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.badge-stat.read {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.badge-stat.unread {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-action.btn-view {
+    background: rgba(33, 150, 243, 0.15);
+    color: #2196f3;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.btn-action.btn-view:hover {
+    background: rgba(33, 150, 243, 0.25);
+}
+
+.btn-action.btn-disable {
+    background: rgba(244, 67, 54, 0.15);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.btn-action.btn-disable:hover {
+    background: rgba(244, 67, 54, 0.25);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #a0a4ad;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    color: var(--twv-yellow);
+    opacity: 0.5;
+    margin-bottom: 1rem;
+}
+
+.alert {
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: none;
+}
+
+.alert-success {
+    background: rgba(76, 175, 80, 0.15);
+    color: #4caf50;
+    border-left: 4px solid #4caf50;
+}
+
+.date-cell {
+    font-size: 0.9rem;
+    color: #a0a4ad;
+}
+
+.target-cell {
+    font-weight: 500;
+}
+
+@media (max-width: 992px) {
+    .notifications-table thead {
+        display: none;
+    }
+
+    .notifications-table tbody tr {
+        display: block;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .notifications-table tbody td {
+        display: block;
+        padding: 0.5rem 0;
+        text-align: left;
+    }
+
+    .notifications-table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: var(--twv-yellow);
+        margin-right: 0.5rem;
+    }
+
+    .action-buttons {
+        margin-top: 0.5rem;
+    }
+}
+</style>
 {% endblock %}
 
 {% block body %}
-<div class="container-fluid py-4">
-    {% include '_partials/_back_button.html.twig' %}
+<div class="notifications-page">
+    <div class="container-lg">
+        {% include '_partials/_back_button.html.twig' %}
 
-    <div class="notifications-header d-flex justify-content-between align-items-center">
-        <h1><i class="fas fa-bell"></i> Gestion des Notifications Push</h1>
-        <a href="{{ path('admin_notifications_create') }}" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Créer une notification
-        </a>
-    </div>
+        <!-- Header -->
+        <div class="notifications-header">
+            <h1>
+                <i class="fas fa-bell"></i>
+                Gestion des Notifications Push
+            </h1>
+            <a href="{{ path('admin_notifications_create') }}" class="btn-create">
+                <i class="fas fa-plus"></i>
+                Créer une notification
+            </a>
+        </div>
 
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
+        <!-- Alerts -->
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
 
-    <div class="notifications-table-card">
-        <div class="card-body">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Type</th>
-                        <th>Niveau</th>
-                        <th>Message</th>
-                        <th>Cible</th>
-                        <th>Créée le</th>
-                        <th>Expire le</th>
-                        <th>Statistiques</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for item in notificationsWithStats %}
-                        {% set notification = item.notification %}
-                        {% set stats = item.stats %}
+        <!-- Table -->
+        <div class="notifications-card">
+            <div class="table-responsive">
+                <table class="notifications-table">
+                    <thead>
                         <tr>
-                            <td>
-                                {% if notification.type == 'GENERAL' %}
-                                    <span class="badge bg-info">Général</span>
-                                {% else %}
-                                    <span class="badge bg-warning">Spécifique</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if notification.niveau == 'urgent' %}
-                                    <span class="badge bg-danger">Urgent</span>
-                                {% elseif notification.niveau == 'consigne' %}
-                                    <span class="badge" style="background: #17a2b8;">Consigne</span>
-                                {% elseif notification.niveau == 'rappel' %}
-                                    <span class="badge" style="background: #ffc107; color: #111;">Rappel</span>
-                                {% else %}
-                                    <span class="badge bg-success">Information</span>
-                                {% endif %}
-                            </td>
-                            <td>{{ notification.message|length > 50 ? notification.message|slice(0, 50) ~ '...' : notification.message }}</td>
-                            <td>
-                                {% if notification.type == 'SPECIFIC' %}
-                                    {{ notification.targetUser.prenom }} {{ notification.targetUser.nom }}
-                                {% else %}
-                                    Tous
-                                {% endif %}
-                            </td>
-                            <td>{{ notification.createdAt|date('d/m/Y H:i') }}</td>
-                            <td>
-                                {% if notification.expiresAt %}
-                                    {{ notification.expiresAt|date('d/m/Y H:i') }}
-                                {% else %}
-                                    <span class="text-muted">Jamais</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                <span class="badge bg-success">{{ stats.read }} lus</span>
-                                <span class="badge bg-danger">{{ stats.unread }} non lus</span>
-                            </td>
-                            <td>
-                                <a href="{{ path('admin_notifications_detail', {id: notification.id}) }}" class="btn btn-sm btn-info">
-                                    <i class="fas fa-eye"></i> Détails
-                                </a>
-                                <form method="post" action="{{ path('admin_notifications_disable', {id: notification.id}) }}" style="display: inline;">
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('{{ 'confirm.disable_notification'|trans|e('js') }}')"
-                                        <i class="fas fa-ban"></i> Désactiver
-                                    </button>
-                                </form>
-                            </td>
+                            <th>Type</th>
+                            <th>Niveau</th>
+                            <th>Message</th>
+                            <th>Cible</th>
+                            <th>Créée le</th>
+                            <th>Expire le</th>
+                            <th>Statistiques</th>
+                            <th>Actions</th>
                         </tr>
-                    {% else %}
-                        <tr>
-                            <td colspan="8" class="text-center text-muted">Aucune notification active</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for item in notificationsWithStats %}
+                            {% set notification = item.notification %}
+                            {% set stats = item.stats %}
+                            <tr>
+                                <td data-label="Type">
+                                    {% if notification.type == 'GENERAL' %}
+                                        <span class="badge-type general">
+                                            <i class="fas fa-globe"></i> Général
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-type specific">
+                                            <i class="fas fa-user"></i> Spécifique
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Niveau">
+                                    {% if notification.niveau == 'urgent' %}
+                                        <span class="badge-niveau urgent">
+                                            <i class="fas fa-exclamation-triangle"></i> Urgent
+                                        </span>
+                                    {% elseif notification.niveau == 'consigne' %}
+                                        <span class="badge-niveau consigne">
+                                            <i class="fas fa-clipboard-list"></i> Consigne
+                                        </span>
+                                    {% elseif notification.niveau == 'rappel' %}
+                                        <span class="badge-niveau rappel">
+                                            <i class="fas fa-bell"></i> Rappel
+                                        </span>
+                                    {% else %}
+                                        <span class="badge-niveau information">
+                                            <i class="fas fa-info-circle"></i> Information
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Message" class="message-cell">
+                                    {{ notification.message|length > 50 ? notification.message|slice(0, 50) ~ '...' : notification.message }}
+                                </td>
+                                <td data-label="Cible" class="target-cell">
+                                    {% if notification.type == 'SPECIFIC' %}
+                                        {{ notification.targetUser.prenom }} {{ notification.targetUser.nom }}
+                                    {% else %}
+                                        <span style="color: #a0a4ad;">Tous les utilisateurs</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Créée le" class="date-cell">
+                                    {{ notification.createdAt|date('d/m/Y H:i') }}
+                                </td>
+                                <td data-label="Expire le" class="date-cell">
+                                    {% if notification.expiresAt %}
+                                        {{ notification.expiresAt|date('d/m/Y H:i') }}
+                                    {% else %}
+                                        <span style="color: #a0a4ad; font-style: italic;">Jamais</span>
+                                    {% endif %}
+                                </td>
+                                <td data-label="Stats">
+                                    <div class="stats-badges">
+                                        <span class="badge-stat read">
+                                            <i class="fas fa-check"></i> {{ stats.read }} lus
+                                        </span>
+                                        <span class="badge-stat unread">
+                                            <i class="fas fa-clock"></i> {{ stats.unread }} non lus
+                                        </span>
+                                    </div>
+                                </td>
+                                <td data-label="Actions">
+                                    <div class="action-buttons">
+                                        <a href="{{ path('admin_notifications_detail', {id: notification.id}) }}" class="btn-action btn-view">
+                                            <i class="fas fa-eye"></i> Détails
+                                        </a>
+                                        <form method="post" action="{{ path('admin_notifications_disable', {id: notification.id}) }}" style="display: inline;">
+                                            <button type="submit" class="btn-action btn-disable" onclick="return confirm('{{ 'confirm.disable_notification'|trans|e('js') }}')">
+                                                <i class="fas fa-ban"></i> Désactiver
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="8">
+                                    <div class="empty-state">
+                                        <i class="fas fa-bell-slash"></i>
+                                        <p>Aucune notification active</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>

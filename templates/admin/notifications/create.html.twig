@@ -3,81 +3,132 @@
 {% block title %}Créer une Notification Push{% endblock %}
 
 {% block stylesheets %}
-    {{ parent() }}
-    <link rel="stylesheet" href="{{ asset('css/admin-notifications.css') }}">
+{{ parent() }}
+<link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
+<style>
+.notification-form-page {
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+.form-select option {
+    background: #1e222a;
+    color: #fff;
+    padding: 0.5rem;
+}
+</style>
 {% endblock %}
 
 {% block body %}
-<div class="container-fluid py-4">
-    {% include '_partials/_back_button.html.twig' %}
+<div class="notification-form-page">
+    <div class="admin-form-container">
+        <div class="container-lg">
+            {% include '_partials/_back_button.html.twig' %}
 
-    <div class="notifications-header mb-4">
-        <h1><i class="fas fa-bell"></i> Créer une Notification Push</h1>
-    </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
 
-    {% for message in app.flashes('danger') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
+                    <!-- Header -->
+                    <div class="form-header">
+                        <div class="form-header-icon create">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <h1>Créer une Notification Push</h1>
+                            <p class="header-subtitle">Envoyer une notification aux utilisateurs</p>
+                        </div>
+                    </div>
 
-    <div class="notification-form-card mt-4">
-            <form method="post">
-                <div class="mb-3">
-                    <label class="form-label">Type de notification *</label>
-                    <select name="type" id="notification-type" class="form-select" required>
-                        <option value="GENERAL">Général (tous les utilisateurs)</option>
-                        <option value="SPECIFIC">Spécifique (un utilisateur)</option>
-                    </select>
+                    <!-- Flash Messages -->
+                    {% for message in app.flashes('danger') %}
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+
+                    <!-- Form Card -->
+                    <div class="form-card">
+                        <form method="post" class="admin-form">
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-tag"></i>
+                                    Type de notification
+                                </label>
+                                <select name="type" id="notification-type" class="form-control" required>
+                                    <option value="GENERAL">Général (tous les utilisateurs)</option>
+                                    <option value="SPECIFIC">Spécifique (un utilisateur)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    Niveau d'importance
+                                </label>
+                                <select name="niveau" class="form-control" required>
+                                    <option value="information" selected>Information</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="consigne">Consigne</option>
+                                    <option value="rappel">Rappel</option>
+                                </select>
+                                <small class="form-hint">Le niveau détermine la couleur et le style de la notification</small>
+                            </div>
+
+                            <div class="form-group" id="target-user-group" style="display: none;">
+                                <label class="form-label">
+                                    <i class="fas fa-user"></i>
+                                    Utilisateur cible
+                                </label>
+                                <select name="target_user" id="target-user" class="form-control">
+                                    <option value="">-- Sélectionner un utilisateur --</option>
+                                    {% for user in users %}
+                                        <option value="{{ user.id }}">{{ user.prenom }} {{ user.nom }} ({{ user.fonction ? user.fonction.label : 'N/A' }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-comment"></i>
+                                    Message
+                                </label>
+                                <textarea name="message" class="form-control" rows="4" maxlength="500" required
+                                          placeholder="Tapez votre message de notification (max 500 caractères)"></textarea>
+                                <small class="form-hint">Le message sera affiché dans un toast en bas de page</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">
+                                    <i class="fas fa-clock"></i>
+                                    Expiration
+                                </label>
+                                <select name="expires_in_days" class="form-control">
+                                    <option value="0">Jamais</option>
+                                    <option value="1">1 jour</option>
+                                    <option value="3">3 jours</option>
+                                    <option value="7">7 jours</option>
+                                    <option value="30">30 jours</option>
+                                </select>
+                                <small class="form-hint">Après expiration, la notification ne sera plus affichée</small>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn-submit">
+                                    <i class="fas fa-paper-plane"></i>
+                                    Envoyer
+                                </button>
+                                <a href="{{ path('admin_notifications_index') }}" class="btn-cancel">
+                                    <i class="fas fa-times"></i>
+                                    Annuler
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Niveau d'importance *</label>
-                    <select name="niveau" class="form-select" required>
-                        <option value="information" selected>Information</option>
-                        <option value="urgent">Urgent</option>
-                        <option value="consigne">Consigne</option>
-                        <option value="rappel">Rappel</option>
-                    </select>
-                    <small class="form-text text-muted">Le niveau détermine la couleur et le style de la notification</small>
-                </div>
-
-                <div class="mb-3" id="target-user-group" style="display: none;">
-                    <label class="form-label">Utilisateur cible *</label>
-                    <select name="target_user" id="target-user" class="form-select">
-                        <option value="">-- Sélectionner un utilisateur --</option>
-                        {% for user in users %}
-                            <option value="{{ user.id }}">{{ user.prenom }} {{ user.nom }} ({{ user.fonction ? user.fonction.label : 'N/A' }})</option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Message *</label>
-                    <textarea name="message" class="form-control" rows="4" maxlength="500" required
-                              placeholder="Tapez votre message de notification (max 500 caractères)"></textarea>
-                    <small class="form-text text-muted">Le message sera affiché dans un toast en bas de page</small>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Expiration (optionnel)</label>
-                    <select name="expires_in_days" class="form-select">
-                        <option value="0">Jamais</option>
-                        <option value="1">1 jour</option>
-                        <option value="3">3 jours</option>
-                        <option value="7">7 jours</option>
-                        <option value="30">30 jours</option>
-                    </select>
-                    <small class="form-text text-muted">Après expiration, la notification ne sera plus affichée</small>
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-paper-plane"></i> {{ 'button.send_notification'|trans }}
-                    </button>
-                    <a href="{{ path('admin_notifications_index') }}" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> Annuler
-                    </a>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>
