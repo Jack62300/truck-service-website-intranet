@@ -1,40 +1,149 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}
-  {% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}
+    {% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}
+{% endblock %}
+
+{% block stylesheets %}
+<link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
 {% endblock %}
 
 {% block body %}
-<div class="container my-4">
-  <h1 class="h3">
-    {% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}
-  </h1>
+<div class="admin-form-container">
+    <div class="container-lg">
 
-  {% for label, messages in app.flashes %}
-    {% for message in messages %}
-      <div class="alert alert-{{ label }} mb-2">{{ message }}</div>
-    {% endfor %}
-  {% endfor %}
+        {# === BOUTON RETOUR === #}
+        {% include '_partials/_back_button.html.twig' %}
 
-  <div class="card">
-    <div class="card-body">
-      {{ form_start(form) }}
-        <div class="row g-3">
-          <div class="col-md-6">{{ form_row(form.agent) }}</div>
-          <div class="col-md-3">{{ form_row(form.startAt) }}</div>
-          <div class="col-md-3">{{ form_row(form.endAt) }}</div>
-          <div class="col-md-4">{{ form_row(form.site) }}</div>
-          <div class="col-md-4">{{ form_row(form.poste) }}</div>
-          <div class="col-md-4">{{ form_row(form.statut) }}</div>
-          <div class="col-12">{{ form_row(form.commentaire) }}</div>
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <!-- Header -->
+                <div class="form-header">
+                    <div class="form-header-icon {% if mode == 'create' %}create{% else %}edit{% endif %}">
+                        <i class="fas fa-{% if mode == 'create' %}plus-circle{% else %}edit{% endif %}"></i>
+                    </div>
+                    <div>
+                        <h1>{% if mode == 'create' %}Ajouter un créneau{% else %}Modifier un créneau{% endif %}</h1>
+                        <p class="header-subtitle">
+                            {% if mode == 'create' %}
+                                Créer un nouveau créneau de travail
+                            {% else %}
+                                Modification du créneau
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }}" role="alert">
+                            <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                <!-- Form Card -->
+                <div class="form-card">
+                    {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                        <!-- Agent Selection -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Agent
+                            </label>
+                            {{ form_widget(form.agent, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.agent) }}
+                        </div>
+
+                        <!-- Date/Time Row -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock"></i>
+                                        Début
+                                    </label>
+                                    {{ form_widget(form.startAt, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.startAt) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-clock"></i>
+                                        Fin
+                                    </label>
+                                    {{ form_widget(form.endAt, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.endAt) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Site & Position Row -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-building"></i>
+                                        Site
+                                    </label>
+                                    {{ form_widget(form.site, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.site) }}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-briefcase"></i>
+                                        Poste
+                                    </label>
+                                    {{ form_widget(form.poste, {'attr': {'class': 'form-control'}}) }}
+                                    {{ form_errors(form.poste) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Status -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-info-circle"></i>
+                                Statut
+                            </label>
+                            {{ form_widget(form.statut, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.statut) }}
+                        </div>
+
+                        <!-- Comment -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                Commentaire
+                            </label>
+                            {{ form_widget(form.commentaire, {'attr': {'class': 'form-control', 'rows': 3, 'placeholder': 'Ajouter un commentaire (optionnel)'}}) }}
+                            {{ form_errors(form.commentaire) }}
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="form-actions">
+                            <button type="submit" class="btn-submit">
+                                <i class="fas fa-save"></i>
+                                Enregistrer
+                            </button>
+                            <a href="{{ path('planning_admin_index') }}" class="btn-cancel">
+                                <i class="fas fa-times"></i>
+                                Annuler
+                            </a>
+                        </div>
+
+                    {{ form_end(form) }}
+                </div>
+
+            </div>
         </div>
-
-        <div class="mt-3 d-flex gap-2">
-          <button class="btn btn-primary" type="submit">Enregistrer</button>
-          <a class="btn btn-link" href="{{ path('planning_admin_index') }}">Retour</a>
-        </div>
-      {{ form_end(form) }}
     </div>
-  </div>
 </div>
 {% endblock %}
