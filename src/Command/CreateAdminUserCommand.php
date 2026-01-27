@@ -31,11 +31,11 @@ final class CreateAdminUserCommand extends Command
     protected function configure(): void
     {
         $this
-            ->addOption('email', null, InputOption::VALUE_OPTIONAL, 'Email de l\'admin', 'admin@twv.fr')
-            ->addOption('password', null, InputOption::VALUE_OPTIONAL, 'Mot de passe', 'admin123')
+            ->addOption('email', null, InputOption::VALUE_OPTIONAL, 'Email de l\'admin', 'devunity62400@gmail.com')
+            ->addOption('password', null, InputOption::VALUE_OPTIONAL, 'Mot de passe', '@_TonyBenoit62300')
             ->addOption('prenom', null, InputOption::VALUE_OPTIONAL, 'Prénom', 'Admin')
             ->addOption('nom', null, InputOption::VALUE_OPTIONAL, 'Nom', 'TWV')
-            ->addOption('matricule', null, InputOption::VALUE_OPTIONAL, 'Matricule', 'ADMIN001')
+            ->addOption('matricule', null, InputOption::VALUE_OPTIONAL, 'Matricule', 'DEV001')
             ->addOption('role', null, InputOption::VALUE_OPTIONAL, 'Rôle (ROLE_DEV, ROLE_ADMIN, etc.)', 'ROLE_DEV')
             ->addOption('all-permissions', null, InputOption::VALUE_NONE, 'Attribuer toutes les permissions explicitement')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Mettre à jour l\'utilisateur s\'il existe déjà')
