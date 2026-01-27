@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>🚨 Urgence - {{ qrCode.name }}</title>
+    <title>{{ 'emergency_qr.page_title_emergency'|trans }} - {{ qrCode.name }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -137,35 +137,64 @@
     <div class="container">
         <div class="header">
             <i class="fas fa-exclamation-triangle"></i>
-            <h1>Alerte d'Urgence / Emergency</h1>
+            <h1>{{ 'emergency_qr.trigger.title'|trans }}</h1>
             <div class="zone"><i class="fas fa-map-marker-alt"></i> {{ qrCode.name }}</div>
         </div>
 
-        <!-- ÉTAPE 1: GPS -->
+        <!-- GPS -->
         <div class="gps-box">
             <button class="gps-btn" id="gpsBtn" onclick="getGPS()">
-                <i class="fas fa-location-crosshairs"></i> Activer GPS
+                <i class="fas fa-location-crosshairs"></i> {{ 'emergency_qr.trigger.gps.activate'|trans }}
             </button>
             <div class="gps-result" id="gpsResult"></div>
-            <span class="skip-link" id="skipLink" onclick="skipGPS()">Continuer sans GPS</span>
+            <span class="skip-link" id="skipLink" onclick="skipGPS()">{{ 'emergency_qr.trigger.gps.skip'|trans }}</span>
         </div>
 
-        <!-- ÉTAPE 2: ALERTE -->
+        <!-- ALERT -->
         <button class="alert-btn" id="alertBtn" onclick="sendAlert()">
             <i class="fas fa-bell"></i>
-            ALERTER
-            <span class="sub">SEND ALERT</span>
+            {{ 'emergency_qr.trigger.alert.button'|trans }}
+            <span class="sub">{{ 'emergency_qr.trigger.alert.button_sub'|trans }}</span>
         </button>
 
         <div class="status" id="status"></div>
 
         <div class="info">
-            <b>🇫🇷</b> Cliquez sur GPS puis sur ALERTER.<br>
-            <b>🇬🇧</b> Click GPS then ALERT button.
+            <b>FR</b> {{ 'emergency_qr.trigger.instructions.fr'|trans }}<br>
+            <b>EN</b> {{ 'emergency_qr.trigger.instructions.en'|trans }}
         </div>
     </div>
 
     <script>
+        // Translation strings for JavaScript
+        const translations = {
+            gps: {
+                activate: "{{ 'emergency_qr.trigger.gps.activate'|trans|e('js') }}",
+                searching: "{{ 'emergency_qr.trigger.gps.searching'|trans|e('js') }}",
+                success: "{{ 'emergency_qr.trigger.gps.success'|trans|e('js') }}",
+                notSupported: "{{ 'emergency_qr.trigger.gps.not_supported'|trans|e('js') }}",
+                refused: "{{ 'emergency_qr.trigger.gps.refused'|trans|e('js') }}",
+                unavailable: "{{ 'emergency_qr.trigger.gps.unavailable'|trans|e('js') }}",
+                timeout: "{{ 'emergency_qr.trigger.gps.timeout'|trans|e('js') }}",
+                without: "{{ 'emergency_qr.trigger.gps.without'|trans|e('js') }}",
+                notAvailable: "{{ 'emergency_qr.trigger.gps.not_available'|trans|e('js') }}",
+                helpRefused: "{{ 'emergency_qr.trigger.gps.help_refused'|trans|e('js') }}",
+                helpUnavailable: "{{ 'emergency_qr.trigger.gps.help_unavailable'|trans|e('js') }}",
+                helpTimeout: "{{ 'emergency_qr.trigger.gps.help_timeout'|trans|e('js') }}",
+                clickRetry: "{{ 'emergency_qr.trigger.gps.click_retry'|trans|e('js') }}"
+            },
+            alert: {
+                sending: "{{ 'emergency_qr.trigger.alert.sending'|trans|e('js') }}",
+                sent: "{{ 'emergency_qr.trigger.alert.sent'|trans|e('js') }}",
+                retry: "{{ 'emergency_qr.trigger.alert.retry'|trans|e('js') }}"
+            },
+            status: {
+                successTitle: "{{ 'emergency_qr.trigger.status.success_title'|trans|e('js') }}",
+                successMessage: "{{ 'emergency_qr.trigger.status.success_message'|trans|e('js') }}",
+                errorTitle: "{{ 'emergency_qr.trigger.status.error_title'|trans|e('js') }}"
+            }
+        };
+
         let lat = null, lon = null, acc = null;
         const gpsBtn = document.getElementById('gpsBtn');
         const gpsResult = document.getElementById('gpsResult');
@@ -176,12 +205,12 @@
         function getGPS() {
             if (!navigator.geolocation) {
                 gpsBtn.className = 'gps-btn error';
-                gpsBtn.innerHTML = '<i class="fas fa-times"></i> GPS non supporté';
+                gpsBtn.innerHTML = '<i class="fas fa-times"></i> ' + translations.gps.notSupported;
                 return;
             }
 
             gpsBtn.className = 'gps-btn loading';
-            gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> Recherche...';
+            gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> ' + translations.gps.searching;
             gpsResult.textContent = '';
 
             navigator.geolocation.getCurrentPosition(
@@ -191,30 +220,30 @@
                     acc = Math.round(pos.coords.accuracy);
 
                     gpsBtn.className = 'gps-btn success';
-                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> GPS OK';
+                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> ' + translations.gps.success;
                     gpsResult.className = 'gps-result ok';
                     gpsResult.textContent = '±' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
                     skipLink.style.display = 'none';
                 },
                 (err) => {
                     gpsBtn.className = 'gps-btn error';
-                    let msg = 'Erreur GPS';
+                    let msg = 'GPS Error';
                     let help = '';
                     if (err.code === 1) {
-                        msg = 'GPS bloqué';
-                        help = '👆 Cliquez sur le cadenas 🔒 en haut → Position → Autoriser';
+                        msg = translations.gps.refused;
+                        help = translations.gps.helpRefused;
                     }
                     if (err.code === 2) {
-                        msg = 'GPS indisponible';
-                        help = 'Activez le GPS dans les paramètres du téléphone';
+                        msg = translations.gps.unavailable;
+                        help = translations.gps.helpUnavailable;
                     }
                     if (err.code === 3) {
-                        msg = 'GPS lent';
-                        help = 'Allez dehors et réessayez';
+                        msg = translations.gps.timeout;
+                        help = translations.gps.helpTimeout;
                     }
                     gpsBtn.innerHTML = '<i class="fas fa-redo"></i> ' + msg;
                     gpsResult.className = 'gps-result err';
-                    gpsResult.innerHTML = help || 'Cliquez pour réessayer';
+                    gpsResult.innerHTML = help || translations.gps.clickRetry;
                 },
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
@@ -222,37 +251,40 @@
 
         function skipGPS() {
             skipLink.style.display = 'none';
-            gpsBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> Sans GPS';
+            gpsBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> ' + translations.gps.without;
             gpsBtn.disabled = true;
-            gpsResult.textContent = 'Position non disponible';
+            gpsResult.textContent = translations.gps.notAvailable;
         }
 
         async function sendAlert() {
             alertBtn.disabled = true;
-            alertBtn.innerHTML = '<i class="fas fa-spinner spin"></i><br>ENVOI...';
+            alertBtn.innerHTML = '<i class="fas fa-spinner spin"></i><br>' + translations.alert.sending;
 
             try {
                 const res = await fetch('{{ path('api_emergency_qr_trigger', {token: token}) }}', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token('emergency_trigger') }}'
+                    },
                     body: JSON.stringify({ latitude: lat, longitude: lon, accuracy: acc })
                 });
                 const data = await res.json();
 
                 if (data.success) {
                     status.className = 'status success';
-                    status.innerHTML = '<h3><i class="fas fa-check-circle"></i> Alerte envoyée!</h3><p>Les secours arrivent. Restez ici.</p>';
+                    status.innerHTML = '<h3><i class="fas fa-check-circle"></i> ' + translations.status.successTitle + '</h3><p>' + translations.status.successMessage + '</p>';
                     status.style.display = 'block';
-                    alertBtn.innerHTML = '<i class="fas fa-check"></i><br>ENVOYÉ';
+                    alertBtn.innerHTML = '<i class="fas fa-check"></i><br>' + translations.alert.sent;
                 } else {
-                    throw new Error(data.error || 'Erreur');
+                    throw new Error(data.error || 'Error');
                 }
             } catch (e) {
                 status.className = 'status error';
-                status.innerHTML = '<h3>Erreur</h3><p>' + e.message + '</p>';
+                status.innerHTML = '<h3>' + translations.status.errorTitle + '</h3><p>' + e.message + '</p>';
                 status.style.display = 'block';
                 alertBtn.disabled = false;
-                alertBtn.innerHTML = '<i class="fas fa-redo"></i><br>RÉESSAYER';
+                alertBtn.innerHTML = '<i class="fas fa-redo"></i><br>' + translations.alert.retry;
             }
         }
     </script>

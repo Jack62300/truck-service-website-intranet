@@ -8,6 +8,7 @@ use App\Repository\FonctionRepository;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -17,6 +18,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 #[IsGranted(Permission::ADMIN_SETTINGS)]
 class FonctionAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
+
     #[Route('', name: 'admin_fonctions_index', methods: ['GET'])]
     public function index(FonctionRepository $repo): Response
     {
@@ -38,7 +44,7 @@ class FonctionAdminController extends AbstractController
             $em->persist($fonction);
             $em->flush();
 
-            $this->addFlash('success', 'Fonction créée.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_fonctions_index');
         }
 
@@ -56,7 +62,7 @@ class FonctionAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Fonction mise à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_fonctions_index');
         }
 
@@ -77,7 +83,7 @@ class FonctionAdminController extends AbstractController
         $em->remove($fonction);
         $em->flush();
 
-        $this->addFlash('success', 'Fonction supprimée.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_fonctions_index');
     }
 }

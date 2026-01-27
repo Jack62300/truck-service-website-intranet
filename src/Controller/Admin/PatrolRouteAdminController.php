@@ -9,6 +9,7 @@ use App\Form\PatrolRouteType;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,6 +20,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(Permission::PATROL_ADMIN_EDIT)]
 class PatrolRouteAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
+
     #[Route('', name: 'admin_patrol_routes')]
     public function index(EntityManagerInterface $em): Response
     {
@@ -48,7 +54,7 @@ class PatrolRouteAdminController extends AbstractController
             $em->persist($route);
             $em->flush();
 
-            $this->addFlash('success', 'Le parcours de ronde a été créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
 
             return $this->redirectToRoute('admin_patrol_routes');
         }
@@ -68,7 +74,7 @@ class PatrolRouteAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Parcours de ronde modifié.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_patrol_routes');
         }
 
@@ -230,7 +236,7 @@ class PatrolRouteAdminController extends AbstractController
         $em->remove($route);
         $em->flush();
 
-        $this->addFlash('success', 'Parcours de ronde supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_patrol_routes');
     }
 }

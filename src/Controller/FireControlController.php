@@ -23,12 +23,18 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
 #[Route('/fire-control')]
 class FireControlController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     #[Route('', name: 'fire_control_index', methods: ['GET'])]
     #[IsGranted(Permission::FIRE_CONTROL_VIEW)]
     public function index(
@@ -69,11 +75,10 @@ class FireControlController extends AbstractController
             $em->persist($control);
             $em->flush();
 
-            $this->addFlash('success', sprintf(
-                'Contrôle enregistré pour %s %s',
-                $equipment->getType()->getName(),
-                $equipment->getNumber()
-            ));
+            $this->addFlash('success', $this->translator->trans('flash.fire_control_saved', [
+                '%type%' => $equipment->getType()->getName(),
+                '%number%' => $equipment->getNumber(),
+            ]));
 
             return $this->redirectToRoute('fire_control_index');
         }
@@ -99,19 +104,19 @@ class FireControlController extends AbstractController
         $comment = $request->request->get('comment', '');
 
         if (!$this->isCsrfTokenValid('quick_control', $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('fire_control_index');
         }
 
         $equipment = $equipmentRepo->find($equipmentId);
         if (!$equipment) {
-            $this->addFlash('error', 'Équipement non trouvé.');
+            $this->addFlash('error', $this->translator->trans('flash.equipment_not_found'));
             return $this->redirectToRoute('fire_control_index');
         }
 
         // Vérifier que le commentaire est obligatoire si anomalie ou HS
         if (in_array($status, [FireControl::STATUS_ANOMALY, FireControl::STATUS_OUT_OF_SERVICE], true) && empty(trim($comment))) {
-            $this->addFlash('error', 'Le commentaire est obligatoire en cas d\'anomalie ou d\'équipement hors service.');
+            $this->addFlash('error', $this->translator->trans('flash.fire_control_comment_required'));
             return $this->redirectToRoute('fire_control_index');
         }
 
@@ -170,12 +175,11 @@ class FireControlController extends AbstractController
         $em->persist($control);
         $em->flush();
 
-        $this->addFlash('success', sprintf(
-            'Contrôle enregistré: %s %s - %s',
-            $equipment->getType()->getName(),
-            $equipment->getNumber(),
-            $control->getStatusLabel()
-        ));
+        $this->addFlash('success', $this->translator->trans('flash.fire_control_saved_with_status', [
+            '%type%' => $equipment->getType()->getName(),
+            '%number%' => $equipment->getNumber(),
+            '%status%' => $control->getStatusLabel(),
+        ]));
 
         return $this->redirectToRoute('fire_control_index');
     }
@@ -197,7 +201,7 @@ class FireControlController extends AbstractController
         $endDate = $request->query->get('end');
 
         if (!$startDate || !$endDate) {
-            $this->addFlash('error', 'Veuillez sélectionner une plage de dates.');
+            $this->addFlash('error', $this->translator->trans('flash.date_range_required'));
             return $this->redirectToRoute('fire_control_history');
         }
 

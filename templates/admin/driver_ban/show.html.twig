@@ -20,12 +20,12 @@
 				{% if ban.isPending %}
 					<form method="post" action="{{ path('admin_driver_ban_approve', {id: ban.id}) }}" style="display: inline;">
 						<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_approve_' ~ ban.id) }}">
-						<button type="submit" class="btn-approve" onclick="return confirm('Approuver ce bannissement ?')">
+						<button type="submit" class="btn-approve" onclick="return confirm('{{ 'confirm.approve_ban'|trans|e('js') }}')">
 							<i class="fas fa-check"></i> Approuver
 						</button>
 					</form>
 					<button type="button" class="btn-reject" onclick="rejectBan({{ ban.id }})">
-						<i class="fas fa-times"></i> Refuser
+						<i class="fas fa-times"></i> {{ 'button.reject'|trans }}
 					</button>
 					<form id="form-reject-{{ ban.id }}" method="post"
 						  action="{{ path('admin_driver_ban_reject', {id: ban.id}) }}" style="display:none;">
@@ -113,7 +113,7 @@
 
 				{# Audit Information #}
 				<div class="detail-section">
-					<h3><i class="fas fa-history"></i> Historique</h3>
+					<h3><i class="fas fa-history"></i> {{ 'section.history'|trans }}</h3>
 					<dl>
 						<dt>Demandé par</dt>
 						<dd>{{ ban.createdBy.prenom }} {{ ban.createdBy.nom }}</dd>

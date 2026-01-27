@@ -9,6 +9,7 @@ navbar:
     brand: "TWV"
     platform: "Platform"
     repertoire: "Répertoire"
+    quick_access_manage: "Gérer les boutons"
     phone_numbers: "Numéros de téléphone"
     no_numbers: "Aucun numéro"
     no_categories: "Aucune catégorie disponible"
@@ -80,6 +81,7 @@ navbar:
     logout: "Déconnexion"
     login: "Connexion"
     change_language: "Changer de langue"
+    change_theme: "Changer de thème"
     faq: "FAQ"
 
 # =====================================================
@@ -100,6 +102,7 @@ menu:
 # COMMUN / GÉNÉRAL
 # =====================================================
 common:
+    system: "Système"
     save: "Enregistrer"
     cancel: "Annuler"
     delete: "Supprimer"
@@ -183,6 +186,354 @@ common:
     welcome: "Bienvenue"
     agent: "Agent"
     history: "Historique"
+    back_to_list: "Retour à la liste"
+    generated_on: "Généré le"
+    signed: "Signé"
+    unsigned: "Non signé"
+    unsigned_by_client: "Non signé par le client"
+    no_observation: "Aucune observation"
+    no_material: "Aucun matériel spécifié"
+    no_comment: "Aucun commentaire"
+
+# =====================================================
+# BOUTONS ET ACTIONS
+# =====================================================
+button:
+    save: "Enregistrer"
+    cancel: "Annuler"
+    delete: "Supprimer"
+    edit: "Modifier"
+    create: "Créer"
+    add: "Ajouter"
+    remove: "Retirer"
+    back: "Retour"
+    back_to_list: "Retour à la liste"
+    back_to_history: "Retour à l'historique"
+    back_to_cash: "Retour à la caisse"
+    back_to_register: "Retour à la caisse"
+    download: "Télécharger"
+    download_pdf: "Télécharger PDF"
+    download_qr: "Télécharger QR"
+    download_qr_a4: "Télécharger QR A4"
+    download_qr_instructions: "Télécharger QR avec instructions"
+    view_pdf: "Voir le PDF"
+    export_pdf: "Exporter en PDF"
+    send: "Envoyer"
+    send_email: "Envoyer par email"
+    resend_email: "Renvoyer par email"
+    send_notification: "Envoyer la notification"
+    filter: "Filtrer"
+    search: "Rechercher"
+    validate: "Valider"
+    approve: "Approuver"
+    reject: "Refuser"
+    reject_order: "Refuser la commande"
+    close: "Fermer"
+    resolve: "Clôturer"
+    complete: "Terminer"
+    start: "Démarrer"
+    stop: "Arrêter"
+    refresh: "Actualiser"
+    print: "Imprimer"
+    copy: "Copier"
+    view_maps: "Voir sur Maps"
+    create_first: "Créer le premier"
+
+# =====================================================
+# PLACEHOLDERS
+# =====================================================
+placeholder:
+    search: "Rechercher..."
+    search_by_plate: "Rechercher par plaque..."
+    search_site: "Rechercher un site..."
+    search_client: "Rechercher un client..."
+    search_user: "Rechercher un utilisateur..."
+    select_option: "Sélectionner..."
+    enter_value: "Entrer une valeur..."
+    enter_comment: "Entrer un commentaire..."
+
+# =====================================================
+# MESSAGES DE CONFIRMATION
+# =====================================================
+confirm:
+    delete: "Êtes-vous sûr de vouloir supprimer cet élément ?"
+    delete_item: "Supprimer cet élément ?"
+    delete_photo: "Supprimer cette photo ?"
+    delete_key: "Êtes-vous sûr de vouloir supprimer cette clé ?"
+    delete_checkpoint: "Êtes-vous sûr de vouloir supprimer ce checkpoint ?"
+    delete_patrol_route: "Êtes-vous sûr de vouloir supprimer ce parcours ?"
+    delete_bon_intervention: "Supprimer ce bon d'intervention ?"
+    delete_client: "Supprimer ce client ?"
+    delete_site: "Supprimer ce site ?"
+    delete_article: "Supprimer cet article ?"
+    delete_equipment: "Supprimer cet équipement ?"
+    delete_type: "Supprimer ce type ?"
+    delete_control_point: "Supprimer ce point de contrôle ?"
+    delete_contact: "Êtes-vous sûr de vouloir supprimer ce contact ?"
+    delete_function: "Êtes-vous sûr de vouloir supprimer cette fonction ?"
+    delete_task: "Êtes-vous sûr de vouloir supprimer cette tâche ?"
+    delete_task_template: "Êtes-vous sûr de vouloir supprimer cette tâche récurrente ?"
+    delete_scheduled_round: "Supprimer cette ronde planifiée ?"
+    delete_entry_type: "Supprimer ce type ?"
+    delete_motif: "Supprimer ce motif ?"
+    delete_count: "Êtes-vous sûr de vouloir supprimer ce comptage ?"
+    delete_user: "Êtes-vous sûr de vouloir supprimer cet utilisateur ?"
+    delete_consumable: "Supprimer ce consommable ?"
+    reject_order: "Refuser cette commande ?"
+    approve_ban: "Approuver ce bannissement ?"
+    reject_ban: "Refuser ce bannissement ?"
+    remove_checkpoint: "Retirer ce point du parcours ?"
+    disable_notification: "Désactiver cette notification ?"
+    force_exit: "Forcer la sortie de %name% ?"
+    validate_count: "Êtes-vous sûr de vouloir valider ce comptage ?"
+    complete_count: "Êtes-vous sûr de vouloir compléter ce comptage ? Cette action est irréversible."
+    deactivate_user: "Désactiver cet utilisateur ?"
+    activate_user: "Activer cet utilisateur ?"
+
+# =====================================================
+# MESSAGES D'ÉTAT VIDE
+# =====================================================
+message:
+    no_results: "Aucun résultat"
+    no_data: "Aucune donnée"
+    no_entries: "Aucune entrée enregistrée"
+    no_entries_this_month: "Aucune écriture ce mois-ci"
+    no_logs_found: "Aucun log trouvé"
+    no_checkpoints: "Aucun checkpoint enregistré"
+    no_patrol_routes: "Aucun parcours enregistré"
+    no_keys: "Aucune clé enregistrée"
+    no_closures: "Aucune clôture enregistrée"
+    no_controls: "Aucun contrôle enregistré"
+    no_mainlog_entries: "Aucune main courante enregistrée"
+    no_reports: "Aucun rapport enregistré"
+    no_sos_alerts: "Aucune alerte SOS enregistrée pour le moment"
+    no_tasks: "Aucune tâche"
+    no_comments: "Aucun commentaire"
+    no_photos: "Aucune photo"
+    no_materials: "Aucun matériel"
+    no_observations: "Aucune observation"
+    no_equipments: "Aucun équipement"
+    no_sites: "Aucun site"
+    no_clients: "Aucun client"
+    no_users: "Aucun utilisateur"
+    no_articles: "Aucun article"
+    no_orders: "Aucune commande"
+    no_alerts: "Aucune alerte"
+    no_notifications: "Aucune notification"
+    create_first_checkpoint: "Créer le premier checkpoint"
+    create_first_patrol_route: "Créer le premier parcours"
+    create_first_type: "Créer le premier type"
+    create_first_key: "Créer la première clé"
+
+# =====================================================
+# LABELS DE SECTION
+# =====================================================
+section:
+    history: "Historique"
+    recent_history: "Historique récent"
+    details: "Détails"
+    information: "Informations"
+    modification_details: "Détails des modifications"
+    general: "Général"
+    settings: "Paramètres"
+    statistics: "Statistiques"
+    actions: "Actions"
+
+# =====================================================
+# BADGES DE STATUT SPÉCIFIQUES
+# =====================================================
+badge:
+    none: "Aucun"
+    start: "Départ"
+    end: "Arrivée"
+    checkpoint: "Checkpoint"
+    generated: "Généré"
+    missing: "Manquant"
+    time_tracking: "Pointage en cours"
+    to_control: "À contrôler"
+    compliant: "Conforme"
+    non_compliant: "Non conforme"
+    read: "Lu"
+    unread: "Non lu"
+    already_read: "Déjà lue"
+
+# =====================================================
+# MESSAGES FLASH GÉNÉRIQUES
+# =====================================================
+flash:
+    created: "Élément créé avec succès"
+    updated: "Élément mis à jour avec succès"
+    deleted: "Élément supprimé avec succès"
+    saved: "Enregistrement effectué"
+    error: "Une erreur est survenue"
+    access_denied: "Accès non autorisé"
+    invalid_csrf: "Token CSRF invalide"
+    csrf_invalid: "Token CSRF invalide"
+    invalid_request: "Requête invalide"
+    not_found: "Élément non trouvé"
+    session_not_found: "Session non trouvée"
+    invalid_post: "Poste invalide"
+    activated: "Élément activé"
+    deactivated: "Élément désactivé"
+    qr_regenerated: "QR Code régénéré avec succès"
+    no_qr_code: "Ce checkpoint n'a pas de QR code généré"
+    key_already_exists: "Impossible d'enregistrer la clé : elle existe déjà"
+    key_borrowed: "Impossible de supprimer une clé actuellement prêtée"
+
+    # Email contacts
+    email_contact:
+        created: "Contact email ajouté avec succès"
+        updated: "Contact email modifié avec succès"
+        deleted: "Contact email supprimé avec succès"
+        activated: "Contact email activé avec succès"
+        deactivated: "Contact email désactivé avec succès"
+
+    # Entry log
+    entry_motif:
+        cannot_delete_in_use: "Impossible de supprimer ce motif : il est utilisé par des entrées"
+        deleted: "Motif supprimé"
+    entry_type:
+        cannot_delete_in_use: "Impossible de supprimer ce type : il est utilisé par des entrées"
+        deleted: "Type supprimé"
+    entry_log:
+        updated: "Entrée modifiée avec succès"
+        force_exit: "Sortie forcée par un administrateur"
+
+    # Driver ban
+    driver_ban:
+        already_processed: "Cette demande a déjà été traitée"
+        approved: "Bannissement de %name% (plaque %plate%) approuvé %duration%"
+        indefinite_duration: "pour une durée indéfinie"
+        for_duration: "pour %duration%"
+        rejected: "Demande de bannissement de %name% refusée"
+
+    # Notifications
+    notification:
+        message_empty: "Le message ne peut pas être vide"
+        target_user_not_found: "Utilisateur cible non trouvé"
+        created: "Notification créée avec succès"
+        disabled: "Notification désactivée"
+
+    # Action logs
+    action_log:
+        min_days_required: "Vous ne pouvez pas supprimer des logs de moins de 30 jours"
+        deleted: "Suppression de %count% logs de plus de %days% jours"
+
+    # Email
+    email_sent: "Email envoyé avec succès à %email%"
+    email_error: "Erreur lors de l'envoi de l'email"
+
+    # Fire equipment
+    cannot_delete_in_use: "Impossible de supprimer cet élément, il est utilisé"
+    select_date_range: "Veuillez sélectionner une plage de dates"
+
+    # Nicolin count
+    cannot_edit: "Cet élément ne peut plus être modifié"
+    already_validated: "Cet élément a déjà été validé"
+    validated: "Validation effectuée avec succès"
+    cannot_add_total: "Impossible d'ajouter le total à cet élément"
+    total_saved: "Total enregistré avec succès"
+    cannot_complete: "Cet élément ne peut pas être complété"
+    completed: "Élément complété et verrouillé définitivement"
+    cannot_delete_completed: "Un élément complété ne peut pas être supprimé"
+
+    # Users
+    password_required: "Le mot de passe est obligatoire"
+    cannot_block_self: "Vous ne pouvez pas bloquer votre propre compte"
+    user_reactivated: "Compte utilisateur réactivé"
+    user_blocked: "Compte utilisateur bloqué"
+    cannot_reset_own_2fa: "Vous ne pouvez pas réinitialiser votre propre double authentification"
+    2fa_reset: "Double authentification réinitialisée pour %name%"
+    upload_error: "Erreur lors de l'upload du fichier"
+
+    # Boutique
+    order_approved: "Commande approuvée"
+    order_rejected: "Commande refusée"
+
+    # Profile
+    password_incorrect: "Mot de passe actuel incorrect"
+    password_updated: "Mot de passe mis à jour"
+    avatar_updated: "Avatar mis à jour"
+    2fa_code_invalid: "Code 2FA invalide"
+    2fa_enabled: "Double authentification activée"
+    2fa_disabled: "Double authentification désactivée"
+    2fa_required: "La double authentification est obligatoire pour les administrateurs"
+
+    # TimeOff
+    date_end_before_start: "La date de fin doit être après la date de début"
+    timeoff_submitted: "Votre demande de congé a été soumise"
+    timeoff_not_pending: "Seules les demandes en attente peuvent être annulées"
+    timeoff_already_processed: "Cette demande a déjà été traitée"
+    timeoff_approved: "Demande de congé de %name% approuvée (%days% jour(s))"
+    timeoff_rejected: "Demande de congé de %name% refusée"
+    cancelled: "Annulé avec succès"
+
+    # Tasks
+    task_too_early: "Trop tôt pour démarrer cette tâche"
+    task_too_late: "Tâche trop en retard, marquée NON FAIT"
+    task_started: "Tâche démarrée"
+    task_stopped: "Tâche arrêtée et verrouillée"
+    task_not_started: "La tâche n'est pas démarrée"
+    pointage_in_progress: "Cette ronde est pointée : pointage en cours"
+    pointage_to_control: "Pointage : statut à contrôler"
+
+    # MainLog
+    shift_invalid: "Poste invalide"
+    mainlog_opened: "Main courante ouverte pour le poste %shift%"
+    mainlog_none_active: "Aucune main courante active"
+    mainlog_closed: "Main courante clôturée avec succès"
+
+    # Consumables
+    stock_negative: "Opération impossible : le stock ne peut pas être négatif"
+
+    # Cash register closures
+    closure_future_month: "Impossible de clôturer un mois futur"
+    closure_already_closed: "Ce mois est déjà clôturé"
+
+    # Patrol rounds
+    patrol_round_inactive: "Cette ronde n'est pas active."
+    patrol_round_already_finished: "Cette ronde est déjà terminée."
+    patrol_round_abandoned: "La ronde a été abandonnée."
+    unauthorized: "Non autorisé"
+
+    # Planning
+    planning_invalid_range: "La date de fin doit être après la date de début."
+    planning_sent: "Planning (6 mois) envoyé à %email%"
+
+    # Fire control
+    fire_control_saved: "Contrôle enregistré pour %type% %number%"
+    fire_control_saved_with_status: "Contrôle enregistré: %type% %number% - %status%"
+    fire_control_comment_required: "Le commentaire est obligatoire en cas d'anomalie ou d'équipement hors service."
+    equipment_not_found: "Équipement non trouvé."
+    date_range_required: "Veuillez sélectionner une plage de dates."
+
+    # Driver ban
+    driver_ban_duration_unit_required: "Veuillez sélectionner une unité de durée (mois ou années)."
+    driver_ban_submitted: "Votre demande de bannissement a été soumise et est en attente de validation."
+
+    # ICS / Calendar
+    ics_token_generated: "Lien d'abonnement iCalendar généré avec succès"
+    ics_link_generated: "Nouveau lien ICS généré pour %name%"
+    ics_link_disabled: "Lien ICS désactivé"
+
+# =====================================================
+# TITRES DE PAGES FORMULAIRES
+# =====================================================
+form_title:
+    create: "Créer"
+    edit: "Modifier"
+    new_checkpoint: "Créer un point de contrôle"
+    edit_checkpoint: "Modifier le point de contrôle"
+    new_key: "Créer une clé"
+    edit_key: "Modifier la clé"
+    new_patrol_route: "Créer un parcours de ronde"
+    edit_patrol_route: "Modifier le parcours de ronde"
+    new_scheduled_round: "Créer une ronde planifiée"
+    edit_scheduled_round: "Modifier la ronde planifiée"
+    new_consumable: "Nouveau consommable"
+    edit_consumable: "Modifier le consommable"
+    add_key: "Ajouter une clé"
+    edit_site_key: "Modifier la clé"
 
 # =====================================================
 # STATUTS GÉNÉRAUX
@@ -226,6 +577,7 @@ auth:
         authorized_only: "Accès réservé au personnel autorisé"
         account_via_admin: "Création de compte via l'administrateur"
         forgot_password: "Mot de passe oublié ?"
+        idle_logout_message: "Vous avez été déconnecté pour inactivité (plus de 10 minutes sans activité)."
     logout: "Déconnexion"
     email: "Email"
     reset_password: "Réinitialiser le mot de passe"
@@ -857,6 +1209,10 @@ admin:
     online_count: "%count% en ligne"
     sos_alerts_active: "%count% alerte(s) SOS active(s)"
     low_stock_consumables: "%count% consommable(s) en stock bas"
+    sos_alert: "Alerte SOS"
+    low_stock: "Stock bas"
+    items: "articles"
+    modules: "Modules"
     rounds_today: "Rondes aujourd'hui"
     keys_borrowed: "Clés empruntées"
     active_tasks: "Tâches en cours"
@@ -1024,6 +1380,8 @@ admin_menu:
         articles: "Articles"
     config:
         title: "Configuration"
+        quick_access: "Accès rapide"
+        parking_rates: "Forfaits parking"
         shift_hours: "Horaires postes"
         categories: "Catégories"
         task_templates: "Templates tâches"
@@ -1262,3 +1620,253 @@ faq:
             a3: "Dans votre navigateur : Chrome/Edge = Ctrl+Maj+Suppr, Firefox = Ctrl+Maj+Suppr, Safari = Préférences > Confidentialité > Gérer les données. Sélectionnez TWV et supprimez."
             q4: "Le GPS ne fonctionne pas sur mon appareil"
             a4: "Vérifiez que la localisation est activée sur votre appareil. Autorisez TWV à accéder à la position dans les paramètres du navigateur. En intérieur, le GPS peut être imprécis."
+
+# ============================================
+# Emergency QR Code System
+# ============================================
+emergency_qr:
+    # Page titles
+    title: "QR Codes d'Urgence"
+    alerts_title: "Historique des Alertes d'Urgence"
+    page_title_emergency: "Alerte d'Urgence"
+
+    # Trigger page (public mobile)
+    trigger:
+        title: "Alerte d'Urgence / Emergency"
+        zone: "Zone"
+        gps:
+            activate: "Activer GPS"
+            searching: "Recherche..."
+            success: "GPS OK"
+            not_supported: "GPS non supporté"
+            refused: "GPS bloqué"
+            unavailable: "GPS indisponible"
+            timeout: "GPS lent"
+            without: "Sans GPS"
+            not_available: "Position non disponible"
+            help_refused: "Cliquez sur le cadenas en haut → Position → Autoriser"
+            help_unavailable: "Activez le GPS dans les paramètres du téléphone"
+            help_timeout: "Allez dehors et réessayez"
+            click_retry: "Cliquez pour réessayer"
+            skip: "Continuer sans GPS"
+        alert:
+            button: "ALERTER"
+            button_sub: "SEND ALERT"
+            sending: "ENVOI..."
+            sent: "ENVOYÉ"
+            retry: "RÉESSAYER"
+        status:
+            success_title: "Alerte envoyée!"
+            success_message: "Les secours arrivent. Restez ici."
+            error_title: "Erreur"
+        instructions:
+            fr: "Cliquez sur GPS puis sur ALERTER."
+            en: "Click GPS then ALERT button."
+
+    # Invalid/Disabled pages
+    invalid:
+        title: "QR Code Invalide"
+        message: "Ce QR code n'est pas valide ou a expiré. Veuillez contacter la sécurité directement."
+    disabled:
+        title: "QR Code Désactivé"
+        message: "Ce QR code d'urgence a été désactivé. Veuillez contacter la sécurité directement en cas d'urgence."
+
+    # Admin - QR Codes list
+    admin:
+        view_alerts: "Voir les alertes"
+        new_qr: "Nouveau QR Code"
+        status_active: "Actif"
+        status_inactive: "Inactif"
+        created_at: "Créé le"
+        created_by: "Par"
+        alerts_count: "alerte(s) déclenchée(s)"
+        last_alert: "Dernière alerte"
+        download_pdf: "PDF"
+        edit: "Modifier"
+        activate: "Activer"
+        deactivate: "Désactiver"
+        regenerate: "Régénérer"
+        regenerate_confirm: "Attention: L'ancien QR code ne fonctionnera plus. Continuer ?"
+        empty_title: "Aucun QR Code d'urgence"
+        empty_message: "Créez votre premier QR code pour permettre aux chauffeurs de déclencher des alertes."
+        create_qr: "Créer un QR Code"
+
+    # Admin - Form
+    form:
+        back_to_list: "Retour à la liste"
+        title_new: "Nouveau QR Code d'Urgence"
+        title_edit: "Modifier le QR Code"
+        name_help: "Identifiant de la zone où sera placé ce QR code (ex: Parking Zone A)"
+        description_help: "Description optionnelle de cette zone"
+        active_help: "Un QR code inactif ne permettra pas de déclencher d'alerte"
+        preview: "Aperçu du QR Code"
+        save_changes: "Enregistrer les modifications"
+        create: "Créer le QR Code"
+        cancel: "Annuler"
+
+    # Admin - Alerts history
+    alerts:
+        active_alerts: "Alertes actives"
+        today: "Aujourd'hui"
+        total_filtered: "Total (filtré)"
+        back_to_qr: "QR Codes"
+        export_pdf: "Export PDF"
+        filter:
+            date_from: "Date début"
+            date_to: "Date fin"
+            status: "Statut"
+            all: "Tous"
+            active: "Actives"
+            resolved: "Clôturées"
+            apply: "Filtrer"
+        status_active: "ACTIVE"
+        status_resolved: "Clôturée"
+        position_unavailable: "Position non disponible"
+        resolved_by: "Clôturé par"
+        resolve: "Clôturer"
+        view_maps: "Maps"
+        map_title: "Carte des alertes"
+        empty_title: "Aucune alerte"
+        empty_message: "Aucune alerte d'urgence ne correspond aux filtres sélectionnés."
+
+    # Flash messages
+    flash:
+        created: "QR Code créé avec succès"
+        updated: "QR Code mis à jour avec succès"
+        activated: "QR Code activé"
+        deactivated: "QR Code désactivé"
+        regenerated: "Token régénéré avec succès. Téléchargez le nouveau PDF."
+        deleted: "QR Code supprimé"
+        alert_resolved: "Alerte clôturée avec succès"
+
+# =====================================================
+# ACCÈS RAPIDE
+# =====================================================
+quick_access:
+    admin:
+        title: "Boutons d'Accès Rapide"
+        subtitle: "Gérez les liens rapides affichés sur la page d'accueil"
+        add_button: "Nouveau bouton"
+
+    table:
+        position: "Position"
+        logo: "Logo"
+        name: "Nom"
+        url: "URL"
+        status: "Statut"
+        actions: "Actions"
+
+    form:
+        new_title: "Nouveau bouton d'accès"
+        new_subtitle: "Ajoutez un nouveau lien rapide sur la page d'accueil"
+        edit_title: "Modifier le bouton"
+        edit_subtitle: "Modifiez les informations du bouton d'accès"
+        name: "Nom du bouton"
+        name_placeholder: "Ex: Portail RH"
+        url: "URL du lien"
+        logo: "Logo"
+        logo_help: "Formats acceptés: JPG, PNG, GIF, WebP, SVG (max 2Mo)"
+        logo_invalid_type: "Le fichier doit être une image valide"
+        current_logo: "Logo actuel"
+        position: "Position d'affichage"
+        position_help: "Les boutons sont affichés dans l'ordre croissant des positions"
+        is_active: "Bouton actif"
+        is_active_help: "Seuls les boutons actifs sont affichés sur la page d'accueil"
+
+    status:
+        active: "Actif"
+        inactive: "Inactif"
+
+    action:
+        activate: "Activer"
+        deactivate: "Désactiver"
+
+    confirm_delete: "Êtes-vous sûr de vouloir supprimer ce bouton ?"
+
+    stats:
+        total: "%count% bouton(s) configuré(s)"
+
+    empty:
+        title: "Aucun bouton configuré"
+        description: "Créez des boutons d'accès rapide pour les afficher sur la page d'accueil"
+
+    flash:
+        created: "Bouton créé avec succès"
+        updated: "Bouton mis à jour avec succès"
+        deleted: "Bouton supprimé avec succès"
+        activated: "Bouton activé"
+        deactivated: "Bouton désactivé"
+        upload_error: "Erreur lors de l'upload du logo"
+
+    homepage:
+        title: "Accès rapide"
+
+# =====================================================
+# VAT CALCULATOR
+# =====================================================
+vat_calculator:
+    title: "Calculateur TVA"
+    ht_to_ttc: "HT → TTC"
+    ttc_to_ht: "TTC → HT"
+    amount_ht: "Montant HT"
+    amount_ttc: "Montant TTC"
+    vat_rate: "Taux de TVA"
+    vat_amount: "Montant TVA"
+    total_ttc: "Total TTC"
+    total_ht: "Total HT"
+
+# =====================================================
+# PARKING RATES
+# =====================================================
+parking_rate:
+    admin:
+        title: "Forfaits Parking"
+        subtitle: "Gérez les tarifs du parking affichés sur la page d'accueil"
+        new: "Nouveau forfait"
+        edit: "Modifier le forfait"
+        new_subtitle: "Créer un nouveau forfait parking"
+
+    table:
+        position: "Position"
+        name: "Forfait"
+        price: "Tarif"
+        description: "Description"
+        status: "Statut"
+        actions: "Actions"
+
+    form:
+        name: "Nom du forfait"
+        price: "Prix"
+        description: "Description"
+        min_hours: "Heures min"
+        max_hours: "Heures max"
+        position: "Position"
+        is_active: "Forfait actif"
+
+    status:
+        active: "Actif"
+        inactive: "Inactif"
+
+    action:
+        activate: "Activer"
+        deactivate: "Désactiver"
+        edit: "Modifier"
+        delete: "Supprimer"
+
+    confirm:
+        delete: "Êtes-vous sûr de vouloir supprimer ce forfait ?"
+
+    empty:
+        title: "Aucun forfait configuré"
+        message: "Créez des forfaits parking pour les afficher sur la page d'accueil"
+
+    flash:
+        created: "Forfait créé avec succès"
+        updated: "Forfait mis à jour avec succès"
+        deleted: "Forfait supprimé avec succès"
+        activated: "Forfait activé"
+        deactivated: "Forfait désactivé"
+
+    widget:
+        title: "Tarifs Parking"
+        empty: "Aucun forfait configuré"

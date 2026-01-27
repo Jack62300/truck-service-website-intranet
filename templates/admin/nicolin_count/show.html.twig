@@ -177,7 +177,7 @@
             </a>
             <form action="{{ path('admin_nicolin_count_validate', {id: count.id}) }}" method="post" class="action-form">
                 <input type="hidden" name="_token" value="{{ csrf_token('validate_' ~ count.id) }}">
-                <button type="submit" class="btn-action-large btn-validate" onclick="return confirm('Êtes-vous sûr de vouloir valider ce comptage ?')">
+                <button type="submit" class="btn-action-large btn-validate" onclick="return confirm('{{ 'confirm.validate_count'|trans|e('js') }}')">
                     <i class="fas fa-check"></i>
                     Valider le comptage
                 </button>
@@ -194,7 +194,7 @@
         {% if count.canComplete %}
             <form action="{{ path('admin_nicolin_count_complete', {id: count.id}) }}" method="post" class="action-form">
                 <input type="hidden" name="_token" value="{{ csrf_token('complete_' ~ count.id) }}">
-                <button type="submit" class="btn-action-large btn-complete" onclick="return confirm('Êtes-vous sûr de vouloir compléter ce comptage ? Cette action est irréversible.')">
+                <button type="submit" class="btn-action-large btn-complete" onclick="return confirm('{{ 'confirm.complete_count'|trans|e('js') }}')">
                     <i class="fas fa-lock"></i>
                     Valider et verrouiller
                 </button>
@@ -204,14 +204,14 @@
         {% if count.isCompleted or count.totalNicolin is not null %}
             <a href="{{ path('admin_nicolin_count_pdf', {id: count.id}) }}" class="btn-action-large btn-pdf">
                 <i class="fas fa-file-pdf"></i>
-                Télécharger PDF
+                {{ 'button.download_pdf'|trans }}
             </a>
         {% endif %}
 
         {% if not count.isCompleted %}
             <form action="{{ path('admin_nicolin_count_delete', {id: count.id}) }}" method="post" class="action-form">
                 <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ count.id) }}">
-                <button type="submit" class="btn-action-large btn-delete" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce comptage ?')">
+                <button type="submit" class="btn-action-large btn-delete" onclick="return confirm('{{ 'confirm.delete_count'|trans|e('js') }}')">
                     <i class="fas fa-trash"></i>
                     Supprimer
                 </button>

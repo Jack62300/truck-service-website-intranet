@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/planning/ics')]
 #[IsGranted(Permission::PLANNING_EXPORT)]
 class PlanningIcsAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     #[Route('', name: 'planning_ics_admin')]
     public function index(
         UserRepository $userRepo,
@@ -60,7 +65,9 @@ class PlanningIcsAdminController extends AbstractController
         $em->persist($token);
         $em->flush();
 
-        $this->addFlash('success', 'Nouveau lien ICS généré pour '.$user->getPrenom().' '.$user->getNom());
+        $this->addFlash('success', $this->translator->trans('flash.ics_link_generated', [
+            '%name%' => $user->getPrenom().' '.$user->getNom(),
+        ]));
 
         return $this->redirectToRoute('planning_ics_admin');
     }
@@ -77,7 +84,7 @@ class PlanningIcsAdminController extends AbstractController
             $em->flush();
         }
 
-        $this->addFlash('success', 'Lien ICS désactivé');
+        $this->addFlash('success', $this->translator->trans('flash.ics_link_disabled'));
 
         return $this->redirectToRoute('planning_ics_admin');
     }

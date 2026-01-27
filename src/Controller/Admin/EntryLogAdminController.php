@@ -18,12 +18,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/entry-log')]
 #[IsGranted(Permission::ENTRY_LOG_ADMIN)]
 class EntryLogAdminController extends AbstractController
 {
     private const PER_PAGE = 20;
+
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
 
     /* =======================================================
      * LISTE ENTRÉES / SORTIES
@@ -153,7 +158,7 @@ class EntryLogAdminController extends AbstractController
         if ($count > 0) {
             $this->addFlash(
                 'error',
-                'Impossible de supprimer ce motif : il est utilisé par des entrées.'
+                $this->translator->trans('flash.entry_motif.cannot_delete_in_use')
             );
             return $this->redirectToRoute('admin_entry_motif_index');
         }
@@ -161,7 +166,7 @@ class EntryLogAdminController extends AbstractController
         $em->remove($motif);
         $em->flush();
 
-        $this->addFlash('success', 'Motif supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.entry_motif.deleted'));
         return $this->redirectToRoute('admin_entry_motif_index');
     }
 
@@ -176,7 +181,7 @@ class EntryLogAdminController extends AbstractController
         if ($count > 0) {
             $this->addFlash(
                 'error',
-                'Impossible de supprimer ce type : il est utilisé par des entrées.'
+                $this->translator->trans('flash.entry_type.cannot_delete_in_use')
             );
             return $this->redirectToRoute('admin_entry_type_index');
         }
@@ -184,7 +189,7 @@ class EntryLogAdminController extends AbstractController
         $em->remove($type);
         $em->flush();
 
-        $this->addFlash('success', 'Type supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.entry_type.deleted'));
         return $this->redirectToRoute('admin_entry_type_index');
     }
 
@@ -211,7 +216,7 @@ class EntryLogAdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'Entrée modifiée avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.entry_log.updated'));
             return $this->redirectToRoute('admin_entry_log_index');
         }
 
@@ -226,7 +231,7 @@ class EntryLogAdminController extends AbstractController
     {
         if ($entry->isPresent()) {
             $service->markAsExit($entry, $entry->isBadgeVisiteur());
-            $this->addFlash('warning', 'Sortie forcée par un administrateur.');
+            $this->addFlash('warning', $this->translator->trans('flash.entry_log.force_exit'));
         }
 
         return $this->redirectToRoute('admin_entry_log_index');

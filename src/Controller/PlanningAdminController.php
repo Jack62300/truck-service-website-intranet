@@ -17,11 +17,17 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/planning', name: 'planning_admin_')]
 #[IsGranted(Permission::PLANNING_VIEW_ALL)]
 class PlanningAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(Request $request, PlanningShiftRepository $repo): Response
     {
@@ -87,7 +93,7 @@ class PlanningAdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$shift->isValidRange()) {
-                $this->addFlash('danger', 'La date de fin doit être après la date de début.');
+                $this->addFlash('danger', $this->translator->trans('flash.planning_invalid_range'));
                 return $this->render('planning/admin/form.html.twig', [
                     'form' => $form->createView(),
                     'shift' => $shift,
@@ -98,7 +104,7 @@ class PlanningAdminController extends AbstractController
             $em->persist($shift);
             $em->flush();
 
-            $this->addFlash('success', 'Créneau ajouté.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('planning_admin_index');
         }
 
@@ -117,7 +123,7 @@ class PlanningAdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$shift->isValidRange()) {
-                $this->addFlash('danger', 'La date de fin doit être après la date de début.');
+                $this->addFlash('danger', $this->translator->trans('flash.planning_invalid_range'));
                 return $this->render('planning/admin/form.html.twig', [
                     'form' => $form->createView(),
                     'shift' => $shift,
@@ -126,7 +132,7 @@ class PlanningAdminController extends AbstractController
             }
 
             $em->flush();
-            $this->addFlash('success', 'Créneau modifié.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('planning_admin_index');
         }
 
@@ -141,14 +147,14 @@ class PlanningAdminController extends AbstractController
     public function delete(Request $request, PlanningShift $shift, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('planning_delete_'.$shift->getId(), (string)$request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('planning_admin_index');
         }
 
         $em->remove($shift);
         $em->flush();
 
-        $this->addFlash('success', 'Créneau supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('planning_admin_index');
     }
 
@@ -200,7 +206,7 @@ class PlanningAdminController extends AbstractController
     public function sendAgentPdf(Request $request, \App\Entity\User $agent, PlanningMailerService $mailer): Response
     {
         if (!$this->isCsrfTokenValid('planning_send_'.$agent->getId(), (string)$request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('planning_admin_index');
         }
 
@@ -210,7 +216,7 @@ class PlanningAdminController extends AbstractController
 
         $mailer->sendAgentPlanningPdf($agent, $fromDt, $toDt);
 
-        $this->addFlash('success', sprintf('Planning (6 mois) envoyé à %s', $agent->getEmail()));
+        $this->addFlash('success', $this->translator->trans('flash.planning_sent', ['%email%' => $agent->getEmail()]));
         return $this->redirectToRoute('planning_admin_index');
     }
 }

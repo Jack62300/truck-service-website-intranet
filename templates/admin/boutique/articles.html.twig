@@ -53,7 +53,7 @@
                     <a href="{{ path('admin_boutique_article_edit', {id: article.id}) }}" class="btn-edit">
                         <i class="fas fa-edit"></i> Modifier
                     </a>
-                    <form method="post" action="{{ path('admin_boutique_article_delete', {id: article.id}) }}" onsubmit="return confirm('Supprimer cet article ?')" style="display: inline;">
+                    <form method="post" action="{{ path('admin_boutique_article_delete', {id: article.id}) }}" onsubmit="return confirm('{{ 'confirm.delete_article'|trans|e('js') }}')" style="display: inline;">
                         <button type="submit" class="btn-delete">
                             <i class="fas fa-trash"></i>
                         </button>

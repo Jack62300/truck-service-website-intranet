@@ -515,7 +515,7 @@
 /* Edit Button */
 .btn-edit {
     background-color: #3b82f6;
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-edit:hover {
@@ -539,7 +539,7 @@
 /* Delete Button */
 .btn-delete {
     background-color: #ef4444;
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-delete:hover {
@@ -858,4 +858,40 @@
         width: 100%;
         justify-content: center;
     }
+}
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --admin-background: var(--theme-bg);
+    --admin-card-bg: var(--theme-surface);
+    --admin-card-border: var(--theme-border);
+    --admin-text: var(--theme-text);
+    --admin-text-secondary: var(--theme-text-secondary);
+    --admin-accent: var(--theme-accent);
+    --table-header-bg: var(--theme-table-header);
+    --table-header-text: var(--theme-accent);
+    --table-row-hover: var(--theme-table-row-hover);
+    --table-border: var(--theme-table-border);
+    --filter-input-bg: var(--theme-input-bg);
+    --filter-input-border: var(--theme-input-border);
+}
+
+[data-theme="light"] .tasks-table-card,
+[data-theme="light"] .admin-filters {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .filter-date {
+    background-color: var(--theme-input-bg);
+}
+
+[data-theme="light"] .filter-date::-webkit-calendar-picker-indicator {
+    filter: none;
+}
+
+[data-theme="light"] .filter-reset {
+    background-color: var(--theme-surface-alt);
 }

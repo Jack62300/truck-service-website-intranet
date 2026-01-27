@@ -330,7 +330,7 @@
             <span class="fire-admin-export-sep">au</span>
             <input type="date" name="end" class="fire-admin-export-date" required>
             <button type="submit" class="fire-admin-btn fire-admin-btn-export">
-                <i class="fas fa-download"></i> Télécharger
+                <i class="fas fa-download"></i> {{ 'button.download'|trans }}
             </button>
         </form>
     </div>
@@ -427,7 +427,7 @@
                     <td colspan="7">
                         <div class="fire-admin-empty">
                             <i class="fas fa-clipboard"></i>
-                            <p>Aucun contrôle enregistré</p>
+                            <p>{{ 'message.no_controls'|trans }}</p>
                         </div>
                     </td>
                 </tr>

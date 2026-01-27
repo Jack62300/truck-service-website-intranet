@@ -25,6 +25,7 @@ class EmailContactType extends AbstractType
                     'Congés' => 'conges',
                     'Clefs non restituées' => 'clefs',
                     'Incidents' => 'incidents',
+                    'Déconnexion inactivité' => 'deconnexion_inactivite',
                 ],
                 'attr' => ['class' => 'form-control'],
             ])

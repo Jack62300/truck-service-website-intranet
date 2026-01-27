@@ -514,3 +514,30 @@
         font-size: 0.8rem;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .report-show-container {
+    background-color: var(--theme-bg);
+}
+
+[data-theme="light"] .report-card,
+[data-theme="light"] .info-card {
+    background-color: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .card-title {
+    color: var(--theme-accent);
+}
+
+[data-theme="light"] .detail-label,
+[data-theme="light"] .description-text {
+    color: var(--theme-text-secondary);
+}
+
+[data-theme="light"] .detail-value,
+[data-theme="light"] .incident-number {
+    color: var(--theme-text);
+}

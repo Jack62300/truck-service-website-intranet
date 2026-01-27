@@ -25,7 +25,7 @@
 			<div class="header-actions">
 				<a class="btn-pdf" href="{{ path('admin_incident_report_pdf', {id: report.id}) }}">
 					<i class="fas fa-file-pdf"></i>
-					Télécharger PDF
+					{{ 'button.download_pdf'|trans }}
 				</a>
 				<a class="btn-complaint" href="{{ path('admin_incident_report_pre_complaint', {id: report.id}) }}" target="_blank">
 					<i class="fas fa-gavel"></i>

@@ -14,11 +14,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/emergency-qr')]
 #[IsGranted(Permission::EMERGENCY_QR_ADMIN)]
 class EmergencyQrAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {}
+
     #[Route('', name: 'admin_emergency_qr')]
     public function index(EmergencyQrCodeRepository $repo, EmergencyQrCodeService $qrService): Response
     {
@@ -51,13 +56,13 @@ class EmergencyQrAdminController extends AbstractController
             $qrService->generateAndSaveToken($qrCode);
             $em->flush();
 
-            $this->addFlash('success', 'QR Code d\'urgence créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('emergency_qr.flash.created'));
             return $this->redirectToRoute('admin_emergency_qr');
         }
 
         return $this->render('admin/emergency_qr/form.html.twig', [
             'form' => $form->createView(),
-            'title' => 'Créer un QR Code d\'urgence',
+            'title' => $this->translator->trans('emergency_qr.form.title_new'),
             'qrCode' => null,
         ]);
     }
@@ -74,13 +79,13 @@ class EmergencyQrAdminController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'QR Code modifié.');
+            $this->addFlash('success', $this->translator->trans('emergency_qr.flash.updated'));
             return $this->redirectToRoute('admin_emergency_qr');
         }
 
         return $this->render('admin/emergency_qr/form.html.twig', [
             'form' => $form->createView(),
-            'title' => 'Modifier le QR Code d\'urgence',
+            'title' => $this->translator->trans('emergency_qr.form.title_edit'),
             'qrCode' => $qrCode,
             'qrService' => $qrService,
         ]);
@@ -99,8 +104,8 @@ class EmergencyQrAdminController extends AbstractController
         $qrCode->setIsActive(!$qrCode->isActive());
         $em->flush();
 
-        $status = $qrCode->isActive() ? 'activé' : 'désactivé';
-        $this->addFlash('success', "QR Code {$status}.");
+        $flashKey = $qrCode->isActive() ? 'emergency_qr.flash.activated' : 'emergency_qr.flash.deactivated';
+        $this->addFlash('success', $this->translator->trans($flashKey));
 
         return $this->redirectToRoute('admin_emergency_qr');
     }
@@ -119,7 +124,7 @@ class EmergencyQrAdminController extends AbstractController
         $qrService->generateAndSaveToken($qrCode);
         $em->flush();
 
-        $this->addFlash('success', 'QR Code régénéré avec succès. Attention: l\'ancien QR code ne fonctionnera plus !');
+        $this->addFlash('success', $this->translator->trans('emergency_qr.flash.regenerated'));
         return $this->redirectToRoute('admin_emergency_qr');
     }
 
@@ -166,7 +171,7 @@ class EmergencyQrAdminController extends AbstractController
         $em->remove($qrCode);
         $em->flush();
 
-        $this->addFlash('success', 'QR Code supprimé.');
+        $this->addFlash('success', $this->translator->trans('emergency_qr.flash.deleted'));
         return $this->redirectToRoute('admin_emergency_qr');
     }
 }

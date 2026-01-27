@@ -15,9 +15,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class TaskController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('/tasks', name: 'tasks_index', methods: ['GET'])]
     #[IsGranted(Permission::TASK_VIEW)]
     public function index(
@@ -70,7 +75,7 @@ class TaskController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
-            $this->addFlash('success', 'Agents mis à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
         }
 
@@ -106,7 +111,7 @@ class TaskController extends AbstractController
         $decision = $policy->decide($task, $now);
 
         if ($decision === TaskExecutionPolicy::TOO_EARLY) {
-            $this->addFlash('warning', 'Trop tôt pour démarrer cette tâche.');
+            $this->addFlash('warning', $this->translator->trans('flash.task_too_early'));
             return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
         }
 
@@ -131,7 +136,7 @@ class TaskController extends AbstractController
                 $task->getId()
             );
 
-            $this->addFlash('danger', 'Tâche trop en retard, marquée NON FAIT.');
+            $this->addFlash('danger', $this->translator->trans('flash.task_too_late'));
             return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
         }
 
@@ -152,11 +157,11 @@ class TaskController extends AbstractController
 
         if ($task->hasPointage()) {
             $task->setPointageStatus(Tasks::POINTAGE_IN_PROGRESS);
-            $this->addFlash('info', 'Cette ronde est pointée : pointage en cours.');
+            $this->addFlash('info', $this->translator->trans('flash.pointage_in_progress'));
         }
 
         $em->flush();
-        $this->addFlash('success', 'Tâche démarrée.');
+        $this->addFlash('success', $this->translator->trans('flash.task_started'));
 
         return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
     }
@@ -192,11 +197,11 @@ class TaskController extends AbstractController
 
                 if ($task->hasPointage()) {
                     $task->setPointageStatus(Tasks::POINTAGE_IN_PROGRESS);
-                    $this->addFlash('info', 'Cette ronde est pointée : pointage en cours.');
+                    $this->addFlash('info', $this->translator->trans('flash.pointage_in_progress'));
                 }
 
                 $em->flush();
-                $this->addFlash('success', 'Tâche démarrée.');
+                $this->addFlash('success', $this->translator->trans('flash.task_started'));
                 return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
             }
         }
@@ -228,7 +233,7 @@ class TaskController extends AbstractController
         }
 
         if ($task->getStartedAt() === null) {
-            $this->addFlash('warning', 'La tâche n’est pas démarrée.');
+            $this->addFlash('warning', $this->translator->trans('flash.task_not_started'));
             return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
         }
 
@@ -236,11 +241,11 @@ class TaskController extends AbstractController
 
         if ($task->hasPointage()) {
             $task->setPointageStatus(Tasks::POINTAGE_TO_CONTROL);
-            $this->addFlash('info', 'Pointage : statut “à contrôler”.');
+            $this->addFlash('info', $this->translator->trans('flash.pointage_to_control'));
         }
 
         $em->flush();
-        $this->addFlash('success', 'Tâche arrêtée et verrouillée.');
+        $this->addFlash('success', $this->translator->trans('flash.task_stopped'));
 
         return $this->redirectToRoute('tasks_index', ['shift' => $task->getShift()]);
     }

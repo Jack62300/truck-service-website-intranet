@@ -168,7 +168,7 @@
 		</div>
 		<div>
 			<a href="{{ path('app_admin_cash_register_index') }}" class="btn-secondary">
-				<i class="fas fa-arrow-left"></i> Retour à la caisse
+				<i class="fas fa-arrow-left"></i> {{ 'button.back_to_register'|trans }}
 			</a>
 		</div>
 	</div>
@@ -243,7 +243,7 @@
 	{% else %}
 		<div class="empty-state">
 			<i class="fas fa-inbox"></i>
-			<h3>Aucune clôture enregistrée</h3>
+			<h3>{{ 'message.no_closures'|trans }}</h3>
 			<p>Les clôtures de caisse apparaîtront ici une fois créées.</p>
 			<a href="{{ path('app_admin_cash_register_index') }}" class="btn-primary" style="margin-top: 1rem;">
 				<i class="fas fa-cash-register"></i> Aller à la caisse

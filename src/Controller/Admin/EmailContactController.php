@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/email-contacts')]
 #[IsGranted(Permission::ADMIN_SETTINGS)]
 class EmailContactController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     #[Route('', name: 'admin_email_contact_index', methods: ['GET'])]
     public function index(EmailContactRepository $repository): Response
     {
@@ -49,7 +54,7 @@ class EmailContactController extends AbstractController
             $em->persist($contact);
             $em->flush();
 
-            $this->addFlash('success', 'Contact email ajouté avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.email_contact.created'));
             return $this->redirectToRoute('admin_email_contact_index');
         }
 
@@ -68,7 +73,7 @@ class EmailContactController extends AbstractController
             $contact->setUpdatedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $this->addFlash('success', 'Contact email modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.email_contact.updated'));
             return $this->redirectToRoute('admin_email_contact_index');
         }
 
@@ -85,7 +90,7 @@ class EmailContactController extends AbstractController
             $em->remove($contact);
             $em->flush();
 
-            $this->addFlash('success', 'Contact email supprimé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.email_contact.deleted'));
         }
 
         return $this->redirectToRoute('admin_email_contact_index');
@@ -99,8 +104,8 @@ class EmailContactController extends AbstractController
             $contact->setUpdatedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $status = $contact->isActive() ? 'activé' : 'désactivé';
-            $this->addFlash('success', "Contact email {$status} avec succès.");
+            $statusKey = $contact->isActive() ? 'flash.email_contact.activated' : 'flash.email_contact.deactivated';
+            $this->addFlash('success', $this->translator->trans($statusKey));
         }
 
         return $this->redirectToRoute('admin_email_contact_index');

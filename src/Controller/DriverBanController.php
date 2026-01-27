@@ -13,11 +13,17 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/driver-ban')]
 #[IsGranted(Permission::DRIVER_BAN_VIEW)]
 class DriverBanController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     /**
      * Liste publique de tous les chauffeurs bannis (approuvés et actifs)
      */
@@ -63,7 +69,7 @@ class DriverBanController extends AbstractController
 
             // Validation: si durée est définie, l'unité doit aussi l'être
             if ($ban->getDuration() !== null && $ban->getDurationUnit() === null) {
-                $this->addFlash('danger', 'Veuillez sélectionner une unité de durée (mois ou années).');
+                $this->addFlash('danger', $this->translator->trans('flash.driver_ban_duration_unit_required'));
                 return $this->render('driver_ban/new.html.twig', [
                     'form' => $form,
                 ]);
@@ -79,7 +85,7 @@ class DriverBanController extends AbstractController
             $em->persist($ban);
             $em->flush();
 
-            $this->addFlash('success', 'Votre demande de bannissement a été soumise et est en attente de validation.');
+            $this->addFlash('success', $this->translator->trans('flash.driver_ban_submitted'));
             return $this->redirectToRoute('driver_ban_index');
         }
 

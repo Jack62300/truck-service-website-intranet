@@ -39,7 +39,7 @@
                 <div class="motif-actions">
                     <form method="post"
                           action="{{ path('admin_entry_motif_delete', {id: m.id}) }}"
-                          onsubmit="return confirm('Supprimer ce motif ?');"
+                          onsubmit="return confirm('{{ 'confirm.delete_motif'|trans|e('js') }}');"
                           class="delete-form">
                         <button class="btn btn-danger btn-sm">
                             <i class="fas fa-trash"></i> Supprimer

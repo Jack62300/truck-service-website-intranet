@@ -18,7 +18,7 @@
 			</div>
 			<div class="header-actions">
 				<a href="{{ path('app_admin_cash_register_index') }}" class="btn-secondary">
-					<i class="fas fa-cash-register"></i> Retour à la caisse
+					<i class="fas fa-cash-register"></i> {{ 'button.back_to_register'|trans }}
 				</a>
 				<a href="{{ path('app_admin_accounting_book') }}" class="btn-secondary">
 					<i class="fas fa-book"></i> Cahier comptable
@@ -139,7 +139,7 @@
 			{% else %}
 				<p class="no-entries">
 					<i class="fas fa-inbox"></i>
-					Aucune clôture enregistrée
+					{{ 'message.no_closures'|trans }}
 				</p>
 			{% endif %}
 		</div>
@@ -178,7 +178,7 @@
 				</div>
 			</div>
 			<div class="modal-actions">
-				<button class="btn-secondary modal-close">Annuler</button>
+				<button class="btn-secondary modal-close">{{ 'button.cancel'|trans }}</button>
 				<button id="btn-confirm-reopen" class="btn-danger">
 					<i class="fas fa-unlock"></i> Confirmer la réouverture
 				</button>

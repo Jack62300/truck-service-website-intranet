@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'parking_rate.admin.title'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-tasks.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-tasks-container">
+    <div class="container-lg">
+
+        {# Header #}
+        <div class="admin-header">
+            <div>
+                <h1><i class="fas fa-parking"></i> {{ 'parking_rate.admin.title'|trans }}</h1>
+                <p class="header-subtitle">{{ 'parking_rate.admin.subtitle'|trans }}</p>
+            </div>
+            <a href="{{ path('admin_parking_rate_new') }}" class="btn-add">
+                <i class="fas fa-plus"></i>
+                {{ 'parking_rate.admin.new'|trans }}
+            </a>
+        </div>
+
+        {# Flash messages #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}">
+                    <i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-triangle' }}"></i>
+                    {{ message|trans }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {# Table #}
+        <div class="tasks-table-card">
+            {% if rates|length > 0 %}
+                <div class="table-responsive">
+                    <table class="admin-tasks-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-sort-numeric-down"></i> {{ 'parking_rate.table.position'|trans }}</th>
+                                <th><i class="fas fa-tag"></i> {{ 'parking_rate.table.name'|trans }}</th>
+                                <th><i class="fas fa-euro-sign"></i> {{ 'parking_rate.table.price'|trans }}</th>
+                                <th><i class="fas fa-align-left"></i> {{ 'parking_rate.table.description'|trans }}</th>
+                                <th><i class="fas fa-toggle-on"></i> {{ 'parking_rate.table.status'|trans }}</th>
+                                <th><i class="fas fa-cogs"></i> {{ 'parking_rate.table.actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for rate in rates %}
+                                <tr class="task-row">
+                                    <td>
+                                        <span class="badge bg-secondary">{{ rate.position }}</span>
+                                    </td>
+                                    <td>
+                                        <strong>{{ rate.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge" style="background-color: rgba(16, 185, 129, 0.2); color: #10b981; font-size: 1rem;">
+                                            {{ rate.price|number_format(2, ',', ' ') }} &euro;
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{ rate.description ?? '-' }}
+                                    </td>
+                                    <td>
+                                        {% if rate.isActive %}
+                                            <span class="badge" style="background-color: rgba(16, 185, 129, 0.2); color: #10b981;">
+                                                <i class="fas fa-check-circle"></i> {{ 'parking_rate.status.active'|trans }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(239, 68, 68, 0.2); color: #ef4444;">
+                                                <i class="fas fa-times-circle"></i> {{ 'parking_rate.status.inactive'|trans }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{{ path('admin_parking_rate_edit', {id: rate.id}) }}" class="btn-action btn-edit" title="{{ 'parking_rate.action.edit'|trans }}">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+
+                                            <form action="{{ path('admin_parking_rate_toggle', {id: rate.id}) }}" method="POST" style="display: inline;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ rate.id) }}">
+                                                <button type="submit" class="btn-action {% if rate.isActive %}btn-warning{% else %}btn-success{% endif %}"
+                                                        title="{{ rate.isActive ? 'parking_rate.action.deactivate'|trans : 'parking_rate.action.activate'|trans }}">
+                                                    <i class="fas fa-{{ rate.isActive ? 'eye-slash' : 'eye' }}"></i>
+                                                </button>
+                                            </form>
+
+                                            <form action="{{ path('admin_parking_rate_delete', {id: rate.id}) }}" method="POST" style="display: inline;"
+                                                  onsubmit="return confirm('{{ 'parking_rate.confirm.delete'|trans }}');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ rate.id) }}">
+                                                <button type="submit" class="btn-action btn-delete" title="{{ 'parking_rate.action.delete'|trans }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span class="stats-item">
+                        <i class="fas fa-parking"></i>
+                        {{ rates|length }} forfait(s) configuré(s)
+                    </span>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-parking"></i>
+                    <h3>{{ 'parking_rate.empty.title'|trans }}</h3>
+                    <p>{{ 'parking_rate.empty.message'|trans }}</p>
+                    <a href="{{ path('admin_parking_rate_new') }}" class="btn-add-empty">
+                        <i class="fas fa-plus"></i>
+                        {{ 'parking_rate.admin.new'|trans }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

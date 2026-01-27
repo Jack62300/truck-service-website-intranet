@@ -20,10 +20,14 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/boutique')]
 class AdminBoutiqueController extends AbstractController
 {
+    public function __construct(
+        private TranslatorInterface $translator
+    ) {}
     // ==================== GESTION ARTICLES ====================
 
     #[Route('/articles', name: 'admin_boutique_articles')]
@@ -62,14 +66,14 @@ class AdminBoutiqueController extends AbstractController
                     );
                     $article->setPhoto($newFilename);
                 } catch (FileException $e) {
-                    $this->addFlash('error', 'Erreur lors de l\'upload de la photo');
+                    $this->addFlash('error', $this->translator->trans('flash.upload_error'));
                 }
             }
 
             $em->persist($article);
             $em->flush();
 
-            $this->addFlash('success', 'Article créé avec succès');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_boutique_articles');
         }
 
@@ -111,13 +115,13 @@ class AdminBoutiqueController extends AbstractController
 
                     $article->setPhoto($newFilename);
                 } catch (FileException $e) {
-                    $this->addFlash('error', 'Erreur lors de l\'upload de la photo');
+                    $this->addFlash('error', $this->translator->trans('flash.upload_error'));
                 }
             }
 
             $em->flush();
 
-            $this->addFlash('success', 'Article modifié avec succès');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_boutique_articles');
         }
 
@@ -141,7 +145,7 @@ class AdminBoutiqueController extends AbstractController
         $em->remove($article);
         $em->flush();
 
-        $this->addFlash('success', 'Article supprimé avec succès');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_boutique_articles');
     }
 
@@ -189,7 +193,7 @@ class AdminBoutiqueController extends AbstractController
             error_log("Erreur lors de l'envoi de l'email de commande: " . $e->getMessage());
         }
 
-        $this->addFlash('success', 'Commande approuvée');
+        $this->addFlash('success', $this->translator->trans('flash.order_approved'));
         return $this->redirectToRoute('admin_boutique_commandes');
     }
 
@@ -203,7 +207,7 @@ class AdminBoutiqueController extends AbstractController
 
         $em->flush();
 
-        $this->addFlash('success', 'Commande refusée');
+        $this->addFlash('success', $this->translator->trans('flash.order_rejected'));
         return $this->redirectToRoute('admin_boutique_commandes');
     }
 

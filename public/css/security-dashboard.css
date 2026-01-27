@@ -469,3 +469,52 @@
     background: var(--security-accent);
     box-shadow: 0 0 8px var(--security-accent);
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --security-secondary: #f5f5f5;
+    --security-dark: #ffffff;
+    --security-text: #1a1a1a;
+    --security-muted: #666666;
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --card-border: rgba(0, 180, 150, 0.2);
+}
+
+[data-theme="light"] .security-body {
+    background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+}
+
+[data-theme="light"] .security-navbar {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border-bottom-color: var(--card-border);
+}
+
+[data-theme="light"] .security-header h1 {
+    color: var(--security-text);
+}
+
+[data-theme="light"] .stat-card .stat-value,
+[data-theme="light"] .round-name,
+[data-theme="light"] .activity-title,
+[data-theme="light"] .user-online-name {
+    color: var(--security-text);
+}
+
+[data-theme="light"] .stat-card,
+[data-theme="light"] .action-card,
+[data-theme="light"] .activity-section,
+[data-theme="light"] .round-card,
+[data-theme="light"] .users-online-section {
+    background: var(--card-bg);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .action-card:hover {
+    color: var(--security-text);
+}
+
+[data-theme="light"] .quick-access-bar {
+    background: rgba(255, 255, 255, 0.98);
+}

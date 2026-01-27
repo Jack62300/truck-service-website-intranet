@@ -218,6 +218,11 @@ final class Permission
     public const EMERGENCY_QR_ALERTS_VIEW = 'EMERGENCY_QR_ALERTS_VIEW';
     public const EMERGENCY_QR_ALERTS_ACKNOWLEDGE = 'EMERGENCY_QR_ALERTS_ACKNOWLEDGE';
 
+    // ============================================
+    // ACCÈS RAPIDE
+    // ============================================
+    public const QUICK_ACCESS_MANAGE = 'QUICK_ACCESS_MANAGE';
+
     /**
      * Retourne toutes les permissions groupées par module.
      * Utilisé pour l'interface d'administration des permissions.
@@ -380,6 +385,9 @@ final class Permission
                 self::EMERGENCY_QR_ADMIN => 'Admin: Gérer les QR codes',
                 self::EMERGENCY_QR_ALERTS_VIEW => 'Voir les alertes d\'urgence',
                 self::EMERGENCY_QR_ALERTS_ACKNOWLEDGE => 'Acquitter une alerte d\'urgence',
+            ],
+            'Accès Rapide' => [
+                self::QUICK_ACCESS_MANAGE => 'Gérer les boutons d\'accès rapide',
             ],
         ];
     }

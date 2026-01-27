@@ -7,6 +7,7 @@ use App\Form\KeyType;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,6 +17,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(Permission::KEY_ADMIN_VIEW)]
 class KeyAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
+
     #[Route('', name: 'admin_key_index')]
     public function index(EntityManagerInterface $em): Response
     {
@@ -36,11 +42,11 @@ class KeyAdminController extends AbstractController
                 $em->persist($key);
                 $em->flush();
 
-                $this->addFlash('success', 'La clé a été ajoutée avec succès.');
+                $this->addFlash('success', $this->translator->trans('flash.created'));
 
                 return $this->redirectToRoute('admin_key_index');
             } else {
-                $this->addFlash('error', 'Impossible d’enregistrer la clé : elle existe déjà.');
+                $this->addFlash('error', $this->translator->trans('flash.key_already_exists'));
             }
         }
 
@@ -59,7 +65,7 @@ class KeyAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Clé modifiée.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_key_index');
         }
 
@@ -77,14 +83,14 @@ class KeyAdminController extends AbstractController
         }
 
         if (!$key->isAvailable()) {
-            $this->addFlash('danger', 'Impossible de supprimer une clé actuellement prêtée.');
+            $this->addFlash('danger', $this->translator->trans('flash.key_borrowed'));
             return $this->redirectToRoute('admin_key_index');
         }
 
         $em->remove($key);
         $em->flush();
 
-        $this->addFlash('success', 'Clé supprimée.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_key_index');
     }
 }

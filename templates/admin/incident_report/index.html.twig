@@ -109,7 +109,7 @@
 										</a>
 										<a class="btn-action btn-pdf"
 										   href="{{ path('admin_incident_report_pdf', {id: report.id}) }}"
-										   title="Télécharger en PDF">
+										   title="{{ 'button.download_pdf'|trans }}">
 											<i class="fas fa-file-pdf"></i>
 											<span class="btn-label">PDF</span>
 										</a>
@@ -127,7 +127,7 @@
 							<tr class="empty-state-row">
 								<td colspan="7" class="empty-state">
 									<i class="fas fa-inbox"></i>
-									<p>Aucun rapport enregistré</p>
+									<p>{{ 'message.no_reports'|trans }}</p>
 									<small>Les rapports créés apparaîtront dans cette liste</small>
 								</td>
 							</tr>

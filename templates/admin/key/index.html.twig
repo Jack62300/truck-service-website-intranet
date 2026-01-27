@@ -95,19 +95,19 @@
 										   class="btn-action btn-edit"
 										   title="Modifier cette clé">
 											<i class="fas fa-edit"></i>
-											<span class="btn-label">Modifier</span>
+											<span class="btn-label">{{ 'button.edit'|trans }}</span>
 										</a>
 
 										<form method="post"
 											  action="{{ path('admin_key_delete', {id: key.id}) }}"
 											  class="action-form"
-											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette clé ?');">
+											  onsubmit="return confirm('{{ 'confirm.delete_key'|trans|e('js') }}');">
 											<input type="hidden" name="_token" value="{{ csrf_token('delete_key_' ~ key.id) }}">
 											<button type="submit"
 													class="btn-action btn-delete"
 													title="Supprimer cette clé">
 												<i class="fas fa-trash-alt"></i>
-												<span class="btn-label">Supprimer</span>
+												<span class="btn-label">{{ 'button.delete'|trans }}</span>
 											</button>
 										</form>
 									</div>
@@ -117,7 +117,7 @@
 							<tr class="empty-state-row">
 								<td colspan="4" class="empty-state">
 									<i class="fas fa-inbox"></i>
-									<p>Aucune clé enregistrée</p>
+									<p>{{ 'message.no_keys'|trans }}</p>
 									<a href="{{ path('admin_key_new') }}" class="btn-create">
 										<i class="fas fa-plus"></i>
 										Créer la première clé

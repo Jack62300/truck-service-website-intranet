@@ -21,6 +21,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
@@ -36,6 +37,7 @@ class CashRegisterController extends AbstractController
         private readonly CashInitializationRepository $cashInitRepo,
         private readonly CashClosureRepository $cashClosureRepo,
         private readonly ActionLoggerService $logger,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -552,7 +554,7 @@ class CashRegisterController extends AbstractController
         $targetDate = new \DateTimeImmutable("$year-$month-01");
 
         if ($targetDate > $now->modify('first day of this month')) {
-            $this->addFlash('error', 'Impossible de clôturer un mois futur');
+            $this->addFlash('error', $this->translator->trans('flash.closure_future_month'));
             return $this->redirectToRoute('app_admin_accounting_closures');
         }
 
@@ -572,7 +574,7 @@ class CashRegisterController extends AbstractController
         }
 
         if ($closure->isClosed()) {
-            $this->addFlash('warning', 'Ce mois est déjà clôturé');
+            $this->addFlash('warning', $this->translator->trans('flash.closure_already_closed'));
             return $this->redirectToRoute('app_admin_accounting_closures');
         }
 

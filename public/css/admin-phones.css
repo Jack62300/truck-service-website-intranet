@@ -289,3 +289,27 @@
         justify-content: center;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .phones-table-container {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .phones-table thead {
+    background: var(--theme-table-header);
+}
+
+[data-theme="light"] .phones-table th {
+    color: var(--theme-accent);
+}
+
+[data-theme="light"] .phones-table tbody tr:hover {
+    background: var(--theme-table-row-hover);
+}
+
+[data-theme="light"] .phones-table td {
+    color: var(--theme-text);
+}

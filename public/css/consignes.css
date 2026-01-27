@@ -1259,3 +1259,69 @@
         font-size: 12px;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --twv-black: #1a1a1a;
+    --twv-dark: #f5f5f5;
+    --twv-surface: #ffffff;
+    --twv-surface-light: #fafafa;
+    --twv-gray: #e5e5e5;
+    --twv-border: #d0d0d0;
+    --twv-text: #1a1a1a;
+    --twv-text-secondary: #555555;
+    --twv-text-muted: #888888;
+    --twv-yellow: #c49000;
+    --twv-yellow-light: rgba(196, 144, 0, 0.1);
+    --twv-yellow-dark: #a67c00;
+}
+
+[data-theme="light"] .dashboard-header {
+    background: linear-gradient(135deg, var(--twv-surface) 0%, var(--twv-surface-light) 100%);
+}
+
+[data-theme="light"] .consigne-card {
+    background: var(--twv-surface);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .empty-state {
+    background: var(--twv-surface);
+}
+
+[data-theme="light"] .consigne-modal {
+    background: var(--twv-surface);
+}
+
+[data-theme="light"] .consigne-modal-header,
+[data-theme="light"] .consigne-modal-footer {
+    background: var(--twv-surface-light);
+}
+
+[data-theme="light"] .consigne-form-card {
+    background: var(--twv-surface);
+}
+
+[data-theme="light"] .consigne-form-group input,
+[data-theme="light"] .consigne-form-group textarea {
+    background: var(--twv-surface-light);
+}
+
+[data-theme="light"] .stat-item {
+    background: rgba(0, 0, 0, 0.02);
+    border-color: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="light"] .stat-item:hover {
+    background: rgba(0, 0, 0, 0.04);
+}
+
+[data-theme="light"] .consigne-validations-section {
+    background: var(--twv-surface-light);
+}
+
+[data-theme="light"] .btn-cancel {
+    color: var(--twv-text);
+}

@@ -229,3 +229,31 @@
         font-size: 20px;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .mainlog-table-wrapper {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .mainlog-table thead {
+    background: var(--theme-table-header);
+}
+
+[data-theme="light"] .mainlog-table thead th {
+    color: var(--theme-accent);
+}
+
+[data-theme="light"] .mainlog-table tbody tr:hover {
+    background: var(--theme-table-row-hover);
+}
+
+[data-theme="light"] .mainlog-table tbody td {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .mainlog-ref {
+    color: var(--theme-accent);
+}

@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/task-templates')]
 #[IsGranted(Permission::TASK_ADMIN_VIEW)]
 class TaskTemplateAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('', name: 'admin_task_templates_index', methods: ['GET'])]
     public function index(TaskTemplateRepository $repo): Response
     {
@@ -42,7 +47,7 @@ class TaskTemplateAdminController extends AbstractController
             $em->persist($tpl);
             $em->flush();
 
-            $this->addFlash('success', 'Tâche récurrente créée.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_task_templates_index');
         }
 
@@ -60,7 +65,7 @@ class TaskTemplateAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Tâche récurrente mise à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_task_templates_index');
         }
 
@@ -86,7 +91,7 @@ class TaskTemplateAdminController extends AbstractController
         $em->remove($tpl);
         $em->flush();
 
-        $this->addFlash('success', 'Tâche récurrente supprimée.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_task_templates_index');
     }
 }

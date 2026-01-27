@@ -13,9 +13,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class MainLogController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('/main-courante', name: 'mainlog_current', methods: ['GET', 'POST'])]
     #[IsGranted(Permission::MAINLOG_VIEW)]
     public function current(
@@ -103,7 +108,7 @@ class MainLogController extends AbstractController
         $shiftType = $request->request->get('shift');
 
         if (!in_array($shiftType, [ShiftConfiguration::SHIFT_DAY, ShiftConfiguration::SHIFT_NIGHT])) {
-            $this->addFlash('danger', 'Poste invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.shift_invalid'));
             return $this->redirectToRoute('mainlog_current');
         }
 
@@ -118,7 +123,7 @@ class MainLogController extends AbstractController
             $mainLog->getId()
         );
 
-        $this->addFlash('success', 'Main courante ouverte pour le poste ' . $mainLog->getShiftName());
+        $this->addFlash('success', $this->translator->trans('flash.mainlog_opened', ['%shift%' => $mainLog->getShiftName()]));
 
         return $this->redirectToRoute('mainlog_current');
     }
@@ -137,7 +142,7 @@ class MainLogController extends AbstractController
         $mainLog = $manager->getActiveMainLog($user);
 
         if (!$mainLog) {
-            $this->addFlash('warning', 'Aucune main courante active.');
+            $this->addFlash('warning', $this->translator->trans('flash.mainlog_none_active'));
             return $this->redirectToRoute('mainlog_current');
         }
 
@@ -151,7 +156,7 @@ class MainLogController extends AbstractController
             $mainLog->getId()
         );
 
-        $this->addFlash('success', 'Main courante clôturée avec succès.');
+        $this->addFlash('success', $this->translator->trans('flash.mainlog_closed'));
 
         return $this->redirectToRoute('mainlog_current');
     }

@@ -328,7 +328,7 @@
                         <a href="{{ path('admin_fire_types_edit', {id: type.id}) }}" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-primary" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form method="post" action="{{ path('admin_fire_types_delete', {id: type.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce type ?');">
+                        <form method="post" action="{{ path('admin_fire_types_delete', {id: type.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_type'|trans|e('js') }}');">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ type.id) }}">
                             <button type="submit" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-danger" title="Supprimer">
                                 <i class="fas fa-trash"></i>
@@ -343,7 +343,7 @@
                             <i class="fas fa-inbox"></i>
                             <p>Aucun type d'équipement configuré</p>
                             <a href="{{ path('admin_fire_types_new') }}" class="fire-admin-btn fire-admin-btn-primary">
-                                <i class="fas fa-plus"></i> Créer le premier type
+                                <i class="fas fa-plus"></i> {{ 'message.create_first_type'|trans }}
                             </a>
                         </div>
                     </td>

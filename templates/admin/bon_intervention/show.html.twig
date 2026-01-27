@@ -52,14 +52,14 @@
                 <i class="fas fa-file-pdf"></i> PDF
             </a>
             <a href="{{ path('admin_bon_intervention_pdf_download', {id: bon.id}) }}" class="btn btn-outline-light">
-                <i class="fas fa-download"></i> Télécharger
+                <i class="fas fa-download"></i> {{ 'button.download'|trans }}
             </a>
             <a href="{{ path('admin_bon_intervention_edit', {id: bon.id}) }}" class="btn btn-outline-warning">
-                <i class="fas fa-edit"></i> Modifier
+                <i class="fas fa-edit"></i> {{ 'button.edit'|trans }}
             </a>
             {% if not bon.isSent %}
                 <button type="button" class="btn btn-twv" data-bs-toggle="modal" data-bs-target="#sendModal">
-                    <i class="fas fa-paper-plane"></i> Envoyer
+                    <i class="fas fa-paper-plane"></i> {{ 'button.send'|trans }}
                 </button>
             {% endif %}
         </div>
@@ -168,7 +168,7 @@
                             {% if bon.materialsUsed %}
                                 <div class="description-text">{{ bon.materialsUsed|nl2br }}</div>
                             {% else %}
-                                <p class="text-muted mb-0"><em>Aucun matériel spécifié</em></p>
+                                <p class="text-muted mb-0"><em>{{ 'common.no_material'|trans }}</em></p>
                             {% endif %}
                         </div>
                     </div>
@@ -183,7 +183,7 @@
                             {% if bon.observations %}
                                 <div class="description-text">{{ bon.observations|nl2br }}</div>
                             {% else %}
-                                <p class="text-muted mb-0"><em>Aucune observation</em></p>
+                                <p class="text-muted mb-0"><em>{{ 'common.no_observation'|trans }}</em></p>
                             {% endif %}
                         </div>
                     </div>
@@ -206,7 +206,7 @@
                                     <p class="mt-2 mb-0">{{ bon.agent.prenom }} {{ bon.agent.nom }}</p>
                                 </div>
                             {% else %}
-                                <p class="text-muted"><em>Non signé</em></p>
+                                <p class="text-muted"><em>{{ 'common.unsigned'|trans }}</em></p>
                             {% endif %}
                         </div>
                         <div class="col-md-6">
@@ -219,7 +219,7 @@
                                     {% endif %}
                                 </div>
                             {% else %}
-                                <p class="text-muted"><em>Non signé par le client</em></p>
+                                <p class="text-muted"><em>{{ 'common.unsigned_by_client'|trans }}</em></p>
                             {% endif %}
                         </div>
                     </div>
@@ -288,25 +288,25 @@
                 <div class="form-card-body">
                     <div class="d-grid gap-2">
                         <a href="{{ path('admin_bon_intervention_pdf', {id: bon.id}) }}" class="btn btn-outline-secondary" target="_blank">
-                            <i class="fas fa-file-pdf"></i> Voir le PDF
+                            <i class="fas fa-file-pdf"></i> {{ 'button.view_pdf'|trans }}
                         </a>
                         <a href="{{ path('admin_bon_intervention_pdf_download', {id: bon.id}) }}" class="btn btn-outline-secondary">
-                            <i class="fas fa-download"></i> Télécharger PDF
+                            <i class="fas fa-download"></i> {{ 'button.download_pdf'|trans }}
                         </a>
                         {% if not bon.isSent %}
                             <button type="button" class="btn btn-twv" data-bs-toggle="modal" data-bs-target="#sendModal">
-                                <i class="fas fa-paper-plane"></i> Envoyer par email
+                                <i class="fas fa-paper-plane"></i> {{ 'button.send_email'|trans }}
                             </button>
                         {% else %}
                             <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#sendModal">
-                                <i class="fas fa-redo"></i> Renvoyer par email
+                                <i class="fas fa-redo"></i> {{ 'button.resend_email'|trans }}
                             </button>
                         {% endif %}
                         {% if is_granted('BON_INTERVENTION_ADMIN') %}
-                            <form action="{{ path('admin_bon_intervention_delete', {id: bon.id}) }}" method="post" onsubmit="return confirm('Supprimer ce bon d\'intervention ?');">
+                            <form action="{{ path('admin_bon_intervention_delete', {id: bon.id}) }}" method="post" onsubmit="return confirm('{{ 'confirm.delete_bon_intervention'|trans|e('js') }}');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_bon_' ~ bon.id) }}">
                                 <button type="submit" class="btn btn-outline-danger w-100">
-                                    <i class="fas fa-trash"></i> Supprimer
+                                    <i class="fas fa-trash"></i> {{ 'button.delete'|trans }}
                                 </button>
                             </form>
                         {% endif %}
@@ -350,7 +350,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-secondary">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ 'button.cancel'|trans }}</button>
                     <button type="submit" class="btn btn-twv">
                         <i class="fas fa-paper-plane"></i> Envoyer
                     </button>

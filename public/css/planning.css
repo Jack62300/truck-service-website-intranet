@@ -457,3 +457,28 @@
         font-size: 16px;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .planning-container {
+    background-color: var(--theme-bg);
+}
+
+[data-theme="light"] .planning-header {
+    background: linear-gradient(135deg, var(--theme-surface) 0%, var(--theme-bg-alt) 100%);
+}
+
+[data-theme="light"] .actions-card,
+[data-theme="light"] .calendar-card {
+    background-color: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .card-header {
+    background-color: var(--theme-surface-alt);
+}
+
+[data-theme="light"] .legend-item span {
+    color: var(--theme-text);
+}

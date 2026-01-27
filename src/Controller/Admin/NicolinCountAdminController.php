@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/nicolin')]
 #[IsGranted(Permission::NICOLIN_VIEW)]
@@ -24,7 +25,8 @@ class NicolinCountAdminController extends AbstractController
         private EntityManagerInterface $em,
         private NicolinCountRepository $repository,
         private ActionLoggerService $actionLogger,
-        private NicolinCountPdfService $pdfService
+        private NicolinCountPdfService $pdfService,
+        private TranslatorInterface $translator
     ) {}
 
     #[Route('', name: 'admin_nicolin_count_index', methods: ['GET'])]
@@ -97,7 +99,7 @@ class NicolinCountAdminController extends AbstractController
                 ])
             );
 
-            $this->addFlash('success', 'Comptage créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
 
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
@@ -120,7 +122,7 @@ class NicolinCountAdminController extends AbstractController
     public function edit(Request $request, NicolinCount $count): Response
     {
         if (!$count->canEdit()) {
-            $this->addFlash('error', 'Ce comptage ne peut plus être modifié.');
+            $this->addFlash('error', $this->translator->trans('flash.cannot_edit'));
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
 
@@ -144,7 +146,7 @@ class NicolinCountAdminController extends AbstractController
                 ])
             );
 
-            $this->addFlash('success', 'Comptage modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
 
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
@@ -163,7 +165,7 @@ class NicolinCountAdminController extends AbstractController
         }
 
         if (!$count->isDraft()) {
-            $this->addFlash('error', 'Ce comptage a déjà été validé.');
+            $this->addFlash('error', $this->translator->trans('flash.already_validated'));
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
 
@@ -183,7 +185,7 @@ class NicolinCountAdminController extends AbstractController
             ])
         );
 
-        $this->addFlash('success', 'Comptage validé avec succès. Vous pouvez maintenant ajouter le total Nicolin.');
+        $this->addFlash('success', $this->translator->trans('flash.validated'));
 
         return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
     }
@@ -192,7 +194,7 @@ class NicolinCountAdminController extends AbstractController
     public function addNicolinTotal(Request $request, NicolinCount $count): Response
     {
         if (!$count->canAddNicolinTotal()) {
-            $this->addFlash('error', 'Impossible d\'ajouter le total Nicolin à ce comptage.');
+            $this->addFlash('error', $this->translator->trans('flash.cannot_add_total'));
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
 
@@ -218,7 +220,7 @@ class NicolinCountAdminController extends AbstractController
                 ])
             );
 
-            $this->addFlash('success', 'Total Nicolin enregistré. Vous pouvez maintenant valider définitivement le comptage.');
+            $this->addFlash('success', $this->translator->trans('flash.total_saved'));
 
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
@@ -237,7 +239,7 @@ class NicolinCountAdminController extends AbstractController
         }
 
         if (!$count->canComplete()) {
-            $this->addFlash('error', 'Ce comptage ne peut pas être complété (total Nicolin manquant ou statut incorrect).');
+            $this->addFlash('error', $this->translator->trans('flash.cannot_complete'));
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
 
@@ -259,7 +261,7 @@ class NicolinCountAdminController extends AbstractController
             ])
         );
 
-        $this->addFlash('success', 'Comptage complété et verrouillé définitivement.');
+        $this->addFlash('success', $this->translator->trans('flash.completed'));
 
         return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
     }
@@ -284,7 +286,7 @@ class NicolinCountAdminController extends AbstractController
         }
 
         if ($count->isCompleted()) {
-            $this->addFlash('error', 'Un comptage complété ne peut pas être supprimé.');
+            $this->addFlash('error', $this->translator->trans('flash.cannot_delete_completed'));
             return $this->redirectToRoute('admin_nicolin_count_show', ['id' => $count->getId()]);
         }
 
@@ -305,7 +307,7 @@ class NicolinCountAdminController extends AbstractController
             ])
         );
 
-        $this->addFlash('success', 'Comptage supprimé avec succès.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
 
         return $this->redirectToRoute('admin_nicolin_count_index');
     }

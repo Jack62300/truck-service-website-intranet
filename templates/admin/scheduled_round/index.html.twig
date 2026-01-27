@@ -102,7 +102,7 @@
 												<i class="fas fa-{{ sr.isActive ? 'toggle-on' : 'toggle-off' }}"></i>
 											</button>
 										</form>
-										<form method="post" action="{{ path('admin_scheduled_round_delete', {id: sr.id}) }}" style="display: inline;" onsubmit="return confirm('Supprimer cette ronde planifiée ?');">
+										<form method="post" action="{{ path('admin_scheduled_round_delete', {id: sr.id}) }}" style="display: inline;" onsubmit="return confirm('{{ 'confirm.delete_scheduled_round'|trans|e('js') }}');">
 											<input type="hidden" name="_token" value="{{ csrf_token('delete_scheduled_round_' ~ sr.id) }}">
 											<button type="submit" class="btn-action btn-delete" title="Supprimer">
 												<i class="fas fa-trash"></i>

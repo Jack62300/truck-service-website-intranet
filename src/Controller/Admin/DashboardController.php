@@ -137,6 +137,8 @@ class DashboardController extends AbstractController
                 'icon' => 'fas fa-cogs',
                 'color' => 'gray',
                 'items' => [
+                    ['label' => $t->trans('admin_menu.config.quick_access'), 'route' => 'admin_quick_access_index', 'icon' => 'fas fa-bolt'],
+                    ['label' => $t->trans('admin_menu.config.parking_rates'), 'route' => 'admin_parking_rate_index', 'icon' => 'fas fa-parking'],
                     ['label' => $t->trans('admin_menu.config.shift_hours'), 'route' => 'admin_shift_config_index', 'icon' => 'fas fa-clock'],
                     ['label' => $t->trans('admin_menu.config.categories'), 'route' => 'admin_category_index', 'icon' => 'fas fa-tags'],
                     ['label' => $t->trans('admin_menu.config.task_templates'), 'route' => 'admin_task_templates_index', 'icon' => 'fas fa-layer-group'],

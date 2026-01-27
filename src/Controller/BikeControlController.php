@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 
 #[Route('/bike-control')]
@@ -24,6 +25,7 @@ class BikeControlController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly BikeControlRepository $bikeControlRepo,
         private readonly ShiftConfigurationRepository $shiftConfigRepo,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -51,7 +53,7 @@ class BikeControlController extends AbstractController
             $shift = $request->request->get('shift');
 
             if (!in_array($shift, [BikeControl::SHIFT_DAY, BikeControl::SHIFT_NIGHT])) {
-                $this->addFlash('danger', 'Poste invalide.');
+                $this->addFlash('danger', $this->translator->trans('flash.invalid_shift'));
                 return $this->redirectToRoute('bike_control_index');
             }
 
@@ -101,14 +103,14 @@ class BikeControlController extends AbstractController
         $controls = $this->bikeControlRepo->findBySession($sessionId);
 
         if (empty($controls)) {
-            $this->addFlash('danger', 'Session non trouvée.');
+            $this->addFlash('danger', $this->translator->trans('flash.session_not_found'));
             return $this->redirectToRoute('bike_control_index');
         }
 
         // Vérifie que l'utilisateur est bien le propriétaire de la session
         $firstControl = $controls[0];
         if ($firstControl->getControlledBy() !== $this->getUser() && !$this->isGranted(Permission::CONTROLE_ADMIN)) {
-            $this->addFlash('danger', 'Accès non autorisé.');
+            $this->addFlash('danger', $this->translator->trans('flash.access_denied'));
             return $this->redirectToRoute('bike_control_index');
         }
 
@@ -174,7 +176,7 @@ class BikeControlController extends AbstractController
         $controls = $this->bikeControlRepo->findBySession($sessionId);
 
         if (empty($controls)) {
-            $this->addFlash('danger', 'Session non trouvée.');
+            $this->addFlash('danger', $this->translator->trans('flash.session_not_found'));
             return $this->redirectToRoute('bike_control_index');
         }
 
@@ -194,7 +196,7 @@ class BikeControlController extends AbstractController
         $controls = $this->bikeControlRepo->findBySession($sessionId);
 
         if (empty($controls)) {
-            $this->addFlash('danger', 'Session non trouvée.');
+            $this->addFlash('danger', $this->translator->trans('flash.session_not_found'));
             return $this->redirectToRoute('bike_control_index');
         }
 

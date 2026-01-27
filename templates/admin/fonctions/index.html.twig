@@ -93,7 +93,7 @@
 											<form method="post"
 												action="{{ path('admin_fonctions_delete', {id: f.id}) }}"
 												style="display: inline;"
-												onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette fonction ?');">
+												onsubmit="return confirm('{{ 'confirm.delete_function'|trans|e('js') }}');">
 												<input type="hidden" name="_token" value="{{ csrf_token('delete_fonction_' ~ f.id) }}">
 												<button class="btn-action btn-delete" 
 													type="submit"

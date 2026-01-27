@@ -36,7 +36,7 @@
         <form method="get" action="{{ path('admin_clients_index') }}" class="filters-form">
             <div class="search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher..." class="form-control" id="live-search-input">
+                <input type="text" name="q" value="{{ q }}" placeholder="{{ 'placeholder.search'|trans }}" class="form-control" id="live-search-input">
             </div>
             <div class="filter-group">
                 <select name="type" class="form-select">
@@ -124,7 +124,7 @@
                                 </button>
                             </form>
                             {% if is_granted('CLIENT_DELETE') and client.sites|length == 0 %}
-                            <form action="{{ path('admin_clients_delete', {id: client.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce client ?');">
+                            <form action="{{ path('admin_clients_delete', {id: client.id}) }}" method="post" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_client'|trans|e('js') }}');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_client_' ~ client.id) }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
                                     <i class="fas fa-trash"></i>

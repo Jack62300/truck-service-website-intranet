@@ -17,11 +17,16 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/consumables')]
 #[IsGranted(Permission::CONSUMABLE_VIEW)]
 class ConsumableController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('', name: 'consumable_index', methods: ['GET'])]
     public function index(ConsumableRepository $repo, ConsumableLogRepository $logRepo): Response
     {
@@ -51,7 +56,7 @@ class ConsumableController extends AbstractController
             $em->persist($consumable);
             $em->flush();
 
-            $this->addFlash('success', 'Le consommable a été créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('consumable_index');
         }
 
@@ -88,7 +93,7 @@ class ConsumableController extends AbstractController
             $consumable->setUpdatedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $this->addFlash('success', 'Le consommable a été modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('consumable_show', ['id' => $consumable->getId()]);
         }
 
@@ -133,7 +138,7 @@ class ConsumableController extends AbstractController
 
             // Vérifier que le stock ne devient pas négatif
             if ($newStock < 0) {
-                $this->addFlash('danger', 'Opération impossible : le stock ne peut pas être négatif.');
+                $this->addFlash('danger', $this->translator->trans('flash.stock_negative'));
                 return $this->redirectToRoute('consumable_show', ['id' => $consumable->getId()]);
             }
 
@@ -144,14 +149,7 @@ class ConsumableController extends AbstractController
             $em->persist($log);
             $em->flush();
 
-            $actionLabel = match ($action) {
-                'usage' => 'L\'utilisation',
-                'restock' => 'Le réapprovisionnement',
-                'adjustment' => 'L\'ajustement',
-                default => 'L\'opération',
-            };
-
-            $this->addFlash('success', "$actionLabel a été enregistrée avec succès.");
+            $this->addFlash('success', $this->translator->trans('flash.saved'));
             return $this->redirectToRoute('consumable_show', ['id' => $consumable->getId()]);
         }
 
@@ -167,7 +165,7 @@ class ConsumableController extends AbstractController
     {
         $token = $request->request->get('_token');
         if (!$this->isCsrfTokenValid('delete_consumable_' . $consumable->getId(), $token)) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('consumable_index');
         }
 
@@ -176,7 +174,7 @@ class ConsumableController extends AbstractController
         $consumable->setUpdatedAt(new \DateTimeImmutable());
         $em->flush();
 
-        $this->addFlash('success', 'Le consommable a été désactivé avec succès.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('consumable_index');
     }
 

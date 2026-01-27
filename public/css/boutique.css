@@ -395,3 +395,44 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --twv-dark-gray: var(--theme-surface);
+    --twv-gray: var(--theme-bg-alt);
+    --text-primary: var(--theme-text);
+    --text-secondary: var(--theme-text-secondary);
+    --border-color: var(--theme-border);
+}
+
+[data-theme="light"] .boutique-header h1 {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .panier-container,
+[data-theme="light"] .article-card {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .panier-item-info strong,
+[data-theme="light"] .article-nom {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .panier-footer textarea,
+[data-theme="light"] .qty-input {
+    background: var(--theme-surface-alt);
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .article-photo {
+    background: var(--theme-surface-alt);
+}
+
+[data-theme="light"] .btn-secondary {
+    background: var(--theme-surface-alt);
+    color: var(--theme-text);
+}

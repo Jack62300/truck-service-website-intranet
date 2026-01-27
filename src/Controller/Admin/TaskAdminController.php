@@ -14,11 +14,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin')]
 #[IsGranted(Permission::TASK_ADMIN_VIEW)]
 class TaskAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     /**
      * Liste des tâches (ADMIN)
      */
@@ -66,7 +71,7 @@ class TaskAdminController extends AbstractController
             $em->persist($task);
             $em->flush();
 
-            $this->addFlash('success', 'Tâche créée.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_tasks_index');
         }
 
@@ -92,7 +97,7 @@ class TaskAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Tâche mise à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_tasks_index');
         }
 
@@ -119,7 +124,7 @@ class TaskAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('warning', 'Tâche modifiée via édition avancée.');
+            $this->addFlash('warning', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_tasks_index');
         }
 

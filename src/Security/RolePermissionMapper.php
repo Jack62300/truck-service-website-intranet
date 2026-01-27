@@ -207,6 +207,8 @@ final class RolePermissionMapper
             Permission::EMERGENCY_QR_ADMIN,
             Permission::EMERGENCY_QR_ALERTS_VIEW,
             Permission::EMERGENCY_QR_ALERTS_ACKNOWLEDGE,
+            // Accès rapide
+            Permission::QUICK_ACCESS_MANAGE,
         ],
 
         // ROLE_DEV: toutes les permissions (hérité de ROLE_ADMIN)

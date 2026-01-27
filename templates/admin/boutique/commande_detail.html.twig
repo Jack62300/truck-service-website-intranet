@@ -14,7 +14,7 @@
             Commande #{{ commande.id }}
         </h1>
         <a href="{{ path('admin_boutique_commandes') }}" class="btn-secondary">
-            <i class="fas fa-arrow-left"></i> Retour
+            <i class="fas fa-arrow-left"></i> {{ 'button.back'|trans }}
         </a>
     </div>
 
@@ -83,14 +83,14 @@
                         <i class="fas fa-check"></i> Approuver la commande
                     </button>
                 </form>
-                <form method="post" action="{{ path('admin_boutique_commande_reject', {id: commande.id}) }}" onsubmit="return confirm('Refuser cette commande ?')">
+                <form method="post" action="{{ path('admin_boutique_commande_reject', {id: commande.id}) }}" onsubmit="return confirm('{{ 'confirm.reject_order'|trans|e('js') }}')">
                     <button type="submit" class="btn-reject">
-                        <i class="fas fa-times"></i> Refuser la commande
+                        <i class="fas fa-times"></i> {{ 'button.reject_order'|trans }}
                     </button>
                 </form>
             {% endif %}
             <a href="{{ path('admin_boutique_commande_pdf', {id: commande.id}) }}" class="btn-pdf" target="_blank">
-                <i class="fas fa-file-pdf"></i> Télécharger PDF
+                <i class="fas fa-file-pdf"></i> {{ 'button.download_pdf'|trans }}
             </a>
         </div>
     </div>

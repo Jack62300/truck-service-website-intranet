@@ -4,7 +4,9 @@ namespace App\Controller;
 
 use App\Repository\KeyRepository;
 use App\Repository\PanicAlertRepository;
+use App\Repository\ParkingRateRepository;
 use App\Repository\PassageConsigneRepository;
+use App\Repository\QuickAccessButtonRepository;
 use App\Repository\RoundExecutionRepository;
 use App\Repository\ScheduledRoundRepository;
 use App\Repository\UserRepository;
@@ -17,9 +19,17 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class HomeController extends AbstractController
 {
     #[Route('/', name: 'app_home')]
-    public function index(): Response
-    {
-        return $this->render('home/index.html.twig');
+    public function index(
+        QuickAccessButtonRepository $quickAccessRepository,
+        ParkingRateRepository $parkingRateRepository
+    ): Response {
+        $quickAccessButtons = $quickAccessRepository->findAllActive();
+        $parkingRates = $parkingRateRepository->findAllActive();
+
+        return $this->render('home/index.html.twig', [
+            'quickAccessButtons' => $quickAccessButtons,
+            'parkingRates' => $parkingRates,
+        ]);
     }
 
     #[Route('/rondier', name: 'app_rondier_dashboard')]

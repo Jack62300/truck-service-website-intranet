@@ -17,11 +17,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/clients')]
 #[IsGranted(Permission::CLIENT_VIEW)]
 class ClientAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('', name: 'admin_clients_index', methods: ['GET'])]
     public function index(Request $request, ClientRepository $repository): Response
     {
@@ -70,7 +75,7 @@ class ClientAdminController extends AbstractController
             $em->persist($client);
             $em->flush();
 
-            $this->addFlash('success', 'Client créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_clients_index');
         }
 
@@ -90,7 +95,7 @@ class ClientAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Client mis à jour avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_clients_index');
         }
 
@@ -106,20 +111,20 @@ class ClientAdminController extends AbstractController
     public function delete(Client $client, Request $request, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('delete_client_' . $client->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_clients_index');
         }
 
         // Vérifier si le client a des sites
         if ($client->getSites()->count() > 0) {
-            $this->addFlash('error', 'Impossible de supprimer ce client car il possède des sites.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_clients_index');
         }
 
         $em->remove($client);
         $em->flush();
 
-        $this->addFlash('success', 'Client supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_clients_index');
     }
 
@@ -127,15 +132,14 @@ class ClientAdminController extends AbstractController
     public function toggle(Client $client, Request $request, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('toggle_client_' . $client->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_clients_index');
         }
 
         $client->setIsActive(!$client->isActive());
         $em->flush();
 
-        $status = $client->isActive() ? 'activé' : 'désactivé';
-        $this->addFlash('success', "Client {$status}.");
+        $this->addFlash('success', $this->translator->trans('flash.updated'));
         return $this->redirectToRoute('admin_clients_index');
     }
 

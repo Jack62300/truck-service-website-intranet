@@ -58,7 +58,7 @@
         <form method="get" action="{{ path('admin_sites_index') }}" class="filters-form">
             <div class="search-box live-search-container">
                 <i class="fas fa-search"></i>
-                <input type="text" name="q" value="{{ q }}" placeholder="Rechercher un site..." class="form-control" id="live-search-input" autocomplete="off">
+                <input type="text" name="q" value="{{ q }}" placeholder="{{ 'placeholder.search_site'|trans }}" class="form-control" id="live-search-input" autocomplete="off">
                 <div class="search-results-dropdown" id="search-results"></div>
             </div>
             <div class="filter-group">
@@ -178,7 +178,7 @@
                             </form>
                             {% endif %}
                             {% if is_granted('SITE_DELETE') and site.bonsIntervention|length == 0 %}
-                            <form action="{{ path('admin_sites_delete', {id: site.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Supprimer ce site ?');">
+                            <form action="{{ path('admin_sites_delete', {id: site.id}) }}" method="post" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_site'|trans|e('js') }}');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete_site_' ~ site.id) }}">
                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
                                     <i class="fas fa-trash"></i>

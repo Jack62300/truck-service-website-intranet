@@ -15,13 +15,16 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-
-
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/users')]
 #[IsGranted(Permission::ADMIN_USERS_VIEW)]
 class UserAdminController extends AbstractController
 {
+    public function __construct(
+        private TranslatorInterface $translator
+    ) {}
+
     /**
      * Liste + recherche + pagination
      */
@@ -84,7 +87,7 @@ class UserAdminController extends AbstractController
 
             $plainPassword = $form->get('password')->getData();
             if (!$plainPassword) {
-                $this->addFlash('danger', 'Le mot de passe est obligatoire.');
+                $this->addFlash('danger', $this->translator->trans('flash.password_required'));
                 return $this->render('admin/users/new.html.twig', [
                     'form' => $form->createView(),
                 ]);
@@ -114,7 +117,7 @@ class UserAdminController extends AbstractController
             $em->persist($user);
             $em->flush();
 
-            $this->addFlash('success', 'Utilisateur créé.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_users_index');
         }
 
@@ -168,7 +171,7 @@ class UserAdminController extends AbstractController
 
             $em->flush();
 
-            $this->addFlash('success', 'Utilisateur mis à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_users_index');
         }
 
@@ -201,7 +204,7 @@ class UserAdminController extends AbstractController
         if ($user === $this->getUser()) {
             $this->addFlash(
                 'danger',
-                'Vous ne pouvez pas bloquer votre propre compte.'
+                $this->translator->trans('flash.cannot_block_self')
             );
             return $this->redirectToRoute('admin_users_index');
         }
@@ -212,8 +215,8 @@ class UserAdminController extends AbstractController
         $this->addFlash(
             'success',
             $user->isActive()
-                ? 'Compte utilisateur réactivé.'
-                : 'Compte utilisateur bloqué.'
+                ? $this->translator->trans('flash.user_reactivated')
+                : $this->translator->trans('flash.user_blocked')
         );
 
         return $this->redirectToRoute('admin_users_index');
@@ -245,7 +248,7 @@ class UserAdminController extends AbstractController
         if ($user === $this->getUser()) {
             $this->addFlash(
                 'danger',
-                'Vous ne pouvez pas réinitialiser votre propre double authentification.'
+                $this->translator->trans('flash.cannot_reset_own_2fa')
             );
             return $this->redirectToRoute('admin_users_index');
         }
@@ -256,11 +259,9 @@ class UserAdminController extends AbstractController
 
         $this->addFlash(
             'success',
-            sprintf(
-                'Le 2FA de %s %s a été réinitialisé. L\'utilisateur devra le reconfigurer à sa prochaine connexion.',
-                $user->getPrenom(),
-                $user->getNom()
-            )
+            $this->translator->trans('flash.2fa_reset', [
+                '%name%' => $user->getPrenom() . ' ' . $user->getNom()
+            ])
         );
 
         return $this->redirectToRoute('admin_users_index');

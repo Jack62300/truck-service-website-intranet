@@ -1,0 +1,824 @@
+/**
+ * TWV Theme System - Central Theme Variables
+ * This file contains all theme variables for light and dark modes
+ * Include this file BEFORE other CSS files
+ */
+
+/* =====================================================
+   DARK THEME (Default)
+   ===================================================== */
+:root,
+[data-theme="dark"] {
+    /* === Primary Colors === */
+    --theme-bg: #0f0f0f;
+    --theme-bg-alt: #111111;
+    --theme-surface: #1a1a1a;
+    --theme-surface-hover: #222222;
+    --theme-surface-alt: #252525;
+    --theme-border: #2a2a2a;
+    --theme-border-light: #333333;
+
+    /* === Text Colors === */
+    --theme-text: #ffffff;
+    --theme-text-secondary: #888888;
+    --theme-text-muted: #666666;
+    --theme-text-inverse: #0f0f0f;
+
+    /* === Accent Colors === */
+    --theme-accent: #f2c300;
+    --theme-accent-hover: #d4ab00;
+    --theme-accent-light: rgba(242, 195, 0, 0.1);
+    --theme-accent-medium: rgba(242, 195, 0, 0.2);
+
+    /* === Status Colors === */
+    --theme-success: #22c55e;
+    --theme-success-light: rgba(34, 197, 94, 0.1);
+    --theme-success-text: #22c55e;
+
+    --theme-warning: #f59e0b;
+    --theme-warning-light: rgba(245, 158, 11, 0.1);
+    --theme-warning-text: #f59e0b;
+
+    --theme-danger: #ef4444;
+    --theme-danger-light: rgba(239, 68, 68, 0.1);
+    --theme-danger-text: #ef4444;
+
+    --theme-info: #3b82f6;
+    --theme-info-light: rgba(59, 130, 246, 0.1);
+    --theme-info-text: #3b82f6;
+
+    --theme-cyan: #06b6d4;
+    --theme-cyan-light: rgba(6, 182, 212, 0.1);
+
+    --theme-purple: #a855f7;
+    --theme-purple-light: rgba(168, 85, 247, 0.1);
+
+    --theme-pink: #ec4899;
+    --theme-orange: #f97316;
+
+    /* === Shadows === */
+    --theme-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --theme-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --theme-shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.5);
+
+    /* === Form Elements === */
+    --theme-input-bg: #1a1a1a;
+    --theme-input-border: #333333;
+    --theme-input-text: #ffffff;
+    --theme-input-placeholder: #666666;
+    --theme-input-focus: var(--theme-accent);
+
+    /* === Cards & Panels === */
+    --theme-card-bg: #1a1a1a;
+    --theme-card-border: #2a2a2a;
+    --theme-card-header: #222222;
+
+    /* === Tables === */
+    --theme-table-header: #1a1a1a;
+    --theme-table-row: transparent;
+    --theme-table-row-alt: rgba(255, 255, 255, 0.02);
+    --theme-table-row-hover: rgba(242, 195, 0, 0.05);
+    --theme-table-border: #2a2a2a;
+
+    /* === Buttons === */
+    --theme-btn-primary-bg: var(--theme-accent);
+    --theme-btn-primary-text: #0f0f0f;
+    --theme-btn-secondary-bg: #333333;
+    --theme-btn-secondary-text: #ffffff;
+    --theme-btn-outline-border: #444444;
+    --theme-btn-outline-text: #ffffff;
+
+    /* === Badges === */
+    --theme-badge-bg: #333333;
+    --theme-badge-text: #ffffff;
+
+    /* === Modals === */
+    --theme-modal-bg: #1a1a1a;
+    --theme-modal-border: var(--theme-accent);
+    --theme-modal-overlay: rgba(0, 0, 0, 0.7);
+
+    /* === Scrollbar === */
+    --theme-scrollbar-track: #1a1a1a;
+    --theme-scrollbar-thumb: #444444;
+    --theme-scrollbar-thumb-hover: #555555;
+}
+
+/* =====================================================
+   LIGHT THEME
+   ===================================================== */
+[data-theme="light"] {
+    /* === Primary Colors === */
+    --theme-bg: #f5f5f5;
+    --theme-bg-alt: #eeeeee;
+    --theme-surface: #ffffff;
+    --theme-surface-hover: #f8f8f8;
+    --theme-surface-alt: #fafafa;
+    --theme-border: #e0e0e0;
+    --theme-border-light: #eeeeee;
+
+    /* === Text Colors === */
+    --theme-text: #1a1a1a;
+    --theme-text-secondary: #555555;
+    --theme-text-muted: #888888;
+    --theme-text-inverse: #ffffff;
+
+    /* === Accent Colors === */
+    --theme-accent: #c49000;
+    --theme-accent-hover: #a67c00;
+    --theme-accent-light: rgba(196, 144, 0, 0.1);
+    --theme-accent-medium: rgba(196, 144, 0, 0.2);
+
+    /* === Status Colors === */
+    --theme-success: #16a34a;
+    --theme-success-light: rgba(22, 163, 74, 0.1);
+    --theme-success-text: #15803d;
+
+    --theme-warning: #d97706;
+    --theme-warning-light: rgba(217, 119, 6, 0.1);
+    --theme-warning-text: #b45309;
+
+    --theme-danger: #dc2626;
+    --theme-danger-light: rgba(220, 38, 38, 0.1);
+    --theme-danger-text: #b91c1c;
+
+    --theme-info: #2563eb;
+    --theme-info-light: rgba(37, 99, 235, 0.1);
+    --theme-info-text: #1d4ed8;
+
+    --theme-cyan: #0891b2;
+    --theme-cyan-light: rgba(8, 145, 178, 0.1);
+
+    --theme-purple: #9333ea;
+    --theme-purple-light: rgba(147, 51, 234, 0.1);
+
+    --theme-pink: #db2777;
+    --theme-orange: #ea580c;
+
+    /* === Shadows === */
+    --theme-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --theme-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    --theme-shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.15);
+
+    /* === Form Elements === */
+    --theme-input-bg: #ffffff;
+    --theme-input-border: #d0d0d0;
+    --theme-input-text: #1a1a1a;
+    --theme-input-placeholder: #999999;
+    --theme-input-focus: var(--theme-accent);
+
+    /* === Cards & Panels === */
+    --theme-card-bg: #ffffff;
+    --theme-card-border: #e0e0e0;
+    --theme-card-header: #f8f8f8;
+
+    /* === Tables === */
+    --theme-table-header: #f5f5f5;
+    --theme-table-row: transparent;
+    --theme-table-row-alt: rgba(0, 0, 0, 0.02);
+    --theme-table-row-hover: rgba(196, 144, 0, 0.08);
+    --theme-table-border: #e0e0e0;
+
+    /* === Buttons === */
+    --theme-btn-primary-bg: var(--theme-accent);
+    --theme-btn-primary-text: #ffffff;
+    --theme-btn-secondary-bg: #e5e5e5;
+    --theme-btn-secondary-text: #1a1a1a;
+    --theme-btn-outline-border: #c0c0c0;
+    --theme-btn-outline-text: #1a1a1a;
+
+    /* === Badges === */
+    --theme-badge-bg: #e5e5e5;
+    --theme-badge-text: #1a1a1a;
+
+    /* === Modals === */
+    --theme-modal-bg: #ffffff;
+    --theme-modal-border: var(--theme-accent);
+    --theme-modal-overlay: rgba(0, 0, 0, 0.4);
+
+    /* === Scrollbar === */
+    --theme-scrollbar-track: #f0f0f0;
+    --theme-scrollbar-thumb: #c0c0c0;
+    --theme-scrollbar-thumb-hover: #a0a0a0;
+}
+
+/* =====================================================
+   GLOBAL THEME UTILITIES
+   ===================================================== */
+
+/* Background utilities */
+.bg-theme { background-color: var(--theme-bg) !important; }
+.bg-surface { background-color: var(--theme-surface) !important; }
+.bg-card { background-color: var(--theme-card-bg) !important; }
+
+/* Text utilities */
+.text-theme { color: var(--theme-text) !important; }
+.text-secondary { color: var(--theme-text-secondary) !important; }
+.text-muted { color: var(--theme-text-muted) !important; }
+.text-accent { color: var(--theme-accent) !important; }
+
+/* Border utilities */
+.border-theme { border-color: var(--theme-border) !important; }
+
+/* =====================================================
+   BOOTSTRAP DARK/LIGHT OVERRIDES
+   ===================================================== */
+
+/* Cards */
+.card {
+    background-color: var(--theme-card-bg);
+    border-color: var(--theme-card-border);
+    color: var(--theme-text);
+}
+
+.card-header {
+    background-color: var(--theme-card-header);
+    border-bottom-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.card-footer {
+    background-color: var(--theme-card-header);
+    border-top-color: var(--theme-border);
+}
+
+/* Tables */
+.table {
+    color: var(--theme-text);
+    border-color: var(--theme-table-border);
+}
+
+.table > thead {
+    background-color: var(--theme-table-header);
+}
+
+.table > thead th {
+    color: var(--theme-text);
+    border-color: var(--theme-table-border);
+}
+
+.table > tbody > tr {
+    background-color: var(--theme-table-row);
+}
+
+.table > tbody > tr:nth-child(even) {
+    background-color: var(--theme-table-row-alt);
+}
+
+.table > tbody > tr:hover {
+    background-color: var(--theme-table-row-hover);
+}
+
+.table > tbody td {
+    border-color: var(--theme-table-border);
+    color: var(--theme-text);
+}
+
+.table-dark {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+/* Forms */
+.form-control {
+    background-color: var(--theme-input-bg);
+    border-color: var(--theme-input-border);
+    color: var(--theme-input-text);
+}
+
+.form-control::placeholder {
+    color: var(--theme-input-placeholder);
+}
+
+.form-control:focus {
+    background-color: var(--theme-input-bg);
+    border-color: var(--theme-input-focus);
+    color: var(--theme-input-text);
+    box-shadow: 0 0 0 0.2rem var(--theme-accent-light);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: var(--theme-surface-alt);
+    color: var(--theme-text-muted);
+}
+
+.form-select {
+    background-color: var(--theme-input-bg);
+    border-color: var(--theme-input-border);
+    color: var(--theme-input-text);
+}
+
+.form-select:focus {
+    border-color: var(--theme-input-focus);
+    box-shadow: 0 0 0 0.2rem var(--theme-accent-light);
+}
+
+.form-label {
+    color: var(--theme-text);
+}
+
+.form-text {
+    color: var(--theme-text-muted);
+}
+
+.form-check-label {
+    color: var(--theme-text);
+}
+
+/* Input groups */
+.input-group-text {
+    background-color: var(--theme-surface-alt);
+    border-color: var(--theme-input-border);
+    color: var(--theme-text-secondary);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: var(--theme-accent);
+    border-color: var(--theme-accent);
+    color: var(--theme-btn-primary-text);
+}
+
+.btn-primary:hover {
+    background-color: var(--theme-accent-hover);
+    border-color: var(--theme-accent-hover);
+    color: var(--theme-btn-primary-text);
+}
+
+.btn-secondary {
+    background-color: var(--theme-btn-secondary-bg);
+    border-color: var(--theme-btn-secondary-bg);
+    color: var(--theme-btn-secondary-text);
+}
+
+.btn-outline-secondary {
+    border-color: var(--theme-btn-outline-border);
+    color: var(--theme-btn-outline-text);
+}
+
+.btn-outline-secondary:hover {
+    background-color: var(--theme-surface-hover);
+    border-color: var(--theme-btn-outline-border);
+    color: var(--theme-btn-outline-text);
+}
+
+.btn-outline-light {
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.btn-outline-light:hover {
+    background-color: var(--theme-surface-hover);
+    color: var(--theme-text);
+}
+
+.btn-light {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.btn-dark {
+    background-color: var(--theme-text);
+    border-color: var(--theme-text);
+    color: var(--theme-bg);
+}
+
+/* Modals */
+.modal-content {
+    background-color: var(--theme-modal-bg);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.modal-header {
+    border-bottom-color: var(--theme-border);
+}
+
+.modal-footer {
+    border-top-color: var(--theme-border);
+}
+
+.modal-backdrop {
+    background-color: var(--theme-modal-overlay);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    box-shadow: var(--theme-shadow);
+}
+
+.dropdown-item {
+    color: var(--theme-text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--theme-surface-hover);
+    color: var(--theme-accent);
+}
+
+.dropdown-divider {
+    border-top-color: var(--theme-border);
+}
+
+/* List groups */
+.list-group-item {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.list-group-item:hover {
+    background-color: var(--theme-surface-hover);
+}
+
+/* Badges - ensure text is visible */
+.badge {
+    color: var(--theme-badge-text);
+}
+
+.badge.bg-secondary {
+    background-color: var(--theme-badge-bg) !important;
+    color: var(--theme-text) !important;
+}
+
+.badge.bg-light {
+    background-color: var(--theme-surface-alt) !important;
+    color: var(--theme-text) !important;
+}
+
+.badge.bg-dark {
+    background-color: var(--theme-text) !important;
+    color: var(--theme-bg) !important;
+}
+
+/* Alerts with proper contrast */
+.alert {
+    color: var(--theme-text);
+}
+
+.alert-warning {
+    background-color: var(--theme-warning-light);
+    border-color: var(--theme-warning);
+    color: var(--theme-warning-text);
+}
+
+.alert-danger {
+    background-color: var(--theme-danger-light);
+    border-color: var(--theme-danger);
+    color: var(--theme-danger-text);
+}
+
+.alert-success {
+    background-color: var(--theme-success-light);
+    border-color: var(--theme-success);
+    color: var(--theme-success-text);
+}
+
+.alert-info {
+    background-color: var(--theme-info-light);
+    border-color: var(--theme-info);
+    color: var(--theme-info-text);
+}
+
+/* Navs & Tabs */
+.nav-link {
+    color: var(--theme-text-secondary);
+}
+
+.nav-link:hover {
+    color: var(--theme-accent);
+}
+
+.nav-link.active {
+    color: var(--theme-accent);
+}
+
+.nav-tabs {
+    border-bottom-color: var(--theme-border);
+}
+
+.nav-tabs .nav-link {
+    border-color: transparent;
+}
+
+.nav-tabs .nav-link.active {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border) var(--theme-border) var(--theme-surface);
+    color: var(--theme-accent);
+}
+
+/* Pagination */
+.page-link {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.page-link:hover {
+    background-color: var(--theme-surface-hover);
+    border-color: var(--theme-border);
+    color: var(--theme-accent);
+}
+
+.page-item.active .page-link {
+    background-color: var(--theme-accent);
+    border-color: var(--theme-accent);
+    color: var(--theme-btn-primary-text);
+}
+
+.page-item.disabled .page-link {
+    background-color: var(--theme-surface-alt);
+    border-color: var(--theme-border);
+    color: var(--theme-text-muted);
+}
+
+/* Progress bars */
+.progress {
+    background-color: var(--theme-surface-alt);
+}
+
+/* Breadcrumbs */
+.breadcrumb {
+    background-color: var(--theme-surface);
+}
+
+.breadcrumb-item a {
+    color: var(--theme-accent);
+}
+
+.breadcrumb-item.active {
+    color: var(--theme-text-secondary);
+}
+
+/* Tooltips */
+.tooltip .tooltip-inner {
+    background-color: var(--theme-text);
+    color: var(--theme-bg);
+}
+
+/* Popovers */
+.popover {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+.popover-header {
+    background-color: var(--theme-card-header);
+    border-bottom-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.popover-body {
+    color: var(--theme-text);
+}
+
+/* Close button */
+.btn-close {
+    filter: var(--theme-text) === '#ffffff' ? invert(1) : none;
+}
+
+[data-theme="dark"] .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* Accordion */
+.accordion-item {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+}
+
+.accordion-button {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+.accordion-button:not(.collapsed) {
+    background-color: var(--theme-accent-light);
+    color: var(--theme-accent);
+}
+
+.accordion-button:focus {
+    box-shadow: 0 0 0 0.2rem var(--theme-accent-light);
+}
+
+/* Offcanvas */
+.offcanvas {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+/* Toast */
+.toast {
+    background-color: var(--theme-surface);
+    border-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+.toast-header {
+    background-color: var(--theme-card-header);
+    border-bottom-color: var(--theme-border);
+    color: var(--theme-text);
+}
+
+/* =====================================================
+   CUSTOM SCROLLBAR
+   ===================================================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--theme-scrollbar-track);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--theme-scrollbar-thumb);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--theme-scrollbar-thumb-hover);
+}
+
+/* =====================================================
+   LIGHT THEME SPECIFIC FIXES
+   ===================================================== */
+[data-theme="light"] {
+    /* Fix white text on white background issues */
+    color-scheme: light;
+}
+
+[data-theme="light"] .text-white {
+    color: var(--theme-text) !important;
+}
+
+[data-theme="light"] .text-light {
+    color: var(--theme-text-secondary) !important;
+}
+
+[data-theme="light"] .bg-dark {
+    background-color: var(--theme-surface) !important;
+}
+
+[data-theme="light"] hr {
+    border-color: var(--theme-border);
+}
+
+[data-theme="light"] code {
+    background-color: var(--theme-surface-alt);
+    color: var(--theme-danger);
+}
+
+[data-theme="light"] pre {
+    background-color: var(--theme-surface-alt);
+    color: var(--theme-text);
+    border-color: var(--theme-border);
+}
+
+[data-theme="light"] blockquote {
+    border-left-color: var(--theme-accent);
+    color: var(--theme-text-secondary);
+}
+
+/* Fix Bootstrap text utilities in light mode */
+[data-theme="light"] .text-body {
+    color: var(--theme-text) !important;
+}
+
+[data-theme="light"] .text-muted {
+    color: var(--theme-text-muted) !important;
+}
+
+/* Ensure links are visible */
+[data-theme="light"] a:not(.btn):not(.nav-link):not(.dropdown-item) {
+    color: var(--theme-accent);
+}
+
+[data-theme="light"] a:not(.btn):not(.nav-link):not(.dropdown-item):hover {
+    color: var(--theme-accent-hover);
+}
+
+/* =====================================================
+   ADDITIONAL LIGHT THEME FIXES FOR COMMON PATTERNS
+   ===================================================== */
+
+/* Buttons with colored backgrounds keep white text */
+[data-theme="light"] .btn-success,
+[data-theme="light"] .btn-danger,
+[data-theme="light"] .btn-info,
+[data-theme="light"] .btn-warning {
+    color: #ffffff;
+}
+
+/* Action buttons with colored backgrounds */
+[data-theme="light"] .btn-action,
+[data-theme="light"] .btn-edit,
+[data-theme="light"] .btn-delete,
+[data-theme="light"] .btn-icon {
+    color: #ffffff;
+}
+
+/* Cards and surfaces with dark gradients */
+[data-theme="light"] .card,
+[data-theme="light"] .table-card,
+[data-theme="light"] .filter-card {
+    background: var(--theme-surface);
+}
+
+/* Table headers */
+[data-theme="light"] thead,
+[data-theme="light"] .table thead {
+    background-color: var(--theme-table-header);
+}
+
+[data-theme="light"] thead th,
+[data-theme="light"] .table thead th {
+    color: var(--theme-accent);
+}
+
+/* Table cells */
+[data-theme="light"] tbody td,
+[data-theme="light"] .table tbody td {
+    color: var(--theme-text);
+}
+
+/* Page containers with dark backgrounds */
+[data-theme="light"] .page-container,
+[data-theme="light"] .main-container,
+[data-theme="light"] .admin-container {
+    background-color: var(--theme-bg);
+}
+
+/* Headers with dark gradients */
+[data-theme="light"] .page-header,
+[data-theme="light"] .section-header {
+    background: var(--theme-surface);
+}
+
+/* Fix inputs and selects */
+[data-theme="light"] input,
+[data-theme="light"] select,
+[data-theme="light"] textarea {
+    background-color: var(--theme-input-bg);
+    color: var(--theme-input-text);
+    border-color: var(--theme-input-border);
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+    color: var(--theme-input-placeholder);
+}
+
+/* Fix select options */
+[data-theme="light"] option {
+    background-color: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+/* Ensure proper text colors for common text elements */
+[data-theme="light"] h1,
+[data-theme="light"] h2,
+[data-theme="light"] h3,
+[data-theme="light"] h4,
+[data-theme="light"] h5,
+[data-theme="light"] h6 {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] p,
+[data-theme="light"] span,
+[data-theme="light"] label {
+    color: inherit;
+}
+
+/* Fix stat values that should be prominent */
+[data-theme="light"] .stat-value,
+[data-theme="light"] .stat-number,
+[data-theme="light"] .count-value {
+    color: var(--theme-text);
+}
+
+/* Empty states */
+[data-theme="light"] .empty-state {
+    background: var(--theme-surface);
+}
+
+[data-theme="light"] .empty-state h3 {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .empty-state p {
+    color: var(--theme-text-secondary);
+}
+
+/* Fix date picker icons */
+[data-theme="light"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="light"] input[type="time"]::-webkit-calendar-picker-indicator,
+[data-theme="light"] input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: none;
+}

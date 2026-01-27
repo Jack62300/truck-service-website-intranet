@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/driver-ban')]
 #[IsGranted(Permission::DRIVER_BAN_ADMIN)]
 class DriverBanAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     /**
      * Liste tous les bannissements avec filtres
      */
@@ -85,24 +90,27 @@ class DriverBanAdminController extends AbstractController
     ): Response {
         // Validation CSRF
         if (!$this->isCsrfTokenValid('driver_ban_approve_' . $ban->getId(), $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('admin_driver_ban_pending');
         }
 
         if (!$ban->isPending()) {
-            $this->addFlash('danger', 'Cette demande a déjà été traitée.');
+            $this->addFlash('danger', $this->translator->trans('flash.driver_ban.already_processed'));
             return $this->redirectToRoute('admin_driver_ban_pending');
         }
 
         $ban->approve($this->getUser());
         $em->flush();
 
-        $this->addFlash('success', sprintf(
-            'Bannissement de %s (plaque %s) approuvé%s.',
-            $ban->getDriverFullName(),
-            $ban->getPlate(),
-            $ban->isIndefinite() ? ' pour une durée indéfinie' : ' pour ' . $ban->getDurationLabel()
-        ));
+        $durationText = $ban->isIndefinite()
+            ? $this->translator->trans('flash.driver_ban.indefinite_duration')
+            : $this->translator->trans('flash.driver_ban.for_duration', ['%duration%' => $ban->getDurationLabel()]);
+
+        $this->addFlash('success', $this->translator->trans('flash.driver_ban.approved', [
+            '%name%' => $ban->getDriverFullName(),
+            '%plate%' => $ban->getPlate(),
+            '%duration%' => $durationText,
+        ]));
 
         return $this->redirectToRoute('admin_driver_ban_pending');
     }
@@ -118,12 +126,12 @@ class DriverBanAdminController extends AbstractController
     ): Response {
         // Validation CSRF
         if (!$this->isCsrfTokenValid('driver_ban_reject_' . $ban->getId(), $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('admin_driver_ban_pending');
         }
 
         if (!$ban->isPending()) {
-            $this->addFlash('danger', 'Cette demande a déjà été traitée.');
+            $this->addFlash('danger', $this->translator->trans('flash.driver_ban.already_processed'));
             return $this->redirectToRoute('admin_driver_ban_pending');
         }
 
@@ -131,10 +139,9 @@ class DriverBanAdminController extends AbstractController
         $ban->reject($this->getUser(), $rejectionReason);
         $em->flush();
 
-        $this->addFlash('warning', sprintf(
-            'Demande de bannissement de %s refusée.',
-            $ban->getDriverFullName()
-        ));
+        $this->addFlash('warning', $this->translator->trans('flash.driver_ban.rejected', [
+            '%name%' => $ban->getDriverFullName(),
+        ]));
 
         return $this->redirectToRoute('admin_driver_ban_pending');
     }

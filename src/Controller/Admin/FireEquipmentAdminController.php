@@ -21,10 +21,15 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Dompdf\Dompdf;
 use Dompdf\Options;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/fire')]
 class FireEquipmentAdminController extends AbstractController
 {
+    public function __construct(
+        private TranslatorInterface $translator
+    ) {}
+
     // =========================================
     // TYPES D'ÉQUIPEMENTS
     // =========================================
@@ -50,7 +55,7 @@ class FireEquipmentAdminController extends AbstractController
             $em->persist($type);
             $em->flush();
 
-            $this->addFlash('success', 'Type d\'équipement créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_fire_types_index');
         }
 
@@ -70,7 +75,7 @@ class FireEquipmentAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Type d\'équipement modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_fire_types_index');
         }
 
@@ -86,14 +91,14 @@ class FireEquipmentAdminController extends AbstractController
     {
         if ($this->isCsrfTokenValid('delete'.$type->getId(), $request->request->get('_token'))) {
             if ($type->getEquipments()->count() > 0) {
-                $this->addFlash('error', 'Impossible de supprimer ce type, il est utilisé par des équipements.');
+                $this->addFlash('error', $this->translator->trans('flash.cannot_delete_in_use'));
                 return $this->redirectToRoute('admin_fire_types_index');
             }
 
             $em->remove($type);
             $em->flush();
 
-            $this->addFlash('success', 'Type d\'équipement supprimé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.deleted'));
         }
 
         return $this->redirectToRoute('admin_fire_types_index');
@@ -127,7 +132,7 @@ class FireEquipmentAdminController extends AbstractController
             $em->persist($equipment);
             $em->flush();
 
-            $this->addFlash('success', 'Équipement ajouté avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_fire_equipments_index');
         }
 
@@ -148,7 +153,7 @@ class FireEquipmentAdminController extends AbstractController
             $equipment->setUpdatedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $this->addFlash('success', 'Équipement modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_fire_equipments_index');
         }
 
@@ -166,7 +171,7 @@ class FireEquipmentAdminController extends AbstractController
             $em->remove($equipment);
             $em->flush();
 
-            $this->addFlash('success', 'Équipement supprimé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.deleted'));
         }
 
         return $this->redirectToRoute('admin_fire_equipments_index');
@@ -204,7 +209,7 @@ class FireEquipmentAdminController extends AbstractController
         $endDate = $request->query->get('end');
 
         if (!$startDate || !$endDate) {
-            $this->addFlash('error', 'Veuillez sélectionner une plage de dates.');
+            $this->addFlash('error', $this->translator->trans('flash.select_date_range'));
             return $this->redirectToRoute('admin_fire_controls_index');
         }
 
@@ -278,7 +283,7 @@ class FireEquipmentAdminController extends AbstractController
             $em->persist($point);
             $em->flush();
 
-            $this->addFlash('success', 'Point de contrôle créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_fire_control_points_index');
         }
 
@@ -298,7 +303,7 @@ class FireEquipmentAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Point de contrôle modifié avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_fire_control_points_index');
         }
 
@@ -316,7 +321,7 @@ class FireEquipmentAdminController extends AbstractController
             $em->remove($point);
             $em->flush();
 
-            $this->addFlash('success', 'Point de contrôle supprimé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.deleted'));
         }
 
         return $this->redirectToRoute('admin_fire_control_points_index');

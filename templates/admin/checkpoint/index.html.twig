@@ -32,7 +32,7 @@
 				{% endif %}
 				<a href="{{ path('admin_checkpoint_new') }}" class="btn-add-key">
 					<i class="fas fa-plus"></i>
-					Créer un Checkpoint
+					{{ 'button.create'|trans }} Checkpoint
 				</a>
 			</div>
 		</div>
@@ -123,12 +123,12 @@
 									{% if checkpoint.type == 'start' %}
 										<span class="status-badge status-available">
 											<i class="fas fa-play-circle"></i>
-											Départ
+											{{ 'badge.start'|trans }}
 										</span>
 									{% elseif checkpoint.type == 'end' %}
 										<span class="status-badge status-borrowed">
 											<i class="fas fa-flag-checkered"></i>
-											Arrivée
+											{{ 'badge.end'|trans }}
 										</span>
 									{% else %}
 										<span class="status-badge">
@@ -141,12 +141,12 @@
 									{% if checkpoint.qrToken %}
 										<span class="status-badge status-available">
 											<i class="fas fa-check-circle"></i>
-											Généré
+											{{ 'badge.generated'|trans }}
 										</span>
 									{% else %}
 										<span class="status-badge status-borrowed">
 											<i class="fas fa-times-circle"></i>
-											Manquant
+											{{ 'badge.missing'|trans }}
 										</span>
 									{% endif %}
 								</td>
@@ -188,19 +188,19 @@
 										   class="btn-action btn-edit"
 										   title="Modifier ce checkpoint">
 											<i class="fas fa-edit"></i>
-											<span class="btn-label">Modifier</span>
+											<span class="btn-label">{{ 'button.edit'|trans }}</span>
 										</a>
 
 										<form method="post"
 											  action="{{ path('admin_checkpoint_delete', {id: checkpoint.id}) }}"
 											  class="action-form"
-											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce checkpoint ?');">
+											  onsubmit="return confirm('{{ 'confirm.delete_checkpoint'|trans|e('js') }}');">
 											<input type="hidden" name="_token" value="{{ csrf_token('delete_checkpoint_' ~ checkpoint.id) }}">
 											<button type="submit"
 													class="btn-action btn-delete"
 													title="Supprimer ce checkpoint">
 												<i class="fas fa-trash-alt"></i>
-												<span class="btn-label">Supprimer</span>
+												<span class="btn-label">{{ 'button.delete'|trans }}</span>
 											</button>
 										</form>
 									</div>
@@ -210,10 +210,10 @@
 							<tr class="empty-state-row">
 								<td colspan="7" class="empty-state">
 									<i class="fas fa-inbox"></i>
-									<p>Aucun checkpoint enregistré</p>
+									<p>{{ 'message.no_checkpoints'|trans }}</p>
 									<a href="{{ path('admin_checkpoint_new') }}" class="btn-create">
 										<i class="fas fa-plus"></i>
-										Créer le premier checkpoint
+										{{ 'message.create_first_checkpoint'|trans }}
 									</a>
 								</td>
 							</tr>

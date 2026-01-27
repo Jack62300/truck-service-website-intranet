@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/site-keys')]
 #[IsGranted(Permission::SITE_EDIT)]
 class SiteKeyAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('/new/{siteId}', name: 'admin_site_key_new')]
     public function new(int $siteId, Request $request, EntityManagerInterface $em): Response
     {
@@ -36,7 +41,7 @@ class SiteKeyAdminController extends AbstractController
             $em->persist($siteKey);
             $em->flush();
 
-            $this->addFlash('success', 'Clé ajoutée avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
 
             return $this->redirectToRoute('admin_sites_show', ['id' => $site->getId()]);
         }
@@ -57,7 +62,7 @@ class SiteKeyAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Clé modifiée avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
 
             return $this->redirectToRoute('admin_sites_show', ['id' => $siteKey->getSite()->getId()]);
         }
@@ -81,7 +86,7 @@ class SiteKeyAdminController extends AbstractController
         $em->remove($siteKey);
         $em->flush();
 
-        $this->addFlash('success', 'Clé supprimée.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
 
         return $this->redirectToRoute('admin_sites_show', ['id' => $siteId]);
     }

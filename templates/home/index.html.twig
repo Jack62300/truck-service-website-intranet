@@ -2,11 +2,330 @@
 
 {% block title %}{{ 'common.home'|trans }} - TWV{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/quick-access.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="container py-5">
-    <div class="text-center">
-        <h1 class="text-white mb-3">{{ 'common.welcome'|trans }}, {{ app.user.prenom }} !</h1>
-        <p class="text-muted">{{ "now"|date('l d F Y') }}</p>
+<div class="home-container">
+    {# Welcome Header #}
+    <div class="home-header">
+        <h1>{{ 'common.welcome'|trans }}, {{ app.user.prenom }} !</h1>
+        <p class="home-date">{{ "now"|date('l d F Y') }}</p>
     </div>
+
+    {# Widgets Row #}
+    <div class="home-widgets-row">
+        {# VAT Calculator Widget #}
+        <div class="home-widget vat-calculator-widget">
+            <div class="widget-header">
+                <i class="fas fa-calculator"></i>
+                <h3>{{ 'vat_calculator.title'|trans }}</h3>
+            </div>
+            <div class="widget-body">
+                <div class="vat-mode-toggle">
+                    <button type="button" class="vat-mode-btn active" data-mode="ht-to-ttc">
+                        {{ 'vat_calculator.ht_to_ttc'|trans }}
+                    </button>
+                    <button type="button" class="vat-mode-btn" data-mode="ttc-to-ht">
+                        {{ 'vat_calculator.ttc_to_ht'|trans }}
+                    </button>
+                </div>
+                <div class="vat-input-group">
+                    <label id="vat-input-label">{{ 'vat_calculator.amount_ht'|trans }}</label>
+                    <div class="input-with-icon">
+                        <input type="number" id="vat-input" class="form-control" step="0.01" min="0" placeholder="0.00">
+                        <span class="input-icon">&euro;</span>
+                    </div>
+                </div>
+                <div class="vat-rate-selector">
+                    <label>{{ 'vat_calculator.vat_rate'|trans }}</label>
+                    <div class="vat-rate-buttons">
+                        <button type="button" class="vat-rate-btn" data-rate="5.5">5,5%</button>
+                        <button type="button" class="vat-rate-btn" data-rate="10">10%</button>
+                        <button type="button" class="vat-rate-btn active" data-rate="20">20%</button>
+                    </div>
+                </div>
+                <div class="vat-result">
+                    <div class="vat-result-row">
+                        <span class="vat-result-label">{{ 'vat_calculator.vat_amount'|trans }}</span>
+                        <span class="vat-result-value" id="vat-amount">0,00 &euro;</span>
+                    </div>
+                    <div class="vat-result-row vat-result-total">
+                        <span class="vat-result-label" id="vat-total-label">{{ 'vat_calculator.total_ttc'|trans }}</span>
+                        <span class="vat-result-value" id="vat-total">0,00 &euro;</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Hours Calculator Widget #}
+        <div class="home-widget hours-calculator-widget">
+            <div class="widget-header">
+                <i class="fas fa-clock"></i>
+                <h3>Calcul Forfaits</h3>
+            </div>
+            <div class="widget-body">
+                <div class="hours-input-group">
+                    <label>Nombre d'heures total</label>
+                    <div class="input-with-icon">
+                        <input type="number" id="hours-input" class="form-control" min="1" placeholder="Ex: 96">
+                        <span class="input-icon">h</span>
+                    </div>
+                </div>
+                <button type="button" id="calculate-hours-btn" class="calculate-btn">
+                    <i class="fas fa-calculator"></i> Calculer
+                </button>
+                <div id="hours-result" class="hours-result" style="display: none;">
+                    <div class="hours-result-title">
+                        <i class="fas fa-receipt"></i> Forfaits recommandés
+                    </div>
+                    <div id="hours-result-list" class="hours-result-list"></div>
+                    <div class="hours-result-total">
+                        <span>Total</span>
+                        <span id="hours-total-price">0,00 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Parking Rates Widget #}
+        <div class="home-widget parking-rates-widget">
+            <div class="widget-header">
+                <i class="fas fa-parking"></i>
+                <h3>{{ 'parking_rate.widget.title'|trans }}</h3>
+            </div>
+            <div class="widget-body">
+                {% if parkingRates is defined and parkingRates|length > 0 %}
+                <table class="parking-rates-table">
+                    <thead>
+                        <tr>
+                            <th>Forfait</th>
+                            <th>Tarif</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rate in parkingRates %}
+                        <tr>
+                            <td>
+                                <div class="rate-name">{{ rate.name }}</div>
+                                {% if rate.description %}
+                                <div class="rate-desc">{{ rate.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td class="rate-price-cell">
+                                <span class="rate-price">{{ rate.price|number_format(2, ',', ' ') }}&euro;</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="parking-rates-empty">
+                    <i class="fas fa-info-circle"></i>
+                    <p>{{ 'parking_rate.widget.empty'|trans }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    {# Quick Access Buttons #}
+    {% if quickAccessButtons is defined and quickAccessButtons|length > 0 %}
+    <div class="quick-access-section">
+        <h2 class="quick-access-title">
+            <i class="fas fa-bolt"></i>
+            {{ 'quick_access.homepage.title'|trans }}
+        </h2>
+        <div class="quick-access-grid">
+            {% for button in quickAccessButtons %}
+                <a href="{{ button.url }}" target="_blank" rel="noopener noreferrer" class="quick-access-btn">
+                    <div class="quick-access-logo">
+                        {% if button.logo %}
+                            <img src="{{ button.logoPath }}" alt="{{ button.name }}">
+                        {% else %}
+                            <i class="fas fa-external-link-alt"></i>
+                        {% endif %}
+                    </div>
+                    <span class="quick-access-name">{{ button.name }}</span>
+                    <i class="fas fa-arrow-right quick-access-arrow"></i>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
 </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ===== VAT CALCULATOR =====
+        const vatInput = document.getElementById('vat-input');
+        const vatAmount = document.getElementById('vat-amount');
+        const vatTotal = document.getElementById('vat-total');
+        const vatInputLabel = document.getElementById('vat-input-label');
+        const vatTotalLabel = document.getElementById('vat-total-label');
+        const modeBtns = document.querySelectorAll('.vat-mode-btn');
+        const rateBtns = document.querySelectorAll('.vat-rate-btn');
+
+        let currentMode = 'ht-to-ttc';
+        let currentRate = 20;
+
+        const labels = {
+            'ht-to-ttc': {
+                input: '{{ 'vat_calculator.amount_ht'|trans }}',
+                total: '{{ 'vat_calculator.total_ttc'|trans }}'
+            },
+            'ttc-to-ht': {
+                input: '{{ 'vat_calculator.amount_ttc'|trans }}',
+                total: '{{ 'vat_calculator.total_ht'|trans }}'
+            }
+        };
+
+        function formatCurrency(value) {
+            return value.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        function calculateVAT() {
+            const inputValue = parseFloat(vatInput.value) || 0;
+            let vat, total;
+
+            if (currentMode === 'ht-to-ttc') {
+                vat = inputValue * (currentRate / 100);
+                total = inputValue + vat;
+            } else {
+                total = inputValue / (1 + currentRate / 100);
+                vat = inputValue - total;
+            }
+
+            vatAmount.textContent = formatCurrency(vat);
+            vatTotal.textContent = formatCurrency(total);
+        }
+
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentMode = this.dataset.mode;
+                vatInputLabel.textContent = labels[currentMode].input;
+                vatTotalLabel.textContent = labels[currentMode].total;
+                calculateVAT();
+            });
+        });
+
+        rateBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                rateBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentRate = parseFloat(this.dataset.rate);
+                calculateVAT();
+            });
+        });
+
+        vatInput.addEventListener('input', calculateVAT);
+
+        // ===== HOURS CALCULATOR =====
+        const parkingRates = [
+            {% for rate in parkingRates %}
+            {
+                name: "{{ rate.name }}",
+                price: {{ rate.price }},
+                minHours: {{ rate.minHours ?? 0 }},
+                maxHours: {{ rate.maxHours ?? 0 }}
+            }{% if not loop.last %},{% endif %}
+            {% endfor %}
+        ].filter(r => r.maxHours > 0); // Only rates with maxHours defined
+
+        const hoursInput = document.getElementById('hours-input');
+        const calculateBtn = document.getElementById('calculate-hours-btn');
+        const hoursResult = document.getElementById('hours-result');
+        const hoursResultList = document.getElementById('hours-result-list');
+        const hoursTotalPrice = document.getElementById('hours-total-price');
+
+        function calculateOptimalRates(totalHours) {
+            if (parkingRates.length === 0) return [];
+
+            // Sort rates by maxHours descending (largest first)
+            const sortedRates = [...parkingRates].sort((a, b) => b.maxHours - a.maxHours);
+
+            let remaining = totalHours;
+            const result = [];
+
+            while (remaining > 0) {
+                // Find the best rate for remaining hours
+                // First, try to find a rate that exactly covers or is the smallest that covers remaining
+                let bestRate = null;
+
+                // Find smallest rate that can cover remaining hours
+                const coveringRates = sortedRates.filter(r => r.maxHours >= remaining);
+                if (coveringRates.length > 0) {
+                    // Get the smallest one that covers
+                    bestRate = coveringRates.reduce((a, b) => a.maxHours < b.maxHours ? a : b);
+                    remaining = 0;
+                } else {
+                    // No rate covers remaining, use the largest rate
+                    bestRate = sortedRates[0];
+                    remaining -= bestRate.maxHours;
+                }
+
+                // Add to result
+                const existing = result.find(r => r.rate.name === bestRate.name);
+                if (existing) {
+                    existing.count++;
+                } else {
+                    result.push({ rate: bestRate, count: 1 });
+                }
+            }
+
+            return result;
+        }
+
+        calculateBtn.addEventListener('click', function() {
+            const hours = parseInt(hoursInput.value) || 0;
+
+            if (hours <= 0) {
+                hoursResult.style.display = 'none';
+                return;
+            }
+
+            const optimal = calculateOptimalRates(hours);
+
+            if (optimal.length === 0) {
+                hoursResultList.innerHTML = '<div class="no-rates">Aucun forfait configuré avec des heures</div>';
+                hoursTotalPrice.textContent = '0,00 €';
+                hoursResult.style.display = 'block';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+
+            optimal.forEach(item => {
+                const subtotal = item.rate.price * item.count;
+                total += subtotal;
+                html += `
+                    <div class="hours-result-item">
+                        <span class="item-qty">${item.count}x</span>
+                        <span class="item-name">${item.rate.name}</span>
+                        <span class="item-price">${subtotal.toFixed(2).replace('.', ',')} €</span>
+                    </div>
+                `;
+            });
+
+            hoursResultList.innerHTML = html;
+            hoursTotalPrice.textContent = total.toFixed(2).replace('.', ',') + ' €';
+            hoursResult.style.display = 'block';
+        });
+
+        // Calculate on Enter key
+        hoursInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateBtn.click();
+            }
+        });
+    });
+    </script>
 {% endblock %}

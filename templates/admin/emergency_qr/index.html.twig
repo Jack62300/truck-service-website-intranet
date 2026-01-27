@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}QR Codes d'Urgence{% endblock %}
+{% block title %}{{ 'emergency_qr.title'|trans }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -204,13 +204,13 @@
 {% block body %}
 <div class="emergency-qr-page">
     <div class="page-header">
-        <h1><i class="fas fa-qrcode"></i> QR Codes d'Urgence</h1>
+        <h1><i class="fas fa-qrcode"></i> {{ 'emergency_qr.title'|trans }}</h1>
         <div style="display: flex; gap: 10px; align-items: center;">
             <a href="{{ path('admin_emergency_alerts') }}" class="alert-link">
-                <i class="fas fa-bell"></i> Voir les alertes
+                <i class="fas fa-bell"></i> {{ 'emergency_qr.admin.view_alerts'|trans }}
             </a>
             <a href="{{ path('admin_emergency_qr_new') }}" class="btn-new">
-                <i class="fas fa-plus"></i> Nouveau QR Code
+                <i class="fas fa-plus"></i> {{ 'emergency_qr.admin.new_qr'|trans }}
             </a>
         </div>
     </div>
@@ -234,7 +234,7 @@
                             {% endif %}
                         </div>
                         <span class="qr-status {{ qr.isActive ? 'active' : 'inactive' }}">
-                            {{ qr.isActive ? 'Actif' : 'Inactif' }}
+                            {{ qr.isActive ? 'emergency_qr.admin.status_active'|trans : 'emergency_qr.admin.status_inactive'|trans }}
                         </span>
                     </div>
                     <div class="qr-card-body">
@@ -246,43 +246,43 @@
                         <div class="qr-info">
                             <div class="qr-info-item">
                                 <i class="fas fa-calendar"></i>
-                                Créé le {{ qr.createdAt|date('d/m/Y H:i') }}
+                                {{ 'emergency_qr.admin.created_at'|trans }} {{ qr.createdAt|date('d/m/Y H:i') }}
                             </div>
                             <div class="qr-info-item">
                                 <i class="fas fa-user"></i>
-                                Par {{ qr.createdBy ? qr.createdBy.prenom ~ ' ' ~ qr.createdBy.nom : 'Système' }}
+                                {{ 'emergency_qr.admin.created_by'|trans }} {{ qr.createdBy ? qr.createdBy.prenom ~ ' ' ~ qr.createdBy.nom : 'common.system'|trans }}
                             </div>
                             <div class="qr-info-item">
                                 <i class="fas fa-bell"></i>
-                                {{ qr.alertsCount }} alerte(s) déclenchée(s)
+                                {{ qr.alertsCount }} {{ 'emergency_qr.admin.alerts_count'|trans }}
                             </div>
                             {% if qr.lastAlertAt %}
                                 <div class="qr-info-item">
                                     <i class="fas fa-clock"></i>
-                                    Dernière alerte: {{ qr.lastAlertAt|date('d/m/Y H:i') }}
+                                    {{ 'emergency_qr.admin.last_alert'|trans }}: {{ qr.lastAlertAt|date('d/m/Y H:i') }}
                                 </div>
                             {% endif %}
                         </div>
                     </div>
                     <div class="qr-card-footer">
                         <a href="{{ path('admin_emergency_qr_download_pdf', {id: qr.id}) }}" class="btn-action primary">
-                            <i class="fas fa-download"></i> PDF
+                            <i class="fas fa-download"></i> {{ 'emergency_qr.admin.download_pdf'|trans }}
                         </a>
                         <a href="{{ path('admin_emergency_qr_edit', {id: qr.id}) }}" class="btn-action secondary">
-                            <i class="fas fa-edit"></i> Modifier
+                            <i class="fas fa-edit"></i> {{ 'emergency_qr.admin.edit'|trans }}
                         </a>
                         <form action="{{ path('admin_emergency_qr_toggle', {id: qr.id}) }}" method="post" style="display: inline;">
                             <input type="hidden" name="_token" value="{{ csrf_token('toggle_' ~ qr.id) }}">
                             <button type="submit" class="btn-action secondary">
                                 <i class="fas fa-{{ qr.isActive ? 'pause' : 'play' }}"></i>
-                                {{ qr.isActive ? 'Désactiver' : 'Activer' }}
+                                {{ qr.isActive ? 'emergency_qr.admin.deactivate'|trans : 'emergency_qr.admin.activate'|trans }}
                             </button>
                         </form>
                         <form action="{{ path('admin_emergency_qr_regenerate', {id: qr.id}) }}" method="post" style="display: inline;"
-                              onsubmit="return confirm('Attention: L\'ancien QR code ne fonctionnera plus. Continuer ?');">
+                              onsubmit="return confirm('{{ 'emergency_qr.admin.regenerate_confirm'|trans|e('js') }}');">
                             <input type="hidden" name="_token" value="{{ csrf_token('regenerate_' ~ qr.id) }}">
                             <button type="submit" class="btn-action secondary">
-                                <i class="fas fa-sync"></i> Régénérer
+                                <i class="fas fa-sync"></i> {{ 'emergency_qr.admin.regenerate'|trans }}
                             </button>
                         </form>
                     </div>
@@ -292,10 +292,10 @@
     {% else %}
         <div class="empty-state">
             <i class="fas fa-qrcode"></i>
-            <h3>Aucun QR Code d'urgence</h3>
-            <p>Créez votre premier QR code pour permettre aux chauffeurs de déclencher des alertes.</p>
+            <h3>{{ 'emergency_qr.admin.empty_title'|trans }}</h3>
+            <p>{{ 'emergency_qr.admin.empty_message'|trans }}</p>
             <a href="{{ path('admin_emergency_qr_new') }}" class="btn-new" style="margin-top: 20px;">
-                <i class="fas fa-plus"></i> Créer un QR Code
+                <i class="fas fa-plus"></i> {{ 'emergency_qr.admin.create_qr'|trans }}
             </a>
         </div>
     {% endif %}

@@ -358,7 +358,7 @@
                         <a href="{{ path('admin_fire_control_points_edit', {id: point.id}) }}" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-primary" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form method="post" action="{{ path('admin_fire_control_points_delete', {id: point.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer ce point de contrôle ?');">
+                        <form method="post" action="{{ path('admin_fire_control_points_delete', {id: point.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_control_point'|trans|e('js') }}');">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ point.id) }}">
                             <button type="submit" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-danger" title="Supprimer">
                                 <i class="fas fa-trash"></i>

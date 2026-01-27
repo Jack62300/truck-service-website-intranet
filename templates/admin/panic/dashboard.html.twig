@@ -39,13 +39,13 @@
     <audio id="panicSound" preload="auto">
         <source src="{{ asset('sounds/sos.mp3') }}" type="audio/mpeg">
     </audio>
-    #}
+    
 
     {# Divider #}
     <hr class="panic-divider">
 
     {# History Section #}
-    <h3 class="panic-history-header">Historique récent</h3>
+    <h3 class="panic-history-header">{{ 'section.recent_history'|trans }}</h3>
 
     {% if latestAlerts is not empty %}
         <div class="panic-history-list">
@@ -131,7 +131,7 @@
                 <i class="fas fa-shield-check"></i>
             </div>
             <p class="panic-empty-text">
-                Aucune alerte SOS enregistrée pour le moment
+                {{ 'message.no_sos_alerts'|trans }}
             </p>
         </div>
     {% endif %}

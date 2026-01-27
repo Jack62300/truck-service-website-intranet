@@ -85,7 +85,7 @@
                                     <i class="fas fa-eye"></i> Détails
                                 </a>
                                 <form method="post" action="{{ path('admin_notifications_disable', {id: notification.id}) }}" style="display: inline;">
-                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Désactiver cette notification ?')">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('{{ 'confirm.disable_notification'|trans|e('js') }}')"
                                         <i class="fas fa-ban"></i> Désactiver
                                     </button>
                                 </form>

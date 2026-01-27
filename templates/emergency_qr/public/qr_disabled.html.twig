@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Désactivé</title>
+    <title>{{ 'emergency_qr.disabled.title'|trans }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
@@ -39,8 +39,8 @@
 <body>
     <div class="container">
         <i class="fas fa-ban icon"></i>
-        <h1>QR Code Désactivé</h1>
-        <p>Ce QR code d'urgence a été désactivé. Veuillez contacter la sécurité directement en cas d'urgence.</p>
+        <h1>{{ 'emergency_qr.disabled.title'|trans }}</h1>
+        <p>{{ 'emergency_qr.disabled.message'|trans }}</p>
     </div>
 </body>
 </html>

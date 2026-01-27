@@ -351,7 +351,7 @@
             {% endfor %}
         </div>
         <div class="fire-admin-search">
-            <input type="text" class="fire-admin-search-input" id="searchEquipment" placeholder="Rechercher...">
+            <input type="text" class="fire-admin-search-input" id="searchEquipment" placeholder="{{ 'placeholder.search'|trans }}">
         </div>
     </div>
 
@@ -403,7 +403,7 @@
                         <a href="{{ path('admin_fire_equipments_edit', {id: equipment.id}) }}" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-primary" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form method="post" action="{{ path('admin_fire_equipments_delete', {id: equipment.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cet équipement ?');">
+                        <form method="post" action="{{ path('admin_fire_equipments_delete', {id: equipment.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_equipment'|trans|e('js') }}');">
                             <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ equipment.id) }}">
                             <button type="submit" class="fire-admin-btn fire-admin-btn-sm fire-admin-btn-sm-outline fire-admin-btn-sm-outline-danger" title="Supprimer">
                                 <i class="fas fa-trash"></i>

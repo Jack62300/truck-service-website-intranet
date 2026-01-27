@@ -38,7 +38,7 @@
                 <div class="type-actions">
                     <form method="post"
                           action="{{ path('admin_entry_type_delete', {id: t.id}) }}"
-                          onsubmit="return confirm('Supprimer ce type ?');"
+                          onsubmit="return confirm('{{ 'confirm.delete_entry_type'|trans|e('js') }}');"
                           class="delete-form">
                         <button class="btn btn-danger btn-sm">
                             <i class="fas fa-trash"></i> Supprimer

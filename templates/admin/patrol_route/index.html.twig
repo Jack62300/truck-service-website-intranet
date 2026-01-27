@@ -125,19 +125,19 @@
 										   class="btn-action btn-edit"
 										   title="Modifier ce parcours">
 											<i class="fas fa-edit"></i>
-											<span class="btn-label">Modifier</span>
+											<span class="btn-label">{{ 'button.edit'|trans }}</span>
 										</a>
 
 										<form method="post"
 											  action="{{ path('admin_patrol_route_delete', {id: route.id}) }}"
 											  class="action-form"
-											  onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce parcours ?');">
+											  onsubmit="return confirm('{{ 'confirm.delete_patrol_route'|trans|e('js') }}');">
 											<input type="hidden" name="_token" value="{{ csrf_token('delete_patrol_route_' ~ route.id) }}">
 											<button type="submit"
 													class="btn-action btn-delete"
 													title="Supprimer ce parcours">
 												<i class="fas fa-trash-alt"></i>
-												<span class="btn-label">Supprimer</span>
+												<span class="btn-label">{{ 'button.delete'|trans }}</span>
 											</button>
 										</form>
 									</div>
@@ -147,10 +147,10 @@
 							<tr class="empty-state-row">
 								<td colspan="5" class="empty-state">
 									<i class="fas fa-inbox"></i>
-									<p>Aucun parcours enregistré</p>
+									<p>{{ 'message.no_patrol_routes'|trans }}</p>
 									<a href="{{ path('admin_patrol_route_new') }}" class="btn-create">
 										<i class="fas fa-plus"></i>
-										Créer le premier parcours
+										{{ 'message.create_first_patrol_route'|trans }}
 									</a>
 								</td>
 							</tr>

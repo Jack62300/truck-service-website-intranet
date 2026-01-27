@@ -143,7 +143,7 @@
 <div class="form-page">
     <div class="page-header">
         <a href="{{ path('admin_emergency_qr') }}" class="back-link">
-            <i class="fas fa-arrow-left"></i> Retour à la liste
+            <i class="fas fa-arrow-left"></i> {{ 'emergency_qr.form.back_to_list'|trans }}
         </a>
         <h1><i class="fas fa-qrcode"></i> {{ title }}</h1>
     </div>
@@ -154,14 +154,14 @@
         <div class="form-group">
             {{ form_label(form.name) }}
             {{ form_widget(form.name) }}
-            <small class="form-text">Identifiant de la zone où sera placé ce QR code (ex: Parking Zone A)</small>
+            <small class="form-text">{{ 'emergency_qr.form.name_help'|trans }}</small>
             {{ form_errors(form.name) }}
         </div>
 
         <div class="form-group">
             {{ form_label(form.description) }}
             {{ form_widget(form.description) }}
-            <small class="form-text">Description optionnelle de cette zone</small>
+            <small class="form-text">{{ 'emergency_qr.form.description_help'|trans }}</small>
             {{ form_errors(form.description) }}
         </div>
 
@@ -170,12 +170,12 @@
                 {{ form_widget(form.isActive) }}
                 {{ form_label(form.isActive) }}
             </div>
-            <small class="form-text">Un QR code inactif ne permettra pas de déclencher d'alerte</small>
+            <small class="form-text">{{ 'emergency_qr.form.active_help'|trans }}</small>
         </div>
 
         {% if qrCode and qrCode.token and qrService is defined %}
             <div class="qr-preview-section">
-                <h3><i class="fas fa-eye"></i> Aperçu du QR Code</h3>
+                <h3><i class="fas fa-eye"></i> {{ 'emergency_qr.form.preview'|trans }}</h3>
                 <img src="{{ qrService.generateQrCodeImage(qrCode, 200) }}" alt="QR Code Preview">
             </div>
         {% endif %}
@@ -183,10 +183,10 @@
         <div class="form-actions">
             <button type="submit" class="btn-submit">
                 <i class="fas fa-save"></i>
-                {{ qrCode ? 'Enregistrer les modifications' : 'Créer le QR Code' }}
+                {{ qrCode ? 'emergency_qr.form.save_changes'|trans : 'emergency_qr.form.create'|trans }}
             </button>
             <a href="{{ path('admin_emergency_qr') }}" class="btn-cancel">
-                <i class="fas fa-times"></i> Annuler
+                <i class="fas fa-times"></i> {{ 'emergency_qr.form.cancel'|trans }}
             </a>
         </div>
 

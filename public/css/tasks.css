@@ -103,7 +103,7 @@
 .btn-admin-tasks {
    background: linear-gradient(135deg, var(--twv-dark-gray), var(--twv-gray));
     border: 2px solid var(--tasks-accent);
-    color: white;
+    color: var(--tasks-text);
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
     font-weight: 600;
@@ -123,9 +123,9 @@
      border: 2px solid var(--tasks-accent) !important;
 }
 .btn-admin-tasks2 {
-   background: #e0b000;
-    border: 2px solid var(#333);
-    color: white;
+   background: var(--tasks-accent);
+    border: 2px solid var(--tasks-card-border);
+    color: var(--text-inverse);
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
     font-weight: 600;
@@ -517,7 +517,7 @@
 /* Icon button - Info (Agents) */
 .btn-icon {
     background-color: var(--status-info-color);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-icon:hover:not(:disabled) {
@@ -529,7 +529,7 @@
 /* Icon button - Success (Play) */
 .btn-icon.btn-success {
     background-color: var(--status-success-color);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-icon.btn-success:hover {
@@ -541,7 +541,7 @@
 /* Icon button - Danger (Stop) */
 .btn-icon.btn-danger {
     background-color: var(--status-danger-color);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-icon.btn-danger:hover {
@@ -837,4 +837,49 @@
     .empty-state i {
         font-size: 3rem;
     }
+}
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --tasks-background: var(--theme-bg);
+    --tasks-card-bg: var(--theme-surface);
+    --tasks-card-border: var(--theme-border);
+    --tasks-text: var(--theme-text);
+    --tasks-text-secondary: var(--theme-text-secondary);
+    --tasks-accent: var(--theme-accent);
+    --table-header-bg: var(--theme-table-header);
+    --table-header-text: var(--theme-accent);
+    --table-row-hover: var(--theme-table-row-hover);
+    --table-border: var(--theme-table-border);
+}
+
+[data-theme="light"] .tasks-table-card {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .btn-shift {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .btn-shift:hover {
+    background: var(--theme-surface-hover);
+}
+
+[data-theme="light"] .shift-dropdown {
+    background-color: var(--theme-surface) !important;
+    box-shadow: var(--theme-shadow) !important;
+}
+
+[data-theme="light"] .btn-admin-tasks {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .btn-admin-tasks2 {
+    background: var(--theme-accent);
+    color: var(--theme-text-inverse);
 }

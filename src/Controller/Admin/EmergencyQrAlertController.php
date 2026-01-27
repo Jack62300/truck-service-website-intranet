@@ -14,11 +14,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/emergency-alerts')]
 #[IsGranted(Permission::EMERGENCY_QR_ALERTS_VIEW)]
 class EmergencyQrAlertController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {}
+
     #[Route('', name: 'admin_emergency_alerts')]
     public function index(Request $request, EmergencyQrAlertRepository $repo): Response
     {
@@ -79,7 +84,7 @@ class EmergencyQrAlertController extends AbstractController
 
         $manager->resolve($alert, $this->getUser());
 
-        $this->addFlash('success', 'Alerte clôturée.');
+        $this->addFlash('success', $this->translator->trans('emergency_qr.flash.alert_resolved'));
         return $this->redirectToRoute('admin_emergency_alerts');
     }
 

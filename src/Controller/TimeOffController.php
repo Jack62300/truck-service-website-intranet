@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/time-off', name: 'time_off_')]
 #[IsGranted(Permission::TIMEOFF_VIEW)]
 class TimeOffController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     /**
      * Liste des demandes de congés de l'utilisateur
      */
@@ -55,7 +60,7 @@ class TimeOffController extends AbstractController
             $reason = $request->request->get('reason');
 
             if ($endDate < $startDate) {
-                $this->addFlash('danger', 'La date de fin doit être après la date de début.');
+                $this->addFlash('danger', $this->translator->trans('flash.date_end_before_start'));
                 return $this->redirectToRoute('time_off_new');
             }
 
@@ -83,7 +88,7 @@ class TimeOffController extends AbstractController
                 error_log("Erreur lors de l'envoi de l'email de congé: " . $e->getMessage());
             }
 
-            $this->addFlash('success', 'Votre demande de congé a été soumise.');
+            $this->addFlash('success', $this->translator->trans('flash.timeoff_submitted'));
             return $this->redirectToRoute('time_off_index');
         }
 
@@ -100,25 +105,25 @@ class TimeOffController extends AbstractController
     {
         // Vérifier que c'est bien la demande de l'utilisateur
         if ($timeOff->getUser() !== $this->getUser()) {
-            $this->addFlash('danger', 'Vous ne pouvez pas annuler cette demande.');
+            $this->addFlash('danger', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('time_off_index');
         }
 
         // Seules les demandes en attente peuvent être annulées
         if (!$timeOff->isPending()) {
-            $this->addFlash('danger', 'Seules les demandes en attente peuvent être annulées.');
+            $this->addFlash('danger', $this->translator->trans('flash.timeoff_not_pending'));
             return $this->redirectToRoute('time_off_index');
         }
 
         if (!$this->isCsrfTokenValid('timeoff_cancel_' . $timeOff->getId(), $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('time_off_index');
         }
 
         $timeOff->cancel();
         $em->flush();
 
-        $this->addFlash('success', 'Votre demande a été annulée.');
+        $this->addFlash('success', $this->translator->trans('flash.cancelled'));
         return $this->redirectToRoute('time_off_index');
     }
 
@@ -144,23 +149,22 @@ class TimeOffController extends AbstractController
     public function approve(TimeOff $timeOff, EntityManagerInterface $em, Request $request): Response
     {
         if (!$timeOff->isPending()) {
-            $this->addFlash('danger', 'Cette demande a déjà été traitée.');
+            $this->addFlash('danger', $this->translator->trans('flash.timeoff_already_processed'));
             return $this->redirectToRoute('time_off_pending');
         }
 
         if (!$this->isCsrfTokenValid('timeoff_approve_' . $timeOff->getId(), $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('time_off_pending');
         }
 
         $timeOff->approve($this->getUser());
         $em->flush();
 
-        $this->addFlash('success', sprintf(
-            'Congé de %s approuvé (%d jours).',
-            $timeOff->getUser()->getPrenom(),
-            $timeOff->getDaysCount()
-        ));
+        $this->addFlash('success', $this->translator->trans('flash.timeoff_approved', [
+            '%name%' => $timeOff->getUser()->getPrenom(),
+            '%days%' => $timeOff->getDaysCount()
+        ]));
 
         return $this->redirectToRoute('time_off_pending');
     }
@@ -173,12 +177,12 @@ class TimeOffController extends AbstractController
     public function reject(TimeOff $timeOff, EntityManagerInterface $em, Request $request): Response
     {
         if (!$timeOff->isPending()) {
-            $this->addFlash('danger', 'Cette demande a déjà été traitée.');
+            $this->addFlash('danger', $this->translator->trans('flash.timeoff_already_processed'));
             return $this->redirectToRoute('time_off_pending');
         }
 
         if (!$this->isCsrfTokenValid('timeoff_reject_' . $timeOff->getId(), $request->request->get('_token'))) {
-            $this->addFlash('danger', 'Token CSRF invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('time_off_pending');
         }
 
@@ -186,10 +190,9 @@ class TimeOffController extends AbstractController
         $timeOff->reject($this->getUser(), $reason);
         $em->flush();
 
-        $this->addFlash('warning', sprintf(
-            'Congé de %s refusé.',
-            $timeOff->getUser()->getPrenom()
-        ));
+        $this->addFlash('warning', $this->translator->trans('flash.timeoff_rejected', [
+            '%name%' => $timeOff->getUser()->getPrenom()
+        ]));
 
         return $this->redirectToRoute('time_off_pending');
     }

@@ -10,11 +10,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/logs')]
 #[IsGranted(Permission::ACTION_LOG_VIEW)]
 class ActionLogController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     #[Route('', name: 'admin_action_log_index', methods: ['GET'])]
     public function index(
         Request $request,
@@ -84,13 +89,16 @@ class ActionLogController extends AbstractController
         $days = (int) $request->request->get('days', 90);
 
         if ($days < 30) {
-            $this->addFlash('error', 'Vous ne pouvez pas supprimer des logs de moins de 30 jours.');
+            $this->addFlash('error', $this->translator->trans('flash.action_log.min_days_required'));
             return $this->redirectToRoute('admin_action_log_index');
         }
 
         $deleted = $actionLogRepo->deleteOlderThan($days);
 
-        $this->addFlash('success', "Suppression de {$deleted} logs de plus de {$days} jours.");
+        $this->addFlash('success', $this->translator->trans('flash.action_log.deleted', [
+            '%count%' => $deleted,
+            '%days%' => $days,
+        ]));
 
         return $this->redirectToRoute('admin_action_log_index');
     }

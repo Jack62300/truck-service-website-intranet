@@ -507,7 +507,7 @@
                                     <a href="{{ path('admin_site_key_edit', {id: siteKey.id}) }}" class="btn-key-action btn-key-edit" title="Modifier">
                                         <i class="fas fa-edit"></i>
                                     </a>
-                                    <form method="post" action="{{ path('admin_site_key_delete', {id: siteKey.id}) }}" class="d-inline" onsubmit="return confirm('Supprimer cette clé ?');">
+                                    <form method="post" action="{{ path('admin_site_key_delete', {id: siteKey.id}) }}" class="d-inline" onsubmit="return confirm('{{ 'confirm.delete_key'|trans|e('js') }}');">
                                         <input type="hidden" name="_token" value="{{ csrf_token('delete_site_key_' ~ siteKey.id) }}">
                                         <button type="submit" class="btn-key-action btn-key-delete" title="Supprimer">
                                             <i class="fas fa-trash"></i>
@@ -804,7 +804,7 @@
                 e.preventDefault();
                 e.stopPropagation();
 
-                if (!confirm('Supprimer cette photo ?')) return;
+                if (!confirm('{{ 'confirm.delete_photo'|trans|e('js') }}')) return;
 
                 const photoId = this.dataset.photoId;
                 const token = this.dataset.token || csrfToken;

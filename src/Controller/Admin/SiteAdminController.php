@@ -18,10 +18,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/sites')]
 class SiteAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('', name: 'admin_sites_index', methods: ['GET'])]
     #[IsGranted(Permission::SITE_VIEW)]
     public function index(Request $request, SiteRepository $repository, ClientRepository $clientRepository): Response
@@ -77,7 +82,7 @@ class SiteAdminController extends AbstractController
             $em->persist($site);
             $em->flush();
 
-            $this->addFlash('success', 'Site créé avec succès. Vous pouvez maintenant ajouter des photos.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_sites_show', ['id' => $site->getId()]);
         }
 
@@ -98,7 +103,7 @@ class SiteAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Site mis à jour avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_sites_index');
         }
 
@@ -114,20 +119,20 @@ class SiteAdminController extends AbstractController
     public function delete(Site $site, Request $request, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('delete_site_' . $site->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_sites_index');
         }
 
         // Check for bons d'intervention
         if ($site->getBonsIntervention()->count() > 0) {
-            $this->addFlash('error', 'Impossible de supprimer ce site car il possède des bons d\'intervention.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_sites_index');
         }
 
         $em->remove($site);
         $em->flush();
 
-        $this->addFlash('success', 'Site supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_sites_index');
     }
 
@@ -136,15 +141,14 @@ class SiteAdminController extends AbstractController
     public function toggle(Site $site, Request $request, EntityManagerInterface $em): Response
     {
         if (!$this->isCsrfTokenValid('toggle_site_' . $site->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.error'));
             return $this->redirectToRoute('admin_sites_index');
         }
 
         $site->setIsActive(!$site->isActive());
         $em->flush();
 
-        $status = $site->isActive() ? 'activé' : 'désactivé';
-        $this->addFlash('success', "Site {$status}.");
+        $this->addFlash('success', $this->translator->trans('flash.updated'));
         return $this->redirectToRoute('admin_sites_index');
     }
 

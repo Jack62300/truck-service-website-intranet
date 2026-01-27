@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Historique des Alertes d'Urgence{% endblock %}
+{% block title %}{{ 'emergency_qr.alerts_title'|trans }}{% endblock %}
 
 {% block stylesheets %}
     {{ parent() }}
@@ -263,13 +263,13 @@
 {% block body %}
 <div class="alerts-page">
     <div class="page-header">
-        <h1><i class="fas fa-bell"></i> Historique des Alertes d'Urgence</h1>
+        <h1><i class="fas fa-bell"></i> {{ 'emergency_qr.alerts_title'|trans }}</h1>
         <div class="header-actions">
             <a href="{{ path('admin_emergency_qr') }}" class="btn-back">
-                <i class="fas fa-arrow-left"></i> QR Codes
+                <i class="fas fa-arrow-left"></i> {{ 'emergency_qr.alerts.back_to_qr'|trans }}
             </a>
             <a href="{{ path('admin_emergency_alerts_export_pdf', app.request.query.all) }}" class="btn-export">
-                <i class="fas fa-file-pdf"></i> Export PDF
+                <i class="fas fa-file-pdf"></i> {{ 'emergency_qr.alerts.export_pdf'|trans }}
             </a>
         </div>
     </div>
@@ -284,38 +284,38 @@
     <div class="stats-row">
         <div class="stat-card {{ stats.active > 0 ? 'danger' : '' }}">
             <div class="stat-number">{{ stats.active }}</div>
-            <div class="stat-label">Alertes actives</div>
+            <div class="stat-label">{{ 'emergency_qr.alerts.active_alerts'|trans }}</div>
         </div>
         <div class="stat-card">
             <div class="stat-number">{{ stats.today }}</div>
-            <div class="stat-label">Aujourd'hui</div>
+            <div class="stat-label">{{ 'emergency_qr.alerts.today'|trans }}</div>
         </div>
         <div class="stat-card">
             <div class="stat-number">{{ stats.total }}</div>
-            <div class="stat-label">Total (filtré)</div>
+            <div class="stat-label">{{ 'emergency_qr.alerts.total_filtered'|trans }}</div>
         </div>
     </div>
 
     <div class="filters-card">
         <form method="get" class="filters-form">
             <div class="filter-group">
-                <label>Date début</label>
+                <label>{{ 'emergency_qr.alerts.filter.date_from'|trans }}</label>
                 <input type="date" name="from" value="{{ filters.from }}">
             </div>
             <div class="filter-group">
-                <label>Date fin</label>
+                <label>{{ 'emergency_qr.alerts.filter.date_to'|trans }}</label>
                 <input type="date" name="to" value="{{ filters.to }}">
             </div>
             <div class="filter-group">
-                <label>Statut</label>
+                <label>{{ 'emergency_qr.alerts.filter.status'|trans }}</label>
                 <select name="status">
-                    <option value="">Tous</option>
-                    <option value="active" {{ filters.status == 'active' ? 'selected' }}>Actives</option>
-                    <option value="resolved" {{ filters.status == 'resolved' ? 'selected' }}>Clôturées</option>
+                    <option value="">{{ 'emergency_qr.alerts.filter.all'|trans }}</option>
+                    <option value="active" {{ filters.status == 'active' ? 'selected' }}>{{ 'emergency_qr.alerts.filter.active'|trans }}</option>
+                    <option value="resolved" {{ filters.status == 'resolved' ? 'selected' }}>{{ 'emergency_qr.alerts.filter.resolved'|trans }}</option>
                 </select>
             </div>
             <button type="submit" class="btn-filter">
-                <i class="fas fa-filter"></i> Filtrer
+                <i class="fas fa-filter"></i> {{ 'emergency_qr.alerts.filter.apply'|trans }}
             </button>
         </form>
     </div>
@@ -334,27 +334,27 @@
                                 {% if alert.hasLocation %}
                                     <span><i class="fas fa-crosshairs"></i> GPS: {{ alert.latitude|slice(0, 10) }}, {{ alert.longitude|slice(0, 10) }} (±{{ alert.accuracy ?? '?' }}m)</span>
                                 {% else %}
-                                    <span><i class="fas fa-question-circle"></i> Position non disponible</span>
+                                    <span><i class="fas fa-question-circle"></i> {{ 'emergency_qr.alerts.position_unavailable'|trans }}</span>
                                 {% endif %}
                                 {% if alert.resolvedBy %}
-                                    <span><i class="fas fa-user-check"></i> Clôturé par {{ alert.resolvedBy.prenom }} le {{ alert.resolvedAt|date('d/m/Y H:i') }}</span>
+                                    <span><i class="fas fa-user-check"></i> {{ 'emergency_qr.alerts.resolved_by'|trans }} {{ alert.resolvedBy.prenom }} {{ alert.resolvedAt|date('d/m/Y H:i') }}</span>
                                 {% endif %}
                             </div>
                         </div>
                         <span class="alert-status {{ alert.isActive ? 'active' : 'resolved' }}">
-                            {{ alert.isActive ? 'ACTIVE' : 'Clôturée' }}
+                            {{ alert.isActive ? 'emergency_qr.alerts.status_active'|trans : 'emergency_qr.alerts.status_resolved'|trans }}
                         </span>
                         <div class="alert-actions">
                             {% if alert.hasLocation %}
                                 <a href="https://www.google.com/maps?q={{ alert.latitude }},{{ alert.longitude }}" target="_blank" class="btn-map">
-                                    <i class="fas fa-external-link-alt"></i> Maps
+                                    <i class="fas fa-external-link-alt"></i> {{ 'emergency_qr.alerts.view_maps'|trans }}
                                 </a>
                             {% endif %}
                             {% if alert.isActive and is_granted('EMERGENCY_QR_ALERTS_ACKNOWLEDGE') %}
                                 <form action="{{ path('admin_emergency_alert_resolve', {id: alert.id}) }}" method="post" style="display: inline;">
                                     <input type="hidden" name="_token" value="{{ csrf_token('resolve_' ~ alert.id) }}">
                                     <button type="submit" class="btn-resolve">
-                                        <i class="fas fa-check"></i> Clôturer
+                                        <i class="fas fa-check"></i> {{ 'emergency_qr.alerts.resolve'|trans }}
                                     </button>
                                 </form>
                             {% endif %}
@@ -364,15 +364,15 @@
             {% else %}
                 <div class="empty-state">
                     <i class="fas fa-check-circle"></i>
-                    <h3>Aucune alerte</h3>
-                    <p>Aucune alerte d'urgence ne correspond aux filtres sélectionnés.</p>
+                    <h3>{{ 'emergency_qr.alerts.empty_title'|trans }}</h3>
+                    <p>{{ 'emergency_qr.alerts.empty_message'|trans }}</p>
                 </div>
             {% endif %}
         </div>
 
         <div class="map-card">
             <div class="map-header">
-                <i class="fas fa-map"></i> Carte des alertes
+                <i class="fas fa-map"></i> {{ 'emergency_qr.alerts.map_title'|trans }}
             </div>
             <div id="alertsMap"></div>
         </div>

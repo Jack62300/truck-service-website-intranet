@@ -12,6 +12,7 @@ use App\Service\PatrolPdfGeneratorService;
 use App\Service\QrCodeGeneratorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,7 +24,8 @@ class CheckpointAdminController extends AbstractController
 {
     public function __construct(
         private readonly QrCodeGeneratorService $qrGenerator,
-        private readonly PatrolPdfGeneratorService $pdfGenerator
+        private readonly PatrolPdfGeneratorService $pdfGenerator,
+        private readonly TranslatorInterface $translator
     ) {
     }
 
@@ -79,7 +81,7 @@ class CheckpointAdminController extends AbstractController
             }
             $em->flush();
 
-            $this->addFlash('success', 'Le point de contrôle a été créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
 
             return $this->redirectToRoute('admin_checkpoints');
         }
@@ -139,7 +141,7 @@ class CheckpointAdminController extends AbstractController
 
             $em->flush();
 
-            $this->addFlash('success', 'Point de contrôle modifié.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_checkpoints');
         }
 
@@ -159,7 +161,7 @@ class CheckpointAdminController extends AbstractController
         $this->qrGenerator->generateAndSaveToken($checkpoint);
         $em->flush();
 
-        $this->addFlash('success', 'QR Code régénéré avec succès.');
+        $this->addFlash('success', $this->translator->trans('flash.qr_regenerated'));
         return $this->redirectToRoute('admin_checkpoints');
     }
 
@@ -173,7 +175,7 @@ class CheckpointAdminController extends AbstractController
         $em->remove($checkpoint);
         $em->flush();
 
-        $this->addFlash('success', 'Point de contrôle supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_checkpoints');
     }
 
@@ -181,7 +183,7 @@ class CheckpointAdminController extends AbstractController
     public function downloadQrSingle(Checkpoint $checkpoint): Response
     {
         if (!$checkpoint->getQrToken()) {
-            $this->addFlash('danger', 'Ce checkpoint n\'a pas de QR code généré.');
+            $this->addFlash('danger', $this->translator->trans('flash.no_qr_code'));
             return $this->redirectToRoute('admin_checkpoints');
         }
 
@@ -201,7 +203,7 @@ class CheckpointAdminController extends AbstractController
     public function downloadQrInstructions(Checkpoint $checkpoint): Response
     {
         if (!$checkpoint->getQrToken()) {
-            $this->addFlash('danger', 'Ce checkpoint n\'a pas de QR code généré.');
+            $this->addFlash('danger', $this->translator->trans('flash.no_qr_code'));
             return $this->redirectToRoute('admin_checkpoints');
         }
 

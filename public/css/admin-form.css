@@ -476,3 +476,39 @@ textarea.form-control {
         font-size: 0.9rem;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --form-background: var(--theme-bg);
+    --form-card-bg: var(--theme-surface);
+    --form-card-border: var(--theme-border);
+    --form-text: var(--theme-text);
+    --form-text-secondary: var(--theme-text-secondary);
+    --form-accent: var(--theme-accent);
+    --form-input-bg: var(--theme-input-bg);
+    --form-input-border: var(--theme-input-border);
+}
+
+[data-theme="light"] .form-card {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .form-control {
+    background-color: var(--theme-input-bg);
+}
+
+[data-theme="light"] select.form-control option {
+    background-color: var(--theme-surface);
+}
+
+[data-theme="light"] .form-check {
+    background-color: var(--theme-accent-light);
+    border-color: var(--theme-accent-light);
+}
+
+[data-theme="light"] .form-check-input {
+    border-color: var(--theme-border);
+}

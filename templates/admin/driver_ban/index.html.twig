@@ -60,7 +60,7 @@
 			{# Search Form #}
 			<form method="GET" action="{{ path('admin_driver_ban_index') }}" class="search-form">
 				{% if currentStatus %}<input type="hidden" name="status" value="{{ currentStatus }}">{% endif %}
-				<input type="text" name="plate" value="{{ currentPlate }}" placeholder="Rechercher par plaque..." class="search-input">
+				<input type="text" name="plate" value="{{ currentPlate }}" placeholder="{{ 'placeholder.search_by_plate'|trans }}" class="search-input">
 				<button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
 				{% if currentPlate %}
 					<a href="{{ path('admin_driver_ban_index', {status: currentStatus}) }}" class="btn-clear">
@@ -154,7 +154,7 @@
 {% block javascripts %}
 <script>
 function approveBan(id) {
-	if (confirm('Approuver ce bannissement ?')) {
+	if (confirm('{{ 'confirm.approve_ban'|trans|e('js') }}')) {
 		document.getElementById('form-approve-' + id).submit();
 	}
 }

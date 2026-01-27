@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/settings')]
 #[IsGranted(Permission::ADMIN_SETTINGS)]
 class SettingsController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     #[Route('/shifts', name: 'admin_settings_shifts', methods: ['GET','POST'])]
     public function shifts(
         Request $request,
@@ -35,7 +40,7 @@ class SettingsController extends AbstractController
             }
             $em->flush();
 
-            $this->addFlash('success', 'Configuration horaires mise à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_settings_shifts');
         }
 

@@ -14,10 +14,15 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/icalendar', name: 'icalendar_')]
 class ICalendarController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     /**
      * Génère ou régénère un token ICS pour l'utilisateur connecté
      */
@@ -32,7 +37,7 @@ class ICalendarController extends AbstractController
         $user->generateIcsToken();
         $em->flush();
 
-        $this->addFlash('success', 'Lien d\'abonnement iCalendar généré avec succès.');
+        $this->addFlash('success', $this->translator->trans('flash.ics_token_generated'));
 
         return $this->redirectToRoute('app_profile_planning');
     }

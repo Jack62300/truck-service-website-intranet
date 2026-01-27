@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QR Code Invalide</title>
+    <title>{{ 'emergency_qr.invalid.title'|trans }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body {
@@ -39,8 +39,8 @@
 <body>
     <div class="container">
         <i class="fas fa-exclamation-circle icon"></i>
-        <h1>QR Code Invalide</h1>
-        <p>Ce QR code n'est pas valide ou a expiré. Veuillez contacter la sécurité directement.</p>
+        <h1>{{ 'emergency_qr.invalid.title'|trans }}</h1>
+        <p>{{ 'emergency_qr.invalid.message'|trans }}</p>
     </div>
 </body>
 </html>

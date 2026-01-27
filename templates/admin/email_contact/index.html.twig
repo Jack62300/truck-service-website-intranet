@@ -36,7 +36,8 @@
       'sos': 'SOS',
       'conges': 'Congés',
       'clefs': 'Clefs non restituées',
-      'incidents': 'Incidents'
+      'incidents': 'Incidents',
+      'deconnexion_inactivite': 'Déconnexion inactivité'
     } %}
 
     {% set typeIcons = {
@@ -44,7 +45,8 @@
       'sos': 'exclamation-triangle',
       'conges': 'calendar-times',
       'clefs': 'key',
-      'incidents': 'file-medical-alt'
+      'incidents': 'file-medical-alt',
+      'deconnexion_inactivite': 'clock'
     } %}
 
     {% for type, contacts in contactsByType %}
@@ -122,7 +124,7 @@
                         <form method="post"
                               action="{{ path('admin_email_contact_delete', {id: contact.id}) }}"
                               class="d-inline"
-                              onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce contact ?');">
+                              onsubmit="return confirm('{{ 'confirm.delete_contact'|trans|e('js') }}');">
                           <input type="hidden" name="_token" value="{{ csrf_token('email_contact_delete_' ~ contact.id) }}">
                           <button type="submit"
                                   class="btn btn-outline-danger"

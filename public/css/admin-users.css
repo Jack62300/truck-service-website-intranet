@@ -515,7 +515,7 @@
 .role-badge {
     display: inline-block;
     background-color: var(--status-info);
-    color: white;
+    color: var(--twv-white);
     padding: 0.4rem 0.75rem;
     border-radius: 20px;
     font-weight: 600;
@@ -596,7 +596,7 @@
 /* Edit button */
 .btn-edit {
     background-color: var(--status-info);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-edit:hover {
@@ -608,7 +608,7 @@
 /* Deactivate button */
 .btn-deactivate {
     background-color: var(--status-danger);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-deactivate:hover {
@@ -620,7 +620,7 @@
 /* Activate button */
 .btn-activate {
     background-color: var(--status-success);
-    color: white;
+    color: var(--twv-white);
 }
 
 .btn-activate:hover {
@@ -1006,4 +1006,35 @@
     .empty-state p {
         font-size: 0.9rem;
     }
+}
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] {
+    --admin-background: var(--theme-bg);
+    --admin-card-bg: var(--theme-surface);
+    --admin-card-border: var(--theme-border);
+    --admin-text: var(--theme-text);
+    --admin-text-secondary: var(--theme-text-secondary);
+    --admin-accent: var(--theme-accent);
+    --table-header-bg: var(--theme-table-header);
+    --table-header-text: var(--theme-accent);
+    --table-row-hover: var(--theme-table-row-hover);
+    --table-border: var(--theme-table-border);
+}
+
+[data-theme="light"] .users-table-card,
+[data-theme="light"] .filter-card {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .filter-input,
+[data-theme="light"] .filter-select {
+    background-color: var(--theme-input-bg);
+}
+
+[data-theme="light"] .filter-select option {
+    background-color: var(--theme-surface);
 }

@@ -64,7 +64,7 @@
 						<div class="pending-actions">
 							<form method="post" action="{{ path('admin_driver_ban_approve', {id: ban.id}) }}">
 								<input type="hidden" name="_token" value="{{ csrf_token('driver_ban_approve_' ~ ban.id) }}">
-								<button type="submit" class="btn-approve" onclick="return confirm('Approuver ce bannissement ?')">
+								<button type="submit" class="btn-approve" onclick="return confirm('{{ 'confirm.approve_ban'|trans|e('js') }}')">
 									<i class="fas fa-check"></i> Approuver
 								</button>
 							</form>

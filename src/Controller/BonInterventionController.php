@@ -12,11 +12,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/bon-intervention')]
 #[IsGranted(Permission::BON_INTERVENTION_VIEW)]
 class BonInterventionController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     #[Route('/nouveau', name: 'bon_intervention_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
@@ -33,7 +38,7 @@ class BonInterventionController extends AbstractController
             $em->persist($bon);
             $em->flush();
 
-            $this->addFlash('success', 'Bon d\'intervention créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('bon_intervention_success', ['id' => $bon->getId()]);
         }
 

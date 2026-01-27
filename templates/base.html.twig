@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="{{ app.request.locale }}">
 <head>
+    <script>
+        // Theme initialization - prevent flash
+        (function() {
+            const theme = localStorage.getItem('twv-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>
@@ -17,6 +24,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
     <!-- CSS -->
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/general.css') }}">
     <link rel="stylesheet" href="{{ asset('css/navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/back-button.css') }}">
@@ -28,694 +36,700 @@
 
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
-    <div class="container-fluid">
+{# =====================================================
+   NAVBAR PROFESSIONNELLE - TWV Security
+   ===================================================== #}
+<nav class="navbar-pro">
+    <div class="navbar-container">
 
-        {# ================= BRAND (LOGO) ================= #}
-        <a class="navbar-brand twv-brand" href="{{ path('app_home') }}">
-            <span class="twv-brand-icon">
+        {# === BRAND === #}
+        <a href="{{ path('app_home') }}" class="navbar-brand-pro">
+            <div class="brand-icon">
                 <i class="fas fa-shield-alt"></i>
-            </span>
-            <span class="twv-brand-text">
-                <span class="twv-brand-main">TWV</span>
-                <span class="twv-brand-sub">CORE</span>
-            </span>
+            </div>
+            <div class="brand-text">
+                <span class="brand-main">TWV</span>
+                <span class="brand-sub">Security</span>
+            </div>
         </a>
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
+        {# === MOBILE TOGGLE === #}
+        <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarMain">
+        {# === NAVIGATION PRINCIPALE === #}
+        <div class="navbar-menu" id="navbarMenu">
 
-            {# ================= LEFT MENU ================= #}
             {% if app.user %}
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                {# ========== MENU NUMÉROS (3 NIVEAUX) ========== #}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-address-book"></i> {{ 'navbar.repertoire'|trans }}
-                    </a>
+            {# === MENU GAUCHE === #}
+            <div class="navbar-section navbar-left">
 
-                    <ul class="dropdown-menu dropdown-menu-dark">
-                        {# Header du menu #}
-                        <li class="dropdown-header text-warning">
-                            <i class="fas fa-phone"></i> {{ 'navbar.phone_numbers'|trans }}
-                        </li>
-                        <li><hr class="dropdown-divider"></li>
-
+                {# Répertoire téléphonique #}
+                <div class="nav-dropdown">
+                    <button class="nav-btn" data-dropdown="repertoire">
+                        <i class="fas fa-address-book"></i>
+                        <span>{{ 'navbar.repertoire'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-repertoire">
+                        <div class="dropdown-header">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ 'navbar.phone_numbers'|trans }}</span>
+                        </div>
                         {% for category in phoneMenuCategories %}
-                            <li class="dropdown-submenu">
-                                <a class="dropdown-item dropdown-toggle d-flex align-items-center" href="#" role="button" aria-expanded="false">
-                                    <i class="fas fa-folder text-warning"></i>
-                                    <span class="ms-2">{{ category.name }}</span>
-                                    <span class="badge bg-secondary ms-auto">{{ category.phoneNumbers|length }}</span>
+                        <div class="dropdown-submenu">
+                            <button class="dropdown-item submenu-trigger">
+                                <i class="fas fa-folder"></i>
+                                <span>{{ category.name }}</span>
+                                <span class="item-badge">{{ category.phoneNumbers|length }}</span>
+                                <i class="fas fa-chevron-right submenu-arrow"></i>
+                            </button>
+                            <div class="submenu-panel">
+                                <div class="dropdown-header">
+                                    <i class="fas fa-folder-open"></i>
+                                    <span>{{ category.name }}</span>
+                                </div>
+                                {% for phone in category.phoneNumbers %}
+                                <a href="#" class="dropdown-item phone-contact-link"
+                                   data-bs-toggle="modal"
+                                   data-bs-target="#phoneContactModal"
+                                   data-phone-name="{{ phone.name }}"
+                                   data-phone-external="{{ phone.externalNumber }}"
+                                   data-phone-short="{{ phone.shortNumber }}"
+                                   data-phone-email="{{ phone.email }}"
+                                   data-phone-logo="{{ phone.logo ? asset('uploads/logos/' ~ phone.logo) : '' }}"
+                                   data-phone-category="{{ category.name }}">
+                                    <i class="fas fa-phone"></i>
+                                    <span>{{ phone.name }}</span>
+                                    {% if phone.externalNumber %}
+                                    <span class="item-badge badge-warning">{{ phone.externalNumber }}</span>
+                                    {% endif %}
                                 </a>
-
-                                <ul class="dropdown-menu dropdown-menu-dark">
-                                    {# Sous-header avec le nom de la catégorie #}
-                                    <li class="dropdown-header">
-                                        <i class="fas fa-folder-open"></i> {{ category.name }}
-                                    </li>
-                                    <li><hr class="dropdown-divider"></li>
-
-                                    {% for phone in category.phoneNumbers %}
-                                        <li>
-                                            <a class="dropdown-item d-flex align-items-center justify-content-between phone-contact-link"
-                                               href="#"
-                                               title="{{ phone.name }}"
-                                               data-bs-toggle="modal"
-                                               data-bs-target="#phoneContactModal"
-                                               data-phone-name="{{ phone.name }}"
-                                               data-phone-external="{{ phone.externalNumber }}"
-                                               data-phone-short="{{ phone.shortNumber }}"
-                                               data-phone-email="{{ phone.email }}"
-                                               data-phone-logo="{{ phone.logo ? asset('uploads/logos/' ~ phone.logo) : '' }}"
-                                               data-phone-category="{{ category.name }}">
-                                                <span class="d-flex align-items-center">
-                                                    <i class="fas fa-phone text-success"></i>
-                                                    <span class="ms-2">{{ phone.name }}</span>
-                                                </span>
-                                                {% if phone.externalNumber %}
-                                                    <span class="badge bg-warning text-dark">
-                                                        {{ phone.externalNumber }}
-                                                    </span>
-                                                {% endif %}
-                                            </a>
-                                        </li>
-                                    {% else %}
-                                        <li class="dropdown-item-text text-center opacity-50 py-2">
-                                            <i class="fas fa-inbox"></i>
-                                            <small class="d-block">{{ 'navbar.no_numbers'|trans }}</small>
-                                        </li>
-                                    {% endfor %}
-                                </ul>
-                            </li>
+                                {% else %}
+                                <div class="dropdown-empty">
+                                    <i class="fas fa-inbox"></i>
+                                    <span>{{ 'navbar.no_numbers'|trans }}</span>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
                         {% else %}
-                            <li class="dropdown-item-text text-center opacity-50 py-3">
-                                <i class="fas fa-folder-open"></i>
-                                <small class="d-block mt-2">{{ 'navbar.no_categories'|trans({}, 'base') }}</small>
-                            </li>
+                        <div class="dropdown-empty">
+                            <i class="fas fa-folder-open"></i>
+                            <span>{{ 'navbar.no_categories'|trans }}</span>
+                        </div>
                         {% endfor %}
-
-                        {# Footer avec lien admin si droits suffisants #}
                         {% if is_granted('ADMIN_DASHBOARD') %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item text-info" href="{{ path('admin_phone_index') }}">
-                                    <i class="fas fa-cog"></i> {{ 'navbar.manage_numbers'|trans({}, 'base') }}
-                                </a>
-                            </li>
-                        {% endif %}
-                    </ul>
-                </li>
-            </ul>
-            {% endif %}
-
-
-            {# ================= RIGHT MENU ================= #}
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-
-                {% if app.user %}
-                    {# ========== BOUTON PLAN PARKING ========== #}
-                    <li class="nav-item">
-                        <a class="nav-link text-success" href="{{ path('parking_plan') }}" title="Plan Parking">
-                            <i class="fas fa-map"></i> Plan
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('admin_phone_index') }}" class="dropdown-item item-settings">
+                            <i class="fas fa-cog"></i>
+                            <span>{{ 'navbar.manage_numbers'|trans }}</span>
                         </a>
-                    </li>
+                        {% endif %}
+                    </div>
+                </div>
 
-                    {# ========== BOUTON FAQ ========== #}
-                    <li class="nav-item">
-                        <a class="nav-link text-info" href="{{ path('app_faq') }}" title="{{ 'faq.title'|trans }}">
-                            <i class="fas fa-question-circle"></i> FAQ
+                {# Plan Parking #}
+                <a href="{{ path('parking_plan') }}" class="nav-btn nav-btn-accent">
+                    <i class="fas fa-map"></i>
+                    <span>Plan</span>
+                </a>
+
+                {# FAQ #}
+                <a href="{{ path('app_faq') }}" class="nav-btn">
+                    <i class="fas fa-question-circle"></i>
+                    <span>FAQ</span>
+                </a>
+
+            </div>
+
+            {# === MENU CENTRAL === #}
+            <div class="navbar-section navbar-center">
+
+                {# Action Rapide #}
+                <div class="nav-dropdown">
+                    <button class="nav-btn nav-btn-warning" data-dropdown="quick-action">
+                        <i class="fas fa-bolt"></i>
+                        <span>{{ 'navbar.quick_action'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-quick-action">
+                        <a href="{{ path('tasks_index') }}" class="dropdown-item">
+                            <i class="fas fa-list-check text-blue"></i>
+                            <span>{{ 'navbar.agent_tasks'|trans }}</span>
                         </a>
-                    </li>
-
-                    {# ========== MENU ACTION RAPIDE ========== #}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-bolt"></i> {{ 'navbar.quick_action'|trans({}, 'base') }}
+                        <a href="{{ path('app_consignes') }}" class="dropdown-item">
+                            <i class="fas fa-clipboard-list text-yellow"></i>
+                            <span>{{ 'navbar.consignes'|trans }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('tasks_index') }}">
-                                    <i class="fas fa-list-check text-primary"></i> {{ 'navbar.agent_tasks'|trans({}, 'base') }}
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('app_consignes') }}">
-                                    <i class="fas fa-clipboard-list text-warning"></i> Passage de Consignes
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('mainlog_current') }}">
-                                    <i class="fas fa-book text-info"></i> Main Courante
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('incident_report_new') }}">
-                                    <i class="fas fa-flag text-danger"></i> Nouveau Rapport
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('truck_blockage_index') }}">
-                                    <i class="fas fa-lock text-primary"></i> LOCK TRUCK NB
-                                </a>
-                            </li>
-                            {# <li>
-                                <a class="dropdown-item" href="{{ path('parking_dashboard') }}">
-                                    <i class="fas fa-square-parking text-success"></i> Gestion Parking
-                                </a>
-                            </li> #}
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('driver_ban_public_list') }}">
-                                    <i class="fas fa-user-slash text-danger"></i> Chauffeurs bannis
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('driver_ban_new') }}">
-                                    <i class="fas fa-ban text-warning"></i> Signaler un chauffeur
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('driver_ban_index') }}">
-                                    <i class="fas fa-list text-secondary"></i> Mes signalements
-                                </a>
-                            </li>
-                            {% if is_granted('CASH_VIEW') %}
-                            <li>
-                                <a class="dropdown-item" href="{{ path('app_admin_cash_register_index') }}">
-                                    <i class="fas fa-cash-register text-warning"></i> Caisse
-                                </a>
-                            </li>
-                            {% endif %}
-                        </ul>
-                    </li>
-
-                    {# ========== MENU CONTRÔLE ========== #}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-clipboard-check"></i> Contrôle
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('mainlog_current') }}" class="dropdown-item">
+                            <i class="fas fa-book text-cyan"></i>
+                            <span>{{ 'navbar.main_courante'|trans }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('controle_index') }}">
-                                    <i class="fas fa-car text-primary"></i> Contrôle Véhicule
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('bike_control_index') }}">
-                                    <i class="fas fa-bicycle text-info"></i> Contrôle Vélos
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('consumable_index') }}">
-                                    <i class="fas fa-boxes text-warning"></i> Contrôle Stock
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_nicolin_count_index') }}">
-                                    <i class="fas fa-cube text-info"></i> Comptage Nicolin
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('fire_control_index') }}">
-                                    <i class="fas fa-fire-extinguisher text-danger"></i> Contrôle Incendie
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('patrol_rounds_list') }}">
-                                    <i class="fas fa-route text-success"></i> Rondes de contrôle
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    {# ========== MENU OUTILS ========== #}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-wrench"></i> Outils
+                        <a href="{{ path('incident_report_new') }}" class="dropdown-item">
+                            <i class="fas fa-flag text-red"></i>
+                            <span>{{ 'navbar.new_report'|trans }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('entry_log_index') }}">
-                                    <i class="fas fa-car-side text-success"></i> Entrées Véhicules
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('key_index') }}">
-                                    <i class="fas fa-key text-warning"></i> Gestion des Clés
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('boutique_index') }}">
-                                    <i class="fas fa-shopping-cart text-info"></i> Commander du matériel
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    {# ========== MENU RONDIER (visible si permission PATROL_VIEW) ========== #}
-                    {% if is_granted('PATROL_VIEW') %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-success" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-shield-alt"></i> Rondier
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('truck_blockage_index') }}" class="dropdown-item">
+                            <i class="fas fa-lock text-blue"></i>
+                            <span>{{ 'navbar.lock_truck'|trans }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('app_rondier_dashboard') }}">
-                                    <i class="fas fa-tachometer-alt text-info"></i> Tableau de bord
-                                </a>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('patrol_rounds_list') }}">
-                                    <i class="fas fa-route text-success"></i> Rondes de patrouille
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('key_index') }}">
-                                    <i class="fas fa-key text-warning"></i> Gestion des Clés
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                    {% endif %}
-
-                {# ========== MENU SUPPORT ========== #}
-                {% if is_granted('ADMIN_DASHBOARD') %}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle text-info" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="fas fa-headset"></i> Support
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('driver_ban_public_list') }}" class="dropdown-item">
+                            <i class="fas fa-user-slash text-red"></i>
+                            <span>{{ 'navbar.banned_drivers'|trans }}</span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_phone_index') }}">
-                                    <i class="fas fa-phone"></i> Numéros de téléphone
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_category_index') }}">
-                                    <i class="fas fa-folder"></i> Catégories
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_fonctions_index') }}">
-                                    <i class="fas fa-user-tie"></i> Fonctions
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="{{ path('admin_task_templates_index') }}">
-                                    <i class="fas fa-layer-group"></i> Templates tâches
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                {% endif %}
-
-                {# ========== MENU ADMIN POUR USERS AVEC PERMISSIONS SPECIFIQUES ========== #}
-                {# Ce menu apparaît UNIQUEMENT pour les users qui ont des permissions admin mais PAS de rôle admin/responsable/dev #}
-                {% set hasAdminRole = 'ROLE_ADMIN' in app.user.roles or 'ROLE_RESPONSABLE' in app.user.roles or 'ROLE_DEV' in app.user.roles or 'ROLE_SUPER_ADMIN' in app.user.roles %}
-                {% if app.user and has_any_admin_permission(app.user) and not hasAdminRole %}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle text-warning" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="fas fa-crown"></i> Gestion
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end admin-mega-menu">
-
-                        {# === PLANNING & CONGÉS === #}
-                        {% if is_granted('PLANNING_VIEW_ALL') or is_granted('TIMEOFF_APPROVE') %}
-                        <li class="dropdown-header text-warning">
-                            <i class="fas fa-calendar-alt"></i> Planning & Congés
-                        </li>
-                        {% if is_granted('PLANNING_VIEW_ALL') %}
-                        <li><a class="dropdown-item" href="{{ path('planning_admin_index') }}"><i class="fas fa-calendar-alt text-info"></i> Planning Admin</a></li>
-                        {% endif %}
-                        {% if is_granted('TIMEOFF_APPROVE') %}
-                        <li><a class="dropdown-item" href="{{ path('time_off_pending') }}"><i class="fas fa-clock text-warning"></i> Valider Congés</a></li>
-                        <li><a class="dropdown-item" href="{{ path('time_off_balance_index') }}"><i class="fas fa-calendar-check text-success"></i> Soldes de Congés</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === SÉCURITÉ & ALERTES === #}
-                        {% if is_granted('SOS_VIEW_ALERTS') or is_granted('INCIDENT_ADMIN_VIEW') %}
-                        <li class="dropdown-header text-danger">
-                            <i class="fas fa-shield-alt"></i> Sécurité & Alertes
-                        </li>
-                        {% if is_granted('SOS_VIEW_ALERTS') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_panic_dashboard') }}"><i class="fas fa-exclamation-triangle text-danger"></i> Alertes SOS</a></li>
-                        {% endif %}
-                        {% if is_granted('INCIDENT_ADMIN_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_incident_report_index') }}"><i class="fas fa-file-alt text-warning"></i> Rapports incidents</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === RONDES === #}
-                        {% if is_granted('PATROL_ADMIN_VIEW') %}
-                        <li class="dropdown-header text-success">
-                            <i class="fas fa-route"></i> Rondes
-                        </li>
-                        <li><a class="dropdown-item" href="{{ path('admin_round_history') }}"><i class="fas fa-clipboard-list text-info"></i> Historique rondes</a></li>
-                        <li><a class="dropdown-item" href="{{ path('admin_scheduled_rounds') }}"><i class="fas fa-calendar-alt text-primary"></i> Rondes planifiées</a></li>
-                        {% if is_granted('PATROL_ADMIN_CREATE') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_patrol_routes') }}"><i class="fas fa-map-signs text-warning"></i> Parcours</a></li>
-                        <li><a class="dropdown-item" href="{{ path('admin_checkpoints') }}"><i class="fas fa-map-marker-alt text-danger"></i> Points de contrôle</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === OPÉRATIONS === #}
-                        {% if is_granted('ENTRY_LOG_ADMIN') or is_granted('MAINLOG_ADMIN_VIEW') or is_granted('KEY_ADMIN_VIEW') or is_granted('TASK_ADMIN_VIEW') or is_granted('CONTROLE_ADMIN') %}
-                        <li class="dropdown-header text-primary">
-                            <i class="fas fa-clipboard-check"></i> Opérations
-                        </li>
-                        {% if is_granted('ENTRY_LOG_ADMIN') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_entry_log_index') }}"><i class="fas fa-exchange-alt text-success"></i> Entrées / Sorties</a></li>
-                        {% endif %}
-                        {% if is_granted('MAINLOG_ADMIN_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_mainlog_index') }}"><i class="fas fa-book text-info"></i> Main courante</a></li>
-                        {% endif %}
-                        {% if is_granted('KEY_ADMIN_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_key_index') }}"><i class="fas fa-key text-warning"></i> Gestion des clés</a></li>
-                        {% endif %}
-                        {% if is_granted('TASK_ADMIN_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_tasks_index') }}"><i class="fas fa-tasks text-primary"></i> Tâches</a></li>
-                        {% endif %}
-                        {% if is_granted('CONTROLE_ADMIN') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_controle_index') }}"><i class="fas fa-car text-secondary"></i> Contrôles véhicules</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === CLIENTS & SITES === #}
-                        {% if is_granted('CLIENT_VIEW') or is_granted('SITE_VIEW') or is_granted('BON_INTERVENTION_ADMIN') %}
-                        <li class="dropdown-header text-warning">
-                            <i class="fas fa-building"></i> Clients & Sites
-                        </li>
-                        {% if is_granted('CLIENT_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_clients_index') }}"><i class="fas fa-building text-warning"></i> Clients</a></li>
-                        {% endif %}
-                        {% if is_granted('SITE_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_sites_index') }}"><i class="fas fa-map-marker-alt text-info"></i> Sites</a></li>
-                        {% endif %}
-                        {% if is_granted('BON_INTERVENTION_ADMIN') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_bon_intervention_index') }}"><i class="fas fa-file-signature text-success"></i> Bons d'intervention</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === LOGISTIQUE === #}
-                        {% if is_granted('CASH_VIEW') or is_granted('CONSUMABLE_EDIT') %}
-                        <li class="dropdown-header text-info">
-                            <i class="fas fa-warehouse"></i> Logistique
-                        </li>
-                        {% if is_granted('CONSUMABLE_EDIT') %}
-                        <li><a class="dropdown-item" href="{{ path('consumable_index') }}"><i class="fas fa-boxes text-warning"></i> Consommables</a></li>
-                        {% endif %}
+                        <a href="{{ path('driver_ban_new') }}" class="dropdown-item">
+                            <i class="fas fa-ban text-yellow"></i>
+                            <span>{{ 'navbar.report_driver'|trans }}</span>
+                        </a>
+                        <a href="{{ path('driver_ban_index') }}" class="dropdown-item">
+                            <i class="fas fa-list text-gray"></i>
+                            <span>{{ 'navbar.my_reports'|trans }}</span>
+                        </a>
                         {% if is_granted('CASH_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('app_admin_cash_register_index') }}"><i class="fas fa-cash-register text-success"></i> Caisse</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === INCENDIE === #}
-                        {% if is_granted('FIRE_EQUIPMENT_EDIT') or is_granted('FIRE_TYPE_ADMIN') %}
-                        <li class="dropdown-header text-danger">
-                            <i class="fas fa-fire-extinguisher"></i> Incendie
-                        </li>
-                        <li><a class="dropdown-item" href="{{ path('admin_fire_controls_index') }}"><i class="fas fa-clipboard-list text-danger"></i> Historique contrôles</a></li>
-                        {% if is_granted('FIRE_TYPE_ADMIN') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_fire_types_index') }}"><i class="fas fa-fire text-orange"></i> Types équipements</a></li>
-                        {% endif %}
-                        {% if is_granted('FIRE_EQUIPMENT_EDIT') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_fire_equipments_index') }}"><i class="fas fa-fire-extinguisher text-danger"></i> Équipements</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === UTILISATEURS === #}
-                        {% if is_granted('ADMIN_USERS_VIEW') or is_granted('DRIVER_BAN_ADMIN') %}
-                        <li class="dropdown-header text-purple">
-                            <i class="fas fa-users-cog"></i> Utilisateurs
-                        </li>
-                        {% if is_granted('ADMIN_USERS_VIEW') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_users_index') }}"><i class="fas fa-users text-primary"></i> Gestion utilisateurs</a></li>
-                        {% endif %}
-                        {% if is_granted('DRIVER_BAN_ADMIN') %}
-                        <li><a class="dropdown-item" href="{{ path('admin_driver_ban_index') }}"><i class="fas fa-ban text-danger"></i> Bannissements</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        {% endif %}
-
-                        {# === BOUTIQUE === #}
-                        {% if is_granted('BOUTIQUE_ADMIN') %}
-                        <li class="dropdown-header text-pink">
-                            <i class="fas fa-store"></i> Boutique
-                        </li>
-                        <li><a class="dropdown-item" href="{{ path('admin_boutique_commandes') }}"><i class="fas fa-shopping-cart text-info"></i> Commandes</a></li>
-                        <li><a class="dropdown-item" href="{{ path('admin_boutique_articles') }}"><i class="fas fa-boxes-stacked text-warning"></i> Articles</a></li>
-                        {% endif %}
-
-                    </ul>
-                </li>
-                {% endif %}
-
-                {# ========== BOUTON ADMIN (pour les vrais admins) ========== #}
-                {% if app.user and has_any_admin_permission(app.user) and hasAdminRole %}
-                    <li class="nav-item">
-                        <a class="nav-link text-warning" href="{{ path('admin_dashboard') }}">
-                            <i class="fas fa-crown"></i> Admin
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('app_admin_cash_register_index') }}" class="dropdown-item">
+                            <i class="fas fa-cash-register text-green"></i>
+                            <span>{{ 'navbar.cash_register'|trans }}</span>
                         </a>
-                    </li>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {# Contrôle #}
+                <div class="nav-dropdown">
+                    <button class="nav-btn" data-dropdown="controle">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>{{ 'navbar.control'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-controle">
+                        <a href="{{ path('controle_index') }}" class="dropdown-item">
+                            <i class="fas fa-car text-blue"></i>
+                            <span>{{ 'navbar.vehicle_control'|trans }}</span>
+                        </a>
+                        <a href="{{ path('bike_control_index') }}" class="dropdown-item">
+                            <i class="fas fa-bicycle text-cyan"></i>
+                            <span>{{ 'navbar.bike_control'|trans }}</span>
+                        </a>
+                        <a href="{{ path('consumable_index') }}" class="dropdown-item">
+                            <i class="fas fa-boxes text-yellow"></i>
+                            <span>{{ 'navbar.stock_control'|trans }}</span>
+                        </a>
+                        <a href="{{ path('admin_nicolin_count_index') }}" class="dropdown-item">
+                            <i class="fas fa-cube text-cyan"></i>
+                            <span>{{ 'navbar.nicolin_count'|trans }}</span>
+                        </a>
+                        <a href="{{ path('fire_control_index') }}" class="dropdown-item">
+                            <i class="fas fa-fire-extinguisher text-red"></i>
+                            <span>{{ 'navbar.fire_control'|trans }}</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('patrol_rounds_list') }}" class="dropdown-item">
+                            <i class="fas fa-route text-green"></i>
+                            <span>{{ 'navbar.patrol_rounds'|trans }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                {# Outils #}
+                <div class="nav-dropdown">
+                    <button class="nav-btn" data-dropdown="outils">
+                        <i class="fas fa-wrench"></i>
+                        <span>{{ 'navbar.tools'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-outils">
+                        <a href="{{ path('entry_log_index') }}" class="dropdown-item">
+                            <i class="fas fa-car-side text-green"></i>
+                            <span>{{ 'navbar.vehicle_entries'|trans }}</span>
+                        </a>
+                        <a href="{{ path('key_index') }}" class="dropdown-item">
+                            <i class="fas fa-key text-yellow"></i>
+                            <span>{{ 'navbar.key_management'|trans }}</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('boutique_index') }}" class="dropdown-item">
+                            <i class="fas fa-shopping-cart text-cyan"></i>
+                            <span>{{ 'navbar.order_material'|trans }}</span>
+                        </a>
+                    </div>
+                </div>
+
+                {# Rondier (si permission) #}
+                {% if is_granted('PATROL_VIEW') %}
+                <div class="nav-dropdown">
+                    <button class="nav-btn nav-btn-success" data-dropdown="rondier">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>{{ 'navbar.rondier'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-rondier">
+                        <a href="{{ path('app_rondier_dashboard') }}" class="dropdown-item">
+                            <i class="fas fa-tachometer-alt text-cyan"></i>
+                            <span>{{ 'navbar.dashboard'|trans }}</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('patrol_rounds_list') }}" class="dropdown-item">
+                            <i class="fas fa-route text-green"></i>
+                            <span>{{ 'navbar.patrols'|trans }}</span>
+                        </a>
+                        <a href="{{ path('key_index') }}" class="dropdown-item">
+                            <i class="fas fa-key text-yellow"></i>
+                            <span>{{ 'navbar.key_management'|trans }}</span>
+                        </a>
+                    </div>
+                </div>
                 {% endif %}
 
-                {# ========== SÉLECTEUR DE LANGUE ========== #}
-                <li class="nav-item">
-                    <div class="language-selector">
-                        <button class="language-btn" id="langToggle" title="{{ 'navbar.change_language'|trans|default('Changer de langue') }}">
-                            {% if app.request.locale == 'en' %}
-                                <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="EN" width="24" height="18">
-                            {% else %}
-                                <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="FR" width="24" height="18">
-                            {% endif %}
-                        </button>
-                        <div class="language-dropdown" id="langDropdown">
-                            <a href="{{ path('app_change_locale', {locale: 'fr'}) }}" class="language-option {{ app.request.locale == 'fr' ? 'active' : '' }}" title="Français">
-                                <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="FR" width="24" height="18">
-                                <span>FR</span>
+                {# Support (si admin) #}
+                {% if is_granted('ADMIN_DASHBOARD') %}
+                <div class="nav-dropdown">
+                    <button class="nav-btn nav-btn-info" data-dropdown="support">
+                        <i class="fas fa-headset"></i>
+                        <span>{{ 'navbar.support'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel" id="dropdown-support">
+                        <a href="{{ path('admin_phone_index') }}" class="dropdown-item">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ 'navbar.phone_numbers'|trans }}</span>
+                        </a>
+                        <a href="{{ path('admin_category_index') }}" class="dropdown-item">
+                            <i class="fas fa-folder"></i>
+                            <span>{{ 'navbar.categories'|trans }}</span>
+                        </a>
+                        <a href="{{ path('admin_fonctions_index') }}" class="dropdown-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>{{ 'navbar.functions'|trans }}</span>
+                        </a>
+                        <a href="{{ path('admin_task_templates_index') }}" class="dropdown-item">
+                            <i class="fas fa-layer-group"></i>
+                            <span>{{ 'navbar.task_templates'|trans }}</span>
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            {# === MENU DROITE === #}
+            <div class="navbar-section navbar-right">
+
+                {# Menu Gestion (pour users avec permissions sans rôle admin) #}
+                {% set hasAdminRole = 'ROLE_ADMIN' in app.user.roles or 'ROLE_RESPONSABLE' in app.user.roles or 'ROLE_DEV' in app.user.roles or 'ROLE_SUPER_ADMIN' in app.user.roles %}
+                {% if has_any_admin_permission(app.user) and not hasAdminRole %}
+                <div class="nav-dropdown">
+                    <button class="nav-btn nav-btn-gold" data-dropdown="gestion">
+                        <i class="fas fa-crown"></i>
+                        <span>{{ 'navbar.gestion'|trans }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel dropdown-mega" id="dropdown-gestion">
+                        {# Planning & Congés #}
+                        {% if is_granted('PLANNING_VIEW_ALL') or is_granted('TIMEOFF_APPROVE') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-cyan">
+                                <i class="fas fa-calendar-alt"></i>
+                                {{ 'menu.planning_vacations'|trans }}
+                            </div>
+                            {% if is_granted('PLANNING_VIEW_ALL') %}
+                            <a href="{{ path('planning_admin_index') }}" class="dropdown-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ 'navbar.admin_planning'|trans }}</span>
                             </a>
-                            <a href="{{ path('app_change_locale', {locale: 'en'}) }}" class="language-option {{ app.request.locale == 'en' ? 'active' : '' }}" title="English">
-                                <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="EN" width="24" height="18">
-                                <span>EN</span>
+                            {% endif %}
+                            {% if is_granted('TIMEOFF_APPROVE') %}
+                            <a href="{{ path('time_off_pending') }}" class="dropdown-item">
+                                <i class="fas fa-clock"></i>
+                                <span>{{ 'navbar.validate_vacations'|trans }}</span>
+                            </a>
+                            <a href="{{ path('time_off_balance_index') }}" class="dropdown-item">
+                                <i class="fas fa-calendar-check"></i>
+                                <span>{{ 'navbar.vacation_balances'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Sécurité & Alertes #}
+                        {% if is_granted('SOS_VIEW_ALERTS') or is_granted('INCIDENT_ADMIN_VIEW') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-red">
+                                <i class="fas fa-shield-alt"></i>
+                                {{ 'menu.security_alerts'|trans }}
+                            </div>
+                            {% if is_granted('SOS_VIEW_ALERTS') %}
+                            <a href="{{ path('admin_panic_dashboard') }}" class="dropdown-item">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>{{ 'navbar.sos_alerts'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('INCIDENT_ADMIN_VIEW') %}
+                            <a href="{{ path('admin_incident_report_index') }}" class="dropdown-item">
+                                <i class="fas fa-file-alt"></i>
+                                <span>{{ 'navbar.incident_reports'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Rondes #}
+                        {% if is_granted('PATROL_ADMIN_VIEW') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-green">
+                                <i class="fas fa-route"></i>
+                                {{ 'menu.rounds'|trans }}
+                            </div>
+                            <a href="{{ path('admin_round_history') }}" class="dropdown-item">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>{{ 'navbar.round_history'|trans }}</span>
+                            </a>
+                            <a href="{{ path('admin_scheduled_rounds') }}" class="dropdown-item">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>{{ 'navbar.scheduled_rounds'|trans }}</span>
+                            </a>
+                            {% if is_granted('PATROL_ADMIN_CREATE') %}
+                            <a href="{{ path('admin_patrol_routes') }}" class="dropdown-item">
+                                <i class="fas fa-map-signs"></i>
+                                <span>{{ 'navbar.routes'|trans }}</span>
+                            </a>
+                            <a href="{{ path('admin_checkpoints') }}" class="dropdown-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ 'navbar.checkpoints'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Opérations #}
+                        {% if is_granted('ENTRY_LOG_ADMIN') or is_granted('MAINLOG_ADMIN_VIEW') or is_granted('KEY_ADMIN_VIEW') or is_granted('TASK_ADMIN_VIEW') or is_granted('CONTROLE_ADMIN') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-blue">
+                                <i class="fas fa-clipboard-check"></i>
+                                {{ 'menu.operations'|trans }}
+                            </div>
+                            {% if is_granted('ENTRY_LOG_ADMIN') %}
+                            <a href="{{ path('admin_entry_log_index') }}" class="dropdown-item">
+                                <i class="fas fa-exchange-alt"></i>
+                                <span>{{ 'navbar.entries_exits'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('MAINLOG_ADMIN_VIEW') %}
+                            <a href="{{ path('admin_mainlog_index') }}" class="dropdown-item">
+                                <i class="fas fa-book"></i>
+                                <span>{{ 'navbar.main_courante'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('KEY_ADMIN_VIEW') %}
+                            <a href="{{ path('admin_key_index') }}" class="dropdown-item">
+                                <i class="fas fa-key"></i>
+                                <span>{{ 'navbar.keys_admin'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('TASK_ADMIN_VIEW') %}
+                            <a href="{{ path('admin_tasks_index') }}" class="dropdown-item">
+                                <i class="fas fa-tasks"></i>
+                                <span>{{ 'navbar.tasks_admin'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('CONTROLE_ADMIN') %}
+                            <a href="{{ path('admin_controle_index') }}" class="dropdown-item">
+                                <i class="fas fa-car"></i>
+                                <span>{{ 'navbar.vehicle_controls'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Clients & Sites #}
+                        {% if is_granted('CLIENT_VIEW') or is_granted('SITE_VIEW') or is_granted('BON_INTERVENTION_ADMIN') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-yellow">
+                                <i class="fas fa-building"></i>
+                                {{ 'menu.clients_sites'|trans }}
+                            </div>
+                            {% if is_granted('CLIENT_VIEW') %}
+                            <a href="{{ path('admin_clients_index') }}" class="dropdown-item">
+                                <i class="fas fa-building"></i>
+                                <span>{{ 'navbar.clients'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('SITE_VIEW') %}
+                            <a href="{{ path('admin_sites_index') }}" class="dropdown-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ 'navbar.sites'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('BON_INTERVENTION_ADMIN') %}
+                            <a href="{{ path('admin_bon_intervention_index') }}" class="dropdown-item">
+                                <i class="fas fa-file-signature"></i>
+                                <span>{{ 'navbar.intervention_orders'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Logistique #}
+                        {% if is_granted('CASH_VIEW') or is_granted('CONSUMABLE_EDIT') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-purple">
+                                <i class="fas fa-warehouse"></i>
+                                {{ 'menu.logistics'|trans }}
+                            </div>
+                            {% if is_granted('CONSUMABLE_EDIT') %}
+                            <a href="{{ path('consumable_index') }}" class="dropdown-item">
+                                <i class="fas fa-boxes"></i>
+                                <span>{{ 'navbar.consumables'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('CASH_VIEW') %}
+                            <a href="{{ path('app_admin_cash_register_index') }}" class="dropdown-item">
+                                <i class="fas fa-cash-register"></i>
+                                <span>{{ 'navbar.cash_register'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Incendie #}
+                        {% if is_granted('FIRE_EQUIPMENT_EDIT') or is_granted('FIRE_TYPE_ADMIN') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-orange">
+                                <i class="fas fa-fire-extinguisher"></i>
+                                {{ 'menu.fire'|trans }}
+                            </div>
+                            <a href="{{ path('admin_fire_controls_index') }}" class="dropdown-item">
+                                <i class="fas fa-clipboard-list"></i>
+                                <span>{{ 'navbar.fire_history'|trans }}</span>
+                            </a>
+                            {% if is_granted('FIRE_TYPE_ADMIN') %}
+                            <a href="{{ path('admin_fire_types_index') }}" class="dropdown-item">
+                                <i class="fas fa-fire"></i>
+                                <span>{{ 'navbar.fire_types'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('FIRE_EQUIPMENT_EDIT') %}
+                            <a href="{{ path('admin_fire_equipments_index') }}" class="dropdown-item">
+                                <i class="fas fa-fire-extinguisher"></i>
+                                <span>{{ 'navbar.fire_equipments'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Utilisateurs #}
+                        {% if is_granted('ADMIN_USERS_VIEW') or is_granted('DRIVER_BAN_ADMIN') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-pink">
+                                <i class="fas fa-users-cog"></i>
+                                {{ 'menu.users'|trans }}
+                            </div>
+                            {% if is_granted('ADMIN_USERS_VIEW') %}
+                            <a href="{{ path('admin_users_index') }}" class="dropdown-item">
+                                <i class="fas fa-users"></i>
+                                <span>{{ 'navbar.users_admin'|trans }}</span>
+                            </a>
+                            {% endif %}
+                            {% if is_granted('DRIVER_BAN_ADMIN') %}
+                            <a href="{{ path('admin_driver_ban_index') }}" class="dropdown-item">
+                                <i class="fas fa-ban"></i>
+                                <span>{{ 'navbar.bans'|trans }}</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {# Boutique #}
+                        {% if is_granted('BOUTIQUE_ADMIN') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-pink">
+                                <i class="fas fa-store"></i>
+                                {{ 'menu.boutique'|trans }}
+                            </div>
+                            <a href="{{ path('admin_boutique_commandes') }}" class="dropdown-item">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>{{ 'navbar.orders'|trans }}</span>
+                            </a>
+                            <a href="{{ path('admin_boutique_articles') }}" class="dropdown-item">
+                                <i class="fas fa-boxes-stacked"></i>
+                                <span>{{ 'navbar.articles'|trans }}</span>
                             </a>
                         </div>
+                        {% endif %}
+                        {# Accès Rapide #}
+                        {% if is_granted('QUICK_ACCESS_MANAGE') %}
+                        <div class="dropdown-section">
+                            <div class="section-title text-yellow">
+                                <i class="fas fa-external-link-alt"></i>
+                                {{ 'quick_access.admin.title'|trans }}
+                            </div>
+                            <a href="{{ path('admin_quick_access_index') }}" class="dropdown-item">
+                                <i class="fas fa-link"></i>
+                                <span>{{ 'navbar.quick_access_manage'|trans }}</span>
+                            </a>
+                        </div>
+                        {% endif %}
                     </div>
-                </li>
-
-                {# ========== BOUTON SOS ========== #}
-                <li class="nav-item">
-                    <button id="panicBtn" class="btn btn-danger btn-sm" style="margin: 0 10px;">
-                        <i class="fas fa-exclamation-triangle"></i> SOS
-                    </button>
-                </li>
-
-                {# ========== PROFILE UTILISATEUR ========== #}
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <img
-                                src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                                alt="{{ app.user.prenom }}"
-                                style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid #f2c300;"
-                                loading="lazy"
-                            >
-                            <span class="d-none d-lg-inline fw-600">
-                                {{ app.user.prenom }}
-                            </span>
-                        </a>
-
-                        <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end text-center">
-                            {# Avatar et infos utilisateur #}
-                            <li class="dropdown-item-text">
-                                <img
-                                    src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                                    alt="{{ app.user.prenom }}"
-                                    style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #f2c300;margin-bottom:8px;"
-                                    loading="lazy"
-                                >
-                                <strong class="d-block">{{ app.user.prenom }} {{ app.user.nom }}</strong>
-                                <small class="d-block text-warning fw-bold">{{ user_grade(app.user.roles) }}</small>
-                                <small class="opacity-75">{{ app.user.email }}</small>
-                            </li>
-                            <li><hr class="dropdown-divider"></li>
-                            
-                            {# Lien Profil #}
-                            <li>
-                                <a class="dropdown-item" href="{{ path('app_profile') }}">
-                                    <i class="fas fa-user-circle"></i> Profil
-                                </a>
-                            </li>
-
-                            {# Lien Mon Planning #}
-                            <li>
-                                <a class="dropdown-item" href="{{ path('app_profile_planning') }}">
-                                    <i class="fas fa-calendar-user text-primary"></i> Mon Planning
-                                </a>
-                            </li>
-
-                            {# Lien Mes Congés #}
-                            <li>
-                                <a class="dropdown-item" href="{{ path('time_off_index') }}">
-                                    <i class="fas fa-umbrella-beach text-info"></i> Mes Congés
-                                </a>
-                            </li>
-
-                            <li><hr class="dropdown-divider"></li>
-
-                            {# Lien Déconnexion #}
-                            <li>
-                                <a class="dropdown-item text-danger" href="{{ path('app_logout') }}">
-                                    <i class="fas fa-sign-out-alt"></i> Déconnexion
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-                {% else %}
-                    {# Lien FAQ pour les non-authentifiés #}
-                    <li class="nav-item">
-                        <a class="nav-link text-info" href="{{ path('app_faq') }}" title="{{ 'faq.title'|trans }}">
-                            <i class="fas fa-question-circle"></i> FAQ
-                        </a>
-                    </li>
-
-                    {# Lien Connexion pour les non-authentifiés #}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ path('app_login') }}">
-                            <i class="fas fa-sign-in-alt"></i> Connexion
-                        </a>
-                    </li>
+                </div>
                 {% endif %}
 
-            </ul>
+                {# Bouton Admin (pour vrais admins) #}
+                {% if has_any_admin_permission(app.user) and hasAdminRole %}
+                <a href="{{ path('admin_dashboard') }}" class="nav-btn nav-btn-gold">
+                    <i class="fas fa-crown"></i>
+                    <span>Admin</span>
+                </a>
+                {% endif %}
+
+                {# Sélecteur de langue #}
+                <div class="language-selector">
+                    <button class="language-btn" id="langToggle" title="{{ 'navbar.change_language'|trans }}">
+                        {% if app.request.locale == 'en' %}
+                        <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="EN">
+                        {% else %}
+                        <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="FR">
+                        {% endif %}
+                    </button>
+                    <div class="language-dropdown" id="langDropdown">
+                        <a href="{{ path('app_change_locale', {locale: 'fr'}) }}" class="language-option {{ app.request.locale == 'fr' ? 'active' : '' }}">
+                            <img src="https://flagcdn.com/w40/fr.png" alt="FR">
+                            <span>FR</span>
+                        </a>
+                        <a href="{{ path('app_change_locale', {locale: 'en'}) }}" class="language-option {{ app.request.locale == 'en' ? 'active' : '' }}">
+                            <img src="https://flagcdn.com/w40/gb.png" alt="EN">
+                            <span>EN</span>
+                        </a>
+                    </div>
+                </div>
+
+                {# Bouton SOS #}
+                <button id="panicBtn" class="sos-btn">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>SOS</span>
+                </button>
+
+                {# Profil utilisateur #}
+                <div class="nav-dropdown">
+                    <button class="profile-btn" data-dropdown="profile">
+                        <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                             alt="{{ app.user.prenom }}" class="profile-avatar">
+                        <span class="profile-name">{{ app.user.prenom }}</span>
+                        <i class="fas fa-chevron-down dropdown-arrow"></i>
+                    </button>
+                    <div class="dropdown-panel dropdown-profile" id="dropdown-profile">
+                        <div class="profile-header">
+                            <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                                 alt="{{ app.user.prenom }}" class="profile-avatar-large">
+                            <div class="profile-info">
+                                <span class="profile-fullname">{{ app.user.prenom }} {{ app.user.nom }}</span>
+                                <span class="profile-role">{{ user_grade(app.user.roles) }}</span>
+                                <span class="profile-email">{{ app.user.email }}</span>
+                            </div>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('app_profile') }}" class="dropdown-item">
+                            <i class="fas fa-user-circle"></i>
+                            <span>{{ 'navbar.profile'|trans }}</span>
+                        </a>
+                        <a href="{{ path('app_profile_planning') }}" class="dropdown-item">
+                            <i class="fas fa-calendar-user text-blue"></i>
+                            <span>{{ 'navbar.my_planning'|trans }}</span>
+                        </a>
+                        <a href="{{ path('time_off_index') }}" class="dropdown-item">
+                            <i class="fas fa-umbrella-beach text-cyan"></i>
+                            <span>{{ 'navbar.my_conges'|trans }}</span>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a href="{{ path('app_logout') }}" class="dropdown-item item-danger">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>{{ 'navbar.logout'|trans }}</span>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            {# === NON AUTHENTIFIÉ === #}
+            <div class="navbar-section navbar-right">
+                <a href="{{ path('app_faq') }}" class="nav-btn">
+                    <i class="fas fa-question-circle"></i>
+                    <span>FAQ</span>
+                </a>
+                <a href="{{ path('app_login') }}" class="nav-btn nav-btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span>{{ 'navbar.login'|trans }}</span>
+                </a>
+            </div>
+            {% endif %}
+
         </div>
+
     </div>
 </nav>
 
 <main class="main-content">
     {% block body %}
-        {# Affichage des notifications (avec valeur par défaut pour éviter les erreurs) #}
         {% for notification in notifications|default([]) %}
-            <div class="alert alert-warning alert-dismissible fade show" role="alert">
-                <i class="fas fa-bell"></i>
-                <span class="ms-2">{{ notification.message|default('') }}</span>
-                <small class="opacity-75 ms-auto">({{ notification.createdAt|default('now')|date('H:i') }})</small>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-            </div>
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fas fa-bell"></i>
+            <span class="ms-2">{{ notification.message|default('') }}</span>
+            <small class="opacity-75 ms-auto">({{ notification.createdAt|default('now')|date('H:i') }})</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
         {% endfor %}
     {% endblock %}
 </main>
 
 {# ================= MODAL CONTACT TÉLÉPHONE ================= #}
 {% if app.user %}
-<style>
-    #phoneContactModal .modal-content {
-        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
-        border: 2px solid #f2c300;
-    }
-    #phoneContactModal .modal-header {
-        border-bottom: 2px solid #f2c300;
-        background: rgba(242, 195, 0, 0.1);
-    }
-    #phoneContactModal .modal-title {
-        color: #ffffff;
-        font-weight: 600;
-    }
-    #phoneContactModal .contact-row {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
-        padding: 1rem;
-        margin-bottom: 0.75rem;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    #phoneContactModal .contact-label {
-        color: #b0b0b0;
-        font-size: 0.85rem;
-        margin-bottom: 0.25rem;
-    }
-    #phoneContactModal .contact-value {
-        color: #ffffff;
-        font-weight: 600;
-        font-size: 1.1rem;
-    }
-    #phoneContactModal .modal-footer {
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
-</style>
 <div class="modal fade" id="phoneContactModal" tabindex="-1" aria-labelledby="phoneContactModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
+        <div class="modal-content modal-dark">
             <div class="modal-header">
                 <h5 class="modal-title" id="phoneContactModalLabel">
-                    <i class="fas fa-address-card text-warning me-2"></i>
+                    <i class="fas fa-address-card"></i>
                     <span id="modalContactName">Contact</span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
             </div>
             <div class="modal-body">
-                <div class="text-center mb-4">
-                    <div id="modalLogoContainer" class="mb-3" style="display: none;">
-                        <img id="modalContactLogo" src="" alt="Logo" class="rounded" style="max-height: 80px; max-width: 150px; background: #fff; padding: 8px;">
+                <div class="contact-logo-wrapper">
+                    <div id="modalLogoContainer" style="display: none;">
+                        <img id="modalContactLogo" src="" alt="Logo">
                     </div>
-                    <div id="modalNoLogo" class="mb-3">
-                        <i class="fas fa-building fa-3x" style="color: #f2c300;"></i>
+                    <div id="modalNoLogo">
+                        <i class="fas fa-building"></i>
                     </div>
-                    <span id="modalContactCategory" class="badge" style="background: #f2c300; color: #1a1a1a; font-size: 0.9rem;"></span>
+                    <span id="modalContactCategory" class="contact-category"></span>
                 </div>
-                <div class="contact-list">
-                    <div id="modalExternalRow" class="contact-row d-flex justify-content-between align-items-center">
-                        <div>
-                            <div class="contact-label">
-                                <i class="fas fa-phone text-success me-1"></i> Numéro externe
-                            </div>
-                            <div class="contact-value" id="modalExternalValue"></div>
+                <div class="contact-details">
+                    <div id="modalExternalRow" class="contact-row">
+                        <div class="contact-row-info">
+                            <span class="contact-label"><i class="fas fa-phone"></i> Numéro externe</span>
+                            <span class="contact-value" id="modalExternalValue"></span>
                         </div>
-                        <div>
-                            <a id="modalContactExternal" href="tel:" class="btn btn-success">
-                                <i class="fas fa-phone-alt"></i> Appeler
-                            </a>
+                        <a id="modalContactExternal" href="tel:" class="contact-action btn-success">
+                            <i class="fas fa-phone-alt"></i> Appeler
+                        </a>
+                    </div>
+                    <div id="modalShortRow" class="contact-row" style="display: none;">
+                        <div class="contact-row-info">
+                            <span class="contact-label"><i class="fas fa-hashtag"></i> Numéro abrégé</span>
+                            <span class="contact-value" id="modalContactShort"></span>
                         </div>
                     </div>
-                    <div id="modalShortRow" class="contact-row d-flex justify-content-between align-items-center" style="display: none;">
-                        <div>
-                            <div class="contact-label">
-                                <i class="fas fa-hashtag text-info me-1"></i> Numéro abrégé
-                            </div>
-                            <div class="contact-value" id="modalContactShort"></div>
+                    <div id="modalEmailRow" class="contact-row" style="display: none;">
+                        <div class="contact-row-info">
+                            <span class="contact-label"><i class="fas fa-envelope"></i> Email</span>
+                            <span class="contact-value" id="modalEmailValue"></span>
                         </div>
-                    </div>
-                    <div id="modalEmailRow" class="contact-row d-flex justify-content-between align-items-center" style="display: none;">
-                        <div>
-                            <div class="contact-label">
-                                <i class="fas fa-envelope text-warning me-1"></i> Email
-                            </div>
-                            <div class="contact-value" id="modalEmailValue"></div>
-                        </div>
-                        <div>
-                            <a id="modalContactEmail" href="mailto:" class="btn btn-warning text-dark">
-                                <i class="fas fa-envelope"></i> Envoyer
-                            </a>
-                        </div>
+                        <a id="modalContactEmail" href="mailto:" class="contact-action btn-warning">
+                            <i class="fas fa-envelope"></i> Envoyer
+                        </a>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-warning" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">
                     <i class="fas fa-times"></i> Fermer
                 </button>
             </div>
@@ -725,232 +739,113 @@
 {% endif %}
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-{# <script src="{{ asset('vendor/ckeditor/ckeditor.js') }}"></script> #}
 
-{# Système de Notification Push #}
 {% if app.user %}
 <script src="{{ asset('js/notification-push.js') }}"></script>
 <script src="{{ asset('js/push-notifications.js') }}"></script>
+<script src="{{ asset('js/idle-timeout.js') }}"></script>
 {% endif %}
 
 {% block javascripts %}
-    {# Script pour gérer les submenus multi-niveaux #}
-    <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Gestion des submenus multi-niveaux
-        const submenus = document.querySelectorAll('.dropdown-submenu');
-        
-        submenus.forEach(submenu => {
-            const link = submenu.querySelector('a.dropdown-toggle');
-            const menu = submenu.querySelector('.dropdown-menu');
-            
-            if (link && menu) {
-                // Empêcher le comportement par défaut du lien
-                link.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    
-                    // Basculer l'affichage du menu
-                    const isShown = menu.classList.contains('show');
-                    
-                    // Fermer les autres submenus au même niveau
-                    submenus.forEach(other => {
-                        if (other !== submenu) {
-                            const otherMenu = other.querySelector('.dropdown-menu');
-                            if (otherMenu) {
-                                otherMenu.classList.remove('show');
-                            }
-                        }
-                    });
-                    
-                    // Afficher/masquer le menu actuel
-                    if (isShown) {
-                        menu.classList.remove('show');
-                    } else {
-                        menu.classList.add('show');
-                    }
-                });
-                
-                // Garder le menu ouvert au survol
-                submenu.addEventListener('mouseenter', function() {
-                    menu.classList.add('show');
-                });
-                
-                submenu.addEventListener('mouseleave', function() {
-                    menu.classList.remove('show');
-                });
-            }
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+    // ===== NAVBAR TOGGLE (Mobile) =====
+    const navbarToggle = document.getElementById('navbarToggle');
+    const navbarMenu = document.getElementById('navbarMenu');
+
+    if (navbarToggle && navbarMenu) {
+        navbarToggle.addEventListener('click', function() {
+            navbarToggle.classList.toggle('active');
+            navbarMenu.classList.toggle('open');
         });
-        
-        // Fermer les menus au clic en dehors
-        document.addEventListener('click', function(e) {
-            const navbar = document.querySelector('.navbar');
-            if (!navbar.contains(e.target)) {
-                submenus.forEach(submenu => {
-                    const menu = submenu.querySelector('.dropdown-menu');
-                    if (menu) {
-                        menu.classList.remove('show');
-                    }
-                });
-            }
-        });
-    });
-
-    {# Script pour le bouton de panique (SOS) - si existe #}
-    document.addEventListener('DOMContentLoaded', () => {
-        const btn = document.getElementById('panicBtn');
-        if (!btn) return;
-
-        btn.addEventListener('click', async () => {
-            // Envoi immédiat sans confirmation
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
-
-            let bestPosition = null;
-            let watchId = null;
-            let hasGoodFix = false;
-
-            // STRATÉGIE ULTRA-ROBUSTE : ACCEPTER TOUTE POSITION GPS (C'EST UNE URGENCE!)
-            if (navigator.geolocation) {
-                console.log('🔍 Recherche GPS (MODE URGENCE - toute précision acceptée)...');
-
-                watchId = navigator.geolocation.watchPosition(
-                    (position) => {
-                        const accuracy = Math.round(position.coords.accuracy);
-                        console.log(`📍 GPS reçu: ±${accuracy}m`);
-
-                        // ACCEPTER TOUTE POSITION - même 1km d'imprécision vaut mieux que rien!
-                        if (!bestPosition || accuracy < bestPosition.accuracy) {
-                            bestPosition = {
-                                latitude: position.coords.latitude.toString(),
-                                longitude: position.coords.longitude.toString(),
-                                accuracy: accuracy
-                            };
-
-                            if (accuracy > 500) {
-                                console.warn(`⚠️ GPS très imprécis (±${accuracy}m) mais ACCEPTÉ (urgence)`);
-                            } else if (accuracy > 200) {
-                                console.log(`✓ GPS moyen: ±${accuracy}m - ACCEPTÉ`);
-                            } else if (accuracy > 50) {
-                                console.log(`✓ GPS correct: ±${accuracy}m`);
-                            } else {
-                                console.log(`✓✓ GPS excellent: ±${accuracy}m`);
-                            }
-                        }
-
-                        // Si précision correcte (< 50m), arrêter immédiatement
-                        if (accuracy <= 50) {
-                            console.log('🎯 Précision correcte atteinte!');
-                            hasGoodFix = true;
-                            navigator.geolocation.clearWatch(watchId);
-                        }
-                    },
-                    (error) => {
-                        console.error('❌ Erreur GPS:', error);
-                        console.error('  Code:', error.code);
-                        console.error('  Message:', error.message);
-                        if (error.code === 1) console.error('  → Permission refusée par l\'utilisateur');
-                        if (error.code === 2) console.error('  → Signal GPS absent (intérieur?)');
-                        if (error.code === 3) console.error('  → Timeout dépassé');
-                    },
-                    {
-                        enableHighAccuracy: true,
-                        timeout: 15000,  // 15 secondes au lieu de 20 pour être plus réactif
-                        maximumAge: 0     // Toujours demander une nouvelle position
-                    }
-                );
-
-                // Attendre 5 secondes pour donner plus de temps au GPS
-                await new Promise(resolve => setTimeout(resolve, 5000));
-
-                // Arrêter le watch si pas déjà arrêté
-                if (watchId && !hasGoodFix) {
-                    navigator.geolocation.clearWatch(watchId);
-                    if (bestPosition) {
-                        console.log(`⏱️ Temps écoulé. Envoi avec GPS ±${bestPosition.accuracy}m`);
-                    } else {
-                        console.warn('⏱️ Temps écoulé. AUCUN GPS reçu - envoi sans position');
-                    }
-                }
-            } else {
-                console.error('❌ navigator.geolocation NON DISPONIBLE dans ce navigateur!');
-            }
-
-            // Envoyer l'alerte avec la meilleure position disponible (ou sans GPS)
-            const geoData = bestPosition || {
-                latitude: null,
-                longitude: null,
-                accuracy: null
-            };
-
-            // Ajouter le token CSRF
-            geoData._token = '{{ csrf_token('panic_trigger') }}';
-
-            try {
-                const response = await fetch('{{ path('panic_trigger') }}', {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(geoData)
-                });
-
-                const data = await response.json();
-
-                if (!data.success) {
-                    console.error('❌ Erreur SOS:', data.message);
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
-                    return;
-                }
-
-                // Succès
-                btn.innerHTML = '<i class="fas fa-check"></i> Envoyé';
-                console.log('✓ SOS envoyé', bestPosition ? `avec GPS ±${bestPosition.accuracy}m` : 'sans GPS');
-
-                setTimeout(() => {
-                    btn.disabled = false;
-                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
-                }, 2000);
-
-            } catch (error) {
-                console.error('❌ Erreur réseau:', error);
-                btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> SOS';
-            }
-        });
-    });
-
-    {# Script pour mettre à jour le badge d'alertes #}
-    {% if app.user %}
-    async function updateAlertBadge() {
-        try {
-            const response = await fetch('{{ path('app_alerts_api_count') }}');
-            const data = await response.json();
-            const badge = document.getElementById('alert-badge');
-
-            if (badge) {
-                if (data.count > 0) {
-                    badge.textContent = data.count > 99 ? '99+' : data.count;
-                    badge.style.display = 'inline-block';
-                } else {
-                    badge.style.display = 'none';
-                }
-            }
-        } catch (e) {
-            console.error('Erreur lors de la mise à jour du badge d\'alertes:', e);
-        }
     }
 
-    // Mise à jour initiale
-    updateAlertBadge();
+    // ===== DROPDOWNS =====
+    const dropdownBtns = document.querySelectorAll('[data-dropdown]');
 
-    // Mise à jour toutes les 30 secondes
-    setInterval(updateAlertBadge, 30000);
-    {% endif %}
+    dropdownBtns.forEach(btn => {
+        const dropdownId = btn.getAttribute('data-dropdown');
+        const panel = document.getElementById('dropdown-' + dropdownId);
 
-    {# Script pour le sélecteur de langue #}
+        if (panel) {
+            btn.addEventListener('click', function(e) {
+                e.stopPropagation();
+
+                // Fermer les autres dropdowns
+                document.querySelectorAll('.dropdown-panel.open').forEach(p => {
+                    if (p !== panel) {
+                        p.classList.remove('open');
+                        p.previousElementSibling?.classList.remove('active');
+                    }
+                });
+
+                // Toggle current
+                panel.classList.toggle('open');
+                btn.classList.toggle('active');
+            });
+
+            // Hover sur desktop
+            const parent = btn.parentElement;
+            parent.addEventListener('mouseenter', function() {
+                if (window.innerWidth > 1024) {
+                    panel.classList.add('open');
+                    btn.classList.add('active');
+                }
+            });
+            parent.addEventListener('mouseleave', function() {
+                if (window.innerWidth > 1024) {
+                    panel.classList.remove('open');
+                    btn.classList.remove('active');
+                }
+            });
+        }
+    });
+
+    // ===== SUBMENUS =====
+    const submenuTriggers = document.querySelectorAll('.submenu-trigger');
+
+    submenuTriggers.forEach(trigger => {
+        const submenu = trigger.nextElementSibling;
+
+        trigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+
+            // Fermer autres submenus au même niveau
+            trigger.closest('.dropdown-panel').querySelectorAll('.submenu-panel.open').forEach(s => {
+                if (s !== submenu) s.classList.remove('open');
+            });
+
+            submenu.classList.toggle('open');
+        });
+
+        // Hover sur desktop
+        trigger.parentElement.addEventListener('mouseenter', function() {
+            if (window.innerWidth > 1024) {
+                submenu.classList.add('open');
+            }
+        });
+        trigger.parentElement.addEventListener('mouseleave', function() {
+            if (window.innerWidth > 1024) {
+                submenu.classList.remove('open');
+            }
+        });
+    });
+
+    // ===== FERMER AU CLIC EXTÉRIEUR =====
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.nav-dropdown')) {
+            document.querySelectorAll('.dropdown-panel.open').forEach(p => {
+                p.classList.remove('open');
+            });
+            document.querySelectorAll('[data-dropdown].active').forEach(b => {
+                b.classList.remove('active');
+            });
+        }
+    });
+
+    // ===== LANGUAGE SELECTOR =====
     const langToggle = document.getElementById('langToggle');
     const langDropdown = document.getElementById('langDropdown');
 
@@ -960,7 +855,6 @@
             langDropdown.classList.toggle('show');
         });
 
-        // Fermer au clic en dehors
         document.addEventListener('click', function(e) {
             if (!langToggle.contains(e.target) && !langDropdown.contains(e.target)) {
                 langDropdown.classList.remove('show');
@@ -968,14 +862,84 @@
         });
     }
 
-    {# Script pour le modal de contact téléphone #}
+    // ===== THEME TOGGLE =====
+    // Forcer le thème dark
+    document.documentElement.setAttribute('data-theme', 'dark');
+
+    // ===== BOUTON SOS =====
+    const btn = document.getElementById('panicBtn');
+    if (btn) {
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+
+            let bestPosition = null;
+            let watchId = null;
+            let hasGoodFix = false;
+
+            if (navigator.geolocation) {
+                watchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const accuracy = Math.round(position.coords.accuracy);
+                        if (!bestPosition || accuracy < bestPosition.accuracy) {
+                            bestPosition = {
+                                latitude: position.coords.latitude.toString(),
+                                longitude: position.coords.longitude.toString(),
+                                accuracy: accuracy
+                            };
+                        }
+                        if (accuracy <= 50) {
+                            hasGoodFix = true;
+                            navigator.geolocation.clearWatch(watchId);
+                        }
+                    },
+                    (error) => { console.error('GPS Error:', error); },
+                    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+                );
+
+                await new Promise(resolve => setTimeout(resolve, 5000));
+
+                if (watchId && !hasGoodFix) {
+                    navigator.geolocation.clearWatch(watchId);
+                }
+            }
+
+            const geoData = bestPosition || { latitude: null, longitude: null, accuracy: null };
+            geoData._token = '{{ csrf_token('panic_trigger') }}';
+
+            try {
+                const response = await fetch('{{ path('panic_trigger') }}', {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json' },
+                    body: JSON.stringify(geoData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    btn.innerHTML = '<i class="fas fa-check"></i> Envoyé';
+                    setTimeout(() => {
+                        btn.disabled = false;
+                        btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span>SOS</span>';
+                    }, 2000);
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span>SOS</span>';
+                }
+            } catch (error) {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span>SOS</span>';
+            }
+        });
+    }
+
+    // ===== MODAL CONTACT TÉLÉPHONE =====
     const phoneContactModal = document.getElementById('phoneContactModal');
     if (phoneContactModal) {
         phoneContactModal.addEventListener('show.bs.modal', function(event) {
             const button = event.relatedTarget;
             if (!button) return;
 
-            // Récupérer les données depuis les attributs data-*
             const name = button.getAttribute('data-phone-name') || '';
             const external = button.getAttribute('data-phone-external') || '';
             const short = button.getAttribute('data-phone-short') || '';
@@ -983,11 +947,9 @@
             const logo = button.getAttribute('data-phone-logo') || '';
             const category = button.getAttribute('data-phone-category') || '';
 
-            // Remplir le modal
             document.getElementById('modalContactName').textContent = name;
             document.getElementById('modalContactCategory').textContent = category;
 
-            // Logo
             const logoContainer = document.getElementById('modalLogoContainer');
             const noLogo = document.getElementById('modalNoLogo');
             const logoImg = document.getElementById('modalContactLogo');
@@ -998,10 +960,9 @@
                 noLogo.style.display = 'none';
             } else {
                 logoContainer.style.display = 'none';
-                noLogo.style.display = 'block';
+                noLogo.style.display = 'flex';
             }
 
-            // Numéro externe
             const externalLink = document.getElementById('modalContactExternal');
             const externalValue = document.getElementById('modalExternalValue');
             const externalRow = document.getElementById('modalExternalRow');
@@ -1013,7 +974,6 @@
                 externalRow.style.display = 'none';
             }
 
-            // Numéro abrégé
             const shortSpan = document.getElementById('modalContactShort');
             const shortRow = document.getElementById('modalShortRow');
             if (short) {
@@ -1023,7 +983,6 @@
                 shortRow.style.display = 'none';
             }
 
-            // Email
             const emailLink = document.getElementById('modalContactEmail');
             const emailValue = document.getElementById('modalEmailValue');
             const emailRow = document.getElementById('modalEmailRow');
@@ -1036,9 +995,26 @@
             }
         });
     }
-    </script>
 
+    // ===== UPDATE ALERT BADGE =====
+    {% if app.user %}
+    async function updateAlertBadge() {
+        try {
+            const response = await fetch('{{ path('app_alerts_api_count') }}');
+            const data = await response.json();
+            const badge = document.getElementById('alert-badge');
+            if (badge) {
+                badge.textContent = data.count > 99 ? '99+' : data.count;
+                badge.style.display = data.count > 0 ? 'inline-block' : 'none';
+            }
+        } catch (e) {}
+    }
+    updateAlertBadge();
+    setInterval(updateAlertBadge, 30000);
+    {% endif %}
 
+});
+</script>
 {% endblock %}
 
 </body>

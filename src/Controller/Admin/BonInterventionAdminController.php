@@ -16,11 +16,16 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/bons-intervention')]
 #[IsGranted(Permission::BON_INTERVENTION_ADMIN)]
 class BonInterventionAdminController extends AbstractController
 {
+    public function __construct(
+        private TranslatorInterface $translator
+    ) {}
+
     #[Route('', name: 'admin_bon_intervention_index', methods: ['GET'])]
     public function index(
         Request $request,
@@ -88,7 +93,7 @@ class BonInterventionAdminController extends AbstractController
             $em->persist($bon);
             $em->flush();
 
-            $this->addFlash('success', 'Bon d\'intervention créé avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
             return $this->redirectToRoute('admin_bon_intervention_show', ['id' => $bon->getId()]);
         }
 
@@ -116,7 +121,7 @@ class BonInterventionAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Bon d\'intervention mis à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_bon_intervention_show', ['id' => $bon->getId()]);
         }
 
@@ -136,7 +141,7 @@ class BonInterventionAdminController extends AbstractController
         BonInterventionPdfService $pdfService
     ): Response {
         if (!$this->isCsrfTokenValid('delete_bon_' . $bon->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('admin_bon_intervention_index');
         }
 
@@ -146,7 +151,7 @@ class BonInterventionAdminController extends AbstractController
         $em->remove($bon);
         $em->flush();
 
-        $this->addFlash('success', 'Bon d\'intervention supprimé.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_bon_intervention_index');
     }
 
@@ -181,7 +186,7 @@ class BonInterventionAdminController extends AbstractController
         BonInterventionEmailService $emailService
     ): Response {
         if (!$this->isCsrfTokenValid('send_bon_' . $bon->getId(), $request->request->get('_token'))) {
-            $this->addFlash('error', 'Token CSRF invalide.');
+            $this->addFlash('error', $this->translator->trans('flash.csrf_invalid'));
             return $this->redirectToRoute('admin_bon_intervention_show', ['id' => $bon->getId()]);
         }
 
@@ -202,9 +207,9 @@ class BonInterventionAdminController extends AbstractController
 
         // Send email
         if ($emailService->sendBonIntervention($bon, $recipientEmail, $ccEmailsArray)) {
-            $this->addFlash('success', 'Bon d\'intervention envoyé avec succès à ' . $recipientEmail);
+            $this->addFlash('success', $this->translator->trans('flash.email_sent', ['%email%' => $recipientEmail]));
         } else {
-            $this->addFlash('error', 'Erreur lors de l\'envoi de l\'email.');
+            $this->addFlash('error', $this->translator->trans('flash.email_error'));
         }
 
         return $this->redirectToRoute('admin_bon_intervention_show', ['id' => $bon->getId()]);

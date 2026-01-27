@@ -433,7 +433,7 @@ async function addCheckpoint(checkpointId, btn) {
 }
 
 async function removeCheckpoint(rcId, btn) {
-	if (!confirm('Retirer ce point du parcours ?')) return;
+	if (!confirm('{{ 'confirm.remove_checkpoint'|trans|e('js') }}')) return;
 
 	btn.disabled = true;
 

@@ -279,7 +279,7 @@
 
 				<div class="action-buttons-final">
 					<a href="{{ path('app_admin_accounting_closures') }}" class="btn-secondary btn-large">
-						<i class="fas fa-times"></i> Annuler
+						<i class="fas fa-times"></i> {{ 'button.cancel'|trans }}
 					</a>
 					<button id="btn-confirm-closure" class="btn-primary btn-large">
 						<i class="fas fa-lock"></i> Clôturer définitivement
@@ -329,7 +329,7 @@
 			</div>
 
 			<div class="modal-actions">
-				<button class="btn-secondary modal-close">Annuler</button>
+				<button class="btn-secondary modal-close">{{ 'button.cancel'|trans }}</button>
 				<button id="btn-final-confirm" class="btn-danger btn-large">
 					<i class="fas fa-lock"></i> OUI, Clôturer maintenant
 				</button>

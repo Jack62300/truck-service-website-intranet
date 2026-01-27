@@ -17,9 +17,14 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ProfileController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
     #[Route('/profile', name: 'app_profile')]
     public function index(
         Request $request,
@@ -44,7 +49,7 @@ final class ProfileController extends AbstractController
             $new = (string) $passwordForm->get('newPassword')->getData();
 
             if (!$hasher->isPasswordValid($user, $current)) {
-                $this->addFlash('danger', 'Mot de passe actuel incorrect.');
+                $this->addFlash('danger', $this->translator->trans('flash.password_incorrect'));
             } else {
                 $user->setPassword(
                     $hasher->hashPassword($user, $new)
@@ -52,7 +57,7 @@ final class ProfileController extends AbstractController
 
                 $em->flush();
 
-                $this->addFlash('success', 'Mot de passe mis à jour.');
+                $this->addFlash('success', $this->translator->trans('flash.password_updated'));
                 return $this->redirectToRoute('app_profile');
             }
         }
@@ -66,7 +71,7 @@ final class ProfileController extends AbstractController
         if ($avatarForm->isSubmitted() && $avatarForm->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Avatar mis à jour.');
+            $this->addFlash('success', $this->translator->trans('flash.avatar_updated'));
             return $this->redirectToRoute('app_profile');
         }
 
@@ -119,7 +124,7 @@ final class ProfileController extends AbstractController
         $code = (string) $request->request->get('code', '');
 
         if (!$googleAuthenticator->checkCode($user, $code)) {
-            $this->addFlash('danger', 'Code 2FA invalide.');
+            $this->addFlash('danger', $this->translator->trans('flash.2fa_code_invalid'));
             return $this->redirectToRoute('app_profile');
         }
 
@@ -127,7 +132,7 @@ final class ProfileController extends AbstractController
         $user->setTwoFactorRequired(false);
         $em->flush();
 
-        $this->addFlash('success', 'Double authentification activée.');
+        $this->addFlash('success', $this->translator->trans('flash.2fa_enabled'));
         return $this->redirectToRoute('app_profile');
     }
 
@@ -147,7 +152,7 @@ final class ProfileController extends AbstractController
         } catch (\LogicException) {
             $this->addFlash(
                 'danger',
-                'La double authentification est obligatoire et ne peut pas être désactivée.'
+                $this->translator->trans('flash.2fa_required')
             );
 
             return $this->redirectToRoute('app_profile');
@@ -157,7 +162,7 @@ final class ProfileController extends AbstractController
 
         $this->addFlash(
             'success',
-            'Double authentification désactivée.'
+            $this->translator->trans('flash.2fa_disabled')
         );
 
         return $this->redirectToRoute('app_profile');

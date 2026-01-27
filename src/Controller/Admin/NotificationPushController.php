@@ -20,6 +20,7 @@ use Symfony\Component\Mercure\Update;
 use Lcobucci\JWT\Configuration;
 use Lcobucci\JWT\Signer\Hmac\Sha256;
 use Lcobucci\JWT\Signer\Key\InMemory;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/admin/notifications')]
 #[IsGranted(Permission::ADMIN_DASHBOARD)]
@@ -31,6 +32,7 @@ class NotificationPushController extends AbstractController
         private readonly NotificationPushReadRepository $readRepo,
         private readonly UserRepository $userRepo,
         private readonly HubInterface $hub,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -69,7 +71,7 @@ class NotificationPushController extends AbstractController
             $niveau = $request->request->get('niveau', NotificationPush::NIVEAU_INFORMATION);
 
             if (empty($message)) {
-                $this->addFlash('danger', 'Le message ne peut pas être vide');
+                $this->addFlash('danger', $this->translator->trans('flash.notification.message_empty'));
                 return $this->redirectToRoute('admin_notifications_create');
             }
 
@@ -82,7 +84,7 @@ class NotificationPushController extends AbstractController
             if ($type === NotificationPush::TYPE_SPECIFIC) {
                 $targetUser = $this->userRepo->find($targetUserId);
                 if (!$targetUser) {
-                    $this->addFlash('danger', 'Utilisateur cible non trouvé');
+                    $this->addFlash('danger', $this->translator->trans('flash.notification.target_user_not_found'));
                     return $this->redirectToRoute('admin_notifications_create');
                 }
                 $notification->setTargetUser($targetUser);
@@ -99,7 +101,7 @@ class NotificationPushController extends AbstractController
             // Publier sur Mercure
             $this->publishNotificationToMercure($notification);
 
-            $this->addFlash('success', 'Notification créée avec succès');
+            $this->addFlash('success', $this->translator->trans('flash.notification.created'));
             return $this->redirectToRoute('admin_notifications_index');
         }
 
@@ -172,7 +174,7 @@ class NotificationPushController extends AbstractController
         $notification->setIsActive(false);
         $this->em->flush();
 
-        $this->addFlash('success', 'Notification désactivée');
+        $this->addFlash('success', $this->translator->trans('flash.notification.disabled'));
         return $this->redirectToRoute('admin_notifications_index');
     }
 

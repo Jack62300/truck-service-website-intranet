@@ -1,0 +1,137 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ is_edit ? 'parking_rate.admin.edit'|trans : 'parking_rate.admin.new'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-form-container">
+    <div class="container-lg">
+
+        {# Header #}
+        <div class="form-header">
+            <div>
+                <h1>
+                    <i class="fas fa-{{ is_edit ? 'edit' : 'plus' }}"></i>
+                    {{ is_edit ? 'parking_rate.admin.edit'|trans : 'parking_rate.admin.new'|trans }}
+                </h1>
+                <p class="header-subtitle">
+                    {{ is_edit ? rate.name : 'parking_rate.admin.new_subtitle'|trans }}
+                </p>
+            </div>
+            <a href="{{ path('admin_parking_rate_index') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                {{ 'common.back'|trans }}
+            </a>
+        </div>
+
+        {# Form Card #}
+        <div class="form-card">
+            {{ form_start(form, {'attr': {'class': 'admin-form'}}) }}
+
+                {# Name #}
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-tag"></i>
+                        {{ 'parking_rate.form.name'|trans }} *
+                    </label>
+                    {{ form_widget(form.name) }}
+                    {% if form.name.vars.errors|length > 0 %}
+                        <div class="form-error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form_errors(form.name) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Price #}
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-euro-sign"></i>
+                        {{ 'parking_rate.form.price'|trans }} *
+                    </label>
+                    {{ form_widget(form.price) }}
+                    {% if form.price.vars.errors|length > 0 %}
+                        <div class="form-error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form_errors(form.price) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Description #}
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-align-left"></i>
+                        {{ 'parking_rate.form.description'|trans }}
+                    </label>
+                    {{ form_widget(form.description) }}
+                    {% if form.description.vars.errors|length > 0 %}
+                        <div class="form-error">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form_errors(form.description) }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Hours Range #}
+                <div class="form-row" style="display: flex; gap: 1rem;">
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">
+                            <i class="fas fa-hourglass-start"></i>
+                            {{ 'parking_rate.form.min_hours'|trans }}
+                        </label>
+                        {{ form_widget(form.minHours) }}
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label class="form-label">
+                            <i class="fas fa-hourglass-end"></i>
+                            {{ 'parking_rate.form.max_hours'|trans }}
+                        </label>
+                        {{ form_widget(form.maxHours) }}
+                    </div>
+                </div>
+
+                {# Position #}
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-sort-numeric-down"></i>
+                        {{ 'parking_rate.form.position'|trans }}
+                    </label>
+                    {{ form_widget(form.position) }}
+                </div>
+
+                {# Active #}
+                <div class="form-group">
+                    <div class="form-check-wrapper">
+                        <div class="form-check">
+                            {{ form_widget(form.isActive) }}
+                            <label class="form-check-label" for="{{ form.isActive.vars.id }}">
+                                <i class="fas fa-toggle-on"></i>
+                                {{ 'parking_rate.form.is_active'|trans }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                {# Actions #}
+                <div class="form-actions">
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-{{ is_edit ? 'save' : 'plus' }}"></i>
+                        {{ is_edit ? 'common.save'|trans : 'common.create'|trans }}
+                    </button>
+                    <a href="{{ path('admin_parking_rate_index') }}" class="btn-cancel">
+                        <i class="fas fa-times"></i>
+                        {{ 'common.cancel'|trans }}
+                    </a>
+                </div>
+
+            {{ form_end(form) }}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

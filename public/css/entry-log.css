@@ -562,3 +562,36 @@
         justify-content: center;
     }
 }
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .entry-log-container {
+    background-color: var(--theme-bg);
+}
+
+[data-theme="light"] .table-card {
+    background-color: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .entry-table {
+    background-color: var(--theme-surface);
+}
+
+[data-theme="light"] .entry-table thead {
+    background-color: var(--theme-table-header);
+}
+
+[data-theme="light"] .entry-table th,
+[data-theme="light"] .entry-table td {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .entry-row:hover {
+    background-color: var(--theme-table-row-hover);
+}
+
+[data-theme="light"] .table-stats {
+    background-color: var(--theme-surface-alt);
+}

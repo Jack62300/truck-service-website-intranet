@@ -376,7 +376,7 @@
             <div class="form-card">
                 <div class="form-card-header">
                     <i class="fas fa-clock"></i>
-                    <span>Historique</span>
+                    <span>{{ 'section.history'|trans }}</span>
                 </div>
                 <div class="form-card-body">
                     <div class="info-item mb-2">
@@ -520,7 +520,7 @@
             const deleteBtn = e.target.closest('.btn-delete-photo');
             if (!deleteBtn) return;
 
-            if (!confirm('Supprimer cette photo ?')) return;
+            if (!confirm('{{ 'confirm.delete_photo'|trans|e('js') }}')) return;
 
             const photoId = deleteBtn.dataset.photoId;
             const deleteToken = '{{ csrf_token('delete_photo_') }}' + photoId;

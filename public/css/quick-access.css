@@ -1,0 +1,636 @@
+/* =====================================================
+   QUICK ACCESS BUTTONS - Homepage
+   ===================================================== */
+
+.home-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+}
+
+.home-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.home-header h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.home-date {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    text-transform: capitalize;
+}
+
+/* =====================================================
+   HOME WIDGETS ROW
+   ===================================================== */
+.home-widgets-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.home-widget {
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--twv-gray) 100%);
+    border: 2px solid var(--border-color);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.home-widget .widget-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: rgba(242, 195, 0, 0.1);
+    border-bottom: 1px solid var(--border-color);
+}
+
+.home-widget .widget-header i {
+    font-size: 1.25rem;
+    color: var(--twv-yellow);
+}
+
+.home-widget .widget-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.home-widget .widget-body {
+    padding: 1.25rem;
+}
+
+/* =====================================================
+   VAT CALCULATOR WIDGET
+   ===================================================== */
+.vat-mode-toggle {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.vat-mode-btn {
+    flex: 1;
+    padding: 0.6rem 1rem;
+    border: 2px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vat-mode-btn:hover {
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+}
+
+.vat-mode-btn.active {
+    background: var(--twv-yellow);
+    border-color: var(--twv-yellow);
+    color: #1a1a2e;
+}
+
+.vat-input-group {
+    margin-bottom: 1rem;
+}
+
+.vat-input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.input-with-icon {
+    position: relative;
+}
+
+.input-with-icon input {
+    width: 100%;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.input-with-icon input:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+}
+
+.input-with-icon .input-icon {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.vat-rate-selector {
+    margin-bottom: 1rem;
+}
+
+.vat-rate-selector label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.vat-rate-buttons {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.vat-rate-btn {
+    flex: 1;
+    padding: 0.5rem;
+    border: 2px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.vat-rate-btn:hover {
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+}
+
+.vat-rate-btn.active {
+    background: rgba(242, 195, 0, 0.15);
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+}
+
+.vat-result {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.vat-result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+}
+
+.vat-result-row:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.vat-result-label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.vat-result-value {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.vat-result-total .vat-result-label {
+    color: var(--twv-yellow);
+    font-weight: 600;
+}
+
+.vat-result-total .vat-result-value {
+    font-size: 1.25rem;
+    color: var(--twv-yellow);
+}
+
+/* =====================================================
+   HOURS CALCULATOR WIDGET
+   ===================================================== */
+.hours-input-group {
+    margin-bottom: 1rem;
+}
+
+.hours-input-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.calculate-btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: var(--twv-yellow);
+    border: none;
+    border-radius: 8px;
+    color: #1a1a2e;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.calculate-btn:hover {
+    background: #d4a800;
+    transform: translateY(-2px);
+}
+
+.calculate-btn:active {
+    transform: translateY(0);
+}
+
+.hours-result {
+    margin-top: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+    padding: 1rem;
+}
+
+.hours-result-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--twv-yellow);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(242, 195, 0, 0.2);
+}
+
+.hours-result-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.hours-result-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+}
+
+.hours-result-item .item-qty {
+    background: rgba(242, 195, 0, 0.2);
+    color: var(--twv-yellow);
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    min-width: 35px;
+    text-align: center;
+}
+
+.hours-result-item .item-name {
+    flex: 1;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+}
+
+.hours-result-item .item-price {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.hours-result-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 2px solid rgba(242, 195, 0, 0.3);
+}
+
+.hours-result-total span:first-child {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+}
+
+.hours-result-total span:last-child {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+}
+
+.no-rates {
+    text-align: center;
+    padding: 1rem;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* =====================================================
+   PARKING RATES WIDGET
+   ===================================================== */
+/* Parking Rates Table */
+.parking-rates-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.parking-rates-table thead th {
+    padding: 0.6rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.1);
+    border-bottom: 2px solid rgba(242, 195, 0, 0.3);
+}
+
+.parking-rates-table thead th:first-child {
+    border-radius: 8px 0 0 0;
+    text-align: left;
+}
+
+.parking-rates-table thead th:last-child {
+    border-radius: 0 8px 0 0;
+    text-align: right;
+}
+
+.parking-rates-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.parking-rates-table tbody tr:hover {
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.parking-rates-table tbody td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    vertical-align: middle;
+}
+
+.parking-rates-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.parking-rates-table .rate-name {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.parking-rates-table .rate-desc {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.2rem;
+}
+
+.parking-rates-table .rate-price-cell {
+    text-align: right;
+}
+
+.parking-rates-table .rate-price {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.2) 0%, rgba(242, 195, 0, 0.1) 100%);
+    border: 1px solid rgba(242, 195, 0, 0.4);
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    white-space: nowrap;
+}
+
+.parking-rates-empty {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-secondary);
+}
+
+.parking-rates-empty i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.5;
+}
+
+.parking-rates-empty p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+/* =====================================================
+   QUICK ACCESS SECTION
+   ===================================================== */
+.quick-access-section {
+    margin-top: 2rem;
+}
+
+.quick-access-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.quick-access-title i {
+    font-size: 1.3rem;
+}
+
+/* =====================================================
+   QUICK ACCESS GRID
+   ===================================================== */
+.quick-access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+/* =====================================================
+   QUICK ACCESS BUTTON
+   ===================================================== */
+.quick-access-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--twv-gray) 100%);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-access-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(242, 195, 0, 0.1) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.quick-access-btn:hover {
+    border-color: var(--twv-yellow);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(242, 195, 0, 0.2);
+    text-decoration: none;
+    color: var(--text-primary);
+}
+
+.quick-access-btn:hover::before {
+    opacity: 1;
+}
+
+/* Logo */
+.quick-access-logo {
+    width: 56px;
+    height: 56px;
+    border-radius: 12px;
+    background: rgba(242, 195, 0, 0.1);
+    border: 2px solid rgba(242, 195, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.quick-access-btn:hover .quick-access-logo {
+    border-color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.15);
+}
+
+.quick-access-logo img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.quick-access-logo i {
+    font-size: 1.5rem;
+    color: var(--twv-yellow);
+}
+
+/* Name */
+.quick-access-name {
+    flex: 1;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+    position: relative;
+    z-index: 1;
+}
+
+/* Arrow */
+.quick-access-arrow {
+    font-size: 1rem;
+    color: var(--twv-yellow);
+    opacity: 0.5;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 1;
+}
+
+.quick-access-btn:hover .quick-access-arrow {
+    opacity: 1;
+    transform: translateX(4px);
+}
+
+/* =====================================================
+   RESPONSIVE
+   ===================================================== */
+@media (max-width: 768px) {
+    .home-container {
+        padding: 2rem 1rem;
+    }
+
+    .home-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .home-date {
+        font-size: 1rem;
+    }
+
+    .home-widgets-row {
+        grid-template-columns: 1fr;
+    }
+
+    .vat-mode-btn {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .quick-access-title {
+        font-size: 1.25rem;
+    }
+
+    .quick-access-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .quick-access-btn {
+        padding: 1rem 1.25rem;
+    }
+
+    .quick-access-logo {
+        width: 48px;
+        height: 48px;
+    }
+
+    .quick-access-name {
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .home-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .quick-access-logo {
+        width: 44px;
+        height: 44px;
+    }
+
+    .quick-access-name {
+        font-size: 0.95rem;
+    }
+}
+

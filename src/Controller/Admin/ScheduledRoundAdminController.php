@@ -8,6 +8,7 @@ use App\Repository\ScheduledRoundRepository;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -17,6 +18,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(Permission::PATROL_ADMIN_EDIT)]
 class ScheduledRoundAdminController extends AbstractController
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator
+    ) {
+    }
+
     #[Route('', name: 'admin_scheduled_rounds')]
     public function index(ScheduledRoundRepository $repo): Response
     {
@@ -46,7 +52,7 @@ class ScheduledRoundAdminController extends AbstractController
             $em->persist($scheduledRound);
             $em->flush();
 
-            $this->addFlash('success', 'La ronde planifiée a été créée avec succès.');
+            $this->addFlash('success', $this->translator->trans('flash.created'));
 
             return $this->redirectToRoute('admin_scheduled_rounds');
         }
@@ -66,7 +72,7 @@ class ScheduledRoundAdminController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $em->flush();
 
-            $this->addFlash('success', 'Ronde planifiée modifiée.');
+            $this->addFlash('success', $this->translator->trans('flash.updated'));
             return $this->redirectToRoute('admin_scheduled_rounds');
         }
 
@@ -86,8 +92,8 @@ class ScheduledRoundAdminController extends AbstractController
         $scheduledRound->setIsActive(!$scheduledRound->isActive());
         $em->flush();
 
-        $status = $scheduledRound->isActive() ? 'activée' : 'désactivée';
-        $this->addFlash('success', "Ronde planifiée {$status}.");
+        $status = $scheduledRound->isActive() ? 'flash.activated' : 'flash.deactivated';
+        $this->addFlash('success', $this->translator->trans($status));
 
         return $this->redirectToRoute('admin_scheduled_rounds');
     }
@@ -102,7 +108,7 @@ class ScheduledRoundAdminController extends AbstractController
         $em->remove($scheduledRound);
         $em->flush();
 
-        $this->addFlash('success', 'Ronde planifiée supprimée.');
+        $this->addFlash('success', $this->translator->trans('flash.deleted'));
         return $this->redirectToRoute('admin_scheduled_rounds');
     }
 }

@@ -16,8 +16,8 @@
 
 {{ form_start(form) }}
     {{ form_widget(form) }}
-    <button class="btn btn-primary">Enregistrer</button>
+    <button class="btn btn-primary">{{ 'button.save'|trans }}</button>
 {{ form_end(form) }}
 
-<a href="{{ path('admin_entry_log_index') }}">Retour</a>
+<a href="{{ path('admin_entry_log_index') }}">{{ 'button.back'|trans }}</a>
 {% endblock %}

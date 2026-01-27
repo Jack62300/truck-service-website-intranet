@@ -85,7 +85,7 @@
                                 <i class="fas fa-check"></i> Approuver
                             </button>
                         </form>
-                        <form method="post" action="{{ path('admin_boutique_commande_reject', {id: commande.id}) }}" onsubmit="return confirm('Refuser cette commande ?')" style="display: inline;">
+                        <form method="post" action="{{ path('admin_boutique_commande_reject', {id: commande.id}) }}" onsubmit="return confirm('{{ 'confirm.reject_order'|trans|e('js') }}')" style="display: inline;">
                             <button type="submit" class="btn-reject">
                                 <i class="fas fa-times"></i> Refuser
                             </button>

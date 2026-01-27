@@ -358,7 +358,7 @@
 
 .btn-continue {
     background: #28a745;
-    color: white;
+    color: var(--twv-white);
     padding: 12px 25px;
     border-radius: 25px;
     text-decoration: none;
@@ -461,4 +461,54 @@
     .client-header h2 {
         font-size: 1.1rem;
     }
+}
+
+/* ===============================
+   LIGHT THEME OVERRIDES
+   =============================== */
+[data-theme="light"] .rounds-header,
+[data-theme="light"] .start-header,
+[data-theme="light"] .client-header {
+    background: linear-gradient(135deg, var(--theme-surface) 0%, var(--theme-bg-alt) 100%);
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .round-card,
+[data-theme="light"] .info-card {
+    background: var(--theme-surface);
+    box-shadow: var(--theme-shadow);
+}
+
+[data-theme="light"] .round-name,
+[data-theme="light"] .checkpoint-label,
+[data-theme="light"] .info-card h3,
+[data-theme="light"] .empty-state h3 {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .round-detail-item,
+[data-theme="light"] .checkpoint-identifier,
+[data-theme="light"] .empty-state p {
+    color: var(--theme-text-secondary);
+}
+
+[data-theme="light"] .checkpoint-item {
+    background: var(--theme-surface-alt);
+}
+
+[data-theme="light"] .btn-cancel {
+    background: var(--theme-surface-alt);
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .btn-cancel:hover {
+    background: var(--theme-border);
+}
+
+[data-theme="light"] .alert-warning {
+    color: var(--theme-text);
+}
+
+[data-theme="light"] .ongoing-round-info span {
+    color: var(--theme-text-secondary);
 }

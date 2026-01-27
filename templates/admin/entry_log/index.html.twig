@@ -134,7 +134,7 @@
                     <i class="fas fa-edit"></i> Modifier
                 </a>
                 {% if e.present %}
-                    <form method="post" action="{{ path('admin_entry_log_force_exit', {id: e.id}) }}" style="flex: 1;" onsubmit="return confirm('Forcer la sortie de {{ e.nom }} {{ e.prenom }} ?');">
+                    <form method="post" action="{{ path('admin_entry_log_force_exit', {id: e.id}) }}" style="flex: 1;" onsubmit="return confirm('{{ 'confirm.force_exit'|trans({'%name%': e.nom ~ ' ' ~ e.prenom})|e('js') }}');">
                         <button type="submit" class="btn-card btn-exit">
                             <i class="fas fa-sign-out-alt"></i> Forcer sortie
                         </button>

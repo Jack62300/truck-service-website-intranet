@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'quick_access.admin.title'|trans }}{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/admin-tasks.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-tasks-container">
+    <div class="container-lg">
+
+        {# Header #}
+        <div class="admin-header">
+            <div>
+                <h1><i class="fas fa-external-link-alt"></i> {{ 'quick_access.admin.title'|trans }}</h1>
+                <p class="header-subtitle">{{ 'quick_access.admin.subtitle'|trans }}</p>
+            </div>
+            <a href="{{ path('admin_quick_access_new') }}" class="btn-add">
+                <i class="fas fa-plus"></i>
+                {{ 'quick_access.admin.add_button'|trans }}
+            </a>
+        </div>
+
+        {# Flash messages #}
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}">
+                    <i class="fas fa-{{ label == 'success' ? 'check-circle' : 'exclamation-triangle' }}"></i>
+                    {{ message|trans }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        {# Table #}
+        <div class="tasks-table-card">
+            {% if buttons|length > 0 %}
+                <div class="table-responsive">
+                    <table class="admin-tasks-table">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-sort-numeric-down"></i> {{ 'quick_access.table.position'|trans }}</th>
+                                <th><i class="fas fa-image"></i> {{ 'quick_access.table.logo'|trans }}</th>
+                                <th><i class="fas fa-tag"></i> {{ 'quick_access.table.name'|trans }}</th>
+                                <th><i class="fas fa-link"></i> {{ 'quick_access.table.url'|trans }}</th>
+                                <th><i class="fas fa-toggle-on"></i> {{ 'quick_access.table.status'|trans }}</th>
+                                <th><i class="fas fa-cogs"></i> {{ 'quick_access.table.actions'|trans }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for button in buttons %}
+                                <tr class="task-row">
+                                    <td>
+                                        <span class="badge bg-secondary">{{ button.position }}</span>
+                                    </td>
+                                    <td>
+                                        {% if button.logo %}
+                                            <img src="{{ button.logoPath }}" alt="{{ button.name }}" style="max-width: 50px; max-height: 50px; border-radius: 8px;">
+                                        {% else %}
+                                            <span class="text-muted"><i class="fas fa-image"></i></span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ button.name }}</strong>
+                                    </td>
+                                    <td>
+                                        <a href="{{ button.url }}" target="_blank" class="text-truncate d-inline-block" style="max-width: 250px;">
+                                            {{ button.url }}
+                                            <i class="fas fa-external-link-alt ms-1"></i>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if button.isActive %}
+                                            <span class="badge" style="background-color: rgba(16, 185, 129, 0.2); color: #10b981;">
+                                                <i class="fas fa-check-circle"></i> {{ 'quick_access.status.active'|trans }}
+                                            </span>
+                                        {% else %}
+                                            <span class="badge" style="background-color: rgba(239, 68, 68, 0.2); color: #ef4444;">
+                                                <i class="fas fa-times-circle"></i> {{ 'quick_access.status.inactive'|trans }}
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <a href="{{ path('admin_quick_access_edit', {id: button.id}) }}" class="btn-action btn-edit" title="{{ 'common.edit'|trans }}">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+
+                                            <form action="{{ path('admin_quick_access_toggle', {id: button.id}) }}" method="POST" style="display: inline;">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ button.id) }}">
+                                                <button type="submit" class="btn-action {% if button.isActive %}btn-warning{% else %}btn-success{% endif %}"
+                                                        title="{{ button.isActive ? 'quick_access.action.deactivate'|trans : 'quick_access.action.activate'|trans }}">
+                                                    <i class="fas fa-{{ button.isActive ? 'eye-slash' : 'eye' }}"></i>
+                                                </button>
+                                            </form>
+
+                                            <form action="{{ path('admin_quick_access_delete', {id: button.id}) }}" method="POST" style="display: inline;"
+                                                  onsubmit="return confirm('{{ 'quick_access.confirm_delete'|trans }}');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ button.id) }}">
+                                                <button type="submit" class="btn-action btn-delete" title="{{ 'common.delete'|trans }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span class="stats-item">
+                        <i class="fas fa-link"></i>
+                        {{ 'quick_access.stats.total'|trans({'%count%': buttons|length}) }}
+                    </span>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-external-link-alt"></i>
+                    <h3>{{ 'quick_access.empty.title'|trans }}</h3>
+                    <p>{{ 'quick_access.empty.description'|trans }}</p>
+                    <a href="{{ path('admin_quick_access_new') }}" class="btn-add-empty">
+                        <i class="fas fa-plus"></i>
+                        {{ 'quick_access.admin.add_button'|trans }}
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

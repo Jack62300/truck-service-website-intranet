@@ -20,6 +20,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route('/patrol')]
 #[IsGranted(Permission::PATROL_VIEW)]
@@ -28,7 +29,8 @@ class PatrolRoundController extends AbstractController
     public function __construct(
         private readonly string $projectDir,
         private readonly RequestStack $requestStack,
-        private readonly SecureFileUploadService $uploadService
+        private readonly SecureFileUploadService $uploadService,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -112,7 +114,7 @@ class PatrolRoundController extends AbstractController
     {
         // Vérifie si la ronde est active
         if (!$scheduledRound->isActive() || !$scheduledRound->getRoute()->isActive()) {
-            $this->addFlash('danger', 'Cette ronde n\'est pas active.');
+            $this->addFlash('danger', $this->translator->trans('flash.patrol_round_inactive'));
             return $this->redirectToRoute('patrol_rounds_list');
         }
 
@@ -132,7 +134,7 @@ class PatrolRoundController extends AbstractController
     {
         // Vérifie si la ronde est active
         if (!$scheduledRound->isActive() || !$scheduledRound->getRoute()->isActive()) {
-            $this->addFlash('danger', 'Cette ronde n\'est pas active.');
+            $this->addFlash('danger', $this->translator->trans('flash.patrol_round_inactive'));
             return $this->redirectToRoute('patrol_rounds_list');
         }
 
@@ -163,13 +165,13 @@ class PatrolRoundController extends AbstractController
     {
         // Vérifie que l'utilisateur est l'agent de cette exécution
         if ($execution->getAgent() !== $this->getUser()) {
-            $this->addFlash('danger', 'Vous n\'êtes pas autorisé à accéder à cette ronde.');
+            $this->addFlash('danger', $this->translator->trans('flash.unauthorized'));
             return $this->redirectToRoute('patrol_rounds_list');
         }
 
         // Vérifie que la ronde est en cours
         if (!$execution->isInProgress()) {
-            $this->addFlash('info', 'Cette ronde est déjà terminée.');
+            $this->addFlash('info', $this->translator->trans('flash.patrol_round_already_finished'));
             return $this->redirectToRoute('patrol_round_summary', ['id' => $execution->getId()]);
         }
 
@@ -382,7 +384,7 @@ class PatrolRoundController extends AbstractController
     {
         // Vérifie que l'utilisateur est l'agent de cette exécution
         if ($execution->getAgent() !== $this->getUser()) {
-            $this->addFlash('danger', 'Non autorisé');
+            $this->addFlash('danger', $this->translator->trans('flash.unauthorized'));
             return $this->redirectToRoute('patrol_rounds_list');
         }
 
@@ -391,7 +393,7 @@ class PatrolRoundController extends AbstractController
             $execution->setCompletedAt(new \DateTimeImmutable());
             $em->flush();
 
-            $this->addFlash('warning', 'La ronde a été abandonnée.');
+            $this->addFlash('warning', $this->translator->trans('flash.patrol_round_abandoned'));
         }
 
         return $this->redirectToRoute('patrol_rounds_list');
@@ -402,7 +404,7 @@ class PatrolRoundController extends AbstractController
     {
         // Vérifie que l'utilisateur est l'agent de cette exécution
         if ($execution->getAgent() !== $this->getUser()) {
-            $this->addFlash('danger', 'Non autorisé');
+            $this->addFlash('danger', $this->translator->trans('flash.unauthorized'));
             return $this->redirectToRoute('patrol_rounds_list');
         }
 

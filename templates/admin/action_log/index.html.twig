@@ -160,7 +160,7 @@
             <div class="filter-actions">
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-search"></i>
-                    Filtrer
+                    {{ 'button.filter'|trans }}
                 </button>
                 <a href="{{ path('admin_action_log_index') }}" class="btn btn-secondary">
                     <i class="fas fa-times"></i>
@@ -343,7 +343,7 @@
                         </div>
                         {% if log.details %}
                             <div class="detail-row full-width">
-                                <span class="detail-label">Détails des modifications</span>
+                                <span class="detail-label">{{ 'section.modification_details'|trans }}</span>
                                 <span class="detail-value details-text">{{ log.details }}</span>
                             </div>
                         {% endif %}
@@ -353,7 +353,7 @@
         {% else %}
             <div class="no-logs">
                 <i class="fas fa-inbox"></i>
-                <p>Aucun log trouvé</p>
+                <p>{{ 'message.no_logs_found'|trans }}</p>
             </div>
         {% endfor %}
     </div>

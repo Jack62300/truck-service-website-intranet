@@ -128,7 +128,7 @@
 											<form method="post"
 												action="{{ path('admin_task_templates_delete', {id: t.id}) }}"
 												style="display: inline;"
-												onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette tâche récurrente ?');">
+												onsubmit="return confirm('{{ 'confirm.delete_task_template'|trans|e('js') }}');">
 												<input type="hidden" name="_token" value="{{ csrf_token('delete_tpl_' ~ t.id) }}">
 												<button class="btn-action btn-delete"
 													type="submit"

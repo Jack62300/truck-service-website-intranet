@@ -170,7 +170,7 @@
                                     </a>
                                 {% endif %}
                                 {% if count.isCompleted %}
-                                    <a href="{{ path('admin_nicolin_count_pdf', {id: count.id}) }}" class="btn-action btn-pdf" title="Télécharger PDF">
+                                    <a href="{{ path('admin_nicolin_count_pdf', {id: count.id}) }}" class="btn-action btn-pdf" title="{{ 'button.download_pdf'|trans }}">
                                         <i class="fas fa-file-pdf"></i>
                                     </a>
                                 {% endif %}
