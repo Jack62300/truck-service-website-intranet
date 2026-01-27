@@ -2,151 +2,475 @@
 
 {% block title %}Gestion des contacts email{% endblock %}
 
+{% block stylesheets %}
+<style>
+.email-contacts-container {
+    padding: 2rem 0;
+    min-height: 100vh;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.admin-header h1 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-header h1 i {
+    color: #ffc107;
+}
+
+.header-subtitle {
+    color: #a0a4ad;
+    margin: 0.5rem 0 0 0;
+    font-size: 0.95rem;
+}
+
+.btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #ffc107, #ff9800);
+    color: #1a1d23;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 193, 7, 0.3);
+    color: #1a1d23;
+}
+
+.type-card {
+    background: linear-gradient(145deg, #1e222a, #252931);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.type-card-header {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 152, 0, 0.1));
+    border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.type-card-header h5 {
+    color: #ffc107;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.type-badge {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.contacts-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.contacts-table thead th {
+    background: rgba(0, 0, 0, 0.2);
+    color: #a0a4ad;
+    font-weight: 500;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 0.875rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.contacts-table tbody tr {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    transition: background 0.2s ease;
+}
+
+.contacts-table tbody tr:hover {
+    background: rgba(255, 193, 7, 0.05);
+}
+
+.contacts-table tbody tr.inactive {
+    opacity: 0.6;
+}
+
+.contacts-table tbody td {
+    padding: 1rem;
+    color: #e0e0e0;
+    vertical-align: middle;
+}
+
+.contact-name {
+    font-weight: 600;
+    color: #fff;
+}
+
+.contact-email a {
+    color: #4fc3f7;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.contact-email a:hover {
+    color: #81d4fa;
+}
+
+.contact-desc {
+    color: #a0a4ad;
+    font-size: 0.9rem;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-badge.active {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.status-badge.inactive {
+    background: rgba(158, 158, 158, 0.2);
+    color: #9e9e9e;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: center;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.05);
+    color: #a0a4ad;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+}
+
+.btn-action.btn-toggle-on {
+    border-color: rgba(255, 152, 0, 0.3);
+    color: #ff9800;
+}
+
+.btn-action.btn-toggle-on:hover {
+    background: rgba(255, 152, 0, 0.15);
+}
+
+.btn-action.btn-toggle-off {
+    border-color: rgba(76, 175, 80, 0.3);
+    color: #4caf50;
+}
+
+.btn-action.btn-toggle-off:hover {
+    background: rgba(76, 175, 80, 0.15);
+}
+
+.btn-action.btn-edit {
+    border-color: rgba(33, 150, 243, 0.3);
+    color: #2196f3;
+}
+
+.btn-action.btn-edit:hover {
+    background: rgba(33, 150, 243, 0.15);
+}
+
+.btn-action.btn-delete {
+    border-color: rgba(244, 67, 54, 0.3);
+    color: #f44336;
+}
+
+.btn-action.btn-delete:hover {
+    background: rgba(244, 67, 54, 0.15);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(145deg, #1e222a, #252931);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+}
+
+.empty-state i {
+    font-size: 4rem;
+    color: #ffc107;
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.empty-state h3 {
+    color: #fff;
+    margin-bottom: 0.75rem;
+}
+
+.empty-state p {
+    color: #a0a4ad;
+    margin-bottom: 1.5rem;
+}
+
+.alert {
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border: none;
+}
+
+.alert-success {
+    background: rgba(76, 175, 80, 0.15);
+    color: #4caf50;
+    border-left: 4px solid #4caf50;
+}
+
+.alert-danger {
+    background: rgba(244, 67, 54, 0.15);
+    color: #f44336;
+    border-left: 4px solid #f44336;
+}
+
+@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .contacts-table thead {
+        display: none;
+    }
+
+    .contacts-table tbody tr {
+        display: block;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .contacts-table tbody td {
+        display: block;
+        padding: 0.5rem 0;
+        text-align: left;
+    }
+
+    .contacts-table tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #a0a4ad;
+        margin-right: 0.5rem;
+    }
+
+    .action-buttons {
+        justify-content: flex-start;
+        margin-top: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
 {% block body %}
-<div class="container-fluid mt-4">
-  <!-- Header -->
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h1 class="h2">
-        <i class="fas fa-envelope"></i>
-        Gestion des contacts email
-      </h1>
-      <p class="text-muted">Gérez les destinataires des notifications email par type</p>
-    </div>
-    <a href="{{ path('admin_email_contact_new') }}" class="btn btn-primary">
-      <i class="fas fa-plus"></i>
-      Ajouter un contact
-    </a>
-  </div>
+<div class="email-contacts-container">
+    <div class="container-lg">
 
-  <!-- Alerts -->
-  {% for label, messages in app.flashes %}
-    {% for message in messages %}
-      <div class="alert alert-{{ label }} alert-dismissible fade show" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    {% endfor %}
-  {% endfor %}
+        {# === BOUTON RETOUR === #}
+        {% include '_partials/_back_button.html.twig' %}
 
-  <!-- Contacts by Type -->
-  {% if contactsByType|length > 0 %}
-    {% set typeLabels = {
-      'commandes': 'Commandes',
-      'sos': 'SOS',
-      'conges': 'Congés',
-      'clefs': 'Clefs non restituées',
-      'incidents': 'Incidents',
-      'deconnexion_inactivite': 'Déconnexion inactivité'
-    } %}
-
-    {% set typeIcons = {
-      'commandes': 'shopping-cart',
-      'sos': 'exclamation-triangle',
-      'conges': 'calendar-times',
-      'clefs': 'key',
-      'incidents': 'file-medical-alt',
-      'deconnexion_inactivite': 'clock'
-    } %}
-
-    {% for type, contacts in contactsByType %}
-      <div class="card mb-4 shadow-sm">
-        <div class="card-header bg-primary text-white">
-          <h5 class="mb-0">
-            <i class="fas fa-{{ typeIcons[type] ?? 'envelope' }}"></i>
-            {{ typeLabels[type] ?? type }}
-            <span class="badge bg-light text-dark ms-2">{{ contacts|length }}</span>
-          </h5>
+        <!-- Header -->
+        <div class="admin-header">
+            <div>
+                <h1>
+                    <i class="fas fa-envelope"></i>
+                    Gestion des contacts email
+                </h1>
+                <p class="header-subtitle">Gérez les destinataires des notifications email par type</p>
+            </div>
+            <a href="{{ path('admin_email_contact_new') }}" class="btn-add">
+                <i class="fas fa-plus"></i>
+                Ajouter un contact
+            </a>
         </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th style="width: 25%">Nom</th>
-                  <th style="width: 30%">Email</th>
-                  <th style="width: 25%">Description</th>
-                  <th style="width: 10%" class="text-center">Statut</th>
-                  <th style="width: 10%" class="text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for contact in contacts %}
-                  <tr class="{{ not contact.isActive ? 'table-secondary' : '' }}">
-                    <td>
-                      {% if contact.name %}
-                        <strong>{{ contact.name }}</strong>
-                      {% else %}
-                        <em class="text-muted">Sans nom</em>
-                      {% endif %}
-                    </td>
-                    <td>
-                      <a href="mailto:{{ contact.email }}" class="text-decoration-none">
-                        {{ contact.email }}
-                      </a>
-                    </td>
-                    <td>
-                      {% if contact.description %}
-                        <small>{{ contact.description }}</small>
-                      {% else %}
-                        <em class="text-muted">-</em>
-                      {% endif %}
-                    </td>
-                    <td class="text-center">
-                      {% if contact.isActive %}
-                        <span class="badge bg-success">Actif</span>
-                      {% else %}
-                        <span class="badge bg-secondary">Inactif</span>
-                      {% endif %}
-                    </td>
-                    <td class="text-center">
-                      <div class="btn-group btn-group-sm" role="group">
-                        <!-- Toggle Active -->
-                        <form method="post"
-                              action="{{ path('admin_email_contact_toggle', {id: contact.id}) }}"
-                              class="d-inline">
-                          <input type="hidden" name="_token" value="{{ csrf_token('email_contact_toggle_' ~ contact.id) }}">
-                          <button type="submit"
-                                  class="btn btn-outline-{{ contact.isActive ? 'warning' : 'success' }}"
-                                  title="{{ contact.isActive ? 'Désactiver' : 'Activer' }}">
-                            <i class="fas fa-{{ contact.isActive ? 'toggle-on' : 'toggle-off' }}"></i>
-                          </button>
-                        </form>
 
-                        <!-- Edit -->
-                        <a href="{{ path('admin_email_contact_edit', {id: contact.id}) }}"
-                           class="btn btn-outline-primary"
-                           title="Modifier">
-                          <i class="fas fa-edit"></i>
-                        </a>
+        <!-- Alerts -->
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" role="alert">
+                    <i class="fas fa-{% if label == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
 
-                        <!-- Delete -->
-                        <form method="post"
-                              action="{{ path('admin_email_contact_delete', {id: contact.id}) }}"
-                              class="d-inline"
-                              onsubmit="return confirm('{{ 'confirm.delete_contact'|trans|e('js') }}');">
-                          <input type="hidden" name="_token" value="{{ csrf_token('email_contact_delete_' ~ contact.id) }}">
-                          <button type="submit"
-                                  class="btn btn-outline-danger"
-                                  title="Supprimer">
-                            <i class="fas fa-trash"></i>
-                          </button>
-                        </form>
-                      </div>
-                    </td>
-                  </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    {% endfor %}
-  {% else %}
-    <div class="alert alert-info text-center">
-      <i class="fas fa-info-circle fa-2x mb-3"></i>
-      <p class="mb-0">Aucun contact email configuré. Commencez par en ajouter un.</p>
+        <!-- Contacts by Type -->
+        {% if contactsByType|length > 0 %}
+            {% set typeLabels = {
+                'commandes': 'Commandes',
+                'sos': 'SOS',
+                'conges': 'Congés',
+                'clefs': 'Clefs non restituées',
+                'incidents': 'Incidents',
+                'deconnexion_inactivite': 'Déconnexion inactivité'
+            } %}
+
+            {% set typeIcons = {
+                'commandes': 'shopping-cart',
+                'sos': 'exclamation-triangle',
+                'conges': 'calendar-times',
+                'clefs': 'key',
+                'incidents': 'file-medical-alt',
+                'deconnexion_inactivite': 'clock'
+            } %}
+
+            {% for type, contacts in contactsByType %}
+                <div class="type-card">
+                    <div class="type-card-header">
+                        <h5>
+                            <i class="fas fa-{{ typeIcons[type] ?? 'envelope' }}"></i>
+                            {{ typeLabels[type] ?? type }}
+                        </h5>
+                        <span class="type-badge">{{ contacts|length }} contact{{ contacts|length > 1 ? 's' : '' }}</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="contacts-table">
+                            <thead>
+                                <tr>
+                                    <th>Nom</th>
+                                    <th>Email</th>
+                                    <th>Description</th>
+                                    <th class="text-center">Statut</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for contact in contacts %}
+                                    <tr class="{{ not contact.isActive ? 'inactive' : '' }}">
+                                        <td data-label="Nom">
+                                            {% if contact.name %}
+                                                <span class="contact-name">{{ contact.name }}</span>
+                                            {% else %}
+                                                <em class="text-muted">Sans nom</em>
+                                            {% endif %}
+                                        </td>
+                                        <td data-label="Email" class="contact-email">
+                                            <a href="mailto:{{ contact.email }}">
+                                                <i class="fas fa-envelope me-1"></i>
+                                                {{ contact.email }}
+                                            </a>
+                                        </td>
+                                        <td data-label="Description">
+                                            {% if contact.description %}
+                                                <span class="contact-desc">{{ contact.description }}</span>
+                                            {% else %}
+                                                <em class="text-muted">-</em>
+                                            {% endif %}
+                                        </td>
+                                        <td data-label="Statut" class="text-center">
+                                            {% if contact.isActive %}
+                                                <span class="status-badge active">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    Actif
+                                                </span>
+                                            {% else %}
+                                                <span class="status-badge inactive">
+                                                    <i class="fas fa-pause-circle"></i>
+                                                    Inactif
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td data-label="Actions" class="text-center">
+                                            <div class="action-buttons">
+                                                <!-- Toggle Active -->
+                                                <form method="post"
+                                                      action="{{ path('admin_email_contact_toggle', {id: contact.id}) }}"
+                                                      class="d-inline">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('email_contact_toggle_' ~ contact.id) }}">
+                                                    <button type="submit"
+                                                            class="btn-action {{ contact.isActive ? 'btn-toggle-on' : 'btn-toggle-off' }}"
+                                                            title="{{ contact.isActive ? 'Désactiver' : 'Activer' }}">
+                                                        <i class="fas fa-{{ contact.isActive ? 'toggle-on' : 'toggle-off' }}"></i>
+                                                    </button>
+                                                </form>
+
+                                                <!-- Edit -->
+                                                <a href="{{ path('admin_email_contact_edit', {id: contact.id}) }}"
+                                                   class="btn-action btn-edit"
+                                                   title="Modifier">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+
+                                                <!-- Delete -->
+                                                <form method="post"
+                                                      action="{{ path('admin_email_contact_delete', {id: contact.id}) }}"
+                                                      class="d-inline"
+                                                      onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce contact ?');">
+                                                    <input type="hidden" name="_token" value="{{ csrf_token('email_contact_delete_' ~ contact.id) }}">
+                                                    <button type="submit"
+                                                            class="btn-action btn-delete"
+                                                            title="Supprimer">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-envelope-open"></i>
+                <h3>Aucun contact configuré</h3>
+                <p>Commencez par ajouter un contact email pour recevoir les notifications.</p>
+                <a href="{{ path('admin_email_contact_new') }}" class="btn-add">
+                    <i class="fas fa-plus"></i>
+                    Ajouter un contact
+                </a>
+            </div>
+        {% endif %}
     </div>
-  {% endif %}
 </div>
 {% endblock %}

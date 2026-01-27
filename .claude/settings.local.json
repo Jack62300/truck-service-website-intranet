@@ -40,7 +40,8 @@
       "Bash(del /f \"C:\\\\twvwebsite\\\\config\\\\services_local.yaml\")",
       "Bash(find:*)",
       "Bash(npm audit:*)",
-      "Bash(composer update:*)"
+      "Bash(composer update:*)",
+      "Bash(git fetch:*)"
     ]
   }
 }
