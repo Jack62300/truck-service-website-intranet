@@ -227,7 +227,8 @@
    FORM
    ============================================ */
 .form-container {
-    max-width: 900px;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 .site-form {
@@ -295,6 +296,18 @@
     border-color: var(--twv-yellow);
     box-shadow: 0 0 0 2px rgba(242, 195, 0, 0.2);
     color: var(--twv-white);
+}
+
+.form-card-body .form-select option {
+    background: var(--twv-dark-gray);
+    color: var(--twv-white);
+    padding: 8px 12px;
+}
+
+.form-card-body .form-select option:hover,
+.form-card-body .form-select option:checked {
+    background: var(--twv-yellow);
+    color: var(--twv-dark);
 }
 
 .form-card-body textarea.form-control {
