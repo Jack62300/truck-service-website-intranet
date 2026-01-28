@@ -5,10 +5,11 @@ namespace App\EventSubscriber;
 use App\Entity\User;
 use App\Repository\SiteActivityRepository;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
+use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\Cache\ItemInterface;
 
 class ActivitySubscriber implements EventSubscriberInterface
 {
@@ -16,7 +17,7 @@ class ActivitySubscriber implements EventSubscriberInterface
         private SiteActivityRepository $repository,
         private EntityManagerInterface $em,
         private Security $security,
-        private CacheItemPoolInterface $cache,
+        private CacheInterface $cache,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -43,13 +44,16 @@ class ActivitySubscriber implements EventSubscriberInterface
         $user = $this->security->getUser();
         if ($user instanceof User) {
             $cacheKey = 'user_activity_' . $user->getId();
-            $item = $this->cache->getItem($cacheKey);
+            $needsUpdate = false;
 
-            if (!$item->isHit()) {
-                $user->setLastActivityAt($now);
-                $item->set(true);
+            $this->cache->get($cacheKey, function (ItemInterface $item) use (&$needsUpdate) {
                 $item->expiresAfter(120);
-                $this->cache->save($item);
+                $needsUpdate = true;
+                return true;
+            });
+
+            if ($needsUpdate) {
+                $user->setLastActivityAt($now);
             }
         }
 
