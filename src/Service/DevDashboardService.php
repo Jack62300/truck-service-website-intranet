@@ -40,16 +40,21 @@ class DevDashboardService
                 $tables = [];
                 $totalRows = 0;
 
-                $rows = $this->connection->fetchAllAssociative(
-                    "SELECT relname AS table_name, n_live_tup AS row_count
-                     FROM pg_stat_user_tables ORDER BY n_live_tup DESC"
+                // Get all user table names
+                $tableNames = $this->connection->fetchFirstColumn(
+                    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
                 );
 
-                foreach ($rows as $row) {
-                    $count = (int) $row['row_count'];
-                    $tables[] = ['name' => $row['table_name'], 'rows' => $count];
+                foreach ($tableNames as $tableName) {
+                    $count = (int) $this->connection->fetchOne(
+                        'SELECT COUNT(*) FROM "' . $tableName . '"'
+                    );
+                    $tables[] = ['name' => $tableName, 'rows' => $count];
                     $totalRows += $count;
                 }
+
+                // Sort by row count descending
+                usort($tables, fn($a, $b) => $b['rows'] <=> $a['rows']);
 
                 $dbSize = $this->connection->fetchOne("SELECT pg_database_size(current_database())");
                 $dbName = $this->connection->getDatabase();
