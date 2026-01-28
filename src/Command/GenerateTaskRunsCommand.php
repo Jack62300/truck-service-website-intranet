@@ -11,6 +11,7 @@ use App\Service\WorkShiftSettings;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -21,6 +22,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class GenerateTaskRunsCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private EntityManagerInterface $em,
         private TaskTemplateRepository $templateRepo,
@@ -38,6 +41,11 @@ class GenerateTaskRunsCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $shift = strtoupper((string) $input->getArgument('shift'));
         if (!in_array($shift, [TaskTemplate::SHIFT_DAY, TaskTemplate::SHIFT_NIGHT], true)) {
             $output->writeln('<error>Shift invalide. Utilise DAY ou NIGHT.</error>');
@@ -78,6 +86,7 @@ class GenerateTaskRunsCommand extends Command
         $this->em->flush();
 
         $output->writeln('<info>TaskRun générés pour ' . $businessDate->format('Y-m-d') . ' shift=' . $shift . '</info>');
+        $this->release();
         return Command::SUCCESS;
     }
 }

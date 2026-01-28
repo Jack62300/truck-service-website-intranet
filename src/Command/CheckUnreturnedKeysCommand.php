@@ -7,6 +7,7 @@ use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
@@ -17,6 +18,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class CheckUnreturnedKeysCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private KeyLoanRepository $keyLoanRepository,
         private EmailNotificationService $emailService,
@@ -27,6 +30,11 @@ class CheckUnreturnedKeysCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $io = new SymfonyStyle($input, $output);
 
         // Calculer la date limite (1 heure avant maintenant)
@@ -82,6 +90,7 @@ class CheckUnreturnedKeysCommand extends Command
 
         $io->success(sprintf('%d email(s) envoyé(s) avec succès.', $sentCount));
 
+        $this->release();
         return Command::SUCCESS;
     }
 }

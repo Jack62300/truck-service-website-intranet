@@ -7,6 +7,7 @@ use App\Repository\UserRepository;
 use App\Service\PlanningMailerService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -16,6 +17,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class SendWeeklyPlanningCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private UserRepository $userRepo,
         private PlanningShiftRepository $shiftRepo,
@@ -26,6 +29,11 @@ class SendWeeklyPlanningCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $today = new \DateTimeImmutable('today');
         $from = $today->modify('monday this week')->setTime(0,0);
         $to = $today->modify('sunday this week')->setTime(23,59,59);
@@ -50,6 +58,7 @@ class SendWeeklyPlanningCommand extends Command
         }
 
         $output->writeln(sprintf('OK: %d email(s) envoyés.', $sent));
+        $this->release();
         return Command::SUCCESS;
     }
 }

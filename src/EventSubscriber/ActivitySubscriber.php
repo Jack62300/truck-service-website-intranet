@@ -5,18 +5,18 @@ namespace App\EventSubscriber;
 use App\Entity\User;
 use App\Repository\SiteActivityRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 class ActivitySubscriber implements EventSubscriberInterface
 {
-    private ?\DateTimeImmutable $lastUpdate = null;
-
     public function __construct(
         private SiteActivityRepository $repository,
         private EntityManagerInterface $em,
-        private Security $security
+        private Security $security,
+        private CacheItemPoolInterface $cache,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -39,14 +39,17 @@ class ActivitySubscriber implements EventSubscriberInterface
         $activity->setLastActivityAt(new \DateTime());
 
         // Mise à jour de l'activité de l'utilisateur connecté
-        // Limité à une fois par minute pour éviter trop de requêtes DB
+        // Redis cache empêche les écritures DB trop fréquentes (1 écriture toutes les 2 min max)
         $user = $this->security->getUser();
         if ($user instanceof User) {
-            $lastActivity = $user->getLastActivityAt();
+            $cacheKey = 'user_activity_' . $user->getId();
+            $item = $this->cache->getItem($cacheKey);
 
-            // Met à jour seulement si plus d'1 minute depuis la dernière mise à jour
-            if ($lastActivity === null || $lastActivity->getTimestamp() < ($now->getTimestamp() - 60)) {
+            if (!$item->isHit()) {
                 $user->setLastActivityAt($now);
+                $item->set(true);
+                $item->expiresAfter(120);
+                $this->cache->save($item);
             }
         }
 

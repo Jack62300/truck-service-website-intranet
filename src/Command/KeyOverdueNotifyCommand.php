@@ -8,6 +8,7 @@ use App\Repository\SettingRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Mailer\MailerInterface;
@@ -15,10 +16,12 @@ use Symfony\Component\Mime\Email;
 
 #[AsCommand(
     name: 'app:key:notify-overdue',
-    description: 'Envoie un email si une clé n’est pas restituée après X minutes.'
+    description: 'Envoie un email si une clé n\'est pas restituée après X minutes.'
 )]
 class KeyOverdueNotifyCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private readonly KeyLoanRepository $loanRepo,
         private readonly SettingRepository $settingRepo,
@@ -31,6 +34,11 @@ class KeyOverdueNotifyCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $to = $this->settingRepo->getValue('key_alert_email');
         if (!$to) {
             $output->writeln('<error>Setting "key_alert_email" introuvable. Ajoute-le en base.</error>');
@@ -76,6 +84,7 @@ class KeyOverdueNotifyCommand extends Command
 
         $output->writeln(sprintf('Emails envoyés: %d', count($loans)));
 
+        $this->release();
         return Command::SUCCESS;
     }
 }

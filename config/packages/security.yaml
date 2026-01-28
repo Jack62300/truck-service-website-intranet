@@ -35,6 +35,11 @@ security:
       provider: app_user_provider
       custom_authenticator: App\Security\SectorLoginAuthenticator
 
+      login_throttling:
+        max_attempts: 5
+        interval: '15 minutes'
+        limiter: login
+
       remember_me:
         secret: '%kernel.secret%'
         lifetime: 2592000  # 30 jours en secondes

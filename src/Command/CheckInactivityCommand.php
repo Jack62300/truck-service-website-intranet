@@ -6,15 +6,18 @@ use App\Repository\SiteActivityRepository;
 use App\Service\AlertNotifierInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
     name: 'app:check-inactivity',
-    description: 'Vérifie l’inactivité du site et déclenche une alerte'
+    description: 'Vérifie l\'inactivité du site et déclenche une alerte'
 )]
 class CheckInactivityCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private SiteActivityRepository $repository,
         private AlertNotifierInterface $notifier,
@@ -25,6 +28,10 @@ class CheckInactivityCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
         $activity = $this->repository->getOrCreate();
         $last = $activity->getLastActivityAt();
 
@@ -39,6 +46,7 @@ class CheckInactivityCommand extends Command
             );
         }
 
+        $this->release();
         return Command::SUCCESS;
     }
 }

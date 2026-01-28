@@ -6,6 +6,7 @@ use App\Repository\MainLogRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -16,6 +17,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class MainLogRetentionPurgeCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private readonly MainLogRepository $repo,
         private readonly EntityManagerInterface $em,
@@ -40,6 +43,11 @@ class MainLogRetentionPurgeCommand extends Command
 
         $before = (new \DateTimeImmutable())->modify(sprintf('-%d years', $years));
 
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $logs = $this->repo->findClosedBefore($before, $batch);
 
         $output->writeln(sprintf(
@@ -62,6 +70,7 @@ class MainLogRetentionPurgeCommand extends Command
 
         $output->writeln(sprintf('Supprimées: %d', count($logs)));
 
+        $this->release();
         return Command::SUCCESS;
     }
 }

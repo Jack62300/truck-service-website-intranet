@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Service\IncidentRetentionManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LockableTrait;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -15,6 +16,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class IncidentRetentionPurgeCommand extends Command
 {
+    use LockableTrait;
+
     public function __construct(
         private readonly IncidentRetentionManager $manager,
         private readonly int $retentionYears,
@@ -36,6 +39,11 @@ class IncidentRetentionPurgeCommand extends Command
         $batch = (int)$input->getOption('batch');
         $dryRun = (bool)$input->getOption('dry-run');
 
+        if (!$this->lock()) {
+            $output->writeln('Commande déjà en cours d\'exécution.');
+            return Command::SUCCESS;
+        }
+
         $before = (new \DateTimeImmutable())->modify(sprintf('-%d years', $years));
 
         $output->writeln(sprintf(
@@ -55,6 +63,7 @@ class IncidentRetentionPurgeCommand extends Command
             $stats['files_missing'],
         ));
 
+        $this->release();
         return Command::SUCCESS;
     }
 }
