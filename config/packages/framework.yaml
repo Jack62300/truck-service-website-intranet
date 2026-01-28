@@ -2,14 +2,12 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    session: true
+    session:
+        handler_id: '%env(REDIS_URL)%/0'
+        cookie_secure: auto
+        cookie_samesite: lax
 
-    # Activer quand Redis est opérationnel sur le serveur :
-    # session:
-    #     handler_id: '%env(REDIS_URL)%/0'
-    #     cookie_secure: auto
-    #     cookie_samesite: lax
-    # lock: '%env(REDIS_URL)%/3'
+    lock: '%env(REDIS_URL)%/3'
 
 when@test:
     framework:
