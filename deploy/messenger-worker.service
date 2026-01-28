@@ -1,0 +1,22 @@
+[Unit]
+Description=Symfony Messenger Worker for TWV Intranet
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/twvparkintranet
+ExecStart=/usr/bin/php /var/www/twvparkintranet/bin/console messenger:consume async --time-limit=3600 --memory-limit=256M -vv
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=append:/var/log/twvparkintranet/messenger.log
+StandardError=append:/var/log/twvparkintranet/messenger-error.log
+
+# Environment
+Environment=APP_ENV=prod
+
+[Install]
+WantedBy=multi-user.target
