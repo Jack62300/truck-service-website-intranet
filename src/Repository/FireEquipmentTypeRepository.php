@@ -56,4 +56,14 @@ class FireEquipmentTypeRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findMaxDisplayOrder(): int
+    {
+        $result = $this->createQueryBuilder('t')
+            ->select('MAX(t.displayOrder)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return (int) ($result ?? 0);
+    }
 }

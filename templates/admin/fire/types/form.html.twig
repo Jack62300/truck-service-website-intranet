@@ -89,9 +89,10 @@
     border-color: var(--twv-primary);
 }
 
-.fire-form-input::placeholder,
-.fire-form-textarea::placeholder {
-    color: #78716c;
+.fire-form-select option {
+    background: #1e222a;
+    color: #fff;
+    padding: 8px;
 }
 
 .fire-form-row {
@@ -168,10 +169,70 @@
     color: var(--twv-white);
 }
 
+/* Color picker styling */
 input[type="color"].fire-form-input {
     height: 48px;
     padding: 4px;
     cursor: pointer;
+}
+
+/* Icon selector with preview */
+.icon-selector-wrapper {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.icon-selector-wrapper select {
+    flex: 1;
+}
+
+.icon-preview {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    font-size: 1.5rem;
+    transition: all 0.3s;
+}
+
+.icon-preview i {
+    color: var(--preview-color, #ef4444);
+}
+
+/* Color preview box */
+.color-selector-wrapper {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.color-selector-wrapper input[type="color"] {
+    flex: 1;
+    max-width: 150px;
+}
+
+.color-preview-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.2);
+    transition: background-color 0.3s;
+}
+
+.color-hex-display {
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--twv-light-gray);
+    background: rgba(0,0,0,0.3);
+    padding: 6px 12px;
+    border-radius: 6px;
+    min-width: 80px;
+    text-align: center;
 }
 </style>
 {% endblock %}
@@ -202,23 +263,26 @@ input[type="color"].fire-form-input {
                 </div>
             </div>
 
-            <div class="fire-form-row">
-                <div class="fire-form-group" style="flex: 2;">
-                    <label class="fire-form-label">Icône FontAwesome</label>
-                    {{ form_widget(form.icon, {'attr': {'class': 'fire-form-input', 'placeholder': 'Ex: fas fa-fire-extinguisher'}}) }}
-                    {{ form_errors(form.icon) }}
-                    <div class="fire-form-help">Classe CSS FontAwesome (fas fa-...)</div>
+            <div class="fire-form-group">
+                <label class="fire-form-label">Icône</label>
+                <div class="icon-selector-wrapper">
+                    {{ form_widget(form.icon, {'attr': {'class': 'fire-form-select', 'id': 'icon-select'}}) }}
+                    <div class="icon-preview" id="icon-preview">
+                        <i class="{{ form.vars.data.icon ?? 'fas fa-fire-extinguisher' }}"></i>
+                    </div>
                 </div>
-                <div class="fire-form-group">
-                    <label class="fire-form-label">Couleur</label>
-                    {{ form_widget(form.color, {'attr': {'class': 'fire-form-input', 'type': 'color'}}) }}
-                    {{ form_errors(form.color) }}
+                {{ form_errors(form.icon) }}
+                <div class="fire-form-help">Sélectionnez l'icône qui représente le type d'équipement</div>
+            </div>
+
+            <div class="fire-form-group">
+                <label class="fire-form-label">Couleur</label>
+                <div class="color-selector-wrapper">
+                    {{ form_widget(form.color, {'attr': {'class': 'fire-form-input', 'id': 'color-picker'}}) }}
+                    <div class="color-preview-box" id="color-preview" style="background-color: {{ form.vars.data.color ?? '#ef4444' }};"></div>
+                    <span class="color-hex-display" id="color-hex">{{ form.vars.data.color ?? '#ef4444' }}</span>
                 </div>
-                <div class="fire-form-group">
-                    <label class="fire-form-label">Ordre</label>
-                    {{ form_widget(form.displayOrder, {'attr': {'class': 'fire-form-input', 'min': 0}}) }}
-                    {{ form_errors(form.displayOrder) }}
-                </div>
+                {{ form_errors(form.color) }}
             </div>
 
             <div class="fire-form-group">
@@ -240,4 +304,38 @@ input[type="color"].fire-form-input {
         {{ form_end(form) }}
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const iconSelect = document.getElementById('icon-select');
+    const iconPreview = document.getElementById('icon-preview');
+    const colorPicker = document.getElementById('color-picker');
+    const colorPreview = document.getElementById('color-preview');
+    const colorHex = document.getElementById('color-hex');
+
+    // Update icon preview
+    function updateIconPreview() {
+        const selectedIcon = iconSelect.value || 'fas fa-fire-extinguisher';
+        const currentColor = colorPicker.value || '#ef4444';
+        iconPreview.innerHTML = '<i class="' + selectedIcon + '"></i>';
+        iconPreview.style.setProperty('--preview-color', currentColor);
+        iconPreview.querySelector('i').style.color = currentColor;
+    }
+
+    // Update color preview
+    function updateColorPreview() {
+        const color = colorPicker.value;
+        colorPreview.style.backgroundColor = color;
+        colorHex.textContent = color.toUpperCase();
+        updateIconPreview();
+    }
+
+    iconSelect.addEventListener('change', updateIconPreview);
+    colorPicker.addEventListener('input', updateColorPreview);
+
+    // Initial update
+    updateIconPreview();
+    updateColorPreview();
+});
+</script>
 {% endblock %}

@@ -45,13 +45,17 @@ class FireEquipmentAdminController extends AbstractController
 
     #[Route('/types/new', name: 'admin_fire_types_new', methods: ['GET', 'POST'])]
     #[IsGranted(Permission::FIRE_TYPE_ADMIN)]
-    public function typesNew(Request $request, EntityManagerInterface $em): Response
+    public function typesNew(Request $request, EntityManagerInterface $em, FireEquipmentTypeRepository $typeRepo): Response
     {
         $type = new FireEquipmentType();
         $form = $this->createForm(FireEquipmentTypeType::class, $type);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Auto-calculate displayOrder
+            $maxOrder = $typeRepo->findMaxDisplayOrder();
+            $type->setDisplayOrder($maxOrder + 1);
+
             $em->persist($type);
             $em->flush();
 
