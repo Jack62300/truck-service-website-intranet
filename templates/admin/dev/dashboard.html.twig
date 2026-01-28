@@ -1,0 +1,215 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Développeur - Monitoring{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/general.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-dev.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="dev-dashboard">
+
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="fas fa-server"></i>
+                Monitoring Serveur
+            </h1>
+            <p class="page-subtitle">Stats machine en temps réel via Node Exporter</p>
+        </div>
+        <div class="header-actions">
+            <span class="refresh-indicator" id="refreshIndicator">
+                <i class="fas fa-circle text-green"></i> Auto-refresh 10s
+            </span>
+            <a href="{{ path('admin_dashboard') }}" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    {% if metrics.error %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i>
+        Erreur de connexion au Node Exporter : {{ metrics.error }}
+    </div>
+    {% endif %}
+
+    <div class="widgets-grid" id="widgetsGrid">
+        {# CPU #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-blue"><i class="fas fa-microchip"></i></div>
+                <div class="widget-title">CPU</div>
+            </div>
+            <div class="widget-body">
+                <div class="widget-value" id="cpuValue">{{ metrics.cpu ? metrics.cpu.percent ~ '%' : 'N/A' }}</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="cpuBar" style="width: {{ metrics.cpu ? metrics.cpu.percent : 0 }}%" data-percent="{{ metrics.cpu ? metrics.cpu.percent : 0 }}"></div>
+                </div>
+                <div class="widget-label">Utilisation processeur</div>
+            </div>
+        </div>
+
+        {# RAM #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-purple"><i class="fas fa-memory"></i></div>
+                <div class="widget-title">RAM</div>
+            </div>
+            <div class="widget-body">
+                <div class="widget-value" id="ramValue">{{ metrics.ram ? metrics.ram.usedGb ~ ' / ' ~ metrics.ram.totalGb ~ ' GB' : 'N/A' }}</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="ramBar" style="width: {{ metrics.ram ? metrics.ram.percent : 0 }}%" data-percent="{{ metrics.ram ? metrics.ram.percent : 0 }}"></div>
+                </div>
+                <div class="widget-label" id="ramPercent">{{ metrics.ram ? metrics.ram.percent ~ '% utilisé' : '' }}</div>
+            </div>
+        </div>
+
+        {# Disque #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-yellow"><i class="fas fa-hdd"></i></div>
+                <div class="widget-title">Disque</div>
+            </div>
+            <div class="widget-body">
+                <div class="widget-value" id="diskValue">{{ metrics.disk ? metrics.disk.usedGb ~ ' / ' ~ metrics.disk.totalGb ~ ' GB' : 'N/A' }}</div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" id="diskBar" style="width: {{ metrics.disk ? metrics.disk.percent : 0 }}%" data-percent="{{ metrics.disk ? metrics.disk.percent : 0 }}"></div>
+                </div>
+                <div class="widget-label" id="diskPercent">{{ metrics.disk ? metrics.disk.percent ~ '% utilisé' : '' }}</div>
+            </div>
+        </div>
+
+        {# Load #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-cyan"><i class="fas fa-tachometer-alt"></i></div>
+                <div class="widget-title">Load Average</div>
+            </div>
+            <div class="widget-body">
+                <div class="load-values">
+                    <div class="load-item">
+                        <span class="load-label">1 min</span>
+                        <span class="load-val" id="load1">{{ metrics.load ? metrics.load.load1 : 'N/A' }}</span>
+                    </div>
+                    <div class="load-item">
+                        <span class="load-label">5 min</span>
+                        <span class="load-val" id="load5">{{ metrics.load ? metrics.load.load5 : 'N/A' }}</span>
+                    </div>
+                    <div class="load-item">
+                        <span class="load-label">15 min</span>
+                        <span class="load-val" id="load15">{{ metrics.load ? metrics.load.load15 : 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Réseau #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-green"><i class="fas fa-network-wired"></i></div>
+                <div class="widget-title">Réseau</div>
+            </div>
+            <div class="widget-body">
+                <div class="network-values">
+                    <div class="network-item">
+                        <i class="fas fa-arrow-down text-green"></i>
+                        <span class="network-label">RX</span>
+                        <span class="network-val" id="netRx">{{ metrics.network ? metrics.network.rxMb ~ ' MB' : 'N/A' }}</span>
+                    </div>
+                    <div class="network-item">
+                        <i class="fas fa-arrow-up text-red"></i>
+                        <span class="network-label">TX</span>
+                        <span class="network-val" id="netTx">{{ metrics.network ? metrics.network.txMb ~ ' MB' : 'N/A' }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {# Uptime #}
+        <div class="monitor-widget">
+            <div class="widget-header">
+                <div class="widget-icon bg-teal"><i class="fas fa-clock"></i></div>
+                <div class="widget-title">Uptime</div>
+            </div>
+            <div class="widget-body">
+                <div class="widget-value" id="uptimeValue">{{ metrics.uptime ? metrics.uptime.formatted : 'N/A' }}</div>
+                <div class="widget-label">Temps depuis le dernier redémarrage</div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+(function() {
+    function colorClass(percent) {
+        if (percent >= 90) return '#e74c3c';
+        if (percent >= 70) return '#f39c12';
+        return '#2ecc71';
+    }
+
+    function updateBar(barId, percent) {
+        const bar = document.getElementById(barId);
+        if (!bar) return;
+        bar.style.width = percent + '%';
+        bar.style.backgroundColor = colorClass(percent);
+        bar.dataset.percent = percent;
+    }
+
+    function refresh() {
+        const indicator = document.getElementById('refreshIndicator');
+        if (indicator) indicator.innerHTML = '<i class="fas fa-sync fa-spin text-blue"></i> Refresh...';
+
+        fetch('{{ path('admin_dev_api_stats') }}')
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) return;
+
+                if (data.cpu) {
+                    document.getElementById('cpuValue').textContent = data.cpu.percent + '%';
+                    updateBar('cpuBar', data.cpu.percent);
+                }
+                if (data.ram) {
+                    document.getElementById('ramValue').textContent = data.ram.usedGb + ' / ' + data.ram.totalGb + ' GB';
+                    document.getElementById('ramPercent').textContent = data.ram.percent + '% utilisé';
+                    updateBar('ramBar', data.ram.percent);
+                }
+                if (data.disk) {
+                    document.getElementById('diskValue').textContent = data.disk.usedGb + ' / ' + data.disk.totalGb + ' GB';
+                    document.getElementById('diskPercent').textContent = data.disk.percent + '% utilisé';
+                    updateBar('diskBar', data.disk.percent);
+                }
+                if (data.load) {
+                    document.getElementById('load1').textContent = data.load.load1;
+                    document.getElementById('load5').textContent = data.load.load5;
+                    document.getElementById('load15').textContent = data.load.load15;
+                }
+                if (data.network) {
+                    document.getElementById('netRx').textContent = data.network.rxMb + ' MB';
+                    document.getElementById('netTx').textContent = data.network.txMb + ' MB';
+                }
+                if (data.uptime) {
+                    document.getElementById('uptimeValue').textContent = data.uptime.formatted;
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (indicator) indicator.innerHTML = '<i class="fas fa-circle text-green"></i> Auto-refresh 10s';
+            });
+    }
+
+    // Apply initial colors
+    document.querySelectorAll('.progress-bar-fill').forEach(bar => {
+        const p = parseFloat(bar.dataset.percent || 0);
+        bar.style.backgroundColor = colorClass(p);
+    });
+
+    setInterval(refresh, 10000);
+})();
+</script>
+{% endblock %}
