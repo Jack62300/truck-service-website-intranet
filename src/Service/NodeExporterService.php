@@ -9,7 +9,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 class NodeExporterService
 {
     private const NODE_EXPORTER_URL = 'http://192.168.1.50:9100/metrics';
-    private const CACHE_TTL = 15;
+    private const CACHE_TTL = 2;
 
     public function __construct(
         private HttpClientInterface $httpClient,

@@ -151,15 +151,18 @@ class DashboardController extends AbstractController
                     ['label' => 'Types de blocage', 'route' => 'admin_blockage_type_index', 'icon' => 'fas fa-truck'],
                 ],
             ],
-            'developpeur' => [
+        ];
+
+        if ($this->isGranted('ROLE_DEV')) {
+            $menuCategories['developpeur'] = [
                 'title' => 'Développeur',
-                'icon' => 'fas fa-code',
+                'icon' => 'fas fa-terminal',
                 'color' => 'cyan',
                 'items' => [
                     ['label' => 'Monitoring Serveur', 'route' => 'admin_dev_dashboard', 'icon' => 'fas fa-server'],
                 ],
-            ],
-        ];
+            ];
+        }
 
         return $this->render('admin/dashboard.html.twig', [
             'stats' => $stats,

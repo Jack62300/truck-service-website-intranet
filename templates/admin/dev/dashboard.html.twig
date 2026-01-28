@@ -13,14 +13,14 @@
     <div class="page-header">
         <div class="header-left">
             <h1 class="page-title">
-                <i class="fas fa-server"></i>
-                Monitoring Serveur
+                <i class="fas fa-terminal"></i>
+                Espace Développeur
             </h1>
-            <p class="page-subtitle">Stats machine en temps réel via Node Exporter</p>
+            <p class="page-subtitle">Monitoring serveur & base de données en temps réel</p>
         </div>
         <div class="header-actions">
             <span class="refresh-indicator" id="refreshIndicator">
-                <i class="fas fa-circle text-green"></i> Auto-refresh 10s
+                <i class="fas fa-circle text-green"></i> Auto-refresh 2s
             </span>
             <a href="{{ path('admin_dashboard') }}" class="btn-back">
                 <i class="fas fa-arrow-left"></i> Retour
@@ -31,9 +31,14 @@
     {% if metrics.error %}
     <div class="alert alert-danger">
         <i class="fas fa-exclamation-triangle"></i>
-        Erreur de connexion au Node Exporter : {{ metrics.error }}
+        Erreur Node Exporter : {{ metrics.error }}
     </div>
     {% endif %}
+
+    {# ===== SECTION SERVEUR ===== #}
+    <div class="section-title-bar">
+        <i class="fas fa-server"></i> Serveur
+    </div>
 
     <div class="widgets-grid" id="widgetsGrid">
         {# CPU #}
@@ -140,6 +145,53 @@
         </div>
     </div>
 
+    {# ===== SECTION BASE DE DONNÉES ===== #}
+    <div class="section-title-bar">
+        <i class="fas fa-database"></i> Base de données
+        {% if dbStats.dbName %}
+            <span class="section-badge">{{ dbStats.dbName }}</span>
+        {% endif %}
+    </div>
+
+    <div class="db-summary-row">
+        <div class="db-stat-card">
+            <div class="db-stat-icon bg-indigo"><i class="fas fa-table"></i></div>
+            <div class="db-stat-info">
+                <span class="db-stat-value" id="dbTableCount">{{ dbStats.tableCount }}</span>
+                <span class="db-stat-label">Tables</span>
+            </div>
+        </div>
+        <div class="db-stat-card">
+            <div class="db-stat-icon bg-orange"><i class="fas fa-list-ol"></i></div>
+            <div class="db-stat-info">
+                <span class="db-stat-value" id="dbTotalRows">{{ dbStats.totalRows|number_format(0, ',', ' ') }}</span>
+                <span class="db-stat-label">Lignes totales</span>
+            </div>
+        </div>
+        <div class="db-stat-card">
+            <div class="db-stat-icon bg-pink"><i class="fas fa-weight-hanging"></i></div>
+            <div class="db-stat-info">
+                <span class="db-stat-value" id="dbSize">{{ dbStats.dbSizeMb ? dbStats.dbSizeMb ~ ' MB' : 'N/A' }}</span>
+                <span class="db-stat-label">Taille BDD</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="db-tables-container">
+        <div class="db-tables-header">
+            <h3><i class="fas fa-th-list"></i> Détail par table</h3>
+            <input type="text" class="db-search" id="tableSearch" placeholder="Rechercher une table...">
+        </div>
+        <div class="db-tables-grid" id="dbTablesGrid">
+            {% for table in dbStats.tables %}
+            <div class="db-table-row" data-name="{{ table.name }}">
+                <span class="db-table-name">{{ table.name }}</span>
+                <span class="db-table-count">{{ table.rows|number_format(0, ',', ' ') }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
 </div>
 {% endblock %}
 
@@ -161,6 +213,10 @@
         bar.dataset.percent = percent;
     }
 
+    function formatNumber(n) {
+        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    }
+
     function refresh() {
         const indicator = document.getElementById('refreshIndicator');
         if (indicator) indicator.innerHTML = '<i class="fas fa-sync fa-spin text-blue"></i> Refresh...';
@@ -168,48 +224,79 @@
         fetch('{{ path('admin_dev_api_stats') }}')
             .then(r => r.json())
             .then(data => {
-                if (data.error) return;
+                // Server metrics
+                const s = data.server;
+                if (s && !s.error) {
+                    if (s.cpu) {
+                        document.getElementById('cpuValue').textContent = s.cpu.percent + '%';
+                        updateBar('cpuBar', s.cpu.percent);
+                    }
+                    if (s.ram) {
+                        document.getElementById('ramValue').textContent = s.ram.usedGb + ' / ' + s.ram.totalGb + ' GB';
+                        document.getElementById('ramPercent').textContent = s.ram.percent + '% utilisé';
+                        updateBar('ramBar', s.ram.percent);
+                    }
+                    if (s.disk) {
+                        document.getElementById('diskValue').textContent = s.disk.usedGb + ' / ' + s.disk.totalGb + ' GB';
+                        document.getElementById('diskPercent').textContent = s.disk.percent + '% utilisé';
+                        updateBar('diskBar', s.disk.percent);
+                    }
+                    if (s.load) {
+                        document.getElementById('load1').textContent = s.load.load1;
+                        document.getElementById('load5').textContent = s.load.load5;
+                        document.getElementById('load15').textContent = s.load.load15;
+                    }
+                    if (s.network) {
+                        document.getElementById('netRx').textContent = s.network.rxMb + ' MB';
+                        document.getElementById('netTx').textContent = s.network.txMb + ' MB';
+                    }
+                    if (s.uptime) {
+                        document.getElementById('uptimeValue').textContent = s.uptime.formatted;
+                    }
+                }
 
-                if (data.cpu) {
-                    document.getElementById('cpuValue').textContent = data.cpu.percent + '%';
-                    updateBar('cpuBar', data.cpu.percent);
-                }
-                if (data.ram) {
-                    document.getElementById('ramValue').textContent = data.ram.usedGb + ' / ' + data.ram.totalGb + ' GB';
-                    document.getElementById('ramPercent').textContent = data.ram.percent + '% utilisé';
-                    updateBar('ramBar', data.ram.percent);
-                }
-                if (data.disk) {
-                    document.getElementById('diskValue').textContent = data.disk.usedGb + ' / ' + data.disk.totalGb + ' GB';
-                    document.getElementById('diskPercent').textContent = data.disk.percent + '% utilisé';
-                    updateBar('diskBar', data.disk.percent);
-                }
-                if (data.load) {
-                    document.getElementById('load1').textContent = data.load.load1;
-                    document.getElementById('load5').textContent = data.load.load5;
-                    document.getElementById('load15').textContent = data.load.load15;
-                }
-                if (data.network) {
-                    document.getElementById('netRx').textContent = data.network.rxMb + ' MB';
-                    document.getElementById('netTx').textContent = data.network.txMb + ' MB';
-                }
-                if (data.uptime) {
-                    document.getElementById('uptimeValue').textContent = data.uptime.formatted;
+                // Database stats
+                const db = data.database;
+                if (db && !db.error) {
+                    document.getElementById('dbTableCount').textContent = db.tableCount;
+                    document.getElementById('dbTotalRows').textContent = formatNumber(db.totalRows);
+                    document.getElementById('dbSize').textContent = db.dbSizeMb ? db.dbSizeMb + ' MB' : 'N/A';
+
+                    const grid = document.getElementById('dbTablesGrid');
+                    grid.innerHTML = '';
+                    db.tables.forEach(t => {
+                        const row = document.createElement('div');
+                        row.className = 'db-table-row';
+                        row.dataset.name = t.name;
+                        row.innerHTML = '<span class="db-table-name">' + t.name + '</span>' +
+                            '<span class="db-table-count">' + formatNumber(t.rows) + '</span>';
+                        grid.appendChild(row);
+                    });
+                    applyFilter();
                 }
             })
             .catch(() => {})
             .finally(() => {
-                if (indicator) indicator.innerHTML = '<i class="fas fa-circle text-green"></i> Auto-refresh 10s';
+                if (indicator) indicator.innerHTML = '<i class="fas fa-circle text-green"></i> Auto-refresh 2s';
             });
     }
 
-    // Apply initial colors
+    // Search filter
+    const searchInput = document.getElementById('tableSearch');
+    function applyFilter() {
+        const q = (searchInput ? searchInput.value : '').toLowerCase();
+        document.querySelectorAll('#dbTablesGrid .db-table-row').forEach(row => {
+            row.style.display = row.dataset.name.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+    if (searchInput) searchInput.addEventListener('input', applyFilter);
+
+    // Apply initial bar colors
     document.querySelectorAll('.progress-bar-fill').forEach(bar => {
-        const p = parseFloat(bar.dataset.percent || 0);
-        bar.style.backgroundColor = colorClass(p);
+        bar.style.backgroundColor = colorClass(parseFloat(bar.dataset.percent || 0));
     });
 
-    setInterval(refresh, 10000);
+    setInterval(refresh, 2000);
 })();
 </script>
 {% endblock %}
