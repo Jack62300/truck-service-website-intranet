@@ -94,14 +94,19 @@ class IncidentReportController extends AbstractController
 
             // Envoyer email de notification
             try {
-                $emailService->sendIncidentEmail(
+                $result = $emailService->sendIncidentEmail(
                     $report->getId(),
                     $report->getLocation() ?? 'Non spécifié',
                     $report->getSeverity() ?? 'non-définie',
                     $report->getDescription()
                 );
+                if (!$result) {
+                    error_log("Email incident #{$report->getId()}: Aucun contact 'incidents' actif trouvé");
+                } else {
+                    error_log("Email incident #{$report->getId()}: Email mis en file d'attente avec succès");
+                }
             } catch (\Exception $e) {
-                error_log("Erreur lors de l'envoi de l'email d'incident: " . $e->getMessage());
+                error_log("Erreur lors de l'envoi de l'email d'incident #{$report->getId()}: " . $e->getMessage());
             }
 
             // Page de succès
