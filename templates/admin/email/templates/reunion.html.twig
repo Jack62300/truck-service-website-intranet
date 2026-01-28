@@ -5,76 +5,160 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #e8f4f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #e8f4f5;">
+<body style="margin: 0; padding: 0; background-color: #e6f7f7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #e6f7f7;">
         <tr>
             <td align="center" style="padding: 40px 20px;">
-                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,128,128,0.12);">
+
+                <!-- Main Container -->
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 24px; box-shadow: 0 8px 40px rgba(0,128,128,0.12); overflow: hidden;">
+
                     <!-- Header -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #008080 0%, #006666 100%); padding: 35px 40px; border-radius: 12px 12px 0 0;">
+                        <td style="background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #2dd4bf 100%); padding: 0;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                    <td style="text-align: center;">
-                                        <div style="font-size: 40px; margin-bottom: 15px;">📅</div>
-                                        <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
-                                            Invitation Réunion
+                                    <td style="padding: 45px 50px; text-align: center;">
+                                        <!-- Calendar icon -->
+                                        <div style="display: inline-block; width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 20px; text-align: center; line-height: 80px; margin-bottom: 20px; box-shadow: 0 8px 20px rgba(0,0,0,0.1);">
+                                            <span style="font-size: 42px;">📅</span>
+                                        </div>
+                                        <h1 style="margin: 0; color: #ffffff; font-size: 32px; font-weight: 800; text-transform: uppercase; letter-spacing: 3px;">
+                                            Invitation
                                         </h1>
+                                        <p style="margin: 10px 0 0; color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500;">
+                                            Réunion de travail
+                                        </p>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
-                    <!-- Subject Card -->
+
+                    <!-- Meeting subject card -->
                     <tr>
-                        <td style="padding: 30px 40px 0;">
-                            <div style="background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%); border-radius: 10px; padding: 20px; text-align: center;">
-                                <p style="margin: 0 0 8px; color: #006666; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Sujet de la réunion</p>
-                                <h2 style="margin: 0; color: #004d4d; font-size: 20px; font-weight: 600;">
+                        <td style="padding: 35px 50px 25px;">
+                            <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius: 16px; padding: 28px 32px; text-align: center; border: 1px solid #99f6e4;">
+                                <p style="margin: 0 0 12px; color: #0d9488; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;">
+                                    Sujet de la réunion
+                                </p>
+                                <h2 style="margin: 0; color: #134e4a; font-size: 22px; font-weight: 700;">
                                     {{ subject }}
                                 </h2>
                             </div>
                         </td>
                     </tr>
-                    <!-- Content -->
+
+                    <!-- Date/Time info cards -->
                     <tr>
-                        <td style="padding: 30px 40px 40px;">
-                            <div style="color: #333; font-size: 15px; line-height: 1.8;">
-                                {{ content|nl2br }}
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Call to Action -->
-                    <tr>
-                        <td style="padding: 0 40px 30px;">
-                            <div style="background-color: #f0fafa; border-radius: 10px; padding: 20px; text-align: center; border: 2px dashed #80cbc4;">
-                                <p style="margin: 0 0 5px; color: #006666; font-size: 14px; font-weight: 600;">
-                                    📌 Pensez à confirmer votre présence
-                                </p>
-                                <p style="margin: 0; color: #666; font-size: 13px;">
-                                    Merci de préparer les éléments nécessaires pour cette réunion
-                                </p>
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Footer -->
-                    <tr>
-                        <td style="padding: 25px 40px; background-color: #006666; border-radius: 0 0 12px 12px;">
+                        <td style="padding: 0 50px 30px;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                    <td style="text-align: center;">
-                                        <p style="margin: 0; color: rgba(255,255,255,0.9); font-size: 12px;">
-                                            TWV Security - Organisation & Planification
-                                        </p>
-                                        <p style="margin: 8px 0 0; color: #81e6d9; font-size: 11px;">
-                                            Ensemble, construisons l'avenir
-                                        </p>
+                                    <td style="width: 48%; vertical-align: top;">
+                                        <div style="background: #f8fafc; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #e2e8f0;">
+                                            <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 10px; margin: 0 auto 12px; text-align: center; line-height: 45px;">
+                                                <span style="font-size: 22px;">📆</span>
+                                            </div>
+                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Date d'envoi</p>
+                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ "now"|date("d/m/Y") }}</p>
+                                        </div>
+                                    </td>
+                                    <td style="width: 4%;"></td>
+                                    <td style="width: 48%; vertical-align: top;">
+                                        <div style="background: #f8fafc; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #e2e8f0;">
+                                            <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 10px; margin: 0 auto 12px; text-align: center; line-height: 45px;">
+                                                <span style="font-size: 22px;">🕐</span>
+                                            </div>
+                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Envoyé à</p>
+                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ "now"|date("H:i") }}</p>
+                                        </div>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 10px 50px 35px;">
+                            <div style="color: #374151; font-size: 15px; line-height: 1.9;">
+                                {{ content|nl2br }}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Preparation tips -->
+                    <tr>
+                        <td style="padding: 0 50px 35px;">
+                            <div style="background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 14px; padding: 22px 28px; border: 1px solid #fcd34d;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td style="width: 50px; vertical-align: top;">
+                                            <span style="font-size: 28px;">💡</span>
+                                        </td>
+                                        <td>
+                                            <p style="margin: 0 0 8px; color: #92400e; font-size: 14px; font-weight: 700;">
+                                                Pensez à préparer
+                                            </p>
+                                            <ul style="margin: 0; padding-left: 18px; color: #a16207; font-size: 13px; line-height: 1.8;">
+                                                <li>Vos questions et points à aborder</li>
+                                                <li>Les documents nécessaires</li>
+                                                <li>De quoi prendre des notes</li>
+                                            </ul>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- RSVP -->
+                    <tr>
+                        <td style="padding: 0 50px 40px;">
+                            <div style="background: #f0fdf4; border: 2px dashed #22c55e; border-radius: 14px; padding: 22px; text-align: center;">
+                                <p style="margin: 0 0 5px; color: #166534; font-size: 15px; font-weight: 700;">
+                                    ✅ Merci de confirmer votre présence
+                                </p>
+                                <p style="margin: 0; color: #15803d; font-size: 13px;">
+                                    Répondez à cet email pour confirmer votre participation
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Signature -->
+                    <tr>
+                        <td style="padding: 0 50px 35px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td>
+                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 13px;">Cordialement,</p>
+                                        <p style="margin: 0; color: #0d9488; font-size: 18px; font-weight: 700;">L'équipe TWV Security</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); padding: 30px 50px; text-align: center;">
+                            <p style="margin: 0 0 8px; color: #99f6e4; font-size: 14px; font-weight: 600; letter-spacing: 1px;">
+                                🤝 Ensemble, construisons l'avenir
+                            </p>
+                            <p style="margin: 0; color: rgba(255,255,255,0.7); font-size: 12px;">
+                                TWV Security - Organisation & Planification
+                            </p>
+                            <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
+                                <p style="margin: 0; color: rgba(255,255,255,0.5); font-size: 11px;">
+                                    © {{ "now"|date("Y") }} TWV Security. Tous droits réservés.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+
                 </table>
+
             </td>
         </tr>
     </table>

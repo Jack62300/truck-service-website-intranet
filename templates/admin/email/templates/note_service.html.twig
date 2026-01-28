@@ -5,71 +5,151 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f0f4f0; font-family: 'Georgia', 'Times New Roman', serif;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f0f4f0;">
+<body style="margin: 0; padding: 0; background-color: #f5f5f0; font-family: 'Georgia', 'Times New Roman', Times, serif; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f5f0;">
         <tr>
             <td align="center" style="padding: 40px 20px;">
-                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
-                    <!-- Header -->
+
+                <!-- Main Container - Document style -->
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; box-shadow: 0 2px 20px rgba(0,0,0,0.1);">
+
+                    <!-- Top border accent -->
                     <tr>
-                        <td style="background-color: #2d5a27; padding: 25px 40px; border-bottom: 4px solid #1a3c17;">
+                        <td style="height: 8px; background: linear-gradient(90deg, #166534, #22c55e, #166534);"></td>
+                    </tr>
+
+                    <!-- Header - Official document style -->
+                    <tr>
+                        <td style="padding: 40px 50px 30px; border-bottom: 3px double #166534;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td style="text-align: center;">
-                                        <h1 style="margin: 0; color: #ffffff; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 3px;">
+                                        <!-- Company header -->
+                                        <div style="margin-bottom: 20px;">
+                                            <span style="display: inline-block; width: 70px; height: 70px; background: linear-gradient(135deg, #166534 0%, #22c55e 100%); border-radius: 50%; text-align: center; line-height: 70px; box-shadow: 0 4px 12px rgba(22,101,52,0.3);">
+                                                <span style="font-size: 32px;">📋</span>
+                                            </span>
+                                        </div>
+                                        <h1 style="margin: 0; color: #166534; font-size: 28px; font-weight: 700; text-transform: uppercase; letter-spacing: 6px;">
                                             Note de Service
                                         </h1>
+                                        <div style="width: 80px; height: 3px; background: #166534; margin: 15px auto 0;"></div>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
-                    <!-- Subject Line -->
+
+                    <!-- Reference and Date -->
                     <tr>
-                        <td style="padding: 30px 40px 0;">
+                        <td style="padding: 25px 50px; background-color: #f0fdf4; border-bottom: 1px solid #dcfce7;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                    <td style="border-bottom: 2px solid #2d5a27; padding-bottom: 15px;">
-                                        <p style="margin: 0; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Objet</p>
-                                        <h2 style="margin: 8px 0 0; color: #2d5a27; font-size: 18px; font-weight: 600;">
-                                            {{ subject }}
-                                        </h2>
+                                    <td style="width: 50%;">
+                                        <p style="margin: 0; color: #166534; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                                            Référence
+                                        </p>
+                                        <p style="margin: 5px 0 0; color: #374151; font-size: 14px; font-family: 'Courier New', monospace;">
+                                            NS-{{ "now"|date("Ymd-His") }}
+                                        </p>
                                     </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
-                    <!-- Date -->
-                    <tr>
-                        <td style="padding: 20px 40px 0;">
-                            <p style="margin: 0; color: #666; font-size: 13px; text-align: right;">
-                                Date : {{ "now"|date("d/m/Y") }}
-                            </p>
-                        </td>
-                    </tr>
-                    <!-- Content -->
-                    <tr>
-                        <td style="padding: 30px 40px 40px;">
-                            <div style="color: #333; font-size: 15px; line-height: 1.9; text-align: justify;">
-                                {{ content|nl2br }}
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Footer -->
-                    <tr>
-                        <td style="padding: 20px 40px; background-color: #f8f9f8; border-top: 1px solid #e0e5e0;">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td style="text-align: center;">
-                                        <p style="margin: 0; color: #666; font-size: 11px; font-style: italic;">
-                                            Cette note de service doit être lue et appliquée par l'ensemble du personnel concerné.
+                                    <td style="width: 50%; text-align: right;">
+                                        <p style="margin: 0; color: #166534; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                                            Date
+                                        </p>
+                                        <p style="margin: 5px 0 0; color: #374151; font-size: 14px;">
+                                            {{ "now"|date("d/m/Y") }}
                                         </p>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
+
+                    <!-- Subject -->
+                    <tr>
+                        <td style="padding: 30px 50px 25px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td>
+                                        <p style="margin: 0 0 8px; color: #166534; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
+                                            Objet
+                                        </p>
+                                        <div style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-left: 4px solid #166534; padding: 15px 20px; border-radius: 0 8px 8px 0;">
+                                            <h2 style="margin: 0; color: #14532d; font-size: 18px; font-weight: 700;">
+                                                {{ subject }}
+                                            </h2>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 20px 50px 40px;">
+                            <div style="color: #374151; font-size: 15px; line-height: 2; text-align: justify;">
+                                {{ content|nl2br }}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Application notice -->
+                    <tr>
+                        <td style="padding: 0 50px 35px;">
+                            <div style="background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; padding: 18px 22px;">
+                                <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                    <tr>
+                                        <td style="width: 40px; vertical-align: top;">
+                                            <span style="font-size: 24px;">⚠️</span>
+                                        </td>
+                                        <td>
+                                            <p style="margin: 0; color: #92400e; font-size: 13px; font-weight: 600;">
+                                                Application immédiate
+                                            </p>
+                                            <p style="margin: 5px 0 0; color: #a16207; font-size: 12px;">
+                                                Cette note de service doit être lue et appliquée par l'ensemble du personnel concerné dès réception.
+                                            </p>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Signature -->
+                    <tr>
+                        <td style="padding: 0 50px 40px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="text-align: right;">
+                                        <p style="margin: 0 0 5px; color: #6b7280; font-size: 13px; font-style: italic;">
+                                            La Direction
+                                        </p>
+                                        <p style="margin: 0; color: #166534; font-size: 16px; font-weight: 700;">
+                                            TWV Security
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #166534 0%, #15803d 100%); padding: 25px 50px; text-align: center;">
+                            <p style="margin: 0; color: rgba(255,255,255,0.9); font-size: 12px;">
+                                Document officiel - TWV Security - {{ "now"|date("Y") }}
+                            </p>
+                            <p style="margin: 8px 0 0; color: rgba(255,255,255,0.6); font-size: 11px;">
+                                Ce document est à usage interne uniquement
+                            </p>
+                        </td>
+                    </tr>
+
                 </table>
+
             </td>
         </tr>
     </table>

@@ -5,59 +5,109 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0a0a0a;">
         <tr>
             <td align="center" style="padding: 40px 20px;">
-                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #1a1a1a; border-radius: 12px; border: 1px solid #333;">
+
+                <!-- Main Container -->
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #141414; border-radius: 20px; overflow: hidden; border: 1px solid #2a2a2a;">
+
+                    <!-- Top accent line -->
+                    <tr>
+                        <td style="height: 4px; background: linear-gradient(90deg, #f97316, #fb923c, #f97316);"></td>
+                    </tr>
+
                     <!-- Header -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #e67e22 0%, #d35400 100%); padding: 30px 40px; border-radius: 12px 12px 0 0;">
+                        <td style="padding: 40px 50px 30px;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td>
-                                        <div style="display: flex; align-items: center;">
-                                            <span style="font-size: 28px; margin-right: 12px;">🛡️</span>
-                                            <div>
-                                                <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
-                                                    TWV Security
-                                                </h1>
-                                                <p style="margin: 5px 0 0; color: rgba(255,255,255,0.9); font-size: 13px;">
-                                                    {{ subject }}
-                                                </p>
+                                        <!-- Logo TWV -->
+                                        <div style="display: inline-block; margin-bottom: 25px;">
+                                            <div style="display: inline-block; vertical-align: middle; width: 60px; height: 60px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border-radius: 14px; text-align: center; line-height: 60px; box-shadow: 0 8px 24px rgba(249,115,22,0.3);">
+                                                <span style="font-size: 28px;">🛡️</span>
                                             </div>
+                                            <div style="display: inline-block; vertical-align: middle; margin-left: 16px;">
+                                                <span style="display: block; color: #ffffff; font-size: 26px; font-weight: 800; letter-spacing: 3px;">TWV</span>
+                                                <span style="display: block; color: #f97316; font-size: 11px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase;">SECURITY</span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td style="text-align: right; vertical-align: top;">
+                                        <span style="display: inline-block; background: rgba(249,115,22,0.15); color: #f97316; padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 600; border: 1px solid rgba(249,115,22,0.3);">
+                                            {{ "now"|date("d/m/Y") }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Subject banner -->
+                    <tr>
+                        <td style="padding: 0 50px 35px;">
+                            <div style="background: linear-gradient(135deg, #1c1c1c 0%, #252525 100%); border-radius: 14px; padding: 25px 30px; border-left: 4px solid #f97316;">
+                                <p style="margin: 0 0 8px; color: #f97316; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;">
+                                    OBJET DU MESSAGE
+                                </p>
+                                <h1 style="margin: 0; color: #ffffff; font-size: 22px; font-weight: 700;">
+                                    {{ subject }}
+                                </h1>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 0 50px 40px;">
+                            <div style="color: #d1d5db; font-size: 15px; line-height: 1.9;">
+                                {{ content|nl2br }}
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Signature block -->
+                    <tr>
+                        <td style="padding: 0 50px 40px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background: #1c1c1c; border-radius: 14px; overflow: hidden;">
+                                <tr>
+                                    <td style="width: 6px; background: linear-gradient(180deg, #f97316, #ea580c);"></td>
+                                    <td style="padding: 25px 30px;">
+                                        <p style="margin: 0 0 5px; color: #9ca3af; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Cordialement,</p>
+                                        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 600;">L'équipe TWV Security</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td style="background: #0c0c0c; padding: 30px 50px; border-top: 1px solid #2a2a2a;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <p style="margin: 0 0 12px; color: #f97316; font-size: 13px; font-weight: 700; letter-spacing: 3px;">
+                                            VOTRE SÉCURITÉ, NOTRE PRIORITÉ
+                                        </p>
+                                        <p style="margin: 0; color: #6b7280; font-size: 12px;">
+                                            TWV Security - Protection & Surveillance Professionnelle
+                                        </p>
+                                        <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #2a2a2a;">
+                                            <p style="margin: 0; color: #4b5563; font-size: 11px;">
+                                                © {{ "now"|date("Y") }} TWV Security. Tous droits réservés.
+                                            </p>
                                         </div>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
-                    <!-- Content -->
-                    <tr>
-                        <td style="padding: 40px;">
-                            <div style="color: #cccccc; font-size: 15px; line-height: 1.8;">
-                                {{ content|nl2br }}
-                            </div>
-                        </td>
-                    </tr>
-                    <!-- Footer -->
-                    <tr>
-                        <td style="padding: 25px 40px; background-color: #111; border-radius: 0 0 12px 12px; border-top: 1px solid #333;">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td style="text-align: center;">
-                                        <p style="margin: 0; color: #666; font-size: 12px;">
-                                            TWV Security - Protection & Surveillance
-                                        </p>
-                                        <p style="margin: 5px 0 0; color: #e67e22; font-size: 11px; letter-spacing: 1px;">
-                                            VOTRE SÉCURITÉ, NOTRE PRIORITÉ
-                                        </p>
-                                    </td>
-                                </tr>
-                            </table>
-                        </td>
-                    </tr>
+
                 </table>
+
             </td>
         </tr>
     </table>
