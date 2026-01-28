@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Repository\UserRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Contracts\Cache\CacheInterface;
@@ -14,20 +13,27 @@ class DevDashboardService
         private Connection $connection,
         private CacheInterface $cache,
         private KernelInterface $kernel,
-        private UserRepository $userRepository,
     ) {}
 
     public function getAllStats(): array
     {
+        $safe = function (callable $fn, array $fallback): array {
+            try {
+                return $fn();
+            } catch (\Throwable $e) {
+                return array_merge($fallback, ['error' => $e->getMessage()]);
+            }
+        };
+
         return [
-            'database' => $this->getDatabaseStats(),
-            'php' => $this->getPhpInfo(),
-            'application' => $this->getAppStats(),
-            'messenger' => $this->getMessengerStats(),
-            'logs' => $this->getRecentLogs(),
-            'disk' => $this->getDiskUsage(),
-            'git' => $this->getGitInfo(),
-            'users' => $this->getUserStats(),
+            'database' => $safe($this->getDatabaseStats(...), ['tableCount' => 0, 'totalRows' => 0, 'tables' => [], 'dbSizeMb' => null, 'dbName' => null, 'pgVersion' => null, 'activeConnections' => 0, 'totalConnections' => 0, 'maxConnections' => 0]),
+            'php' => $safe($this->getPhpInfo(...), ['version' => PHP_VERSION, 'extensionCount' => 0, 'opcache' => null]),
+            'application' => $safe($this->getAppStats(...), ['symfonyVersion' => '?', 'environment' => 'prod', 'debug' => false, 'entityCount' => 0, 'controllerCount' => 0, 'serviceCount' => 0, 'commandCount' => 0, 'templateCount' => 0]),
+            'messenger' => $safe($this->getMessengerStats(...), ['pending' => 0, 'delayed' => 0, 'processing' => 0, 'failed' => 0]),
+            'logs' => $safe($this->getRecentLogs(...), ['entries' => [], 'fileSizeMb' => 0]),
+            'disk' => $safe($this->getDiskUsage(...), []),
+            'git' => $safe($this->getGitInfo(...), ['commitHash' => 'N/A', 'commitFull' => '', 'commitMessage' => 'N/A', 'commitDate' => '', 'branch' => 'N/A', 'totalCommits' => 0, 'lastTags' => []]),
+            'users' => $safe($this->getUserStats(...), ['total' => 0, 'active' => 0, 'inactive' => 0, 'onlineNow' => 0, 'last24h' => 0, 'neverLoggedIn' => 0, 'recentLogins' => []]),
         ];
     }
 
@@ -36,57 +42,48 @@ class DevDashboardService
         return $this->cache->get('dev_database_stats', function (ItemInterface $item): array {
             $item->expiresAfter(30);
 
-            try {
-                $tables = [];
-                $totalRows = 0;
+            $tables = [];
+            $totalRows = 0;
 
-                // Get all user table names
-                $tableNames = $this->connection->fetchFirstColumn(
-                    "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
+            $tableNames = $this->connection->fetchFirstColumn(
+                "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
+            );
+
+            foreach ($tableNames as $tableName) {
+                $count = (int) $this->connection->fetchOne(
+                    'SELECT COUNT(*) FROM "' . $tableName . '"'
                 );
-
-                foreach ($tableNames as $tableName) {
-                    $count = (int) $this->connection->fetchOne(
-                        'SELECT COUNT(*) FROM "' . $tableName . '"'
-                    );
-                    $tables[] = ['name' => $tableName, 'rows' => $count];
-                    $totalRows += $count;
-                }
-
-                // Sort by row count descending
-                usort($tables, fn($a, $b) => $b['rows'] <=> $a['rows']);
-
-                $dbSize = $this->connection->fetchOne("SELECT pg_database_size(current_database())");
-                $dbName = $this->connection->getDatabase();
-
-                // PostgreSQL version
-                $pgVersion = $this->connection->fetchOne("SHOW server_version");
-
-                // Active connections
-                $activeConns = (int) $this->connection->fetchOne(
-                    "SELECT count(*) FROM pg_stat_activity WHERE state = 'active'"
-                );
-                $totalConns = (int) $this->connection->fetchOne(
-                    "SELECT count(*) FROM pg_stat_activity"
-                );
-                $maxConns = (int) $this->connection->fetchOne("SHOW max_connections");
-
-                return [
-                    'error' => null,
-                    'tableCount' => count($tables),
-                    'totalRows' => $totalRows,
-                    'tables' => $tables,
-                    'dbSize' => $dbSize ? (int) $dbSize : null,
-                    'dbSizeMb' => $dbSize ? round((int) $dbSize / 1048576, 1) : null,
-                    'dbName' => $dbName,
-                    'pgVersion' => $pgVersion,
-                    'activeConnections' => $activeConns,
-                    'totalConnections' => $totalConns,
-                    'maxConnections' => $maxConns,
-                ];
-            } catch (\Throwable $e) {
-                return ['error' => $e->getMessage(), 'tableCount' => 0, 'totalRows' => 0, 'tables' => [], 'dbSizeMb' => null, 'dbName' => null, 'pgVersion' => null, 'activeConnections' => 0, 'totalConnections' => 0, 'maxConnections' => 0];
+                $tables[] = ['name' => $tableName, 'rows' => $count];
+                $totalRows += $count;
             }
+
+            usort($tables, fn($a, $b) => $b['rows'] <=> $a['rows']);
+
+            $dbSize = $this->connection->fetchOne("SELECT pg_database_size(current_database())");
+            $dbName = $this->connection->getDatabase();
+            $pgVersion = $this->connection->fetchOne("SHOW server_version");
+
+            $activeConns = (int) $this->connection->fetchOne(
+                "SELECT count(*) FROM pg_stat_activity WHERE state = 'active'"
+            );
+            $totalConns = (int) $this->connection->fetchOne(
+                "SELECT count(*) FROM pg_stat_activity"
+            );
+            $maxConns = (int) $this->connection->fetchOne("SHOW max_connections");
+
+            return [
+                'error' => null,
+                'tableCount' => count($tables),
+                'totalRows' => $totalRows,
+                'tables' => $tables,
+                'dbSize' => $dbSize ? (int) $dbSize : null,
+                'dbSizeMb' => $dbSize ? round((int) $dbSize / 1048576, 1) : null,
+                'dbName' => $dbName,
+                'pgVersion' => $pgVersion,
+                'activeConnections' => $activeConns,
+                'totalConnections' => $totalConns,
+                'maxConnections' => $maxConns,
+            ];
         });
     }
 
@@ -95,6 +92,7 @@ class DevDashboardService
         $opcache = function_exists('opcache_get_status') ? @opcache_get_status(false) : null;
 
         return [
+            'error' => null,
             'version' => PHP_VERSION,
             'sapi' => php_sapi_name(),
             'memoryLimit' => ini_get('memory_limit'),
@@ -116,18 +114,11 @@ class DevDashboardService
     public function getAppStats(): array
     {
         return $this->cache->get('dev_app_stats', function (ItemInterface $item): array {
-            $item->expiresAfter(30);
+            $item->expiresAfter(60);
 
             $projectDir = $this->kernel->getProjectDir();
-
-            // Symfony version
             $symfonyVersion = \Symfony\Component\HttpKernel\Kernel::VERSION;
 
-            // Environment
-            $env = $this->kernel->getEnvironment();
-            $debug = $this->kernel->isDebug();
-
-            // Count entities, controllers, services
             $entityCount = count(glob($projectDir . '/src/Entity/*.php') ?: []);
             $controllerCount = count(glob($projectDir . '/src/Controller/**/*.php') ?: []) + count(glob($projectDir . '/src/Controller/*.php') ?: []);
             $serviceCount = count(glob($projectDir . '/src/Service/*.php') ?: []);
@@ -135,9 +126,10 @@ class DevDashboardService
             $templateCount = $this->countFiles($projectDir . '/templates', '*.twig');
 
             return [
+                'error' => null,
                 'symfonyVersion' => $symfonyVersion,
-                'environment' => $env,
-                'debug' => $debug,
+                'environment' => $this->kernel->getEnvironment(),
+                'debug' => $this->kernel->isDebug(),
                 'entityCount' => $entityCount,
                 'controllerCount' => $controllerCount,
                 'serviceCount' => $serviceCount,
@@ -152,35 +144,35 @@ class DevDashboardService
         return $this->cache->get('dev_messenger_stats', function (ItemInterface $item): array {
             $item->expiresAfter(10);
 
-            try {
-                $pending = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NULL AND available_at <= NOW()"
-                );
-                $delayed = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NULL AND available_at > NOW()"
-                );
-                $processing = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NOT NULL"
-                );
+            // Check if messenger_messages table exists
+            $tableExists = (bool) $this->connection->fetchOne(
+                "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'messenger_messages')"
+            );
 
-                // Failed messages
-                $failed = 0;
-                try {
-                    $failed = (int) $this->connection->fetchOne(
-                        "SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'failed'"
-                    );
-                } catch (\Throwable) {}
-
-                return [
-                    'error' => null,
-                    'pending' => $pending,
-                    'delayed' => $delayed,
-                    'processing' => $processing,
-                    'failed' => $failed,
-                ];
-            } catch (\Throwable $e) {
-                return ['error' => $e->getMessage(), 'pending' => 0, 'delayed' => 0, 'processing' => 0, 'failed' => 0];
+            if (!$tableExists) {
+                return ['error' => null, 'pending' => 0, 'delayed' => 0, 'processing' => 0, 'failed' => 0];
             }
+
+            $pending = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NULL AND available_at <= NOW()"
+            );
+            $delayed = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NULL AND available_at > NOW()"
+            );
+            $processing = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM messenger_messages WHERE delivered_at IS NOT NULL"
+            );
+            $failed = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM messenger_messages WHERE queue_name = 'failed'"
+            );
+
+            return [
+                'error' => null,
+                'pending' => $pending,
+                'delayed' => $delayed,
+                'processing' => $processing,
+                'failed' => $failed,
+            ];
         });
     }
 
@@ -188,49 +180,87 @@ class DevDashboardService
     {
         $projectDir = $this->kernel->getProjectDir();
         $env = $this->kernel->getEnvironment();
-        $logFile = $projectDir . '/var/log/' . $env . '.log';
 
-        if (!file_exists($logFile)) {
-            return ['error' => 'Fichier log introuvable', 'entries' => [], 'fileSize' => 0];
+        // Try file log first
+        $logFile = $projectDir . '/var/log/' . $env . '.log';
+        if (file_exists($logFile)) {
+            return $this->readLogFile($logFile);
         }
 
+        // In prod: read from journalctl (systemd)
+        $output = @shell_exec('journalctl -u php*-fpm -n 30 --no-pager -o short-iso 2>/dev/null');
+        if ($output && trim($output) !== '') {
+            return $this->parseLogLines(explode("\n", trim($output)));
+        }
+
+        // Try syslog
+        $output = @shell_exec('tail -n 30 /var/log/syslog 2>/dev/null');
+        if ($output && trim($output) !== '') {
+            return $this->parseLogLines(explode("\n", trim($output)));
+        }
+
+        // Try nginx error log
+        $output = @shell_exec('tail -n 30 /var/log/nginx/error.log 2>/dev/null');
+        if ($output && trim($output) !== '') {
+            return $this->parseLogLines(explode("\n", trim($output)));
+        }
+
+        return ['error' => null, 'entries' => [], 'fileSizeMb' => 0, 'source' => 'none'];
+    }
+
+    private function readLogFile(string $logFile): array
+    {
         $fileSize = filesize($logFile);
         $entries = [];
 
-        // Read last 2KB of the file
         $fp = fopen($logFile, 'r');
         if ($fp) {
-            $readBytes = min($fileSize, 4096);
-            fseek($fp, -$readBytes, SEEK_END);
-            $content = fread($fp, $readBytes);
+            $readBytes = min($fileSize, 8192);
+            if ($readBytes > 0) {
+                fseek($fp, -$readBytes, SEEK_END);
+                $content = fread($fp, $readBytes);
+            } else {
+                $content = '';
+            }
             fclose($fp);
 
-            $lines = array_filter(explode("\n", $content));
-            $lines = array_slice($lines, -20);
+            return $this->parseLogLines(explode("\n", $content), $fileSize);
+        }
 
-            foreach ($lines as $line) {
-                $level = 'INFO';
-                if (preg_match('/\.(DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY)\b/', $line, $m)) {
-                    $level = $m[1];
-                }
-                $entries[] = [
-                    'line' => mb_substr(trim($line), 0, 200),
-                    'level' => $level,
-                ];
+        return ['error' => null, 'entries' => [], 'fileSizeMb' => round($fileSize / 1048576, 2), 'source' => 'file'];
+    }
+
+    private function parseLogLines(array $lines, int $fileSize = 0): array
+    {
+        $lines = array_filter($lines, fn($l) => trim($l) !== '');
+        $lines = array_slice($lines, -25);
+
+        $entries = [];
+        foreach ($lines as $line) {
+            $level = 'INFO';
+            if (preg_match('/\b(DEBUG|INFO|NOTICE|WARNING|ERROR|CRITICAL|ALERT|EMERGENCY|error|warn|crit)\b/i', $line, $m)) {
+                $level = strtoupper($m[1]);
+                if ($level === 'WARN') $level = 'WARNING';
+                if ($level === 'CRIT') $level = 'CRITICAL';
             }
+            $entries[] = [
+                'line' => mb_substr(trim($line), 0, 250),
+                'level' => $level,
+            ];
         }
 
         return [
             'error' => null,
             'entries' => $entries,
-            'fileSizeMb' => round($fileSize / 1048576, 2),
+            'fileSizeMb' => $fileSize > 0 ? round($fileSize / 1048576, 2) : 0,
+            'source' => $fileSize > 0 ? 'file' : 'system',
         ];
     }
 
     public function getDiskUsage(): array
     {
         return $this->cache->get('dev_disk_usage', function (ItemInterface $item): array {
-            $item->expiresAfter(60);
+            $item->expiresAfter(120);
 
             $projectDir = $this->kernel->getProjectDir();
 
@@ -245,14 +275,15 @@ class DevDashboardService
             $result = [];
             foreach ($folders as $name => $path) {
                 if (is_dir($path)) {
-                    $size = $this->getDirectorySize($path);
+                    // Use du for speed instead of PHP recursion
+                    $sizeKb = @shell_exec("du -sk " . escapeshellarg($path) . " 2>/dev/null | cut -f1");
+                    $sizeKb = $sizeKb ? (int) trim($sizeKb) : 0;
                     $result[$name] = [
                         'path' => $path,
-                        'sizeMb' => round($size / 1048576, 1),
-                        'sizeGb' => round($size / 1073741824, 2),
+                        'sizeMb' => round($sizeKb / 1024, 1),
                     ];
                 } else {
-                    $result[$name] = ['path' => $path, 'sizeMb' => 0, 'sizeGb' => 0];
+                    $result[$name] = ['path' => $path, 'sizeMb' => 0];
                 }
             }
 
@@ -263,19 +294,21 @@ class DevDashboardService
     public function getGitInfo(): array
     {
         return $this->cache->get('dev_git_info', function (ItemInterface $item): array {
-            $item->expiresAfter(60);
+            $item->expiresAfter(120);
 
             $projectDir = $this->kernel->getProjectDir();
+            $dir = escapeshellarg($projectDir);
 
-            $commitHash = trim(shell_exec("cd {$projectDir} && git rev-parse --short HEAD 2>/dev/null") ?: 'N/A');
-            $commitFull = trim(shell_exec("cd {$projectDir} && git rev-parse HEAD 2>/dev/null") ?: '');
-            $commitMessage = trim(shell_exec("cd {$projectDir} && git log -1 --pretty=%s 2>/dev/null") ?: 'N/A');
-            $commitDate = trim(shell_exec("cd {$projectDir} && git log -1 --pretty=%ci 2>/dev/null") ?: '');
-            $branch = trim(shell_exec("cd {$projectDir} && git rev-parse --abbrev-ref HEAD 2>/dev/null") ?: 'N/A');
-            $totalCommits = trim(shell_exec("cd {$projectDir} && git rev-list --count HEAD 2>/dev/null") ?: '0');
-            $lastTags = trim(shell_exec("cd {$projectDir} && git tag --sort=-creatordate | head -3 2>/dev/null") ?: '');
+            $commitHash = trim(@shell_exec("cd {$dir} && git rev-parse --short HEAD 2>/dev/null") ?: 'N/A');
+            $commitFull = trim(@shell_exec("cd {$dir} && git rev-parse HEAD 2>/dev/null") ?: '');
+            $commitMessage = trim(@shell_exec("cd {$dir} && git log -1 --pretty=%s 2>/dev/null") ?: 'N/A');
+            $commitDate = trim(@shell_exec("cd {$dir} && git log -1 --pretty=%ci 2>/dev/null") ?: '');
+            $branch = trim(@shell_exec("cd {$dir} && git rev-parse --abbrev-ref HEAD 2>/dev/null") ?: 'N/A');
+            $totalCommits = trim(@shell_exec("cd {$dir} && git rev-list --count HEAD 2>/dev/null") ?: '0');
+            $lastTags = trim(@shell_exec("cd {$dir} && git tag --sort=-creatordate 2>/dev/null | head -3") ?: '');
 
             return [
+                'error' => null,
                 'commitHash' => $commitHash,
                 'commitFull' => $commitFull,
                 'commitMessage' => $commitMessage,
@@ -292,72 +325,55 @@ class DevDashboardService
         return $this->cache->get('dev_user_stats', function (ItemInterface $item): array {
             $item->expiresAfter(15);
 
-            try {
-                $totalUsers = (int) $this->connection->fetchOne("SELECT COUNT(*) FROM \"user\"");
-                $activeUsers = (int) $this->connection->fetchOne("SELECT COUNT(*) FROM \"user\" WHERE is_active = true");
-                $inactiveUsers = $totalUsers - $activeUsers;
+            $totalUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM "user"');
+            $activeUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM "user" WHERE is_active = true');
+            $inactiveUsers = $totalUsers - $activeUsers;
 
-                // Users active in last 5 minutes
-                $onlineNow = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '5 minutes'"
-                );
+            $onlineNow = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '5 minutes'"
+            );
 
-                // Users active in last 24h
-                $last24h = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '24 hours'"
-                );
+            $last24h = (int) $this->connection->fetchOne(
+                "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '24 hours'"
+            );
 
-                // Users never logged in
-                $neverLoggedIn = (int) $this->connection->fetchOne(
-                    "SELECT COUNT(*) FROM \"user\" WHERE last_login_at IS NULL AND is_active = true"
-                );
+            $neverLoggedIn = (int) $this->connection->fetchOne(
+                'SELECT COUNT(*) FROM "user" WHERE last_login_at IS NULL AND is_active = true'
+            );
 
-                // Recent logins (last 10)
-                $recentLogins = $this->connection->fetchAllAssociative(
-                    "SELECT prenom, nom, last_login_at FROM \"user\"
-                     WHERE last_login_at IS NOT NULL
-                     ORDER BY last_login_at DESC LIMIT 10"
-                );
+            $recentLogins = $this->connection->fetchAllAssociative(
+                'SELECT prenom, nom, last_login_at FROM "user"
+                 WHERE last_login_at IS NOT NULL
+                 ORDER BY last_login_at DESC LIMIT 10'
+            );
 
-                $formattedLogins = [];
-                foreach ($recentLogins as $u) {
-                    $formattedLogins[] = [
-                        'name' => $u['prenom'] . ' ' . $u['nom'],
-                        'at' => $u['last_login_at'],
-                    ];
+            $formattedLogins = [];
+            foreach ($recentLogins as $u) {
+                $dt = $u['last_login_at'];
+                if ($dt instanceof \DateTimeInterface) {
+                    $dt = $dt->format('d/m/Y H:i');
+                } elseif (is_string($dt)) {
+                    try {
+                        $dt = (new \DateTimeImmutable($dt))->format('d/m/Y H:i');
+                    } catch (\Throwable) {}
                 }
-
-                return [
-                    'error' => null,
-                    'total' => $totalUsers,
-                    'active' => $activeUsers,
-                    'inactive' => $inactiveUsers,
-                    'onlineNow' => $onlineNow,
-                    'last24h' => $last24h,
-                    'neverLoggedIn' => $neverLoggedIn,
-                    'recentLogins' => $formattedLogins,
+                $formattedLogins[] = [
+                    'name' => ($u['prenom'] ?? '') . ' ' . ($u['nom'] ?? ''),
+                    'at' => $dt,
                 ];
-            } catch (\Throwable $e) {
-                return ['error' => $e->getMessage(), 'total' => 0, 'active' => 0, 'inactive' => 0, 'onlineNow' => 0, 'last24h' => 0, 'neverLoggedIn' => 0, 'recentLogins' => []];
             }
+
+            return [
+                'error' => null,
+                'total' => $totalUsers,
+                'active' => $activeUsers,
+                'inactive' => $inactiveUsers,
+                'onlineNow' => $onlineNow,
+                'last24h' => $last24h,
+                'neverLoggedIn' => $neverLoggedIn,
+                'recentLogins' => $formattedLogins,
+            ];
         });
-    }
-
-    private function getDirectorySize(string $path): int
-    {
-        $size = 0;
-        $iterator = new \RecursiveIteratorIterator(
-            new \RecursiveDirectoryIterator($path, \RecursiveDirectoryIterator::SKIP_DOTS),
-            \RecursiveIteratorIterator::LEAVES_ONLY
-        );
-
-        foreach ($iterator as $file) {
-            if ($file->isFile()) {
-                $size += $file->getSize();
-            }
-        }
-
-        return $size;
     }
 
     private function countFiles(string $dir, string $pattern): int
