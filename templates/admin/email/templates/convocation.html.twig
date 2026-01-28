@@ -5,43 +5,40 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ subject }}</title>
 </head>
-<body style="margin: 0; padding: 0; background-color: #f3f0f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
-    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f3f0f9;">
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-font-smoothing: antialiased;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0a0a0a;">
         <tr>
             <td align="center" style="padding: 40px 20px;">
 
-                <!-- Main Container -->
-                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 20px; box-shadow: 0 8px 40px rgba(88,28,135,0.15); overflow: hidden;">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #141414; border-radius: 20px; overflow: hidden; border: 1px solid #2a2a2a;">
+
+                    <!-- Top accent -->
+                    <tr>
+                        <td style="height: 5px; background: linear-gradient(90deg, #f97316, #fb923c, #f97316);"></td>
+                    </tr>
 
                     <!-- Header -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #581c87 0%, #7c3aed 50%, #a855f7 100%); padding: 0;">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
-                                <tr>
-                                    <td style="padding: 45px 50px; text-align: center;">
-                                        <!-- Badge officiel -->
-                                        <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 10px 25px; border-radius: 30px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
-                                            <span style="color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;">
-                                                DOCUMENT OFFICIEL
-                                            </span>
-                                        </div>
-                                        <h1 style="margin: 0; color: #ffffff; font-size: 36px; font-weight: 800; text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
-                                            CONVOCATION
-                                        </h1>
-                                        <div style="width: 100px; height: 4px; background: rgba(255,255,255,0.5); margin: 20px auto 0; border-radius: 2px;"></div>
-                                    </td>
-                                </tr>
-                            </table>
+                        <td style="padding: 45px 50px; text-align: center; background: linear-gradient(180deg, #1a1a1a 0%, #141414 100%);">
+                            <div style="display: inline-block; background: rgba(249,115,22,0.15); padding: 10px 25px; border-radius: 30px; margin-bottom: 20px; border: 1px solid rgba(249,115,22,0.3);">
+                                <span style="color: #f97316; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;">
+                                    DOCUMENT OFFICIEL
+                                </span>
+                            </div>
+                            <h1 style="margin: 0; color: #ffffff; font-size: 36px; font-weight: 800; text-transform: uppercase; letter-spacing: 4px;">
+                                CONVOCATION
+                            </h1>
+                            <div style="width: 100px; height: 4px; background: #f97316; margin: 20px auto 0; border-radius: 2px;"></div>
                         </td>
                     </tr>
 
                     <!-- Reference bar -->
                     <tr>
-                        <td style="background: #faf5ff; padding: 20px 50px; border-bottom: 1px solid #e9d5ff;">
+                        <td style="background: #1a1a1a; padding: 20px 50px; border-bottom: 1px solid #2a2a2a;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td>
-                                        <span style="color: #7c3aed; font-size: 12px; font-weight: 700;">
+                                        <span style="color: #f97316; font-size: 12px; font-weight: 700;">
                                             Ref: CONV-{{ "now"|date("Ymd-His") }}
                                         </span>
                                     </td>
@@ -58,11 +55,11 @@
                     <!-- Subject -->
                     <tr>
                         <td style="padding: 35px 50px 25px;">
-                            <div style="background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%); border-radius: 14px; padding: 25px 30px; border: 1px solid #e9d5ff;">
-                                <p style="margin: 0 0 10px; color: #7c3aed; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
+                            <div style="background: #1a1a1a; border-radius: 14px; padding: 25px 30px; border: 1px solid #2a2a2a;">
+                                <p style="margin: 0 0 10px; color: #f97316; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
                                     Objet de la convocation
                                 </p>
-                                <h2 style="margin: 0; color: #581c87; font-size: 20px; font-weight: 700;">
+                                <h2 style="margin: 0; color: #ffffff; font-size: 20px; font-weight: 700;">
                                     {{ subject }}
                                 </h2>
                             </div>
@@ -73,33 +70,33 @@
                     {% if convocationDate is defined or convocationTime is defined or convocationPerson is defined %}
                     <tr>
                         <td style="padding: 0 50px 30px;">
-                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background: #f8fafc; border-radius: 14px; overflow: hidden;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background: #1a1a1a; border-radius: 14px; overflow: hidden;">
                                 <tr>
                                     {% if convocationDate is defined and convocationDate %}
-                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #e2e8f0;">
-                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
-                                            <span style="font-size: 24px;">📅</span>
+                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #2a2a2a;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">&#128197;</span>
                                         </div>
-                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Date</p>
-                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationDate|date("d/m/Y") }}</p>
+                                        <p style="margin: 0 0 5px; color: #6b7280; font-size: 11px; font-weight: 600; text-transform: uppercase;">Date</p>
+                                        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 700;">{{ convocationDate|date("d/m/Y") }}</p>
                                     </td>
                                     {% endif %}
                                     {% if convocationTime is defined and convocationTime %}
-                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #e2e8f0;">
-                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
-                                            <span style="font-size: 24px;">🕐</span>
+                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #2a2a2a;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">&#128336;</span>
                                         </div>
-                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Heure</p>
-                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationTime|date("H:i") }}</p>
+                                        <p style="margin: 0 0 5px; color: #6b7280; font-size: 11px; font-weight: 600; text-transform: uppercase;">Heure</p>
+                                        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 700;">{{ convocationTime|date("H:i") }}</p>
                                     </td>
                                     {% endif %}
                                     {% if convocationPerson is defined and convocationPerson %}
                                     <td style="padding: 20px; text-align: center;">
-                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
-                                            <span style="font-size: 24px;">👤</span>
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #f97316, #ea580c); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">&#128100;</span>
                                         </div>
-                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Rendez-vous avec</p>
-                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationPerson }}</p>
+                                        <p style="margin: 0 0 5px; color: #6b7280; font-size: 11px; font-weight: 600; text-transform: uppercase;">Rendez-vous avec</p>
+                                        <p style="margin: 0; color: #ffffff; font-size: 16px; font-weight: 700;">{{ convocationPerson }}</p>
                                     </td>
                                     {% endif %}
                                 </tr>
@@ -111,7 +108,7 @@
                     <!-- Content -->
                     <tr>
                         <td style="padding: 15px 50px 35px;">
-                            <div style="color: #374151; font-size: 15px; line-height: 1.9;">
+                            <div style="color: #d1d5db; font-size: 15px; line-height: 1.9;">
                                 {{ content|nl2br }}
                             </div>
                         </td>
@@ -120,20 +117,20 @@
                     <!-- Important notice -->
                     <tr>
                         <td style="padding: 0 50px 35px;">
-                            <div style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-radius: 14px; padding: 22px 28px; border-left: 5px solid #dc2626;">
+                            <div style="background: rgba(220,38,38,0.1); border-radius: 14px; padding: 22px 28px; border-left: 5px solid #dc2626;">
                                 <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                     <tr>
                                         <td style="width: 50px; vertical-align: top;">
                                             <div style="width: 40px; height: 40px; background: #dc2626; border-radius: 50%; text-align: center; line-height: 40px;">
-                                                <span style="font-size: 20px;">⚡</span>
+                                                <span style="font-size: 20px;">&#9889;</span>
                                             </div>
                                         </td>
                                         <td>
                                             <p style="margin: 0 0 8px; color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
                                                 Presence obligatoire
                                             </p>
-                                            <p style="margin: 0; color: #7f1d1d; font-size: 13px; line-height: 1.6;">
-                                                Votre presence est imperative. En cas d'empechement majeur, veuillez prevenir la direction dans les plus brefs delais avec justificatif a l'appui.
+                                            <p style="margin: 0; color: #fca5a5; font-size: 13px; line-height: 1.6;">
+                                                Votre presence est imperative. En cas d'empechement majeur, veuillez prevenir la direction dans les plus brefs delais.
                                             </p>
                                         </td>
                                     </tr>
@@ -142,11 +139,11 @@
                         </td>
                     </tr>
 
-                    <!-- Confirmation request -->
+                    <!-- Confirmation -->
                     <tr>
                         <td style="padding: 0 50px 40px;">
-                            <div style="background: #f0fdf4; border: 2px dashed #22c55e; border-radius: 12px; padding: 20px 25px; text-align: center;">
-                                <p style="margin: 0; color: #166534; font-size: 14px;">
+                            <div style="background: rgba(249,115,22,0.1); border: 2px dashed #f97316; border-radius: 12px; padding: 20px 25px; text-align: center;">
+                                <p style="margin: 0; color: #f97316; font-size: 14px; font-weight: 600;">
                                     Merci de confirmer votre presence par retour de mail
                                 </p>
                             </div>
@@ -159,9 +156,9 @@
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
                                     <td style="text-align: right;">
-                                        <div style="display: inline-block; text-align: left; border-top: 2px solid #581c87; padding-top: 15px;">
+                                        <div style="display: inline-block; text-align: left; border-top: 2px solid #f97316; padding-top: 15px;">
                                             <p style="margin: 0 0 5px; color: #6b7280; font-size: 12px;">Service des Ressources Humaines</p>
-                                            <p style="margin: 0; color: #581c87; font-size: 18px; font-weight: 700;">TWV Security</p>
+                                            <p style="margin: 0; color: #f97316; font-size: 18px; font-weight: 700;">TWV Security</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -171,11 +168,11 @@
 
                     <!-- Footer -->
                     <tr>
-                        <td style="background: linear-gradient(135deg, #581c87 0%, #7c3aed 100%); padding: 28px 50px; text-align: center;">
-                            <p style="margin: 0 0 8px; color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600;">
+                        <td style="background: #0c0c0c; padding: 28px 50px; text-align: center; border-top: 1px solid #2a2a2a;">
+                            <p style="margin: 0 0 8px; color: #f97316; font-size: 13px; font-weight: 600;">
                                 Document officiel - Conservation recommandee
                             </p>
-                            <p style="margin: 0; color: rgba(255,255,255,0.6); font-size: 11px;">
+                            <p style="margin: 0; color: #4b5563; font-size: 11px;">
                                 TWV Security - Service RH - {{ "now"|date("Y") }}
                             </p>
                         </td>
