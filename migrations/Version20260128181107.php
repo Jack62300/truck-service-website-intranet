@@ -19,7 +19,7 @@ final class Version20260128181107 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
-        $this->addSql('CREATE TABLE IF NOT EXISTS blockage_types (id INT AUTO_INCREMENT NOT NULL, name VARCHAR(100) NOT NULL, is_active TINYINT NOT NULL, PRIMARY KEY (id)) DEFAULT CHARACTER SET utf8mb4');
+        // Only add the column and FK since blockage_types table already exists
         $this->addSql('ALTER TABLE truck_blockages ADD blockage_type_id INT DEFAULT NULL');
         $this->addSql('ALTER TABLE truck_blockages ADD CONSTRAINT FK_64269FC35926A62 FOREIGN KEY (blockage_type_id) REFERENCES blockage_types (id) ON DELETE SET NULL');
         $this->addSql('CREATE INDEX IDX_64269FC35926A62 ON truck_blockages (blockage_type_id)');
