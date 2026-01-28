@@ -35,24 +35,35 @@ class ConsumableType extends AbstractType
                 'choices' => [
                     'Compteur en sacs' => 'sac',
                     'Pourcentage (%)' => 'percentage',
+                    'Mesure en degrés (°)' => 'degree',
+                    'Compteur en litres' => 'liter',
+                    'Compteur en kg' => 'kg',
+                    'Compteur générique' => 'count',
                 ],
                 'placeholder' => 'Sélectionnez un type',
                 'constraints' => [
                     new Assert\NotBlank(['message' => 'Le type est obligatoire']),
                 ],
             ])
-            ->add('unit', TextType::class, [
+            ->add('unit', ChoiceType::class, [
                 'label' => 'Unité',
-                'attr' => [
-                    'placeholder' => 'Ex: sacs, %',
+                'choices' => [
+                    'Sacs' => 'sacs',
+                    'Pourcentage (%)' => '%',
+                    'Degrés (°)' => '°',
+                    'Degrés Celsius (°C)' => '°C',
+                    'Litres (L)' => 'L',
+                    'Millilitres (mL)' => 'mL',
+                    'Kilogrammes (kg)' => 'kg',
+                    'Grammes (g)' => 'g',
+                    'Unités' => 'unités',
+                    'Pièces' => 'pièces',
+                    'Mètres (m)' => 'm',
+                    'Centimètres (cm)' => 'cm',
+                    'Bars (pression)' => 'bar',
                 ],
+                'placeholder' => 'Sélectionnez une unité',
                 'required' => false,
-                'constraints' => [
-                    new Assert\Length([
-                        'max' => 20,
-                        'maxMessage' => 'L\'unité ne peut pas dépasser {{ limit }} caractères',
-                    ]),
-                ],
             ])
             ->add('currentStock', NumberType::class, [
                 'label' => 'Stock actuel',
