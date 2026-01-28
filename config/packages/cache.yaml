@@ -2,11 +2,10 @@ framework:
     cache:
         prefix_seed: twv_park
 
-        # Redis as default cache backend
-        app: cache.adapter.redis
-        default_redis_provider: '%env(REDIS_URL)%/2'
-
-        pools:
-            cache.activity:
-                adapter: cache.adapter.redis
-                default_lifetime: 120
+        # Activer quand Redis est opérationnel sur le serveur :
+        # app: cache.adapter.redis
+        # default_redis_provider: '%env(REDIS_URL)%/2'
+        # pools:
+        #     cache.activity:
+        #         adapter: cache.adapter.redis
+        #         default_lifetime: 120
