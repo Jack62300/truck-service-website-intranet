@@ -626,7 +626,12 @@ class DevDashboardService
     public function getCronInfo(): array
     {
         // Crontab actuel
-        $crontab = trim(@shell_exec("crontab -l -u www-data 2>/dev/null") ?: @shell_exec("crontab -l 2>/dev/null") ?: '');
+        $crontab = trim(
+            @shell_exec("crontab -l 2>/dev/null")
+            ?: @shell_exec("crontab -l -u www-data 2>/dev/null")
+            ?: @shell_exec("cat /var/spool/cron/crontabs/www-data 2>/dev/null")
+            ?: ''
+        );
 
         // Static documentation of cron commands
         $commands = [
@@ -636,7 +641,7 @@ class DevDashboardService
                 'priority' => 'critique',
                 'description' => 'Génère les tâches quotidiennes pour le shift JOUR à 6h.',
                 'details' => 'Crée un TaskRun par TaskTemplate actif pour le shift DAY. Idempotent (ne duplique pas si déjà généré).',
-                'full' => 'cd /var/www/twv && php bin/console app:generate-task-runs DAY --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:generate-task-runs DAY --no-interaction',
             ],
             [
                 'command' => 'app:generate-task-runs NIGHT',
@@ -644,7 +649,7 @@ class DevDashboardService
                 'priority' => 'critique',
                 'description' => 'Génère les tâches quotidiennes pour le shift NUIT à 18h.',
                 'details' => 'Crée un TaskRun par TaskTemplate actif pour le shift NIGHT. Idempotent.',
-                'full' => 'cd /var/www/twv && php bin/console app:generate-task-runs NIGHT --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:generate-task-runs NIGHT --no-interaction',
             ],
             [
                 'command' => 'planning:send:weekly',
@@ -652,7 +657,7 @@ class DevDashboardService
                 'priority' => 'critique',
                 'description' => 'Envoie le planning PDF de la semaine par email.',
                 'details' => 'Envoie à chaque agent ayant des shifts le planning PDF. Exécuter le lundi matin.',
-                'full' => 'cd /var/www/twv && php bin/console planning:send:weekly --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console planning:send:weekly --no-interaction',
             ],
             [
                 'command' => 'app:check-inactivity',
@@ -660,7 +665,7 @@ class DevDashboardService
                 'priority' => 'critique',
                 'description' => 'Vérifie l\'inactivité du site.',
                 'details' => 'Vérifie si le site est inactif depuis X minutes et déclenche une alerte. Toutes les 5 min.',
-                'full' => 'cd /var/www/twv && php bin/console app:check-inactivity --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:check-inactivity --no-interaction',
             ],
             [
                 'command' => 'app:check-key-loans',
@@ -668,7 +673,7 @@ class DevDashboardService
                 'priority' => 'recommande',
                 'description' => 'Vérifie les prêts de clés actifs >1h.',
                 'details' => 'Crée des alertes internes pour les prêts de clés dépassant 1 heure. Toutes les 15 min.',
-                'full' => 'cd /var/www/twv && php bin/console app:check-key-loans --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:check-key-loans --no-interaction',
             ],
             [
                 'command' => 'app:key:notify-overdue',
@@ -676,7 +681,7 @@ class DevDashboardService
                 'priority' => 'recommande',
                 'description' => 'Notification email clé non restituée.',
                 'details' => 'Envoie un email si clé non restituée après 60 min (configurable). Toutes les 30 min.',
-                'full' => 'cd /var/www/twv && php bin/console app:key:notify-overdue --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:key:notify-overdue --no-interaction',
             ],
             [
                 'command' => 'app:check-unreturned-keys',
@@ -684,7 +689,7 @@ class DevDashboardService
                 'priority' => 'recommande',
                 'description' => 'Email direct pour clés non restituées.',
                 'details' => 'Similaire à notify-overdue mais envoie des emails directement. Toutes les 30 min.',
-                'full' => 'cd /var/www/twv && php bin/console app:check-unreturned-keys --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:check-unreturned-keys --no-interaction',
             ],
             [
                 'command' => 'app:driver-ban:archive-expired',
@@ -692,7 +697,7 @@ class DevDashboardService
                 'priority' => 'recommande',
                 'description' => 'Archive les bannissements expirés.',
                 'details' => 'Archive les bannissements de chauffeurs expirés. Chaque nuit à 2h.',
-                'full' => 'cd /var/www/twv && php bin/console app:driver-ban:archive-expired --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:driver-ban:archive-expired --no-interaction',
             ],
             [
                 'command' => 'app:incident:retention:purge',
@@ -700,7 +705,7 @@ class DevDashboardService
                 'priority' => 'optionnel',
                 'description' => 'Purge RGPD des rapports d\'incidents.',
                 'details' => 'Purge des rapports d\'incidents anciens (X années). Le 1er du mois à 3h. Supporte --dry-run.',
-                'full' => 'cd /var/www/twv && php bin/console app:incident:retention:purge --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:incident:retention:purge --no-interaction',
             ],
             [
                 'command' => 'app:mainlog:retention:purge',
@@ -708,7 +713,7 @@ class DevDashboardService
                 'priority' => 'optionnel',
                 'description' => 'Purge RGPD des mains courantes.',
                 'details' => 'Purge des mains courantes clôturées anciennes. Le 1er du mois à 4h. Supporte --dry-run.',
-                'full' => 'cd /var/www/twv && php bin/console app:mainlog:retention:purge --no-interaction',
+                'full' => 'cd /var/www/app/twv/twvparkintranet && php bin/console app:mainlog:retention:purge --no-interaction',
             ],
         ];
 
