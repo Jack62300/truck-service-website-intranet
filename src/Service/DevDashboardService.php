@@ -42,17 +42,19 @@ class DevDashboardService
         return $this->cache->get('dev_database_stats', function (ItemInterface $item): array {
             $item->expiresAfter(30);
 
+            $dbName = $this->connection->getDatabase();
             $tables = [];
             $totalRows = 0;
 
             $tableNames = $this->connection->fetchFirstColumn(
-                "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
+                "SELECT TABLE_NAME FROM information_schema.tables WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME",
+                [$dbName]
             );
 
             foreach ($tableNames as $tableName) {
                 try {
                     $count = (int) $this->connection->fetchOne(
-                        'SELECT COUNT(*) FROM "' . $tableName . '"'
+                        'SELECT COUNT(*) FROM `' . $tableName . '`'
                     );
                 } catch (\Throwable) {
                     $count = -1;
@@ -63,17 +65,19 @@ class DevDashboardService
 
             usort($tables, fn($a, $b) => $b['rows'] <=> $a['rows']);
 
-            $dbSize = $this->connection->fetchOne("SELECT pg_database_size(current_database())");
-            $dbName = $this->connection->getDatabase();
-            $pgVersion = $this->connection->fetchOne("SHOW server_version");
+            $dbSize = $this->connection->fetchOne(
+                "SELECT SUM(data_length + index_length) FROM information_schema.tables WHERE TABLE_SCHEMA = ?",
+                [$dbName]
+            );
+            $dbVersion = $this->connection->fetchOne("SELECT VERSION()");
 
             $activeConns = (int) $this->connection->fetchOne(
-                "SELECT count(*) FROM pg_stat_activity WHERE state = 'active'"
+                "SELECT COUNT(*) FROM information_schema.processlist WHERE COMMAND != 'Sleep'"
             );
             $totalConns = (int) $this->connection->fetchOne(
-                "SELECT count(*) FROM pg_stat_activity"
+                "SELECT COUNT(*) FROM information_schema.processlist"
             );
-            $maxConns = (int) $this->connection->fetchOne("SHOW max_connections");
+            $maxConns = (int) $this->connection->fetchOne("SELECT @@max_connections");
 
             return [
                 'error' => null,
@@ -83,7 +87,7 @@ class DevDashboardService
                 'dbSize' => $dbSize ? (int) $dbSize : null,
                 'dbSizeMb' => $dbSize ? round((int) $dbSize / 1048576, 1) : null,
                 'dbName' => $dbName,
-                'pgVersion' => $pgVersion,
+                'pgVersion' => $dbVersion,
                 'activeConnections' => $activeConns,
                 'totalConnections' => $totalConns,
                 'maxConnections' => $maxConns,
@@ -149,8 +153,10 @@ class DevDashboardService
             $item->expiresAfter(10);
 
             // Check if messenger_messages table exists
+            $dbName = $this->connection->getDatabase();
             $tableExists = (bool) $this->connection->fetchOne(
-                "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'messenger_messages')"
+                "SELECT COUNT(*) FROM information_schema.tables WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'messenger_messages'",
+                [$dbName]
             );
 
             if (!$tableExists) {
@@ -349,24 +355,24 @@ class DevDashboardService
         return $this->cache->get('dev_user_stats', function (ItemInterface $item): array {
             $item->expiresAfter(15);
 
-            $totalUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM "user"');
-            $activeUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM "user" WHERE is_active = true');
+            $totalUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM `user`');
+            $activeUsers = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM `user` WHERE is_active = 1');
             $inactiveUsers = $totalUsers - $activeUsers;
 
             $onlineNow = (int) $this->connection->fetchOne(
-                "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '5 minutes'"
+                "SELECT COUNT(*) FROM `user` WHERE last_activity_at > NOW() - INTERVAL 5 MINUTE"
             );
 
             $last24h = (int) $this->connection->fetchOne(
-                "SELECT COUNT(*) FROM \"user\" WHERE last_activity_at > NOW() - INTERVAL '24 hours'"
+                "SELECT COUNT(*) FROM `user` WHERE last_activity_at > NOW() - INTERVAL 24 HOUR"
             );
 
             $neverLoggedIn = (int) $this->connection->fetchOne(
-                'SELECT COUNT(*) FROM "user" WHERE last_login_at IS NULL AND is_active = true'
+                'SELECT COUNT(*) FROM `user` WHERE last_login_at IS NULL AND is_active = 1'
             );
 
             $recentLogins = $this->connection->fetchAllAssociative(
-                'SELECT prenom, nom, last_login_at FROM "user"
+                'SELECT prenom, nom, last_login_at FROM `user`
                  WHERE last_login_at IS NOT NULL
                  ORDER BY last_login_at DESC LIMIT 10'
             );
