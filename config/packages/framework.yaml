@@ -9,13 +9,6 @@ framework:
 
     lock: '%env(REDIS_URL)%/3'
 
-    rate_limiter:
-        login:
-            policy: sliding_window
-            limit: 5
-            interval: '15 minutes'
-            lock_factory: lock.factory
-
 when@test:
     framework:
         test: true
