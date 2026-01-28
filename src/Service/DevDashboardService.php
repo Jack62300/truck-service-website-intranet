@@ -50,11 +50,15 @@ class DevDashboardService
             );
 
             foreach ($tableNames as $tableName) {
-                $count = (int) $this->connection->fetchOne(
-                    'SELECT COUNT(*) FROM "' . $tableName . '"'
-                );
+                try {
+                    $count = (int) $this->connection->fetchOne(
+                        'SELECT COUNT(*) FROM "' . $tableName . '"'
+                    );
+                } catch (\Throwable) {
+                    $count = -1;
+                }
                 $tables[] = ['name' => $tableName, 'rows' => $count];
-                $totalRows += $count;
+                if ($count > 0) $totalRows += $count;
             }
 
             usort($tables, fn($a, $b) => $b['rows'] <=> $a['rows']);
@@ -180,29 +184,49 @@ class DevDashboardService
     {
         $projectDir = $this->kernel->getProjectDir();
         $env = $this->kernel->getEnvironment();
+        $logDir = $projectDir . '/var/log';
 
-        // Try file log first
-        $logFile = $projectDir . '/var/log/' . $env . '.log';
-        if (file_exists($logFile)) {
+        // Try Symfony log file (exact name)
+        $logFile = $logDir . '/' . $env . '.log';
+        if (file_exists($logFile) && filesize($logFile) > 0) {
             return $this->readLogFile($logFile);
         }
 
-        // In prod: read from journalctl (systemd)
-        $output = @shell_exec('journalctl -u php*-fpm -n 30 --no-pager -o short-iso 2>/dev/null');
-        if ($output && trim($output) !== '') {
-            return $this->parseLogLines(explode("\n", trim($output)));
+        // Try rotating log files (monolog rotating_file handler: prod-YYYY-MM-DD.log)
+        $rotatingFiles = @glob($logDir . '/' . $env . '-*.log');
+        if ($rotatingFiles) {
+            rsort($rotatingFiles); // most recent first
+            foreach ($rotatingFiles as $rf) {
+                if (filesize($rf) > 0) {
+                    return $this->readLogFile($rf);
+                }
+            }
         }
 
-        // Try syslog
-        $output = @shell_exec('tail -n 30 /var/log/syslog 2>/dev/null');
-        if ($output && trim($output) !== '') {
-            return $this->parseLogLines(explode("\n", trim($output)));
+        // Try any .log file in var/log
+        $anyLogs = @glob($logDir . '/*.log');
+        if ($anyLogs) {
+            rsort($anyLogs);
+            foreach ($anyLogs as $lf) {
+                if (filesize($lf) > 0) {
+                    return $this->readLogFile($lf);
+                }
+            }
         }
 
-        // Try nginx error log
-        $output = @shell_exec('tail -n 30 /var/log/nginx/error.log 2>/dev/null');
-        if ($output && trim($output) !== '') {
-            return $this->parseLogLines(explode("\n", trim($output)));
+        // In prod: read from journalctl (systemd) - try multiple unit patterns
+        foreach (['php*-fpm', 'php-fpm', 'nginx'] as $unit) {
+            $output = @shell_exec("journalctl -u {$unit} -n 30 --no-pager -o short-iso 2>/dev/null");
+            if ($output && trim($output) !== '' && !str_contains($output, 'No entries')) {
+                return $this->parseLogLines(explode("\n", trim($output)));
+            }
+        }
+
+        // Try common log file paths
+        foreach (['/var/log/nginx/error.log', '/var/log/syslog', '/var/log/php-fpm/error.log', '/var/log/php8.3-fpm.log'] as $path) {
+            if (file_exists($path) && is_readable($path) && filesize($path) > 0) {
+                return $this->readLogFile($path);
+            }
         }
 
         return ['error' => null, 'entries' => [], 'fileSizeMb' => 0, 'source' => 'none'];

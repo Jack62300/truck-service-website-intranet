@@ -158,6 +158,10 @@
     {# ================================================================ #}
     <div class="dev-tab-content" id="tab-database">
 
+        {% if stats.database.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Database: {{ stats.database.error }}</div>
+        {% endif %}
+
         <div class="widgets-grid cols-4">
             <div class="kpi-card">
                 <div class="kpi-icon indigo"><i class="fas fa-table"></i></div>
@@ -206,6 +210,16 @@
     {# TAB: APPLICATION                                                   #}
     {# ================================================================ #}
     <div class="dev-tab-content" id="tab-application">
+
+        {% if stats.application.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> App: {{ stats.application.error }}</div>
+        {% endif %}
+        {% if stats.messenger.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Messenger: {{ stats.messenger.error }}</div>
+        {% endif %}
+        {% if stats.git.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Git: {{ stats.git.error }}</div>
+        {% endif %}
 
         {# App overview #}
         <div class="section-bar"><i class="fas fa-layer-group"></i> Symfony</div>
@@ -349,6 +363,10 @@
     {# ================================================================ #}
     <div class="dev-tab-content" id="tab-users">
 
+        {% if stats.users.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Users: {{ stats.users.error }}</div>
+        {% endif %}
+
         <div class="widgets-grid cols-3">
             <div class="kpi-card">
                 <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
@@ -403,7 +421,12 @@
     {# ================================================================ #}
     <div class="dev-tab-content" id="tab-logs">
 
+        {% if stats.logs.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Logs: {{ stats.logs.error }}</div>
+        {% endif %}
+
         <div class="info-chips">
+            {% if stats.logs.source is defined %}<span class="chip"><i class="fas fa-info-circle"></i> Source: {{ stats.logs.source }}</span>{% endif %}
             <span class="chip"><i class="fas fa-file"></i> Taille: {{ stats.logs.fileSizeMb is defined ? stats.logs.fileSizeMb ~ ' MB' : 'N/A' }}</span>
         </div>
 
@@ -449,6 +472,18 @@
 
     function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
+    function showError(tabId, msg) {
+        const tab = document.getElementById(tabId);
+        if (!tab) return;
+        let alert = tab.querySelector('.dev-alert-live');
+        if (!alert) {
+            alert = document.createElement('div');
+            alert.className = 'dev-alert danger dev-alert-live';
+            tab.insertBefore(alert, tab.firstChild);
+        }
+        alert.innerHTML = '<i class="fas fa-exclamation-triangle"></i> ' + msg;
+    }
+
     function txt(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
 
     // ===== INITIAL BAR COLORS =====
@@ -490,7 +525,8 @@
 
                 // Database
                 const db = st.database;
-                if (db && !db.error) {
+                if (db && db.error) { showError('tab-database', 'Database: ' + db.error); }
+                if (db) {
                     txt('dbTableCount', db.tableCount);
                     txt('dbTotalRows', fmt(db.totalRows));
                     txt('dbSize', db.dbSizeMb ? db.dbSizeMb + ' MB' : 'N/A');
@@ -512,7 +548,7 @@
 
                 // Messenger
                 const mq = st.messenger;
-                if (mq && !mq.error) {
+                if (mq) {
                     txt('mqPending', mq.pending);
                     txt('mqDelayed', mq.delayed);
                     txt('mqProcessing', mq.processing);
@@ -521,7 +557,8 @@
 
                 // Users
                 const u = st.users;
-                if (u && !u.error) {
+                if (u && u.error) { showError('tab-users', 'Users: ' + u.error); }
+                if (u) {
                     txt('usrTotal', u.total);
                     txt('usrActive', u.active);
                     txt('usrInactive', u.inactive);
@@ -543,7 +580,8 @@
 
                 // Logs
                 const logs = st.logs;
-                if (logs && !logs.error && logs.entries) {
+                if (logs && logs.error) { showError('tab-logs', 'Logs: ' + logs.error); }
+                if (logs && logs.entries) {
                     const console = document.getElementById('logConsole');
                     if (console) {
                         console.innerHTML = '';
