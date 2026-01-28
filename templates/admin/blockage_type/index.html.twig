@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Types de blocage{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/general.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/truck_blockage.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="truck-blockage-container">
+
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="fas fa-tags"></i>
+                Types de blocage
+            </h1>
+            <p class="page-subtitle">Gérer les types de blocage disponibles</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('admin_blockage_type_new') }}" class="btn-primary">
+                <i class="fas fa-plus"></i>
+                Nouveau type
+            </a>
+        </div>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="table-container">
+        <table class="blockage-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for type in types %}
+                    <tr class="{% if not type.isActive %}row-closed{% endif %}">
+                        <td>
+                            <strong>{{ type.name }}</strong>
+                        </td>
+                        <td class="status-cell">
+                            {% if type.isActive %}
+                                <span class="status-badge status-open">
+                                    <i class="fas fa-check-circle"></i> Actif
+                                </span>
+                            {% else %}
+                                <span class="status-badge status-closed">
+                                    <i class="fas fa-times-circle"></i> Inactif
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td class="actions-cell">
+                            <a href="{{ path('admin_blockage_type_edit', {id: type.id}) }}" class="btn-search" title="Modifier">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ path('admin_blockage_type_toggle', {id: type.id}) }}" class="inline-form" style="display:inline;">
+                                <input type="hidden" name="_token" value="{{ csrf_token('toggle_blockage_type_' ~ type.id) }}">
+                                <button type="submit" class="btn-close" title="{{ type.isActive ? 'Désactiver' : 'Activer' }}">
+                                    <i class="fas fa-{{ type.isActive ? 'ban' : 'check' }}"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="empty-cell">
+                            <div class="empty-state">
+                                <i class="fas fa-tags"></i>
+                                <p>Aucun type de blocage configuré</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

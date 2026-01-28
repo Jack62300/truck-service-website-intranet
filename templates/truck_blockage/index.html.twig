@@ -63,6 +63,7 @@
             <thead>
                 <tr>
                     <th>Plaque</th>
+                    <th>Type</th>
                     <th>Raison du blocage</th>
                     <th>Créé par</th>
                     <th>Date de création</th>
@@ -79,6 +80,13 @@
                     <tr class="{% if blockage.isClosed %}row-closed{% endif %}">
                         <td class="plate-cell">
                             <strong>{{ blockage.truckPlate }}</strong>
+                        </td>
+                        <td>
+                            {% if blockage.blockageType %}
+                                <span class="status-badge status-open">{{ blockage.blockageType.name }}</span>
+                            {% else %}
+                                <span style="color: #6b7280;">-</span>
+                            {% endif %}
                         </td>
                         <td class="reason-cell">
                             <div class="reason-text">{{ blockage.reason }}</div>
@@ -134,7 +142,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="{{ includeClosed ? 8 : 5 }}" class="empty-cell">
+                        <td colspan="{{ includeClosed ? 9 : 6 }}" class="empty-cell">
                             <div class="empty-state">
                                 <i class="fas fa-truck"></i>
                                 <p>Aucun blocage trouvé</p>

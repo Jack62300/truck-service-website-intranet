@@ -536,6 +536,12 @@
                                 <span>{{ 'navbar.bans'|trans }}</span>
                             </a>
                             {% endif %}
+                            {% if is_granted('ADMIN_DASHBOARD') %}
+                            <a href="{{ path('admin_blockage_type_index') }}" class="dropdown-item">
+                                <i class="fas fa-tags"></i>
+                                <span>Types de blocage</span>
+                            </a>
+                            {% endif %}
                         </div>
                         {% endif %}
                         {# Boutique #}

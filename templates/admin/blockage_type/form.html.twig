@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ type ? 'Modifier' : 'Nouveau' }} type de blocage{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/general.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/truck_blockage.css') }}">
+{% endblock %}
+
+{% block body %}
+
+<div class="truck-blockage-container">
+
+    <div class="page-header">
+        <div class="header-left">
+            <h1 class="page-title">
+                <i class="fas fa-{{ type ? 'edit' : 'plus' }}"></i>
+                {{ type ? 'Modifier' : 'Nouveau' }} type de blocage
+            </h1>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('admin_blockage_type_index') }}" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour
+            </a>
+        </div>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                <i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="form-container">
+        <div class="form-card">
+            <div class="form-header">
+                <h2>Informations du type</h2>
+            </div>
+
+            <form method="POST" class="blockage-form">
+                <div class="form-group">
+                    <label for="name" class="form-label">Nom du type</label>
+                    <input type="text"
+                           id="name"
+                           name="name"
+                           value="{{ type ? type.name : '' }}"
+                           placeholder="Ex: Stationnement interdit, Panne mécanique..."
+                           class="form-input"
+                           required
+                           maxlength="100">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i>
+                        {{ type ? 'Modifier' : 'Créer' }}
+                    </button>
+                    <a href="{{ path('admin_blockage_type_index') }}" class="btn-secondary">
+                        <i class="fas fa-times"></i>
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

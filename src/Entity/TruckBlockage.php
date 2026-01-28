@@ -24,6 +24,13 @@ class TruckBlockage
     private string $truckPlate;
 
     /**
+     * Type de blocage
+     */
+    #[ORM\ManyToOne(targetEntity: BlockageType::class)]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?BlockageType $blockageType = null;
+
+    /**
      * Raison du blocage
      */
     #[ORM\Column(type: Types::TEXT)]
@@ -88,6 +95,17 @@ class TruckBlockage
     public function setTruckPlate(string $truckPlate): self
     {
         $this->truckPlate = $truckPlate;
+        return $this;
+    }
+
+    public function getBlockageType(): ?BlockageType
+    {
+        return $this->blockageType;
+    }
+
+    public function setBlockageType(?BlockageType $blockageType): self
+    {
+        $this->blockageType = $blockageType;
         return $this;
     }
 

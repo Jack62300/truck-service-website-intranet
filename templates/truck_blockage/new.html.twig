@@ -55,6 +55,12 @@
                 </div>
 
                 <div class="form-group">
+                    {{ form_label(form.blockageType, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.blockageType, {'attr': {'class': 'form-input'}}) }}
+                    {{ form_errors(form.blockageType, {'attr': {'class': 'form-error'}}) }}
+                </div>
+
+                <div class="form-group">
                     {{ form_label(form.reason, null, {'label_attr': {'class': 'form-label'}}) }}
                     {{ form_widget(form.reason, {'attr': {'class': 'form-textarea'}}) }}
                     {{ form_errors(form.reason, {'attr': {'class': 'form-error'}}) }}
