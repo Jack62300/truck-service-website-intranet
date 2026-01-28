@@ -77,26 +77,12 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
     private function sendIdleLogoutEmail(User $user): void
     {
-        $subject = "Déconnexion pour inactivité - {$user->getPrenom()} {$user->getNom()}";
-
-        $body = "Bonjour,\n\n" .
-            "L'utilisateur suivant a été déconnecté automatiquement pour inactivité (plus de " . self::IDLE_TIMEOUT_MINUTES . " minutes) :\n\n" .
-            "Nom: {$user->getPrenom()} {$user->getNom()}\n" .
-            "Email: {$user->getEmail()}\n" .
-            "Dernière activité: {$user->getLastActivityAt()->format('d/m/Y à H:i:s')}\n" .
-            "Date de déconnexion: " . (new \DateTime())->format('d/m/Y à H:i:s') . "\n\n" .
-            "Cordialement,\nTWV Security";
-
-        $this->emailNotificationService->sendNotification(
-            'deconnexion_inactivite',
-            $subject,
-            $body,
-            [],
-            [
-                'user_id' => $user->getId(),
-                'user_email' => $user->getEmail(),
-                'last_activity' => $user->getLastActivityAt()->format('Y-m-d H:i:s')
-            ]
+        $this->emailNotificationService->sendIdleLogoutEmail(
+            $user->getId(),
+            $user->getPrenom() . ' ' . $user->getNom(),
+            $user->getEmail(),
+            $user->getLastActivityAt(),
+            self::IDLE_TIMEOUT_MINUTES
         );
     }
 }
