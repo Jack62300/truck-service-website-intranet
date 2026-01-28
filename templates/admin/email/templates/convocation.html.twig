@@ -22,7 +22,7 @@
                                         <!-- Badge officiel -->
                                         <div style="display: inline-block; background: rgba(255,255,255,0.15); padding: 10px 25px; border-radius: 30px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.2);">
                                             <span style="color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;">
-                                                📜 DOCUMENT OFFICIEL
+                                                DOCUMENT OFFICIEL
                                             </span>
                                         </div>
                                         <h1 style="margin: 0; color: #ffffff; font-size: 36px; font-weight: 800; text-transform: uppercase; letter-spacing: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.2);">
@@ -42,12 +42,12 @@
                                 <tr>
                                     <td>
                                         <span style="color: #7c3aed; font-size: 12px; font-weight: 700;">
-                                            Réf: CONV-{{ "now"|date("Ymd") }}-{{ random(1000, 9999) }}
+                                            Ref: CONV-{{ "now"|date("Ymd-His") }}
                                         </span>
                                     </td>
                                     <td style="text-align: right;">
                                         <span style="color: #6b7280; font-size: 13px;">
-                                            Émise le {{ "now"|date("d/m/Y") }}
+                                            Emise le {{ "now"|date("d/m/Y") }}
                                         </span>
                                     </td>
                                 </tr>
@@ -68,6 +68,45 @@
                             </div>
                         </td>
                     </tr>
+
+                    <!-- Convocation Details -->
+                    {% if convocationDate is defined or convocationTime is defined or convocationPerson is defined %}
+                    <tr>
+                        <td style="padding: 0 50px 30px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background: #f8fafc; border-radius: 14px; overflow: hidden;">
+                                <tr>
+                                    {% if convocationDate is defined and convocationDate %}
+                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #e2e8f0;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">📅</span>
+                                        </div>
+                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Date</p>
+                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationDate|date("d/m/Y") }}</p>
+                                    </td>
+                                    {% endif %}
+                                    {% if convocationTime is defined and convocationTime %}
+                                    <td style="padding: 20px; text-align: center; border-right: 1px solid #e2e8f0;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">🕐</span>
+                                        </div>
+                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Heure</p>
+                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationTime|date("H:i") }}</p>
+                                    </td>
+                                    {% endif %}
+                                    {% if convocationPerson is defined and convocationPerson %}
+                                    <td style="padding: 20px; text-align: center;">
+                                        <div style="width: 50px; height: 50px; background: linear-gradient(135deg, #7c3aed, #a855f7); border-radius: 12px; margin: 0 auto 12px; text-align: center; line-height: 50px;">
+                                            <span style="font-size: 24px;">👤</span>
+                                        </div>
+                                        <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase;">Rendez-vous avec</p>
+                                        <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ convocationPerson }}</p>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    {% endif %}
 
                     <!-- Content -->
                     <tr>
@@ -91,10 +130,10 @@
                                         </td>
                                         <td>
                                             <p style="margin: 0 0 8px; color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">
-                                                Présence obligatoire
+                                                Presence obligatoire
                                             </p>
                                             <p style="margin: 0; color: #7f1d1d; font-size: 13px; line-height: 1.6;">
-                                                Votre présence est impérative. En cas d'empêchement majeur, veuillez prévenir la direction dans les plus brefs délais avec justificatif à l'appui.
+                                                Votre presence est imperative. En cas d'empechement majeur, veuillez prevenir la direction dans les plus brefs delais avec justificatif a l'appui.
                                             </p>
                                         </td>
                                     </tr>
@@ -108,7 +147,7 @@
                         <td style="padding: 0 50px 40px;">
                             <div style="background: #f0fdf4; border: 2px dashed #22c55e; border-radius: 12px; padding: 20px 25px; text-align: center;">
                                 <p style="margin: 0; color: #166534; font-size: 14px;">
-                                    ✅ Merci de confirmer votre présence par retour de mail
+                                    Merci de confirmer votre presence par retour de mail
                                 </p>
                             </div>
                         </td>
@@ -134,10 +173,10 @@
                     <tr>
                         <td style="background: linear-gradient(135deg, #581c87 0%, #7c3aed 100%); padding: 28px 50px; text-align: center;">
                             <p style="margin: 0 0 8px; color: rgba(255,255,255,0.9); font-size: 13px; font-weight: 600;">
-                                Document officiel - Conservation recommandée
+                                Document officiel - Conservation recommandee
                             </p>
                             <p style="margin: 0; color: rgba(255,255,255,0.6); font-size: 11px;">
-                                © {{ "now"|date("Y") }} TWV Security - Service RH
+                                TWV Security - Service RH - {{ "now"|date("Y") }}
                             </p>
                         </td>
                     </tr>

@@ -27,7 +27,7 @@
                                             Invitation
                                         </h1>
                                         <p style="margin: 10px 0 0; color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500;">
-                                            Réunion de travail
+                                            Reunion de travail
                                         </p>
                                     </td>
                                 </tr>
@@ -40,7 +40,7 @@
                         <td style="padding: 35px 50px 25px;">
                             <div style="background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%); border-radius: 16px; padding: 28px 32px; text-align: center; border: 1px solid #99f6e4;">
                                 <p style="margin: 0 0 12px; color: #0d9488; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;">
-                                    Sujet de la réunion
+                                    Sujet de la reunion
                                 </p>
                                 <h2 style="margin: 0; color: #134e4a; font-size: 22px; font-weight: 700;">
                                     {{ subject }}
@@ -49,34 +49,50 @@
                         </td>
                     </tr>
 
-                    <!-- Date/Time info cards -->
+                    <!-- Meeting Details -->
+                    {% if reunionDate is defined or reunionTime is defined or reunionLocation is defined %}
                     <tr>
                         <td style="padding: 0 50px 30px;">
                             <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
                                 <tr>
-                                    <td style="width: 48%; vertical-align: top;">
+                                    {% if reunionDate is defined and reunionDate %}
+                                    <td style="width: 33%; vertical-align: top; padding-right: 8px;">
                                         <div style="background: #f8fafc; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #e2e8f0;">
                                             <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 10px; margin: 0 auto 12px; text-align: center; line-height: 45px;">
                                                 <span style="font-size: 22px;">📆</span>
                                             </div>
-                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Date d'envoi</p>
-                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ "now"|date("d/m/Y") }}</p>
+                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Date</p>
+                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ reunionDate|date("d/m/Y") }}</p>
                                         </div>
                                     </td>
-                                    <td style="width: 4%;"></td>
-                                    <td style="width: 48%; vertical-align: top;">
+                                    {% endif %}
+                                    {% if reunionTime is defined and reunionTime %}
+                                    <td style="width: 33%; vertical-align: top; padding: 0 8px;">
                                         <div style="background: #f8fafc; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #e2e8f0;">
                                             <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 10px; margin: 0 auto 12px; text-align: center; line-height: 45px;">
                                                 <span style="font-size: 22px;">🕐</span>
                                             </div>
-                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Envoyé à</p>
-                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ "now"|date("H:i") }}</p>
+                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Heure</p>
+                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ reunionTime|date("H:i") }}</p>
                                         </div>
                                     </td>
+                                    {% endif %}
+                                    {% if reunionLocation is defined and reunionLocation %}
+                                    <td style="width: 33%; vertical-align: top; padding-left: 8px;">
+                                        <div style="background: #f8fafc; border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #e2e8f0;">
+                                            <div style="width: 45px; height: 45px; background: linear-gradient(135deg, #0d9488, #14b8a6); border-radius: 10px; margin: 0 auto 12px; text-align: center; line-height: 45px;">
+                                                <span style="font-size: 22px;">📍</span>
+                                            </div>
+                                            <p style="margin: 0 0 5px; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Lieu</p>
+                                            <p style="margin: 0; color: #1e293b; font-size: 16px; font-weight: 700;">{{ reunionLocation }}</p>
+                                        </div>
+                                    </td>
+                                    {% endif %}
                                 </tr>
                             </table>
                         </td>
                     </tr>
+                    {% endif %}
 
                     <!-- Content -->
                     <tr>
@@ -98,11 +114,11 @@
                                         </td>
                                         <td>
                                             <p style="margin: 0 0 8px; color: #92400e; font-size: 14px; font-weight: 700;">
-                                                Pensez à préparer
+                                                Pensez a preparer
                                             </p>
                                             <ul style="margin: 0; padding-left: 18px; color: #a16207; font-size: 13px; line-height: 1.8;">
-                                                <li>Vos questions et points à aborder</li>
-                                                <li>Les documents nécessaires</li>
+                                                <li>Vos questions et points a aborder</li>
+                                                <li>Les documents necessaires</li>
                                                 <li>De quoi prendre des notes</li>
                                             </ul>
                                         </td>
@@ -117,10 +133,10 @@
                         <td style="padding: 0 50px 40px;">
                             <div style="background: #f0fdf4; border: 2px dashed #22c55e; border-radius: 14px; padding: 22px; text-align: center;">
                                 <p style="margin: 0 0 5px; color: #166534; font-size: 15px; font-weight: 700;">
-                                    ✅ Merci de confirmer votre présence
+                                    Merci de confirmer votre presence
                                 </p>
                                 <p style="margin: 0; color: #15803d; font-size: 13px;">
-                                    Répondez à cet email pour confirmer votre participation
+                                    Repondez a cet email pour confirmer votre participation
                                 </p>
                             </div>
                         </td>
@@ -133,7 +149,7 @@
                                 <tr>
                                     <td>
                                         <p style="margin: 0 0 5px; color: #64748b; font-size: 13px;">Cordialement,</p>
-                                        <p style="margin: 0; color: #0d9488; font-size: 18px; font-weight: 700;">L'équipe TWV Security</p>
+                                        <p style="margin: 0; color: #0d9488; font-size: 18px; font-weight: 700;">L'equipe TWV Security</p>
                                     </td>
                                 </tr>
                             </table>
@@ -144,14 +160,14 @@
                     <tr>
                         <td style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); padding: 30px 50px; text-align: center;">
                             <p style="margin: 0 0 8px; color: #99f6e4; font-size: 14px; font-weight: 600; letter-spacing: 1px;">
-                                🤝 Ensemble, construisons l'avenir
+                                Ensemble, construisons l'avenir
                             </p>
                             <p style="margin: 0; color: rgba(255,255,255,0.7); font-size: 12px;">
-                                TWV Security - Organisation & Planification
+                                TWV Security - Organisation et Planification
                             </p>
                             <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.2);">
                                 <p style="margin: 0; color: rgba(255,255,255,0.5); font-size: 11px;">
-                                    © {{ "now"|date("Y") }} TWV Security. Tous droits réservés.
+                                    TWV Security {{ "now"|date("Y") }}
                                 </p>
                             </div>
                         </td>

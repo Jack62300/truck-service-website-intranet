@@ -57,7 +57,7 @@
 			box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
 		}
 		.form-group .form-control::placeholder { color: #666; }
-		.form-group textarea.form-control { min-height: 200px; resize: vertical; }
+		.form-group textarea.form-control { min-height: 150px; resize: vertical; }
 		.form-group .form-text {
 			margin-top: 6px;
 			font-size: 13px;
@@ -152,6 +152,52 @@
 			padding-top: 20px;
 			border-top: 1px solid #2a2a2a;
 		}
+		/* Dynamic fields sections */
+		.template-fields {
+			display: none;
+			background: #252525;
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 24px;
+			border-left: 4px solid #007bff;
+		}
+		.template-fields.active {
+			display: block;
+		}
+		.template-fields h4 {
+			margin: 0 0 20px;
+			color: #fff;
+			font-size: 16px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.template-fields h4 i {
+			color: #007bff;
+		}
+		.fields-row {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 16px;
+		}
+		.fields-row .form-group {
+			margin-bottom: 0;
+		}
+		#convocation-fields { border-left-color: #d6bcfa; }
+		#convocation-fields h4 i { color: #d6bcfa; }
+		#reunion-fields { border-left-color: #81e6d9; }
+		#reunion-fields h4 i { color: #81e6d9; }
+		#note-service-fields { border-left-color: #68d391; }
+		#note-service-fields h4 i { color: #68d391; }
+		.note-id-preview {
+			background: #1a1a1a;
+			padding: 12px 16px;
+			border-radius: 8px;
+			font-family: monospace;
+			color: #68d391;
+			font-size: 14px;
+			margin-bottom: 16px;
+		}
 	</style>
 {% endblock %}
 
@@ -172,7 +218,7 @@
 			<div class="template-selector">
 				{% for value, label in templates %}
 				<div class="template-option template-{{ value }}">
-					<input type="radio" name="{{ form.template.vars.full_name }}" id="template_{{ value }}" value="{{ value }}" {{ form.template.vars.value == value ? 'checked' : '' }}>
+					<input type="radio" name="{{ form.template.vars.full_name }}" id="template_{{ value }}" value="{{ value }}" {{ form.template.vars.value == value ? 'checked' : '' }} onchange="updateTemplateFields('{{ value }}')">
 					<label for="template_{{ value }}">
 						<span class="template-icon">
 							{% if value == 'pro' %}
@@ -207,9 +253,61 @@
 			{{ form_errors(form.recipients) }}
 		</div>
 
+		<!-- Champs Convocation -->
+		<div id="convocation-fields" class="template-fields">
+			<h4><i class="fas fa-gavel"></i> Informations de convocation</h4>
+			<div class="fields-row">
+				<div class="form-group">
+					{{ form_label(form.convocationDate) }}
+					{{ form_widget(form.convocationDate) }}
+				</div>
+				<div class="form-group">
+					{{ form_label(form.convocationTime) }}
+					{{ form_widget(form.convocationTime) }}
+				</div>
+				<div class="form-group">
+					{{ form_label(form.convocationPerson) }}
+					{{ form_widget(form.convocationPerson) }}
+				</div>
+			</div>
+		</div>
+
+		<!-- Champs Réunion -->
+		<div id="reunion-fields" class="template-fields">
+			<h4><i class="fas fa-users"></i> Informations de la réunion</h4>
+			<div class="fields-row">
+				<div class="form-group">
+					{{ form_label(form.reunionDate) }}
+					{{ form_widget(form.reunionDate) }}
+				</div>
+				<div class="form-group">
+					{{ form_label(form.reunionTime) }}
+					{{ form_widget(form.reunionTime) }}
+				</div>
+				<div class="form-group">
+					{{ form_label(form.reunionLocation) }}
+					{{ form_widget(form.reunionLocation) }}
+				</div>
+			</div>
+		</div>
+
+		<!-- Champs Note de Service -->
+		<div id="note-service-fields" class="template-fields">
+			<h4><i class="fas fa-file-alt"></i> Note de service</h4>
+			<div class="note-id-preview">
+				<i class="fas fa-fingerprint"></i> Identifiant généré automatiquement : <strong>TWV-NS*******</strong>
+			</div>
+			<div class="form-group">
+				{{ form_label(form.noteServiceContent) }}
+				{{ form_widget(form.noteServiceContent) }}
+				<p class="form-text">Contenu officiel de la note de service (sera affiché dans l'encadré dédié)</p>
+			</div>
+		</div>
+
 		<div class="form-group">
 			{{ form_label(form.content) }}
 			{{ form_widget(form.content) }}
+			<p class="form-text">Message complémentaire de l'email</p>
 			{{ form_errors(form.content) }}
 		</div>
 
@@ -237,4 +335,28 @@
 		{{ form_end(form, {'render_rest': false}) }}
 	</div>
 </div>
+
+<script>
+function updateTemplateFields(template) {
+	// Hide all template-specific fields
+	document.querySelectorAll('.template-fields').forEach(el => el.classList.remove('active'));
+
+	// Show relevant fields
+	if (template === 'convocation') {
+		document.getElementById('convocation-fields').classList.add('active');
+	} else if (template === 'reunion') {
+		document.getElementById('reunion-fields').classList.add('active');
+	} else if (template === 'note_service') {
+		document.getElementById('note-service-fields').classList.add('active');
+	}
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+	const checkedTemplate = document.querySelector('input[name="{{ form.template.vars.full_name }}"]:checked');
+	if (checkedTemplate) {
+		updateTemplateFields(checkedTemplate.value);
+	}
+});
+</script>
 {% endblock %}

@@ -5,13 +5,14 @@ namespace App\Form;
 use App\Entity\SentEmail;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Form\Extension\Core\Type\TimeType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\All;
-use Symfony\Component\Validator\Constraints\Email;
 use Symfony\Component\Validator\Constraints\File;
 use Symfony\Component\Validator\Constraints\NotBlank;
 
@@ -55,10 +56,69 @@ class AdminEmailType extends AbstractType
                 'attr' => [
                     'placeholder' => 'Contenu de l\'email',
                     'class' => 'form-control email-content-editor',
-                    'rows' => 15,
+                    'rows' => 10,
                 ],
                 'constraints' => [
                     new NotBlank(['message' => 'Le contenu est obligatoire']),
+                ],
+            ])
+            // Champs Convocation
+            ->add('convocationDate', DateType::class, [
+                'label' => 'Date de convocation',
+                'mapped' => false,
+                'required' => false,
+                'widget' => 'single_text',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('convocationTime', TimeType::class, [
+                'label' => 'Heure',
+                'mapped' => false,
+                'required' => false,
+                'widget' => 'single_text',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('convocationPerson', TextType::class, [
+                'label' => 'Personne à rencontrer',
+                'mapped' => false,
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Nom de la personne',
+                    'class' => 'form-control',
+                ],
+            ])
+            // Champs Réunion
+            ->add('reunionDate', DateType::class, [
+                'label' => 'Date de la réunion',
+                'mapped' => false,
+                'required' => false,
+                'widget' => 'single_text',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('reunionTime', TimeType::class, [
+                'label' => 'Heure',
+                'mapped' => false,
+                'required' => false,
+                'widget' => 'single_text',
+                'attr' => ['class' => 'form-control'],
+            ])
+            ->add('reunionLocation', TextType::class, [
+                'label' => 'Lieu',
+                'mapped' => false,
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Lieu de la réunion',
+                    'class' => 'form-control',
+                ],
+            ])
+            // Champs Note de service
+            ->add('noteServiceContent', TextareaType::class, [
+                'label' => 'Contenu de la note de service',
+                'mapped' => false,
+                'required' => false,
+                'attr' => [
+                    'placeholder' => 'Contenu officiel de la note de service...',
+                    'class' => 'form-control',
+                    'rows' => 8,
                 ],
             ])
             ->add('attachments', FileType::class, [

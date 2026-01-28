@@ -100,6 +100,24 @@ class AdminEmailController extends AbstractController
             $sentEmail->setSentBy($this->getUser());
             $sentEmail->setSentAt(new \DateTimeImmutable());
 
+            // Collect extra fields based on template
+            $extraData = [];
+            $template = $sentEmail->getTemplate();
+
+            if ($template === 'convocation') {
+                $extraData['convocationDate'] = $form->get('convocationDate')->getData();
+                $extraData['convocationTime'] = $form->get('convocationTime')->getData();
+                $extraData['convocationPerson'] = $form->get('convocationPerson')->getData();
+            } elseif ($template === 'reunion') {
+                $extraData['reunionDate'] = $form->get('reunionDate')->getData();
+                $extraData['reunionTime'] = $form->get('reunionTime')->getData();
+                $extraData['reunionLocation'] = $form->get('reunionLocation')->getData();
+            } elseif ($template === 'note_service') {
+                $extraData['noteServiceContent'] = $form->get('noteServiceContent')->getData();
+                // Generate unique ID: TWV-NS followed by 7 digits
+                $extraData['noteServiceId'] = 'TWV-NS' . str_pad((string) random_int(1, 9999999), 7, '0', STR_PAD_LEFT);
+            }
+
             // Send emails
             $successCount = 0;
             $failCount = 0;
@@ -110,7 +128,8 @@ class AdminEmailController extends AbstractController
                     $htmlContent = $this->renderEmailTemplate(
                         $sentEmail->getTemplate(),
                         $sentEmail->getSubject(),
-                        $sentEmail->getContent()
+                        $sentEmail->getContent(),
+                        $extraData
                     );
 
                     $email = (new Email())
@@ -193,11 +212,11 @@ class AdminEmailController extends AbstractController
         return new Response($html);
     }
 
-    private function renderEmailTemplate(string $template, string $subject, string $content): string
+    private function renderEmailTemplate(string $template, string $subject, string $content, array $extraData = []): string
     {
-        return $this->twig->render('admin/email/templates/' . $template . '.html.twig', [
+        return $this->twig->render('admin/email/templates/' . $template . '.html.twig', array_merge([
             'subject' => $subject,
             'content' => $content,
-        ]);
+        ], $extraData));
     }
 }
