@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Entity\SentEmail;
+use App\Form\AdminEmailType;
+use App\Repository\SentEmailRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\MailerInterface;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Twig\Environment;
+
+#[Route('/admin/emails')]
+#[IsGranted('ROLE_ADMIN')]
+class AdminEmailController extends AbstractController
+{
+    public function __construct(
+        private EntityManagerInterface $em,
+        private SentEmailRepository $sentEmailRepository,
+        private MailerInterface $mailer,
+        private Environment $twig
+    ) {}
+
+    #[Route('', name: 'admin_email_index')]
+    public function index(): Response
+    {
+        $emails = $this->sentEmailRepository->findAllOrderedByDate();
+
+        return $this->render('admin/email/index.html.twig', [
+            'emails' => $emails,
+        ]);
+    }
+
+    #[Route('/nouveau', name: 'admin_email_new')]
+    public function new(Request $request): Response
+    {
+        $sentEmail = new SentEmail();
+        $form = $this->createForm(AdminEmailType::class, $sentEmail);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            // Parse recipients
+            $recipientsString = $form->get('recipients')->getData();
+            $recipients = array_filter(array_map('trim', explode(',', $recipientsString)));
+
+            // Validate emails
+            $validRecipients = [];
+            $invalidRecipients = [];
+            foreach ($recipients as $email) {
+                if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $validRecipients[] = $email;
+                } else {
+                    $invalidRecipients[] = $email;
+                }
+            }
+
+            if (empty($validRecipients)) {
+                $this->addFlash('error', 'Aucune adresse email valide trouvée.');
+                return $this->render('admin/email/new.html.twig', [
+                    'form' => $form,
+                    'templates' => SentEmail::TEMPLATES,
+                ]);
+            }
+
+            if (!empty($invalidRecipients)) {
+                $this->addFlash('warning', 'Adresses ignorées (invalides): ' . implode(', ', $invalidRecipients));
+            }
+
+            // Handle attachments
+            $attachmentFiles = $form->get('attachments')->getData();
+            $attachments = [];
+            $uploadDir = $this->getParameter('kernel.project_dir') . '/var/email_attachments';
+
+            if (!is_dir($uploadDir)) {
+                mkdir($uploadDir, 0755, true);
+            }
+
+            if ($attachmentFiles) {
+                foreach ($attachmentFiles as $file) {
+                    if ($file instanceof UploadedFile) {
+                        $filename = uniqid() . '_' . $file->getClientOriginalName();
+                        $file->move($uploadDir, $filename);
+                        $attachments[] = [
+                            'filename' => $file->getClientOriginalName(),
+                            'path' => $uploadDir . '/' . $filename,
+                        ];
+                    }
+                }
+            }
+
+            // Set data
+            $sentEmail->setRecipients($validRecipients);
+            $sentEmail->setAttachments($attachments);
+            $sentEmail->setSentBy($this->getUser());
+            $sentEmail->setSentAt(new \DateTimeImmutable());
+
+            // Send emails
+            $successCount = 0;
+            $failCount = 0;
+            $errors = [];
+
+            foreach ($validRecipients as $recipient) {
+                try {
+                    $htmlContent = $this->renderEmailTemplate(
+                        $sentEmail->getTemplate(),
+                        $sentEmail->getSubject(),
+                        $sentEmail->getContent()
+                    );
+
+                    $email = (new Email())
+                        ->from($_ENV['MAILER_FROM'] ?? 'noreply@twv.fr')
+                        ->to($recipient)
+                        ->subject($sentEmail->getSubject())
+                        ->html($htmlContent);
+
+                    // Add attachments
+                    foreach ($attachments as $attachment) {
+                        $email->attachFromPath($attachment['path'], $attachment['filename']);
+                    }
+
+                    $this->mailer->send($email);
+                    $successCount++;
+                } catch (\Exception $e) {
+                    $failCount++;
+                    $errors[] = $recipient . ': ' . $e->getMessage();
+                }
+            }
+
+            // Update sent email record
+            $sentEmail->setSuccessCount($successCount);
+            $sentEmail->setFailCount($failCount);
+
+            if ($failCount > 0 && $successCount === 0) {
+                $sentEmail->setStatus('failed');
+                $sentEmail->setErrorMessage(implode("\n", $errors));
+            } elseif ($failCount > 0) {
+                $sentEmail->setStatus('partial');
+                $sentEmail->setErrorMessage(implode("\n", $errors));
+            } else {
+                $sentEmail->setStatus('sent');
+            }
+
+            $this->em->persist($sentEmail);
+            $this->em->flush();
+
+            if ($successCount > 0) {
+                $this->addFlash('success', sprintf(
+                    'Email envoyé avec succès à %d destinataire(s).',
+                    $successCount
+                ));
+            }
+
+            if ($failCount > 0) {
+                $this->addFlash('error', sprintf(
+                    'Échec d\'envoi pour %d destinataire(s).',
+                    $failCount
+                ));
+            }
+
+            return $this->redirectToRoute('admin_email_index');
+        }
+
+        return $this->render('admin/email/new.html.twig', [
+            'form' => $form,
+            'templates' => SentEmail::TEMPLATES,
+        ]);
+    }
+
+    #[Route('/{id}', name: 'admin_email_show', requirements: ['id' => '\d+'])]
+    public function show(SentEmail $email): Response
+    {
+        return $this->render('admin/email/show.html.twig', [
+            'email' => $email,
+        ]);
+    }
+
+    #[Route('/{id}/preview', name: 'admin_email_preview', requirements: ['id' => '\d+'])]
+    public function preview(SentEmail $email): Response
+    {
+        $html = $this->renderEmailTemplate(
+            $email->getTemplate(),
+            $email->getSubject(),
+            $email->getContent()
+        );
+
+        return new Response($html);
+    }
+
+    private function renderEmailTemplate(string $template, string $subject, string $content): string
+    {
+        return $this->twig->render('admin/email/templates/' . $template . '.html.twig', [
+            'subject' => $subject,
+            'content' => $content,
+        ]);
+    }
+}

@@ -1,0 +1,314 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Email #{{ email.id }}{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
+	<style>
+		.email-show-page { padding: 20px; max-width: 900px; margin: 0 auto; }
+		.page-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 30px;
+		}
+		.header-left {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+		}
+		.back-link {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 40px;
+			height: 40px;
+			background: #252525;
+			border-radius: 10px;
+			color: #888;
+			text-decoration: none;
+			transition: all 0.2s;
+		}
+		.back-link:hover { background: #333; color: #fff; }
+		.page-title { font-size: 24px; font-weight: 600; color: #fff; }
+		.btn-preview {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 12px 20px;
+			background: #333;
+			color: #fff;
+			text-decoration: none;
+			border-radius: 8px;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+		.btn-preview:hover { background: #444; }
+		.detail-card {
+			background: #1a1a1a;
+			border-radius: 16px;
+			overflow: hidden;
+			margin-bottom: 20px;
+		}
+		.card-header {
+			padding: 20px 24px;
+			background: #222;
+			border-bottom: 1px solid #2a2a2a;
+		}
+		.card-header h2 {
+			font-size: 16px;
+			font-weight: 600;
+			color: #fff;
+			margin: 0;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.card-body { padding: 24px; }
+		.detail-row {
+			display: flex;
+			padding: 14px 0;
+			border-bottom: 1px solid #2a2a2a;
+		}
+		.detail-row:last-child { border-bottom: none; }
+		.detail-label {
+			width: 140px;
+			font-weight: 500;
+			color: #888;
+			flex-shrink: 0;
+		}
+		.detail-value { color: #ccc; flex: 1; }
+		.status-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 500;
+		}
+		.status-sent { background: rgba(40, 167, 69, 0.2); color: #28a745; }
+		.status-partial { background: rgba(255, 193, 7, 0.2); color: #ffc107; }
+		.status-failed { background: rgba(220, 53, 69, 0.2); color: #dc3545; }
+		.template-badge {
+			padding: 4px 10px;
+			border-radius: 4px;
+			font-size: 11px;
+			font-weight: 500;
+			text-transform: uppercase;
+		}
+		.template-pro { background: #1a365d; color: #63b3ed; }
+		.template-twv { background: #1a202c; color: #f6ad55; }
+		.template-note_service { background: #2d3748; color: #68d391; }
+		.template-convocation { background: #44337a; color: #d6bcfa; }
+		.template-reunion { background: #234e52; color: #81e6d9; }
+		.content-preview {
+			background: #252525;
+			border-radius: 10px;
+			padding: 20px;
+			white-space: pre-wrap;
+			line-height: 1.6;
+		}
+		.recipients-list {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+		.recipient-tag {
+			padding: 6px 12px;
+			background: #252525;
+			border-radius: 20px;
+			font-size: 13px;
+			color: #ccc;
+		}
+		.error-box {
+			background: rgba(220, 53, 69, 0.1);
+			border: 1px solid rgba(220, 53, 69, 0.3);
+			border-radius: 10px;
+			padding: 16px;
+			color: #dc3545;
+			font-size: 14px;
+			white-space: pre-wrap;
+		}
+		.attachment-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+		.attachment-item {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 10px 14px;
+			background: #252525;
+			border-radius: 8px;
+		}
+		.attachment-item i { color: #888; }
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(3, 1fr);
+			gap: 16px;
+		}
+		.stat-box {
+			text-align: center;
+			padding: 20px;
+			background: #252525;
+			border-radius: 10px;
+		}
+		.stat-value {
+			font-size: 28px;
+			font-weight: 700;
+			color: #fff;
+		}
+		.stat-label {
+			font-size: 13px;
+			color: #888;
+			margin-top: 4px;
+		}
+		.stat-success .stat-value { color: #28a745; }
+		.stat-fail .stat-value { color: #dc3545; }
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="email-show-page">
+	<div class="page-header">
+		<div class="header-left">
+			<a href="{{ path('admin_email_index') }}" class="back-link">
+				<i class="fas fa-arrow-left"></i>
+			</a>
+			<h1 class="page-title">Email #{{ email.id }}</h1>
+		</div>
+		<a href="{{ path('admin_email_preview', {id: email.id}) }}" target="_blank" class="btn-preview">
+			<i class="fas fa-external-link-alt"></i>
+			Voir le rendu
+		</a>
+	</div>
+
+	{# Statistics #}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-chart-bar"></i> Statistiques d'envoi</h2>
+		</div>
+		<div class="card-body">
+			<div class="stats-grid">
+				<div class="stat-box">
+					<div class="stat-value">{{ email.recipientCount }}</div>
+					<div class="stat-label">Destinataires</div>
+				</div>
+				<div class="stat-box stat-success">
+					<div class="stat-value">{{ email.successCount }}</div>
+					<div class="stat-label">Envoyés</div>
+				</div>
+				<div class="stat-box stat-fail">
+					<div class="stat-value">{{ email.failCount }}</div>
+					<div class="stat-label">Échecs</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	{# Details #}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-info-circle"></i> Détails</h2>
+		</div>
+		<div class="card-body">
+			<div class="detail-row">
+				<div class="detail-label">Date d'envoi</div>
+				<div class="detail-value">{{ email.sentAt|date('d/m/Y à H:i:s') }}</div>
+			</div>
+			<div class="detail-row">
+				<div class="detail-label">Statut</div>
+				<div class="detail-value">
+					{% if email.status == 'sent' %}
+						<span class="status-badge status-sent">
+							<i class="fas fa-check-circle"></i> Envoyé
+						</span>
+					{% elseif email.status == 'partial' %}
+						<span class="status-badge status-partial">
+							<i class="fas fa-exclamation-circle"></i> Partiel
+						</span>
+					{% else %}
+						<span class="status-badge status-failed">
+							<i class="fas fa-times-circle"></i> Échec
+						</span>
+					{% endif %}
+				</div>
+			</div>
+			<div class="detail-row">
+				<div class="detail-label">Template</div>
+				<div class="detail-value">
+					<span class="template-badge template-{{ email.template }}">
+						{{ email.templateName }}
+					</span>
+				</div>
+			</div>
+			<div class="detail-row">
+				<div class="detail-label">Objet</div>
+				<div class="detail-value">{{ email.subject }}</div>
+			</div>
+			<div class="detail-row">
+				<div class="detail-label">Envoyé par</div>
+				<div class="detail-value">{{ email.sentBy ? email.sentBy.prenom ~ ' ' ~ email.sentBy.nom : '—' }}</div>
+			</div>
+		</div>
+	</div>
+
+	{# Recipients #}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-users"></i> Destinataires ({{ email.recipients|length }})</h2>
+		</div>
+		<div class="card-body">
+			<div class="recipients-list">
+				{% for recipient in email.recipients %}
+					<span class="recipient-tag">{{ recipient }}</span>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+
+	{# Attachments #}
+	{% if email.hasAttachments %}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-paperclip"></i> Pièces jointes ({{ email.attachmentCount }})</h2>
+		</div>
+		<div class="card-body">
+			<div class="attachment-list">
+				{% for attachment in email.attachments %}
+					<div class="attachment-item">
+						<i class="fas fa-file"></i>
+						<span>{{ attachment.filename }}</span>
+					</div>
+				{% endfor %}
+			</div>
+		</div>
+	</div>
+	{% endif %}
+
+	{# Content #}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-file-alt"></i> Contenu</h2>
+		</div>
+		<div class="card-body">
+			<div class="content-preview">{{ email.content }}</div>
+		</div>
+	</div>
+
+	{# Errors #}
+	{% if email.errorMessage %}
+	<div class="detail-card">
+		<div class="card-header">
+			<h2><i class="fas fa-exclamation-triangle"></i> Erreurs</h2>
+		</div>
+		<div class="card-body">
+			<div class="error-box">{{ email.errorMessage }}</div>
+		</div>
+	</div>
+	{% endif %}
+</div>
+{% endblock %}

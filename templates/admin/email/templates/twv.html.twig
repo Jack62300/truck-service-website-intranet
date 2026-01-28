@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0a0a0a;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #1a1a1a; border-radius: 12px; border: 1px solid #333;">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #e67e22 0%, #d35400 100%); padding: 30px 40px; border-radius: 12px 12px 0 0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center;">
+                                            <span style="font-size: 28px; margin-right: 12px;">🛡️</span>
+                                            <div>
+                                                <h1 style="margin: 0; color: #ffffff; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px;">
+                                                    TWV Security
+                                                </h1>
+                                                <p style="margin: 5px 0 0; color: rgba(255,255,255,0.9); font-size: 13px;">
+                                                    {{ subject }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <div style="color: #cccccc; font-size: 15px; line-height: 1.8;">
+                                {{ content|nl2br }}
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- Footer -->
+                    <tr>
+                        <td style="padding: 25px 40px; background-color: #111; border-radius: 0 0 12px 12px; border-top: 1px solid #333;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <p style="margin: 0; color: #666; font-size: 12px;">
+                                            TWV Security - Protection & Surveillance
+                                        </p>
+                                        <p style="margin: 5px 0 0; color: #e67e22; font-size: 11px; letter-spacing: 1px;">
+                                            VOTRE SÉCURITÉ, NOTRE PRIORITÉ
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

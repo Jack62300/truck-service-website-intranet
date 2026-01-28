@@ -111,6 +111,7 @@ class DashboardController extends AbstractController
                     ['label' => $t->trans('admin_menu.communication.phones'), 'route' => 'admin_phone_index', 'icon' => 'fas fa-phone'],
                     ['label' => $t->trans('admin_menu.communication.push_notifications'), 'route' => 'admin_notifications_index', 'icon' => 'fas fa-bell'],
                     ['label' => $t->trans('admin_menu.communication.email_contacts'), 'route' => 'admin_email_contact_index', 'icon' => 'fas fa-envelope'],
+                    ['label' => $t->trans('admin_menu.communication.send_email'), 'route' => 'admin_email_index', 'icon' => 'fas fa-paper-plane'],
                 ],
             ],
             'utilisateurs' => [

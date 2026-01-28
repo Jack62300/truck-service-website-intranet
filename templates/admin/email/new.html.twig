@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouvel email{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-form.css') }}">
+	<style>
+		.email-form-page { padding: 20px; max-width: 900px; margin: 0 auto; }
+		.page-header {
+			display: flex;
+			align-items: center;
+			gap: 16px;
+			margin-bottom: 30px;
+		}
+		.back-link {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 40px;
+			height: 40px;
+			background: #252525;
+			border-radius: 10px;
+			color: #888;
+			text-decoration: none;
+			transition: all 0.2s;
+		}
+		.back-link:hover { background: #333; color: #fff; }
+		.page-title { font-size: 24px; font-weight: 600; color: #fff; }
+		.form-card {
+			background: #1a1a1a;
+			border-radius: 16px;
+			padding: 30px;
+		}
+		.form-group {
+			margin-bottom: 24px;
+		}
+		.form-group label {
+			display: block;
+			margin-bottom: 8px;
+			font-weight: 500;
+			color: #ccc;
+		}
+		.form-group .form-control {
+			width: 100%;
+			padding: 14px 16px;
+			background: #252525;
+			border: 1px solid #333;
+			border-radius: 10px;
+			color: #fff;
+			font-size: 15px;
+			transition: all 0.2s;
+		}
+		.form-group .form-control:focus {
+			outline: none;
+			border-color: #007bff;
+			box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+		}
+		.form-group .form-control::placeholder { color: #666; }
+		.form-group textarea.form-control { min-height: 200px; resize: vertical; }
+		.form-group .form-text {
+			margin-top: 6px;
+			font-size: 13px;
+			color: #666;
+		}
+		.template-selector {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 12px;
+		}
+		.template-option {
+			position: relative;
+		}
+		.template-option input {
+			position: absolute;
+			opacity: 0;
+		}
+		.template-option label {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			padding: 20px 16px;
+			background: #252525;
+			border: 2px solid #333;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+		.template-option input:checked + label {
+			border-color: #007bff;
+			background: rgba(0, 123, 255, 0.1);
+		}
+		.template-option label:hover {
+			border-color: #444;
+		}
+		.template-option .template-icon {
+			font-size: 24px;
+			margin-bottom: 8px;
+		}
+		.template-option .template-name {
+			font-size: 13px;
+			font-weight: 500;
+			color: #ccc;
+		}
+		.template-pro .template-icon { color: #63b3ed; }
+		.template-twv .template-icon { color: #f6ad55; }
+		.template-note_service .template-icon { color: #68d391; }
+		.template-convocation .template-icon { color: #d6bcfa; }
+		.template-reunion .template-icon { color: #81e6d9; }
+		.file-upload {
+			border: 2px dashed #333;
+			border-radius: 12px;
+			padding: 30px;
+			text-align: center;
+			transition: all 0.2s;
+		}
+		.file-upload:hover { border-color: #444; }
+		.file-upload input[type="file"] {
+			position: absolute;
+			left: -9999px;
+		}
+		.file-upload label {
+			cursor: pointer;
+			color: #888;
+		}
+		.file-upload i {
+			font-size: 32px;
+			margin-bottom: 12px;
+			display: block;
+			color: #555;
+		}
+		.btn-submit {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			padding: 14px 32px;
+			background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+			color: #fff;
+			border: none;
+			border-radius: 10px;
+			font-size: 16px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+		.btn-submit:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(0, 123, 255, 0.4);
+		}
+		.form-actions {
+			margin-top: 30px;
+			padding-top: 20px;
+			border-top: 1px solid #2a2a2a;
+		}
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="email-form-page">
+	<div class="page-header">
+		<a href="{{ path('admin_email_index') }}" class="back-link">
+			<i class="fas fa-arrow-left"></i>
+		</a>
+		<h1 class="page-title">Nouvel email</h1>
+	</div>
+
+	<div class="form-card">
+		{{ form_start(form, {'attr': {'novalidate': 'novalidate'}}) }}
+
+		<div class="form-group">
+			<label>Template</label>
+			<div class="template-selector">
+				{% for value, label in templates %}
+				<div class="template-option template-{{ value }}">
+					<input type="radio" name="{{ form.template.vars.full_name }}" id="template_{{ value }}" value="{{ value }}" {{ form.template.vars.value == value ? 'checked' : '' }}>
+					<label for="template_{{ value }}">
+						<span class="template-icon">
+							{% if value == 'pro' %}
+								<i class="fas fa-briefcase"></i>
+							{% elseif value == 'twv' %}
+								<i class="fas fa-shield-alt"></i>
+							{% elseif value == 'note_service' %}
+								<i class="fas fa-file-alt"></i>
+							{% elseif value == 'convocation' %}
+								<i class="fas fa-gavel"></i>
+							{% elseif value == 'reunion' %}
+								<i class="fas fa-users"></i>
+							{% endif %}
+						</span>
+						<span class="template-name">{{ label }}</span>
+					</label>
+				</div>
+				{% endfor %}
+			</div>
+		</div>
+
+		<div class="form-group">
+			{{ form_label(form.subject) }}
+			{{ form_widget(form.subject) }}
+			{{ form_errors(form.subject) }}
+		</div>
+
+		<div class="form-group">
+			{{ form_label(form.recipients) }}
+			{{ form_widget(form.recipients) }}
+			<p class="form-text">Séparez les adresses email par des virgules (ex: email1@example.com, email2@example.com)</p>
+			{{ form_errors(form.recipients) }}
+		</div>
+
+		<div class="form-group">
+			{{ form_label(form.content) }}
+			{{ form_widget(form.content) }}
+			{{ form_errors(form.content) }}
+		</div>
+
+		<div class="form-group">
+			<label>Pièces jointes</label>
+			<div class="file-upload">
+				<input type="file" name="{{ form.attachments.vars.full_name }}" id="{{ form.attachments.vars.id }}" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif">
+				<label for="{{ form.attachments.vars.id }}">
+					<i class="fas fa-cloud-upload-alt"></i>
+					<span>Cliquez pour ajouter des fichiers</span>
+					<br><small>PDF, Word, Excel, Images (max 10 Mo par fichier)</small>
+				</label>
+			</div>
+			{{ form_errors(form.attachments) }}
+		</div>
+
+		<div class="form-actions">
+			<button type="submit" class="btn-submit">
+				<i class="fas fa-paper-plane"></i>
+				Envoyer l'email
+			</button>
+		</div>
+
+		{{ form_end(form) }}
+	</div>
+</div>
+{% endblock %}

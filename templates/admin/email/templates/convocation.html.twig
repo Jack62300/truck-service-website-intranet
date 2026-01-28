@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f5f0fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f0fa;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+                <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 8px; box-shadow: 0 4px 20px rgba(102,51,153,0.15);">
+                    <!-- Header -->
+                    <tr>
+                        <td style="background: linear-gradient(135deg, #663399 0%, #4a2270 100%); padding: 30px 40px; border-radius: 8px 8px 0 0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <div style="display: inline-block; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 20px; margin-bottom: 15px;">
+                                            <span style="color: #fff; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Document Officiel</span>
+                                        </div>
+                                        <h1 style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 700;">
+                                            CONVOCATION
+                                        </h1>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Subject -->
+                    <tr>
+                        <td style="padding: 30px 40px; background-color: #faf8fc; border-bottom: 1px solid #e8e0f0;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td>
+                                        <p style="margin: 0 0 5px; color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: 1px;">Objet</p>
+                                        <h2 style="margin: 0; color: #4a2270; font-size: 18px; font-weight: 600;">
+                                            {{ subject }}
+                                        </h2>
+                                    </td>
+                                    <td style="text-align: right;">
+                                        <p style="margin: 0; color: #888; font-size: 13px;">
+                                            {{ "now"|date("d/m/Y") }}
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- Content -->
+                    <tr>
+                        <td style="padding: 40px;">
+                            <div style="color: #333; font-size: 15px; line-height: 1.8;">
+                                {{ content|nl2br }}
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- Important Notice -->
+                    <tr>
+                        <td style="padding: 0 40px 30px;">
+                            <div style="background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%); border-left: 4px solid #ffc107; padding: 15px 20px; border-radius: 0 8px 8px 0;">
+                                <p style="margin: 0; color: #856404; font-size: 13px; font-weight: 500;">
+                                    <strong>Important :</strong> Votre présence est obligatoire. En cas d'empêchement majeur, merci de prévenir dans les plus brefs délais.
+                                </p>
+                            </div>
+                        </td>
+                    </tr>
+                    <!-- Footer -->
+                    <tr>
+                        <td style="padding: 25px 40px; background-color: #4a2270; border-radius: 0 0 8px 8px;">
+                            <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                                <tr>
+                                    <td style="text-align: center;">
+                                        <p style="margin: 0; color: rgba(255,255,255,0.8); font-size: 12px;">
+                                            TWV Security - Service des Ressources Humaines
+                                        </p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
