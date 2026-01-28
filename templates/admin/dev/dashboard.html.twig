@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Développeur - Monitoring{% endblock %}
+{% block title %}Dev Panel{% endblock %}
 
 {% block stylesheets %}
     <link rel="stylesheet" href="{{ asset('css/general.css') }}">
@@ -10,185 +10,409 @@
 {% block body %}
 <div class="dev-dashboard">
 
-    <div class="page-header">
-        <div class="header-left">
-            <h1 class="page-title">
-                <i class="fas fa-terminal"></i>
-                Espace Développeur
-            </h1>
-            <p class="page-subtitle">Monitoring serveur & base de données en temps réel</p>
+    {# ===== HEADER ===== #}
+    <div class="dev-header">
+        <div class="dev-header-left">
+            <div class="dev-brand">
+                <div class="dev-brand-icon"><i class="fas fa-terminal"></i></div>
+                <div>
+                    <h1 class="dev-title">Dev Panel</h1>
+                    <p class="dev-subtitle">Monitoring & diagnostics</p>
+                </div>
+            </div>
         </div>
-        <div class="header-actions">
+        <div class="dev-header-right">
+            <div class="dev-env-badge {{ stats.application.environment }}">
+                <i class="fas fa-circle"></i> {{ stats.application.environment|upper }}
+                {% if stats.application.debug %}<span class="debug-flag">DEBUG</span>{% endif %}
+            </div>
             <span class="refresh-indicator" id="refreshIndicator">
-                <i class="fas fa-circle text-green"></i> Auto-refresh 2s
+                <i class="fas fa-circle pulse-green"></i> Live 2s
             </span>
             <a href="{{ path('admin_dashboard') }}" class="btn-back">
-                <i class="fas fa-arrow-left"></i> Retour
+                <i class="fas fa-arrow-left"></i> Admin
             </a>
         </div>
     </div>
 
-    {% if metrics.error %}
-    <div class="alert alert-danger">
-        <i class="fas fa-exclamation-triangle"></i>
-        Erreur Node Exporter : {{ metrics.error }}
-    </div>
-    {% endif %}
-
-    {# ===== SECTION SERVEUR ===== #}
-    <div class="section-title-bar">
-        <i class="fas fa-server"></i> Serveur
+    {# ===== NAV TABS ===== #}
+    <div class="dev-tabs">
+        <button class="dev-tab active" data-tab="server"><i class="fas fa-server"></i> Serveur</button>
+        <button class="dev-tab" data-tab="database"><i class="fas fa-database"></i> Base de données</button>
+        <button class="dev-tab" data-tab="application"><i class="fas fa-code"></i> Application</button>
+        <button class="dev-tab" data-tab="users"><i class="fas fa-users"></i> Utilisateurs</button>
+        <button class="dev-tab" data-tab="logs"><i class="fas fa-scroll"></i> Logs</button>
     </div>
 
-    <div class="widgets-grid" id="widgetsGrid">
-        {# CPU #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-blue"><i class="fas fa-microchip"></i></div>
-                <div class="widget-title">CPU</div>
-            </div>
-            <div class="widget-body">
-                <div class="widget-value" id="cpuValue">{{ metrics.cpu ? metrics.cpu.percent ~ '%' : 'N/A' }}</div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="cpuBar" style="width: {{ metrics.cpu ? metrics.cpu.percent : 0 }}%" data-percent="{{ metrics.cpu ? metrics.cpu.percent : 0 }}"></div>
-                </div>
-                <div class="widget-label">Utilisation processeur</div>
-            </div>
-        </div>
+    {# ================================================================ #}
+    {# TAB: SERVEUR                                                      #}
+    {# ================================================================ #}
+    <div class="dev-tab-content active" id="tab-server">
 
-        {# RAM #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-purple"><i class="fas fa-memory"></i></div>
-                <div class="widget-title">RAM</div>
-            </div>
-            <div class="widget-body">
-                <div class="widget-value" id="ramValue">{{ metrics.ram ? metrics.ram.usedGb ~ ' / ' ~ metrics.ram.totalGb ~ ' GB' : 'N/A' }}</div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="ramBar" style="width: {{ metrics.ram ? metrics.ram.percent : 0 }}%" data-percent="{{ metrics.ram ? metrics.ram.percent : 0 }}"></div>
-                </div>
-                <div class="widget-label" id="ramPercent">{{ metrics.ram ? metrics.ram.percent ~ '% utilisé' : '' }}</div>
-            </div>
+        {% if metrics.error %}
+        <div class="dev-alert danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            Node Exporter : {{ metrics.error }}
         </div>
-
-        {# Disque #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-yellow"><i class="fas fa-hdd"></i></div>
-                <div class="widget-title">Disque</div>
-            </div>
-            <div class="widget-body">
-                <div class="widget-value" id="diskValue">{{ metrics.disk ? metrics.disk.usedGb ~ ' / ' ~ metrics.disk.totalGb ~ ' GB' : 'N/A' }}</div>
-                <div class="progress-bar-container">
-                    <div class="progress-bar-fill" id="diskBar" style="width: {{ metrics.disk ? metrics.disk.percent : 0 }}%" data-percent="{{ metrics.disk ? metrics.disk.percent : 0 }}"></div>
-                </div>
-                <div class="widget-label" id="diskPercent">{{ metrics.disk ? metrics.disk.percent ~ '% utilisé' : '' }}</div>
-            </div>
-        </div>
-
-        {# Load #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-cyan"><i class="fas fa-tachometer-alt"></i></div>
-                <div class="widget-title">Load Average</div>
-            </div>
-            <div class="widget-body">
-                <div class="load-values">
-                    <div class="load-item">
-                        <span class="load-label">1 min</span>
-                        <span class="load-val" id="load1">{{ metrics.load ? metrics.load.load1 : 'N/A' }}</span>
-                    </div>
-                    <div class="load-item">
-                        <span class="load-label">5 min</span>
-                        <span class="load-val" id="load5">{{ metrics.load ? metrics.load.load5 : 'N/A' }}</span>
-                    </div>
-                    <div class="load-item">
-                        <span class="load-label">15 min</span>
-                        <span class="load-val" id="load15">{{ metrics.load ? metrics.load.load15 : 'N/A' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {# Réseau #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-green"><i class="fas fa-network-wired"></i></div>
-                <div class="widget-title">Réseau</div>
-            </div>
-            <div class="widget-body">
-                <div class="network-values">
-                    <div class="network-item">
-                        <i class="fas fa-arrow-down text-green"></i>
-                        <span class="network-label">RX</span>
-                        <span class="network-val" id="netRx">{{ metrics.network ? metrics.network.rxMb ~ ' MB' : 'N/A' }}</span>
-                    </div>
-                    <div class="network-item">
-                        <i class="fas fa-arrow-up text-red"></i>
-                        <span class="network-label">TX</span>
-                        <span class="network-val" id="netTx">{{ metrics.network ? metrics.network.txMb ~ ' MB' : 'N/A' }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {# Uptime #}
-        <div class="monitor-widget">
-            <div class="widget-header">
-                <div class="widget-icon bg-teal"><i class="fas fa-clock"></i></div>
-                <div class="widget-title">Uptime</div>
-            </div>
-            <div class="widget-body">
-                <div class="widget-value" id="uptimeValue">{{ metrics.uptime ? metrics.uptime.formatted : 'N/A' }}</div>
-                <div class="widget-label">Temps depuis le dernier redémarrage</div>
-            </div>
-        </div>
-    </div>
-
-    {# ===== SECTION BASE DE DONNÉES ===== #}
-    <div class="section-title-bar">
-        <i class="fas fa-database"></i> Base de données
-        {% if dbStats.dbName %}
-            <span class="section-badge">{{ dbStats.dbName }}</span>
         {% endif %}
-    </div>
 
-    <div class="db-summary-row">
-        <div class="db-stat-card">
-            <div class="db-stat-icon bg-indigo"><i class="fas fa-table"></i></div>
-            <div class="db-stat-info">
-                <span class="db-stat-value" id="dbTableCount">{{ dbStats.tableCount }}</span>
-                <span class="db-stat-label">Tables</span>
+        <div class="widgets-grid cols-3">
+            {# CPU #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon blue"><i class="fas fa-microchip"></i></div>
+                    <span class="mw-title">CPU</span>
+                </div>
+                <div class="mw-body">
+                    <div class="mw-big" id="cpuValue">{{ metrics.cpu ? metrics.cpu.percent ~ '%' : '--' }}</div>
+                    <div class="pbar"><div class="pbar-fill" id="cpuBar" style="width:{{ metrics.cpu ? metrics.cpu.percent : 0 }}%" data-p="{{ metrics.cpu ? metrics.cpu.percent : 0 }}"></div></div>
+                    <div class="mw-sub">Utilisation processeur</div>
+                </div>
             </div>
-        </div>
-        <div class="db-stat-card">
-            <div class="db-stat-icon bg-orange"><i class="fas fa-list-ol"></i></div>
-            <div class="db-stat-info">
-                <span class="db-stat-value" id="dbTotalRows">{{ dbStats.totalRows|number_format(0, ',', ' ') }}</span>
-                <span class="db-stat-label">Lignes totales</span>
-            </div>
-        </div>
-        <div class="db-stat-card">
-            <div class="db-stat-icon bg-pink"><i class="fas fa-weight-hanging"></i></div>
-            <div class="db-stat-info">
-                <span class="db-stat-value" id="dbSize">{{ dbStats.dbSizeMb ? dbStats.dbSizeMb ~ ' MB' : 'N/A' }}</span>
-                <span class="db-stat-label">Taille BDD</span>
-            </div>
-        </div>
-    </div>
 
-    <div class="db-tables-container">
-        <div class="db-tables-header">
-            <h3><i class="fas fa-th-list"></i> Détail par table</h3>
-            <input type="text" class="db-search" id="tableSearch" placeholder="Rechercher une table...">
+            {# RAM #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon purple"><i class="fas fa-memory"></i></div>
+                    <span class="mw-title">RAM</span>
+                </div>
+                <div class="mw-body">
+                    <div class="mw-big" id="ramValue">{{ metrics.ram ? metrics.ram.usedGb ~ ' / ' ~ metrics.ram.totalGb ~ ' GB' : '--' }}</div>
+                    <div class="pbar"><div class="pbar-fill" id="ramBar" style="width:{{ metrics.ram ? metrics.ram.percent : 0 }}%" data-p="{{ metrics.ram ? metrics.ram.percent : 0 }}"></div></div>
+                    <div class="mw-sub" id="ramPercent">{{ metrics.ram ? metrics.ram.percent ~ '% utilisé' : '' }}</div>
+                </div>
+            </div>
+
+            {# Disque #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon yellow"><i class="fas fa-hdd"></i></div>
+                    <span class="mw-title">Disque /</span>
+                </div>
+                <div class="mw-body">
+                    <div class="mw-big" id="diskValue">{{ metrics.disk ? metrics.disk.usedGb ~ ' / ' ~ metrics.disk.totalGb ~ ' GB' : '--' }}</div>
+                    <div class="pbar"><div class="pbar-fill" id="diskBar" style="width:{{ metrics.disk ? metrics.disk.percent : 0 }}%" data-p="{{ metrics.disk ? metrics.disk.percent : 0 }}"></div></div>
+                    <div class="mw-sub" id="diskPercent">{{ metrics.disk ? metrics.disk.percent ~ '% utilisé' : '' }}</div>
+                </div>
+            </div>
+
+            {# Load Average #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon cyan"><i class="fas fa-tachometer-alt"></i></div>
+                    <span class="mw-title">Load Average</span>
+                </div>
+                <div class="mw-body">
+                    <div class="load-row">
+                        <div class="load-cell"><span class="load-lbl">1m</span><span class="load-num" id="load1">{{ metrics.load ? metrics.load.load1 : '--' }}</span></div>
+                        <div class="load-cell"><span class="load-lbl">5m</span><span class="load-num" id="load5">{{ metrics.load ? metrics.load.load5 : '--' }}</span></div>
+                        <div class="load-cell"><span class="load-lbl">15m</span><span class="load-num" id="load15">{{ metrics.load ? metrics.load.load15 : '--' }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            {# Réseau #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon green"><i class="fas fa-network-wired"></i></div>
+                    <span class="mw-title">Réseau</span>
+                </div>
+                <div class="mw-body">
+                    <div class="net-row">
+                        <div class="net-cell"><i class="fas fa-arrow-down c-green"></i><span class="net-lbl">RX</span><span class="net-num" id="netRx">{{ metrics.network ? metrics.network.rxMb ~ ' MB' : '--' }}</span></div>
+                        <div class="net-cell"><i class="fas fa-arrow-up c-red"></i><span class="net-lbl">TX</span><span class="net-num" id="netTx">{{ metrics.network ? metrics.network.txMb ~ ' MB' : '--' }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            {# Uptime #}
+            <div class="mw">
+                <div class="mw-head">
+                    <div class="mw-icon teal"><i class="fas fa-clock"></i></div>
+                    <span class="mw-title">Uptime</span>
+                </div>
+                <div class="mw-body">
+                    <div class="mw-big" id="uptimeValue">{{ metrics.uptime ? metrics.uptime.formatted : '--' }}</div>
+                    <div class="mw-sub">Depuis le dernier reboot</div>
+                </div>
+            </div>
         </div>
-        <div class="db-tables-grid" id="dbTablesGrid">
-            {% for table in dbStats.tables %}
-            <div class="db-table-row" data-name="{{ table.name }}">
-                <span class="db-table-name">{{ table.name }}</span>
-                <span class="db-table-count">{{ table.rows|number_format(0, ',', ' ') }}</span>
+
+        {# Disk usage details #}
+        <div class="section-bar"><i class="fas fa-folder-open"></i> Espace disque applicatif</div>
+        <div class="widgets-grid cols-5" id="diskUsageGrid">
+            {% for name, folder in stats.disk %}
+            <div class="mini-stat">
+                <div class="mini-icon"><i class="fas fa-{% if name == 'uploads' %}cloud-upload-alt{% elseif name == 'logs' %}file-alt{% elseif name == 'cache' %}bolt{% elseif name == 'vendor' %}cube{% else %}globe{% endif %}"></i></div>
+                <div class="mini-info">
+                    <span class="mini-val">{{ folder.sizeMb }} MB</span>
+                    <span class="mini-lbl">{{ name }}</span>
+                </div>
             </div>
             {% endfor %}
+        </div>
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: BASE DE DONNÉES                                              #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-database">
+
+        <div class="widgets-grid cols-4">
+            <div class="kpi-card">
+                <div class="kpi-icon indigo"><i class="fas fa-table"></i></div>
+                <div class="kpi-val" id="dbTableCount">{{ stats.database.tableCount }}</div>
+                <div class="kpi-lbl">Tables</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fas fa-list-ol"></i></div>
+                <div class="kpi-val" id="dbTotalRows">{{ stats.database.totalRows|number_format(0, ',', ' ') }}</div>
+                <div class="kpi-lbl">Lignes totales</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon pink"><i class="fas fa-weight-hanging"></i></div>
+                <div class="kpi-val" id="dbSize">{{ stats.database.dbSizeMb ? stats.database.dbSizeMb ~ ' MB' : 'N/A' }}</div>
+                <div class="kpi-lbl">Taille BDD</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon cyan"><i class="fas fa-plug"></i></div>
+                <div class="kpi-val" id="dbConns">{{ stats.database.activeConnections }}/{{ stats.database.maxConnections }}</div>
+                <div class="kpi-lbl">Connexions actives</div>
+            </div>
+        </div>
+
+        <div class="info-chips">
+            {% if stats.database.pgVersion %}<span class="chip"><i class="fas fa-elephant"></i> PostgreSQL {{ stats.database.pgVersion }}</span>{% endif %}
+            {% if stats.database.dbName %}<span class="chip"><i class="fas fa-database"></i> {{ stats.database.dbName }}</span>{% endif %}
+        </div>
+
+        <div class="table-panel">
+            <div class="table-panel-head">
+                <h3><i class="fas fa-th-list"></i> Tables</h3>
+                <input type="text" class="search-input" id="tableSearch" placeholder="Rechercher...">
+            </div>
+            <div class="table-list" id="dbTablesGrid">
+                {% for table in stats.database.tables %}
+                <div class="trow" data-name="{{ table.name }}">
+                    <span class="tname">{{ table.name }}</span>
+                    <span class="tcount">{{ table.rows|number_format(0, ',', ' ') }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: APPLICATION                                                   #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-application">
+
+        {# App overview #}
+        <div class="section-bar"><i class="fas fa-layer-group"></i> Symfony</div>
+        <div class="widgets-grid cols-4">
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fab fa-symfony"></i></div>
+                <div class="kpi-val">{{ stats.application.symfonyVersion }}</div>
+                <div class="kpi-lbl">Symfony</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-cubes"></i></div>
+                <div class="kpi-val">{{ stats.application.entityCount }}</div>
+                <div class="kpi-lbl">Entités</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-sitemap"></i></div>
+                <div class="kpi-val">{{ stats.application.controllerCount }}</div>
+                <div class="kpi-lbl">Controllers</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fas fa-cogs"></i></div>
+                <div class="kpi-val">{{ stats.application.serviceCount }}</div>
+                <div class="kpi-lbl">Services</div>
+            </div>
+        </div>
+
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-terminal"></i> {{ stats.application.commandCount }} commandes</span>
+            <span class="chip"><i class="fas fa-file-code"></i> {{ stats.application.templateCount }} templates</span>
+        </div>
+
+        {# PHP #}
+        <div class="section-bar"><i class="fab fa-php"></i> PHP</div>
+        <div class="widgets-grid cols-3">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fab fa-php"></i></div>
+                <div class="kpi-val">{{ stats.php.version }}</div>
+                <div class="kpi-lbl">PHP ({{ stats.php.sapi }})</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon yellow"><i class="fas fa-memory"></i></div>
+                <div class="kpi-val">{{ stats.php.memoryLimit }}</div>
+                <div class="kpi-lbl">Memory limit</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-puzzle-piece"></i></div>
+                <div class="kpi-val">{{ stats.php.extensionCount }}</div>
+                <div class="kpi-lbl">Extensions</div>
+            </div>
+        </div>
+
+        {% if stats.php.opcache %}
+        <div class="section-bar"><i class="fas fa-bolt"></i> OPcache</div>
+        <div class="widgets-grid cols-4">
+            <div class="kpi-card">
+                <div class="kpi-icon {{ stats.php.opcache.enabled ? 'green' : 'red' }}"><i class="fas fa-{{ stats.php.opcache.enabled ? 'check' : 'times' }}"></i></div>
+                <div class="kpi-val">{{ stats.php.opcache.enabled ? 'ON' : 'OFF' }}</div>
+                <div class="kpi-lbl">Statut</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon cyan"><i class="fas fa-bullseye"></i></div>
+                <div class="kpi-val">{{ stats.php.opcache.hitRate }}%</div>
+                <div class="kpi-lbl">Hit rate</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fas fa-file-code"></i></div>
+                <div class="kpi-val">{{ stats.php.opcache.cachedScripts }}</div>
+                <div class="kpi-lbl">Scripts cachés</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fas fa-hdd"></i></div>
+                <div class="kpi-val">{{ stats.php.opcache.memoryUsedMb }} MB</div>
+                <div class="kpi-lbl">Mémoire utilisée</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-upload"></i> Upload: {{ stats.php.uploadMaxFilesize }}</span>
+            <span class="chip"><i class="fas fa-envelope"></i> POST max: {{ stats.php.postMaxSize }}</span>
+            <span class="chip"><i class="fas fa-hourglass-half"></i> Timeout: {{ stats.php.maxExecutionTime }}s</span>
+        </div>
+
+        {# Messenger #}
+        <div class="section-bar"><i class="fas fa-envelope-open-text"></i> Messenger Queue</div>
+        <div class="widgets-grid cols-4">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-inbox"></i></div>
+                <div class="kpi-val" id="mqPending">{{ stats.messenger.pending }}</div>
+                <div class="kpi-lbl">En attente</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon yellow"><i class="fas fa-clock"></i></div>
+                <div class="kpi-val" id="mqDelayed">{{ stats.messenger.delayed }}</div>
+                <div class="kpi-lbl">Différés</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-spinner"></i></div>
+                <div class="kpi-val" id="mqProcessing">{{ stats.messenger.processing }}</div>
+                <div class="kpi-lbl">En cours</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fas fa-exclamation-circle"></i></div>
+                <div class="kpi-val" id="mqFailed">{{ stats.messenger.failed }}</div>
+                <div class="kpi-lbl">Échoués</div>
+            </div>
+        </div>
+
+        {# Git #}
+        <div class="section-bar"><i class="fab fa-git-alt"></i> Git</div>
+        <div class="git-info">
+            <div class="git-row">
+                <span class="git-label">Branche</span>
+                <span class="git-val branch-badge">{{ stats.git.branch }}</span>
+            </div>
+            <div class="git-row">
+                <span class="git-label">Dernier commit</span>
+                <span class="git-val"><code>{{ stats.git.commitHash }}</code> — {{ stats.git.commitMessage }}</span>
+            </div>
+            <div class="git-row">
+                <span class="git-label">Date</span>
+                <span class="git-val">{{ stats.git.commitDate }}</span>
+            </div>
+            <div class="git-row">
+                <span class="git-label">Total commits</span>
+                <span class="git-val">{{ stats.git.totalCommits|number_format(0, ',', ' ') }}</span>
+            </div>
+            {% if stats.git.lastTags|length > 0 %}
+            <div class="git-row">
+                <span class="git-label">Tags récents</span>
+                <span class="git-val">
+                    {% for tag in stats.git.lastTags %}<span class="tag-badge">{{ tag }}</span> {% endfor %}
+                </span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: UTILISATEURS                                                  #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-users">
+
+        <div class="widgets-grid cols-3">
+            <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fas fa-users"></i></div>
+                <div class="kpi-val" id="usrTotal">{{ stats.users.total }}</div>
+                <div class="kpi-lbl">Total utilisateurs</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-user-check"></i></div>
+                <div class="kpi-val" id="usrActive">{{ stats.users.active }}</div>
+                <div class="kpi-lbl">Actifs</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fas fa-user-times"></i></div>
+                <div class="kpi-val" id="usrInactive">{{ stats.users.inactive }}</div>
+                <div class="kpi-lbl">Désactivés</div>
+            </div>
+        </div>
+
+        <div class="widgets-grid cols-3">
+            <div class="kpi-card highlight-green">
+                <div class="kpi-icon green"><i class="fas fa-signal"></i></div>
+                <div class="kpi-val" id="usrOnline">{{ stats.users.onlineNow }}</div>
+                <div class="kpi-lbl">En ligne maintenant</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon cyan"><i class="fas fa-history"></i></div>
+                <div class="kpi-val" id="usr24h">{{ stats.users.last24h }}</div>
+                <div class="kpi-lbl">Actifs (24h)</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon yellow"><i class="fas fa-user-slash"></i></div>
+                <div class="kpi-val" id="usrNever">{{ stats.users.neverLoggedIn }}</div>
+                <div class="kpi-lbl">Jamais connectés</div>
+            </div>
+        </div>
+
+        <div class="section-bar"><i class="fas fa-sign-in-alt"></i> Dernières connexions</div>
+        <div class="table-panel">
+            <div class="table-list" id="recentLoginsGrid">
+                {% for login in stats.users.recentLogins %}
+                <div class="trow">
+                    <span class="tname"><i class="fas fa-user c-cyan"></i> {{ login.name }}</span>
+                    <span class="tcount">{{ login.at }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: LOGS                                                          #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-logs">
+
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-file"></i> Taille: {{ stats.logs.fileSizeMb is defined ? stats.logs.fileSizeMb ~ ' MB' : 'N/A' }}</span>
+        </div>
+
+        <div class="log-console" id="logConsole">
+            {% if stats.logs.entries is defined %}
+                {% for entry in stats.logs.entries %}
+                <div class="log-line log-{{ entry.level|lower }}">{{ entry.line }}</div>
+                {% endfor %}
+            {% endif %}
         </div>
     </div>
 
@@ -199,102 +423,145 @@
 {{ parent() }}
 <script>
 (function() {
-    function colorClass(percent) {
-        if (percent >= 90) return '#e74c3c';
-        if (percent >= 70) return '#f39c12';
+    // ===== TABS =====
+    document.querySelectorAll('.dev-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            document.querySelectorAll('.dev-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.dev-tab-content').forEach(c => c.classList.remove('active'));
+            tab.classList.add('active');
+            document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+        });
+    });
+
+    // ===== HELPERS =====
+    function pColor(p) {
+        if (p >= 90) return '#e74c3c';
+        if (p >= 70) return '#f39c12';
         return '#2ecc71';
     }
 
-    function updateBar(barId, percent) {
-        const bar = document.getElementById(barId);
-        if (!bar) return;
-        bar.style.width = percent + '%';
-        bar.style.backgroundColor = colorClass(percent);
-        bar.dataset.percent = percent;
+    function setBar(id, p) {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.style.width = p + '%';
+        b.style.backgroundColor = pColor(p);
     }
 
-    function formatNumber(n) {
-        return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    }
+    function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
+    function txt(id, v) { const e = document.getElementById(id); if (e) e.textContent = v; }
+
+    // ===== INITIAL BAR COLORS =====
+    document.querySelectorAll('.pbar-fill').forEach(b => {
+        b.style.backgroundColor = pColor(parseFloat(b.dataset.p || 0));
+    });
+
+    // ===== TABLE SEARCH =====
+    const searchInput = document.getElementById('tableSearch');
+    function filterTables() {
+        const q = (searchInput ? searchInput.value : '').toLowerCase();
+        document.querySelectorAll('#dbTablesGrid .trow').forEach(r => {
+            r.style.display = r.dataset.name.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+    if (searchInput) searchInput.addEventListener('input', filterTables);
+
+    // ===== REFRESH =====
     function refresh() {
-        const indicator = document.getElementById('refreshIndicator');
-        if (indicator) indicator.innerHTML = '<i class="fas fa-sync fa-spin text-blue"></i> Refresh...';
+        const ind = document.getElementById('refreshIndicator');
+        if (ind) ind.innerHTML = '<i class="fas fa-sync fa-spin c-cyan"></i> Sync...';
 
         fetch('{{ path('admin_dev_api_stats') }}')
             .then(r => r.json())
-            .then(data => {
-                // Server metrics
-                const s = data.server;
+            .then(d => {
+                // Server
+                const s = d.server;
                 if (s && !s.error) {
-                    if (s.cpu) {
-                        document.getElementById('cpuValue').textContent = s.cpu.percent + '%';
-                        updateBar('cpuBar', s.cpu.percent);
-                    }
-                    if (s.ram) {
-                        document.getElementById('ramValue').textContent = s.ram.usedGb + ' / ' + s.ram.totalGb + ' GB';
-                        document.getElementById('ramPercent').textContent = s.ram.percent + '% utilisé';
-                        updateBar('ramBar', s.ram.percent);
-                    }
-                    if (s.disk) {
-                        document.getElementById('diskValue').textContent = s.disk.usedGb + ' / ' + s.disk.totalGb + ' GB';
-                        document.getElementById('diskPercent').textContent = s.disk.percent + '% utilisé';
-                        updateBar('diskBar', s.disk.percent);
-                    }
-                    if (s.load) {
-                        document.getElementById('load1').textContent = s.load.load1;
-                        document.getElementById('load5').textContent = s.load.load5;
-                        document.getElementById('load15').textContent = s.load.load15;
-                    }
-                    if (s.network) {
-                        document.getElementById('netRx').textContent = s.network.rxMb + ' MB';
-                        document.getElementById('netTx').textContent = s.network.txMb + ' MB';
-                    }
-                    if (s.uptime) {
-                        document.getElementById('uptimeValue').textContent = s.uptime.formatted;
+                    if (s.cpu) { txt('cpuValue', s.cpu.percent + '%'); setBar('cpuBar', s.cpu.percent); }
+                    if (s.ram) { txt('ramValue', s.ram.usedGb + ' / ' + s.ram.totalGb + ' GB'); txt('ramPercent', s.ram.percent + '% utilisé'); setBar('ramBar', s.ram.percent); }
+                    if (s.disk) { txt('diskValue', s.disk.usedGb + ' / ' + s.disk.totalGb + ' GB'); txt('diskPercent', s.disk.percent + '% utilisé'); setBar('diskBar', s.disk.percent); }
+                    if (s.load) { txt('load1', s.load.load1); txt('load5', s.load.load5); txt('load15', s.load.load15); }
+                    if (s.network) { txt('netRx', s.network.rxMb + ' MB'); txt('netTx', s.network.txMb + ' MB'); }
+                    if (s.uptime) { txt('uptimeValue', s.uptime.formatted); }
+                }
+
+                const st = d.stats;
+                if (!st) return;
+
+                // Database
+                const db = st.database;
+                if (db && !db.error) {
+                    txt('dbTableCount', db.tableCount);
+                    txt('dbTotalRows', fmt(db.totalRows));
+                    txt('dbSize', db.dbSizeMb ? db.dbSizeMb + ' MB' : 'N/A');
+                    txt('dbConns', db.activeConnections + '/' + db.maxConnections);
+
+                    const grid = document.getElementById('dbTablesGrid');
+                    if (grid) {
+                        grid.innerHTML = '';
+                        db.tables.forEach(t => {
+                            const row = document.createElement('div');
+                            row.className = 'trow';
+                            row.dataset.name = t.name;
+                            row.innerHTML = '<span class="tname">' + t.name + '</span><span class="tcount">' + fmt(t.rows) + '</span>';
+                            grid.appendChild(row);
+                        });
+                        filterTables();
                     }
                 }
 
-                // Database stats
-                const db = data.database;
-                if (db && !db.error) {
-                    document.getElementById('dbTableCount').textContent = db.tableCount;
-                    document.getElementById('dbTotalRows').textContent = formatNumber(db.totalRows);
-                    document.getElementById('dbSize').textContent = db.dbSizeMb ? db.dbSizeMb + ' MB' : 'N/A';
+                // Messenger
+                const mq = st.messenger;
+                if (mq && !mq.error) {
+                    txt('mqPending', mq.pending);
+                    txt('mqDelayed', mq.delayed);
+                    txt('mqProcessing', mq.processing);
+                    txt('mqFailed', mq.failed);
+                }
 
-                    const grid = document.getElementById('dbTablesGrid');
-                    grid.innerHTML = '';
-                    db.tables.forEach(t => {
-                        const row = document.createElement('div');
-                        row.className = 'db-table-row';
-                        row.dataset.name = t.name;
-                        row.innerHTML = '<span class="db-table-name">' + t.name + '</span>' +
-                            '<span class="db-table-count">' + formatNumber(t.rows) + '</span>';
-                        grid.appendChild(row);
-                    });
-                    applyFilter();
+                // Users
+                const u = st.users;
+                if (u && !u.error) {
+                    txt('usrTotal', u.total);
+                    txt('usrActive', u.active);
+                    txt('usrInactive', u.inactive);
+                    txt('usrOnline', u.onlineNow);
+                    txt('usr24h', u.last24h);
+                    txt('usrNever', u.neverLoggedIn);
+
+                    const rl = document.getElementById('recentLoginsGrid');
+                    if (rl && u.recentLogins) {
+                        rl.innerHTML = '';
+                        u.recentLogins.forEach(l => {
+                            const row = document.createElement('div');
+                            row.className = 'trow';
+                            row.innerHTML = '<span class="tname"><i class="fas fa-user c-cyan"></i> ' + l.name + '</span><span class="tcount">' + l.at + '</span>';
+                            rl.appendChild(row);
+                        });
+                    }
+                }
+
+                // Logs
+                const logs = st.logs;
+                if (logs && !logs.error && logs.entries) {
+                    const console = document.getElementById('logConsole');
+                    if (console) {
+                        console.innerHTML = '';
+                        logs.entries.forEach(e => {
+                            const line = document.createElement('div');
+                            line.className = 'log-line log-' + e.level.toLowerCase();
+                            line.textContent = e.line;
+                            console.appendChild(line);
+                        });
+                        console.scrollTop = console.scrollHeight;
+                    }
                 }
             })
             .catch(() => {})
             .finally(() => {
-                if (indicator) indicator.innerHTML = '<i class="fas fa-circle text-green"></i> Auto-refresh 2s';
+                if (ind) ind.innerHTML = '<i class="fas fa-circle pulse-green"></i> Live 2s';
             });
     }
-
-    // Search filter
-    const searchInput = document.getElementById('tableSearch');
-    function applyFilter() {
-        const q = (searchInput ? searchInput.value : '').toLowerCase();
-        document.querySelectorAll('#dbTablesGrid .db-table-row').forEach(row => {
-            row.style.display = row.dataset.name.toLowerCase().includes(q) ? '' : 'none';
-        });
-    }
-    if (searchInput) searchInput.addEventListener('input', applyFilter);
-
-    // Apply initial bar colors
-    document.querySelectorAll('.progress-bar-fill').forEach(bar => {
-        bar.style.backgroundColor = colorClass(parseFloat(bar.dataset.percent || 0));
-    });
 
     setInterval(refresh, 2000);
 })();

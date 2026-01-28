@@ -2,7 +2,7 @@
 
 namespace App\Controller\Admin;
 
-use App\Service\DatabaseStatsService;
+use App\Service\DevDashboardService;
 use App\Service\NodeExporterService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -15,20 +15,20 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class DevDashboardController extends AbstractController
 {
     #[Route('', name: 'admin_dev_dashboard', methods: ['GET'])]
-    public function index(NodeExporterService $nodeExporter, DatabaseStatsService $dbStats): Response
+    public function index(NodeExporterService $nodeExporter, DevDashboardService $devService): Response
     {
         return $this->render('admin/dev/dashboard.html.twig', [
             'metrics' => $nodeExporter->getMetrics(),
-            'dbStats' => $dbStats->getStats(),
+            'stats' => $devService->getAllStats(),
         ]);
     }
 
     #[Route('/api/stats', name: 'admin_dev_api_stats', methods: ['GET'])]
-    public function api(NodeExporterService $nodeExporter, DatabaseStatsService $dbStats): JsonResponse
+    public function api(NodeExporterService $nodeExporter, DevDashboardService $devService): JsonResponse
     {
         return $this->json([
             'server' => $nodeExporter->getMetrics(),
-            'database' => $dbStats->getStats(),
+            'stats' => $devService->getAllStats(),
         ]);
     }
 }
