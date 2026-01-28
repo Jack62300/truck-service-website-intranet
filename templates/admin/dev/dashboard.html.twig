@@ -42,6 +42,9 @@
         <button class="dev-tab" data-tab="application"><i class="fas fa-code"></i> Application</button>
         <button class="dev-tab" data-tab="users"><i class="fas fa-users"></i> Utilisateurs</button>
         <button class="dev-tab" data-tab="logs"><i class="fas fa-scroll"></i> Logs</button>
+        <button class="dev-tab" data-tab="services"><i class="fas fa-cogs"></i> Services</button>
+        <button class="dev-tab" data-tab="symfony"><i class="fab fa-symfony"></i> Symfony+</button>
+        <button class="dev-tab" data-tab="cron"><i class="fas fa-clock"></i> Cron</button>
     </div>
 
     {# ================================================================ #}
@@ -439,6 +442,229 @@
         </div>
     </div>
 
+    {# ================================================================ #}
+    {# TAB: SERVICES & SYSTÈME                                           #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-services">
+
+        {% if stats.services.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Services: {{ stats.services.error }}</div>
+        {% endif %}
+
+        {# Systemd services #}
+        <div class="section-bar"><i class="fas fa-server"></i> Services systemd</div>
+        <div class="widgets-grid cols-4" id="servicesGrid">
+            {% for svc in stats.services.services %}
+            <div class="kpi-card">
+                <div class="service-badge {{ svc.status == 'active' ? 'svc-up' : 'svc-down' }}">
+                    <i class="fas fa-{{ svc.status == 'active' ? 'check-circle' : 'times-circle' }}"></i>
+                    {{ svc.status == 'active' ? 'UP' : svc.status|upper }}
+                </div>
+                <div class="kpi-val" style="font-size:0.95rem;margin-top:8px;">{{ svc.name }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# System info #}
+        <div class="section-bar"><i class="fas fa-info-circle"></i> Infos système</div>
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-laptop"></i> {{ stats.services.system.hostname }}</span>
+            <span class="chip"><i class="fas fa-linux"></i> {{ stats.services.system.distro }}</span>
+            <span class="chip"><i class="fas fa-microchip"></i> Kernel {{ stats.services.system.kernel }}</span>
+            <span class="chip"><i class="fas fa-memory"></i> Swap: {{ stats.services.system.swapUsedMb }}MB / {{ stats.services.system.swapTotalMb }}MB</span>
+            {% if stats.services.system.sslExpiry %}
+            <span class="chip"><i class="fas fa-lock"></i> SSL expire: {{ stats.services.system.sslExpiry }}</span>
+            {% endif %}
+            <span class="chip"><i class="fas fa-download"></i> {{ stats.services.system.updatesAvailable }} mises à jour</span>
+        </div>
+
+        {# Fail2ban #}
+        {% if stats.services.system.fail2banIps|length > 0 %}
+        <div class="section-bar"><i class="fas fa-shield-alt"></i> Fail2ban - IPs bannies</div>
+        <div class="info-chips">
+            {% for ip in stats.services.system.fail2banIps %}
+            <span class="chip" style="color:#e74c3c;border-color:rgba(231,76,60,0.3);"><i class="fas fa-ban"></i> {{ ip }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {# Top processes #}
+        <div class="section-bar"><i class="fas fa-chart-bar"></i> Top 10 processus (RAM)</div>
+        <div class="table-panel">
+            <div class="table-list" id="processGrid">
+                <div class="trow" style="font-weight:600;color:#888;">
+                    <span class="tname" style="flex:0 0 80px;">USER</span>
+                    <span class="tname" style="flex:0 0 70px;">PID</span>
+                    <span class="tname" style="flex:0 0 60px;">CPU%</span>
+                    <span class="tname" style="flex:0 0 60px;">MEM%</span>
+                    <span class="tname" style="flex:1;">COMMANDE</span>
+                </div>
+                {% for proc in stats.services.processes %}
+                <div class="trow process-row">
+                    <span class="tname" style="flex:0 0 80px;">{{ proc.user }}</span>
+                    <span class="tname" style="flex:0 0 70px;">{{ proc.pid }}</span>
+                    <span class="tcount" style="flex:0 0 60px;text-align:left;">{{ proc.cpu }}%</span>
+                    <span class="tcount" style="flex:0 0 60px;text-align:left;">{{ proc.mem }}%</span>
+                    <span class="tname" style="flex:1;word-break:break-all;">{{ proc.command }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# Open ports #}
+        <div class="section-bar"><i class="fas fa-plug"></i> Ports ouverts</div>
+        <div class="table-panel">
+            <div class="table-list" id="portsGrid">
+                {% for port in stats.services.ports %}
+                <div class="trow">
+                    <span class="tname">{{ port.local }}</span>
+                    <span class="tcount">{{ port.process }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {# SSH logins #}
+        {% if stats.services.system.sshLogins|length > 0 %}
+        <div class="section-bar"><i class="fas fa-sign-in-alt"></i> Dernières connexions SSH</div>
+        <div class="log-console" style="max-height:200px;">
+            {% for line in stats.services.system.sshLogins %}
+            <div class="log-line">{{ line }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: SYMFONY AVANCÉ                                                #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-symfony">
+
+        {% if stats.symfonyAdvanced.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Symfony: {{ stats.symfonyAdvanced.error }}</div>
+        {% endif %}
+
+        <div class="widgets-grid cols-4">
+            <div class="kpi-card">
+                <div class="kpi-icon indigo"><i class="fas fa-route"></i></div>
+                <div class="kpi-val" id="sfRoutes">{{ stats.symfonyAdvanced.routes }}</div>
+                <div class="kpi-lbl">Routes</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon purple"><i class="fas fa-cube"></i></div>
+                <div class="kpi-val" id="sfBundles">{{ stats.symfonyAdvanced.bundleCount }}</div>
+                <div class="kpi-lbl">Bundles</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fas fa-database"></i></div>
+                <div class="kpi-val" id="sfMigExecuted">{{ stats.symfonyAdvanced.migrations.executed }}</div>
+                <div class="kpi-lbl">Migrations exécutées</div>
+            </div>
+            <div class="kpi-card {{ stats.symfonyAdvanced.migrations.pending > 0 ? 'highlight-red' : '' }}">
+                <div class="kpi-icon {{ stats.symfonyAdvanced.migrations.pending > 0 ? 'red' : 'green' }}"><i class="fas fa-{{ stats.symfonyAdvanced.migrations.pending > 0 ? 'exclamation' : 'check' }}"></i></div>
+                <div class="kpi-val" id="sfMigPending">{{ stats.symfonyAdvanced.migrations.pending }}</div>
+                <div class="kpi-lbl">Migrations en attente</div>
+            </div>
+        </div>
+
+        <div class="widgets-grid cols-3">
+            <div class="kpi-card">
+                <div class="kpi-icon cyan"><i class="fas fa-desktop"></i></div>
+                <div class="kpi-val" id="sfSessions">{{ stats.symfonyAdvanced.sessions }}</div>
+                <div class="kpi-lbl">Sessions actives</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fas fa-user-shield"></i></div>
+                <div class="kpi-val" id="sfAdmins">{{ stats.symfonyAdvanced.security.admins }}</div>
+                <div class="kpi-lbl">ROLE_ADMIN</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-icon teal"><i class="fas fa-code"></i></div>
+                <div class="kpi-val" id="sfDevs">{{ stats.symfonyAdvanced.security.devs }}</div>
+                <div class="kpi-lbl">ROLE_DEV</div>
+            </div>
+        </div>
+
+        {% if stats.symfonyAdvanced.security.twoFa > 0 %}
+        <div class="info-chips">
+            <span class="chip"><i class="fas fa-shield-alt"></i> {{ stats.symfonyAdvanced.security.twoFa }} utilisateurs avec 2FA</span>
+        </div>
+        {% endif %}
+
+        {# Environment variables #}
+        <div class="section-bar"><i class="fas fa-key"></i> Variables d'environnement</div>
+        <div class="info-chips">
+            {% for name, value in stats.symfonyAdvanced.envVars %}
+            <span class="chip"><strong>{{ name }}</strong> = {{ value }}</span>
+            {% endfor %}
+        </div>
+
+        {# Bundles list #}
+        <div class="section-bar"><i class="fas fa-cubes"></i> Bundles chargés</div>
+        <div class="info-chips">
+            {% for bundle in stats.symfonyAdvanced.bundles %}
+            <span class="chip">{{ bundle }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+    {# ================================================================ #}
+    {# TAB: TÂCHES CRON                                                   #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-cron">
+
+        {% if stats.cron.error %}
+        <div class="dev-alert danger"><i class="fas fa-exclamation-triangle"></i> Cron: {{ stats.cron.error }}</div>
+        {% endif %}
+
+        {# Current crontab #}
+        <div class="section-bar"><i class="fas fa-terminal"></i> Crontab actuel (www-data)</div>
+        <div class="log-console" style="max-height:250px;">
+            {% if stats.cron.crontab %}
+                {% for line in stats.cron.crontab|split("\n") %}
+                <div class="log-line {{ line starts with '#' ? 'log-debug' : 'log-info' }}">{{ line }}</div>
+                {% endfor %}
+            {% else %}
+                <div class="log-line log-warning">Aucun crontab configuré.</div>
+            {% endif %}
+        </div>
+
+        {# Cron reference documentation #}
+        <div class="section-bar"><i class="fas fa-book"></i> Commandes à planifier</div>
+
+        <div class="cron-legend">
+            <span class="priority-badge critique"><i class="fas fa-exclamation-triangle"></i> Critique</span>
+            <span class="priority-badge recommande"><i class="fas fa-star"></i> Recommandé</span>
+            <span class="priority-badge optionnel"><i class="fas fa-info-circle"></i> Optionnel</span>
+        </div>
+
+        <div class="cron-commands-list">
+            {% for cmd in stats.cron.commands %}
+            <div class="cron-command-card">
+                <div class="cron-card-header">
+                    <span class="priority-badge {{ cmd.priority }}">{{ cmd.priority|upper }}</span>
+                    <code class="cron-expression">{{ cmd.cron }}</code>
+                </div>
+                <div class="cron-card-title">{{ cmd.command }}</div>
+                <div class="cron-card-desc">{{ cmd.description }}</div>
+                <div class="cron-card-details">{{ cmd.details }}</div>
+                <div class="cron-card-copy">
+                    <code class="cron-full-command">{{ cmd.full }}</code>
+                    <button class="btn-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copié!';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-copy\'></i>';},1500);})"><i class="fas fa-copy"></i></button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {# Full crontab block to copy #}
+        <div class="section-bar"><i class="fas fa-clipboard"></i> Crontab complet (copier/coller)</div>
+        <div class="cron-card-copy" style="margin-top:8px;">
+            <code class="cron-full-command" id="fullCrontab" style="white-space:pre-wrap;">{% for cmd in stats.cron.commands %}
+{{ cmd.cron }} {{ cmd.full }}{% endfor %}</code>
+            <button class="btn-copy" onclick="navigator.clipboard.writeText(document.getElementById('fullCrontab').textContent.trim()).then(()=>{this.textContent='Copié!';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-copy\'></i>';},1500);})"><i class="fas fa-copy"></i></button>
+        </div>
+    </div>
+
 </div>
 {% endblock %}
 
@@ -582,16 +808,48 @@
                 const logs = st.logs;
                 if (logs && logs.error) { showError('tab-logs', 'Logs: ' + logs.error); }
                 if (logs && logs.entries) {
-                    const console = document.getElementById('logConsole');
-                    if (console) {
-                        console.innerHTML = '';
+                    const lc = document.getElementById('logConsole');
+                    if (lc) {
+                        lc.innerHTML = '';
                         logs.entries.forEach(e => {
                             const line = document.createElement('div');
                             line.className = 'log-line log-' + e.level.toLowerCase();
                             line.textContent = e.line;
-                            console.appendChild(line);
+                            lc.appendChild(line);
                         });
-                        console.scrollTop = console.scrollHeight;
+                        lc.scrollTop = lc.scrollHeight;
+                    }
+                }
+
+                // Services
+                const svc = st.services;
+                if (svc && svc.error) { showError('tab-services', 'Services: ' + svc.error); }
+                if (svc && svc.services) {
+                    const sg = document.getElementById('servicesGrid');
+                    if (sg) {
+                        sg.innerHTML = '';
+                        svc.services.forEach(s => {
+                            const card = document.createElement('div');
+                            card.className = 'kpi-card';
+                            const isUp = s.status === 'active';
+                            card.innerHTML = '<div class="service-badge ' + (isUp ? 'svc-up' : 'svc-down') + '"><i class="fas fa-' + (isUp ? 'check-circle' : 'times-circle') + '"></i> ' + (isUp ? 'UP' : s.status.toUpperCase()) + '</div><div class="kpi-val" style="font-size:0.95rem;margin-top:8px;">' + s.name + '</div>';
+                            sg.appendChild(card);
+                        });
+                    }
+                }
+
+                // Symfony advanced
+                const sf = st.symfonyAdvanced;
+                if (sf && sf.error) { showError('tab-symfony', 'Symfony: ' + sf.error); }
+                if (sf) {
+                    txt('sfRoutes', sf.routes);
+                    txt('sfBundles', sf.bundleCount);
+                    txt('sfMigExecuted', sf.migrations ? sf.migrations.executed : 0);
+                    txt('sfMigPending', sf.migrations ? sf.migrations.pending : 0);
+                    txt('sfSessions', sf.sessions);
+                    if (sf.security) {
+                        txt('sfAdmins', sf.security.admins);
+                        txt('sfDevs', sf.security.devs);
                     }
                 }
             })

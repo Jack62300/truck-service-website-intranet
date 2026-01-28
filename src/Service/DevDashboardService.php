@@ -34,6 +34,9 @@ class DevDashboardService
             'disk' => $safe($this->getDiskUsage(...), []),
             'git' => $safe($this->getGitInfo(...), ['commitHash' => 'N/A', 'commitFull' => '', 'commitMessage' => 'N/A', 'commitDate' => '', 'branch' => 'N/A', 'totalCommits' => 0, 'lastTags' => []]),
             'users' => $safe($this->getUserStats(...), ['total' => 0, 'active' => 0, 'inactive' => 0, 'onlineNow' => 0, 'last24h' => 0, 'neverLoggedIn' => 0, 'recentLogins' => []]),
+            'services' => $safe($this->getSystemServices(...), ['services' => [], 'processes' => [], 'ports' => [], 'system' => []]),
+            'symfonyAdvanced' => $safe($this->getSymfonyAdvanced(...), ['routes' => 0, 'bundles' => [], 'migrations' => [], 'sessions' => 0, 'envVars' => [], 'security' => []]),
+            'cron' => $safe($this->getCronInfo(...), ['crontab' => '', 'commands' => []]),
         ];
     }
 
@@ -404,6 +407,323 @@ class DevDashboardService
                 'recentLogins' => $formattedLogins,
             ];
         });
+    }
+
+    public function getSystemServices(): array
+    {
+        return $this->cache->get('dev_system_services', function (ItemInterface $item): array {
+            $item->expiresAfter(15);
+
+            // Services systemd
+            $serviceNames = ['nginx', 'php8.3-fpm', 'mariadb', 'redis-server'];
+            $services = [];
+            foreach ($serviceNames as $name) {
+                $status = trim(@shell_exec("systemctl is-active " . escapeshellarg($name) . " 2>/dev/null") ?: 'unknown');
+                $services[] = ['name' => $name, 'status' => $status];
+            }
+
+            // Top 10 processes by memory
+            $psOutput = @shell_exec("ps aux --sort=-%mem 2>/dev/null | head -11");
+            $processes = [];
+            if ($psOutput) {
+                $lines = explode("\n", trim($psOutput));
+                array_shift($lines); // remove header
+                foreach ($lines as $line) {
+                    $parts = preg_split('/\s+/', trim($line), 11);
+                    if (count($parts) >= 11) {
+                        $processes[] = [
+                            'user' => $parts[0],
+                            'pid' => $parts[1],
+                            'cpu' => $parts[2],
+                            'mem' => $parts[3],
+                            'command' => mb_substr($parts[10], 0, 80),
+                        ];
+                    }
+                }
+            }
+
+            // Open ports
+            $ssOutput = @shell_exec("ss -tlnp 2>/dev/null | tail -n +2");
+            $ports = [];
+            if ($ssOutput) {
+                foreach (explode("\n", trim($ssOutput)) as $line) {
+                    $parts = preg_split('/\s+/', trim($line));
+                    if (count($parts) >= 4) {
+                        $ports[] = [
+                            'state' => $parts[0],
+                            'local' => $parts[3] ?? '',
+                            'process' => $parts[5] ?? '',
+                        ];
+                    }
+                }
+            }
+
+            // System info
+            $kernel = trim(@shell_exec("uname -r 2>/dev/null") ?: 'N/A');
+            $hostname = trim(@shell_exec("hostname 2>/dev/null") ?: 'N/A');
+            $distro = trim(@shell_exec("lsb_release -ds 2>/dev/null") ?: (trim(@shell_exec("cat /etc/os-release 2>/dev/null | head -1 | cut -d'\"' -f2") ?: 'N/A')));
+
+            // Swap
+            $swapTotal = trim(@shell_exec("free -m 2>/dev/null | awk '/Swap:/ {print \$2}'") ?: '0');
+            $swapUsed = trim(@shell_exec("free -m 2>/dev/null | awk '/Swap:/ {print \$3}'") ?: '0');
+
+            // SSL certificate expiry
+            $sslExpiry = '';
+            $sslOutput = @shell_exec("echo | openssl s_client -servername \$(hostname) -connect \$(hostname):443 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null");
+            if ($sslOutput && preg_match('/notAfter=(.+)/', $sslOutput, $m)) {
+                $sslExpiry = trim($m[1]);
+            }
+
+            // Last SSH connections
+            $lastOutput = @shell_exec("last -n 5 -w 2>/dev/null");
+            $sshLogins = [];
+            if ($lastOutput) {
+                foreach (explode("\n", trim($lastOutput)) as $line) {
+                    $line = trim($line);
+                    if ($line && !str_starts_with($line, 'wtmp') && !str_starts_with($line, 'reboot')) {
+                        $sshLogins[] = mb_substr($line, 0, 120);
+                    }
+                }
+            }
+
+            // Available updates
+            $updatesCount = 0;
+            $updatesOutput = @shell_exec("apt list --upgradable 2>/dev/null | grep -c upgradable");
+            if ($updatesOutput) {
+                $updatesCount = max(0, (int) trim($updatesOutput));
+            }
+
+            // Fail2ban
+            $fail2banIps = [];
+            $f2bOutput = @shell_exec("fail2ban-client status sshd 2>/dev/null");
+            if ($f2bOutput && preg_match('/Banned IP list:\s*(.+)/i', $f2bOutput, $m)) {
+                $fail2banIps = array_filter(array_map('trim', explode(' ', $m[1])));
+            }
+
+            return [
+                'error' => null,
+                'services' => $services,
+                'processes' => $processes,
+                'ports' => $ports,
+                'system' => [
+                    'kernel' => $kernel,
+                    'hostname' => $hostname,
+                    'distro' => $distro,
+                    'swapUsedMb' => (int) $swapUsed,
+                    'swapTotalMb' => (int) $swapTotal,
+                    'sslExpiry' => $sslExpiry,
+                    'sshLogins' => $sshLogins,
+                    'updatesAvailable' => $updatesCount,
+                    'fail2banIps' => $fail2banIps,
+                ],
+            ];
+        });
+    }
+
+    public function getSymfonyAdvanced(): array
+    {
+        return $this->cache->get('dev_symfony_advanced', function (ItemInterface $item): array {
+            $item->expiresAfter(30);
+
+            $projectDir = $this->kernel->getProjectDir();
+
+            // Routes count
+            $routesOutput = @shell_exec("cd " . escapeshellarg($projectDir) . " && php bin/console debug:router --format=json 2>/dev/null");
+            $routesCount = 0;
+            if ($routesOutput) {
+                $routes = @json_decode($routesOutput, true);
+                $routesCount = is_array($routes) ? count($routes) : 0;
+            }
+
+            // Bundles
+            $bundles = [];
+            foreach ($this->kernel->getBundles() as $bundle) {
+                $bundles[] = (new \ReflectionClass($bundle))->getShortName();
+            }
+
+            // Doctrine migrations status
+            $migrationsOutput = @shell_exec("cd " . escapeshellarg($projectDir) . " && php bin/console doctrine:migrations:status --no-interaction 2>/dev/null");
+            $migrations = ['executed' => 0, 'pending' => 0, 'raw' => ''];
+            if ($migrationsOutput) {
+                $migrations['raw'] = trim($migrationsOutput);
+                if (preg_match('/Already at latest version.*?(\d+)/i', $migrationsOutput, $m)) {
+                    $migrations['executed'] = (int) $m[1];
+                }
+                if (preg_match('/Executed Migrations:\s*(\d+)/i', $migrationsOutput, $m)) {
+                    $migrations['executed'] = (int) $m[1];
+                }
+                if (preg_match('/New Migrations:\s*(\d+)/i', $migrationsOutput, $m)) {
+                    $migrations['pending'] = (int) $m[1];
+                }
+                if (preg_match('/Available Migrations:\s*(\d+)/i', $migrationsOutput, $m)) {
+                    $total = (int) $m[1];
+                    if ($total > 0 && $migrations['executed'] > 0) {
+                        $migrations['pending'] = $total - $migrations['executed'];
+                    }
+                }
+            }
+
+            // Sessions count (filesystem)
+            $sessionsCount = 0;
+            $sessionsDir = $projectDir . '/var/sessions';
+            if (is_dir($sessionsDir)) {
+                $sessionsCount = count(glob($sessionsDir . '/*') ?: []);
+            } else {
+                // Try system sessions dir
+                $sysSessions = ini_get('session.save_path') ?: '/tmp';
+                if (is_dir($sysSessions)) {
+                    $sessionsCount = count(glob($sysSessions . '/sess_*') ?: []);
+                }
+            }
+
+            // Environment variables
+            $envVars = [
+                'APP_ENV' => $_ENV['APP_ENV'] ?? $_SERVER['APP_ENV'] ?? 'N/A',
+                'APP_DEBUG' => $_ENV['APP_DEBUG'] ?? $_SERVER['APP_DEBUG'] ?? 'N/A',
+                'DATABASE_URL' => $this->maskDsn($_ENV['DATABASE_URL'] ?? $_SERVER['DATABASE_URL'] ?? 'N/A'),
+                'MAILER_DSN' => $this->maskDsn($_ENV['MAILER_DSN'] ?? $_SERVER['MAILER_DSN'] ?? 'N/A'),
+            ];
+
+            // Security stats
+            $adminCount = 0;
+            $devCount = 0;
+            $twoFaCount = 0;
+            try {
+                $users = $this->connection->fetchAllAssociative('SELECT roles FROM `user`');
+                foreach ($users as $u) {
+                    $roles = json_decode($u['roles'] ?? '[]', true) ?: [];
+                    if (in_array('ROLE_ADMIN', $roles)) $adminCount++;
+                    if (in_array('ROLE_DEV', $roles)) $devCount++;
+                }
+            } catch (\Throwable) {}
+
+            // Check for 2FA column
+            try {
+                $twoFaCount = (int) $this->connection->fetchOne(
+                    "SELECT COUNT(*) FROM `user` WHERE google_authenticator_secret IS NOT NULL AND google_authenticator_secret != ''"
+                );
+            } catch (\Throwable) {
+                // Column doesn't exist, skip
+            }
+
+            return [
+                'error' => null,
+                'routes' => $routesCount,
+                'bundles' => $bundles,
+                'bundleCount' => count($bundles),
+                'migrations' => $migrations,
+                'sessions' => $sessionsCount,
+                'envVars' => $envVars,
+                'security' => [
+                    'admins' => $adminCount,
+                    'devs' => $devCount,
+                    'twoFa' => $twoFaCount,
+                ],
+            ];
+        });
+    }
+
+    public function getCronInfo(): array
+    {
+        // Crontab actuel
+        $crontab = trim(@shell_exec("crontab -l -u www-data 2>/dev/null") ?: @shell_exec("crontab -l 2>/dev/null") ?: '');
+
+        // Static documentation of cron commands
+        $commands = [
+            [
+                'command' => 'app:generate-task-runs DAY',
+                'cron' => '0 6 * * *',
+                'priority' => 'critique',
+                'description' => 'Génère les tâches quotidiennes pour le shift JOUR à 6h.',
+                'details' => 'Crée un TaskRun par TaskTemplate actif pour le shift DAY. Idempotent (ne duplique pas si déjà généré).',
+                'full' => 'cd /var/www/twv && php bin/console app:generate-task-runs DAY --no-interaction',
+            ],
+            [
+                'command' => 'app:generate-task-runs NIGHT',
+                'cron' => '0 18 * * *',
+                'priority' => 'critique',
+                'description' => 'Génère les tâches quotidiennes pour le shift NUIT à 18h.',
+                'details' => 'Crée un TaskRun par TaskTemplate actif pour le shift NIGHT. Idempotent.',
+                'full' => 'cd /var/www/twv && php bin/console app:generate-task-runs NIGHT --no-interaction',
+            ],
+            [
+                'command' => 'planning:send:weekly',
+                'cron' => '0 7 * * 1',
+                'priority' => 'critique',
+                'description' => 'Envoie le planning PDF de la semaine par email.',
+                'details' => 'Envoie à chaque agent ayant des shifts le planning PDF. Exécuter le lundi matin.',
+                'full' => 'cd /var/www/twv && php bin/console planning:send:weekly --no-interaction',
+            ],
+            [
+                'command' => 'app:check-inactivity',
+                'cron' => '*/5 * * * *',
+                'priority' => 'critique',
+                'description' => 'Vérifie l\'inactivité du site.',
+                'details' => 'Vérifie si le site est inactif depuis X minutes et déclenche une alerte. Toutes les 5 min.',
+                'full' => 'cd /var/www/twv && php bin/console app:check-inactivity --no-interaction',
+            ],
+            [
+                'command' => 'app:check-key-loans',
+                'cron' => '*/15 * * * *',
+                'priority' => 'recommande',
+                'description' => 'Vérifie les prêts de clés actifs >1h.',
+                'details' => 'Crée des alertes internes pour les prêts de clés dépassant 1 heure. Toutes les 15 min.',
+                'full' => 'cd /var/www/twv && php bin/console app:check-key-loans --no-interaction',
+            ],
+            [
+                'command' => 'app:key:notify-overdue',
+                'cron' => '*/30 * * * *',
+                'priority' => 'recommande',
+                'description' => 'Notification email clé non restituée.',
+                'details' => 'Envoie un email si clé non restituée après 60 min (configurable). Toutes les 30 min.',
+                'full' => 'cd /var/www/twv && php bin/console app:key:notify-overdue --no-interaction',
+            ],
+            [
+                'command' => 'app:check-unreturned-keys',
+                'cron' => '*/30 * * * *',
+                'priority' => 'recommande',
+                'description' => 'Email direct pour clés non restituées.',
+                'details' => 'Similaire à notify-overdue mais envoie des emails directement. Toutes les 30 min.',
+                'full' => 'cd /var/www/twv && php bin/console app:check-unreturned-keys --no-interaction',
+            ],
+            [
+                'command' => 'app:driver-ban:archive-expired',
+                'cron' => '0 2 * * *',
+                'priority' => 'recommande',
+                'description' => 'Archive les bannissements expirés.',
+                'details' => 'Archive les bannissements de chauffeurs expirés. Chaque nuit à 2h.',
+                'full' => 'cd /var/www/twv && php bin/console app:driver-ban:archive-expired --no-interaction',
+            ],
+            [
+                'command' => 'app:incident:retention:purge',
+                'cron' => '0 3 1 * *',
+                'priority' => 'optionnel',
+                'description' => 'Purge RGPD des rapports d\'incidents.',
+                'details' => 'Purge des rapports d\'incidents anciens (X années). Le 1er du mois à 3h. Supporte --dry-run.',
+                'full' => 'cd /var/www/twv && php bin/console app:incident:retention:purge --no-interaction',
+            ],
+            [
+                'command' => 'app:mainlog:retention:purge',
+                'cron' => '0 4 1 * *',
+                'priority' => 'optionnel',
+                'description' => 'Purge RGPD des mains courantes.',
+                'details' => 'Purge des mains courantes clôturées anciennes. Le 1er du mois à 4h. Supporte --dry-run.',
+                'full' => 'cd /var/www/twv && php bin/console app:mainlog:retention:purge --no-interaction',
+            ],
+        ];
+
+        return [
+            'error' => null,
+            'crontab' => $crontab,
+            'commands' => $commands,
+        ];
+    }
+
+    private function maskDsn(string $dsn): string
+    {
+        if ($dsn === 'N/A') return $dsn;
+        // Mask password in DSN like mysql://user:pass@host/db
+        return preg_replace('/:([^@:\/]+)@/', ':****@', $dsn) ?? $dsn;
     }
 
     private function countFiles(string $dir, string $pattern): int
