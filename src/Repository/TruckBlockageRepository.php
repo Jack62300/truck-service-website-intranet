@@ -51,7 +51,7 @@ class TruckBlockageRepository extends ServiceEntityRepository
     /**
      * Compte le nombre total de blocages (avec filtres optionnels)
      */
-    public function countBlockages(?string $plate = null, bool $includeClosed = false): int
+    public function countBlockages(?string $plate = null, bool $includeClosed = false, ?int $typeId = null): int
     {
         $qb = $this->createQueryBuilder('tb')
             ->select('COUNT(tb.id)');
@@ -59,6 +59,11 @@ class TruckBlockageRepository extends ServiceEntityRepository
         if ($plate) {
             $qb->andWhere('LOWER(tb.truckPlate) LIKE LOWER(:plate)')
                ->setParameter('plate', '%' . $plate . '%');
+        }
+
+        if ($typeId) {
+            $qb->andWhere('tb.blockageType = :typeId')
+               ->setParameter('typeId', $typeId);
         }
 
         if (!$includeClosed) {
@@ -72,11 +77,13 @@ class TruckBlockageRepository extends ServiceEntityRepository
     /**
      * Trouve les blocages avec pagination
      */
-    public function findBlockagesWithPagination(int $page, int $limit, ?string $plate = null, bool $includeClosed = false): array
+    public function findBlockagesWithPagination(int $page, int $limit, ?string $plate = null, bool $includeClosed = false, ?int $typeId = null): array
     {
         $qb = $this->createQueryBuilder('tb')
             ->leftJoin('tb.createdBy', 'u')
             ->addSelect('u')
+            ->leftJoin('tb.blockageType', 'bt')
+            ->addSelect('bt')
             ->orderBy('tb.createdAt', 'DESC')
             ->setFirstResult(($page - 1) * $limit)
             ->setMaxResults($limit);
@@ -84,6 +91,11 @@ class TruckBlockageRepository extends ServiceEntityRepository
         if ($plate) {
             $qb->andWhere('LOWER(tb.truckPlate) LIKE LOWER(:plate)')
                ->setParameter('plate', '%' . $plate . '%');
+        }
+
+        if ($typeId) {
+            $qb->andWhere('tb.blockageType = :typeId')
+               ->setParameter('typeId', $typeId);
         }
 
         if (!$includeClosed) {

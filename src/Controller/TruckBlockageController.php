@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\TruckBlockage;
 use App\Form\TruckBlockageType;
+use App\Repository\BlockageTypeRepository;
 use App\Repository\TruckBlockageRepository;
 use App\Security\Permission;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,17 +19,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 class TruckBlockageController extends AbstractController
 {
     #[Route('', name: 'truck_blockage_index', methods: ['GET'])]
-    public function index(Request $request, TruckBlockageRepository $repo): Response
+    public function index(Request $request, TruckBlockageRepository $repo, BlockageTypeRepository $typeRepo): Response
     {
         $page = max(1, (int) $request->query->get('page', 1));
         $limit = 20;
         $plate = $request->query->get('plate', '');
+        $typeId = $request->query->get('type') ? (int) $request->query->get('type') : null;
 
         // Les admins voient tout, les utilisateurs seulement les ouverts
         $includeClosed = $this->isGranted(Permission::ADMIN_DASHBOARD);
 
-        $blockages = $repo->findBlockagesWithPagination($page, $limit, $plate, $includeClosed);
-        $total = $repo->countBlockages($plate, $includeClosed);
+        $blockages = $repo->findBlockagesWithPagination($page, $limit, $plate, $includeClosed, $typeId);
+        $total = $repo->countBlockages($plate, $includeClosed, $typeId);
         $totalPages = ceil($total / $limit);
 
         return $this->render('truck_blockage/index.html.twig', [
@@ -37,6 +39,8 @@ class TruckBlockageController extends AbstractController
             'totalPages' => $totalPages,
             'plate' => $plate,
             'includeClosed' => $includeClosed,
+            'blockageTypes' => $typeRepo->findAllActive(),
+            'selectedType' => $typeId,
         ]);
     }
 

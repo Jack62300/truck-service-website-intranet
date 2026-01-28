@@ -43,11 +43,17 @@
                        placeholder="Ex: AB-123-CD"
                        class="search-input"
                        autocomplete="off">
+                <select name="type" class="search-input" style="max-width: 200px;">
+                    <option value="">Tous les types</option>
+                    {% for type in blockageTypes %}
+                        <option value="{{ type.id }}" {% if selectedType == type.id %}selected{% endif %}>{{ type.name }}</option>
+                    {% endfor %}
+                </select>
                 <button type="submit" class="btn-search">
                     <i class="fas fa-search"></i>
                     Rechercher
                 </button>
-                {% if plate %}
+                {% if plate or selectedType %}
                     <a href="{{ path('truck_blockage_index') }}" class="btn-clear">
                         <i class="fas fa-times"></i>
                         Effacer
@@ -165,7 +171,7 @@
 
             {# Previous button #}
             {% if currentPage > 1 %}
-                <a href="{{ path('truck_blockage_index', {page: currentPage - 1, plate: plate}) }}" class="page-link page-prev">
+                <a href="{{ path('truck_blockage_index', {page: currentPage - 1, plate: plate, type: selectedType}) }}" class="page-link page-prev">
                     <i class="fas fa-chevron-left"></i>
                     Précédent
                 </a>
@@ -178,7 +184,7 @@
 
             {# First page #}
             {% if startPage > 1 %}
-                <a href="{{ path('truck_blockage_index', {page: 1, plate: plate}) }}" class="page-link">1</a>
+                <a href="{{ path('truck_blockage_index', {page: 1, plate: plate, type: selectedType}) }}" class="page-link">1</a>
                 {% if startPage > 2 %}
                     <span class="page-dots">...</span>
                 {% endif %}
@@ -189,7 +195,7 @@
                 {% if pageNum == currentPage %}
                     <span class="page-link page-current">{{ pageNum }}</span>
                 {% else %}
-                    <a href="{{ path('truck_blockage_index', {page: pageNum, plate: plate}) }}" class="page-link">{{ pageNum }}</a>
+                    <a href="{{ path('truck_blockage_index', {page: pageNum, plate: plate, type: selectedType}) }}" class="page-link">{{ pageNum }}</a>
                 {% endif %}
             {% endfor %}
 
@@ -198,12 +204,12 @@
                 {% if endPage < totalPages - 1 %}
                     <span class="page-dots">...</span>
                 {% endif %}
-                <a href="{{ path('truck_blockage_index', {page: totalPages, plate: plate}) }}" class="page-link">{{ totalPages }}</a>
+                <a href="{{ path('truck_blockage_index', {page: totalPages, plate: plate, type: selectedType}) }}" class="page-link">{{ totalPages }}</a>
             {% endif %}
 
             {# Next button #}
             {% if currentPage < totalPages %}
-                <a href="{{ path('truck_blockage_index', {page: currentPage + 1, plate: plate}) }}" class="page-link page-next">
+                <a href="{{ path('truck_blockage_index', {page: currentPage + 1, plate: plate, type: selectedType}) }}" class="page-link page-next">
                     Suivant
                     <i class="fas fa-chevron-right"></i>
                 </a>
