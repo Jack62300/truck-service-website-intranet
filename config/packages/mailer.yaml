@@ -1,5 +1,5 @@
 framework:
    mailer:
-    dsn: '%env(resolve:MAILER_DSN)%'
+    dsn: 'smtp://%env(urlencode:SMTP_USER)%:%env(urlencode:SMTP_PASS)%@%env(SMTP_HOST)%:%env(SMTP_PORT)%?encryption=tls'
     envelope:
       sender: '%env(MAILER_FROM)%'
