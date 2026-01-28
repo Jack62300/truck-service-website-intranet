@@ -4,277 +4,134 @@
 
 {% block stylesheets %}
 	{{ parent() }}
-	<link rel="stylesheet" href="{{ asset('css/admin-dashboard.css') }}">
 	<link rel="stylesheet" href="{{ asset('css/report-show.css') }}">
 {% endblock %}
 
 {% block body %}
-<div class="dashboard-pro report-show-page">
+<div class="report-page">
+	<div class="report-wrapper">
 
-	{# === TOP BAR === #}
-	<header class="dashboard-topbar">
-		<div class="topbar-left">
-			<div class="topbar-brand">
-				<i class="fas fa-shield-alt"></i>
-				<span>TWV Security</span>
+		{# === HEADER === #}
+		<header class="report-header">
+			<div class="header-top">
+				<a href="{{ path('admin_incident_report_index') }}" class="back-link">
+					<i class="fas fa-arrow-left"></i>
+					<span>Retour aux rapports</span>
+				</a>
+				<div class="header-actions">
+					<a href="{{ path('admin_incident_report_pdf', {id: report.id}) }}" class="btn-action btn-primary">
+						<i class="fas fa-file-pdf"></i>
+						Télécharger PDF
+					</a>
+					<a href="{{ path('admin_incident_report_pre_complaint', {id: report.id}) }}" target="_blank" class="btn-action btn-secondary">
+						<i class="fas fa-gavel"></i>
+						Pré-plainte
+					</a>
+				</div>
 			</div>
-			<div class="topbar-separator"></div>
-			<h1 class="topbar-title">
-				<i class="fas fa-file-alt" style="color: var(--dash-accent); margin-right: 8px;"></i>
-				Rapport d'Incident #{{ report.id }}
-			</h1>
-		</div>
-		<div class="topbar-right">
-			<div class="topbar-datetime">
-				<span class="topbar-time"><i class="far fa-clock"></i> {{ report.createdAt|date('H:i') }}</span>
-				<span class="topbar-date">{{ report.createdAt|date_fr('l d F Y') }}</span>
+
+			<div class="header-main">
+				<div class="header-title">
+					<span class="report-id">Rapport #{{ report.id }}</span>
+					<h1 class="report-title">{{ report.title }}</h1>
+					<div class="report-meta">
+						<span class="meta-item">
+							<i class="far fa-calendar"></i>
+							{{ report.occurredAt|date('d/m/Y à H:i') }}
+						</span>
+						<span class="meta-item">
+							<i class="fas fa-map-marker-alt"></i>
+							{{ report.location ?? 'Non précisé' }}
+						</span>
+						{% if report.site %}
+						<span class="meta-item">
+							<i class="fas fa-building"></i>
+							{{ report.site.name }}
+						</span>
+						{% endif %}
+					</div>
+				</div>
+				<div class="header-badge">
+					{% set severityClass = 'severity-low' %}
+					{% if report.severity|lower in ['critique', 'critical'] %}
+						{% set severityClass = 'severity-critical' %}
+					{% elseif report.severity|lower in ['élevée', 'high', 'haute'] %}
+						{% set severityClass = 'severity-high' %}
+					{% elseif report.severity|lower in ['moyenne', 'medium'] %}
+						{% set severityClass = 'severity-medium' %}
+					{% endif %}
+					<div class="severity-badge {{ severityClass }}">
+						{{ report.severity ?? 'Non défini' }}
+					</div>
+				</div>
 			</div>
-		</div>
-	</header>
+		</header>
 
-	{# === SEVERITY ALERT === #}
-	<div class="dashboard-alerts">
-		{% set severityClass = 'alert-info' %}
-		{% set severityIcon = 'fa-info-circle' %}
-		{% if report.severity|lower in ['critique', 'critical'] %}
-			{% set severityClass = 'alert-critical' %}
-			{% set severityIcon = 'fa-exclamation-triangle' %}
-		{% elseif report.severity|lower in ['élevée', 'high', 'haute'] %}
-			{% set severityClass = 'alert-critical' %}
-			{% set severityIcon = 'fa-exclamation-circle' %}
-		{% elseif report.severity|lower in ['moyenne', 'medium'] %}
-			{% set severityClass = 'alert-warning' %}
-			{% set severityIcon = 'fa-exclamation' %}
-		{% endif %}
-		<div class="dashboard-alert {{ severityClass }}" style="flex: 1; cursor: default;">
-			<div class="alert-icon">
-				<i class="fas {{ severityIcon }}"></i>
-			</div>
-			<div class="alert-content">
-				<span class="alert-title">Niveau de Gravité</span>
-				<span class="alert-count">{{ report.severity ?? 'Non défini' }}</span>
-			</div>
-		</div>
-	</div>
+		{# === CONTENT === #}
+		<div class="report-content">
 
-	{# === MAIN GRID === #}
-	<div class="dashboard-grid report-grid">
-
-		{# === COLONNE PRINCIPALE === #}
-		<div class="dashboard-col-main">
-
-			{# === QUICK INFO ROW === #}
-			<div class="stats-row stats-row-3">
-				<div class="stat-widget">
-					<div class="stat-widget-icon bg-blue">
+			{# === INFO CARDS ROW === #}
+			<div class="info-row">
+				<div class="info-card">
+					<div class="info-icon">
 						<i class="fas fa-tag"></i>
 					</div>
-					<div class="stat-widget-content">
-						<span class="stat-widget-value stat-widget-value-sm">{{ report.type }}</span>
-						<span class="stat-widget-label">Type de rapport</span>
+					<div class="info-details">
+						<span class="info-label">Type</span>
+						<span class="info-value">{{ report.type }}</span>
 					</div>
 				</div>
-				<div class="stat-widget">
-					<div class="stat-widget-icon bg-purple">
-						<i class="fas fa-map-marker-alt"></i>
-					</div>
-					<div class="stat-widget-content">
-						<span class="stat-widget-value stat-widget-value-sm">{{ report.location ?? '—' }}</span>
-						<span class="stat-widget-label">Lieu</span>
-					</div>
-				</div>
-				<div class="stat-widget">
-					<div class="stat-widget-icon bg-yellow">
-						<i class="fas fa-calendar-alt"></i>
-					</div>
-					<div class="stat-widget-content">
-						<span class="stat-widget-value stat-widget-value-sm">{{ report.occurredAt|date('d/m/Y H:i') }}</span>
-						<span class="stat-widget-label">Date de l'incident</span>
-					</div>
-				</div>
-			</div>
-
-			{# === TITRE DU RAPPORT === #}
-			<div class="report-title-card">
-				<div class="report-title-icon">
-					<i class="fas fa-heading"></i>
-				</div>
-				<div class="report-title-content">
-					<span class="report-title-label">Titre du rapport</span>
-					<h2 class="report-title-text">{{ report.title }}</h2>
-				</div>
-			</div>
-
-			{# === DESCRIPTION === #}
-			{% if report.description %}
-			<div class="sidebar-widget content-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-align-left"></i>
-						<span>Description des faits</span>
-					</div>
-				</div>
-				<div class="widget-content">
-					<div class="text-block">{{ report.description|nl2br }}</div>
-				</div>
-			</div>
-			{% endif %}
-
-			{# === ACTIONS MENÉES === #}
-			{% if report.actionsTaken %}
-			<div class="sidebar-widget content-widget">
-				<div class="widget-header widget-header-success">
-					<div class="widget-title">
-						<i class="fas fa-tasks"></i>
-						<span>Actions menées</span>
-					</div>
-				</div>
-				<div class="widget-content">
-					<div class="text-block">{{ report.actionsTaken|nl2br }}</div>
-				</div>
-			</div>
-			{% endif %}
-
-			{# === DÉGÂTS === #}
-			{% if report.damages %}
-			<div class="sidebar-widget content-widget">
-				<div class="widget-header widget-header-warning">
-					<div class="widget-title">
-						<i class="fas fa-tools"></i>
-						<span>Dégâts constatés</span>
-					</div>
-				</div>
-				<div class="widget-content">
-					<div class="text-block">{{ report.damages|nl2br }}</div>
-				</div>
-			</div>
-			{% endif %}
-
-			{# === BLESSURES === #}
-			{% if report.injuries %}
-			<div class="sidebar-widget content-widget">
-				<div class="widget-header widget-header-danger">
-					<div class="widget-title">
-						<i class="fas fa-first-aid"></i>
-						<span>Blessures / Dommages corporels</span>
-					</div>
-				</div>
-				<div class="widget-content">
-					<div class="text-block text-block-danger">{{ report.injuries|nl2br }}</div>
-				</div>
-			</div>
-			{% endif %}
-
-			{# === PHOTOS === #}
-			<div class="sidebar-widget content-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-images"></i>
-						<span>Photos jointes</span>
-					</div>
-					<span class="widget-badge">{{ report.photos|length }}</span>
-				</div>
-				<div class="widget-content">
-					{% if report.photos|length > 0 %}
-					<div class="photos-grid">
-						{% for photo in report.photos %}
-						<a href="{{ asset('uploads/incidents/' ~ photo.filename) }}"
-						   class="photo-card"
-						   target="_blank"
-						   title="Cliquez pour agrandir">
-							<img src="{{ asset('uploads/incidents/' ~ photo.filename) }}" alt="Photo du rapport">
-							<div class="photo-overlay">
-								<i class="fas fa-search-plus"></i>
-							</div>
-						</a>
-						{% endfor %}
-					</div>
-					{% else %}
-					<div class="empty-state-mini">
-						<i class="fas fa-image"></i>
-						<span>Aucune photo attachée</span>
-					</div>
-					{% endif %}
-				</div>
-			</div>
-
-		</div>
-
-		{# === COLONNE LATÉRALE === #}
-		<div class="dashboard-col-side">
-
-			{# === ACTIONS WIDGET === #}
-			<div class="sidebar-widget actions-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-bolt"></i>
-						<span>Actions rapides</span>
-					</div>
-				</div>
-				<div class="actions-list">
-					<a href="{{ path('admin_incident_report_pdf', {id: report.id}) }}" class="action-btn action-btn-primary">
-						<i class="fas fa-file-pdf"></i>
-						<span>Télécharger PDF</span>
-					</a>
-					<a href="{{ path('admin_incident_report_pre_complaint', {id: report.id}) }}" target="_blank" class="action-btn action-btn-indigo">
-						<i class="fas fa-gavel"></i>
-						<span>Générer pré-plainte</span>
-					</a>
-					<a href="{{ path('admin_incident_report_index') }}" class="action-btn action-btn-ghost">
-						<i class="fas fa-arrow-left"></i>
-						<span>Retour à la liste</span>
-					</a>
-				</div>
-			</div>
-
-			{# === AUTEUR WIDGET === #}
-			<div class="sidebar-widget author-widget">
-				<div class="widget-header">
-					<div class="widget-title">
+				<div class="info-card">
+					<div class="info-icon">
 						<i class="fas fa-user-edit"></i>
-						<span>Auteur du rapport</span>
+					</div>
+					<div class="info-details">
+						<span class="info-label">Rédigé par</span>
+						<span class="info-value">{{ report.authorFullName }}</span>
 					</div>
 				</div>
-				<div class="author-card">
-					<div class="author-avatar">
-						{% if report.author.avatarName %}
-						<img src="{{ asset('uploads/avatars/' ~ report.author.avatarName) }}" alt="{{ report.author.prenom }}">
-						{% else %}
-						<div class="avatar-placeholder">
-							<i class="fas fa-user"></i>
-						</div>
-						{% endif %}
+				{% if report.vehicleRef %}
+				<div class="info-card">
+					<div class="info-icon">
+						<i class="fas fa-car"></i>
 					</div>
-					<div class="author-info">
-						<span class="author-name">{{ report.authorFullName }}</span>
-						<span class="author-email">{{ report.author.email }}</span>
+					<div class="info-details">
+						<span class="info-label">Véhicule</span>
+						<span class="info-value">{{ report.vehicleRef }}</span>
+					</div>
+				</div>
+				{% endif %}
+				<div class="info-card">
+					<div class="info-icon">
+						<i class="far fa-clock"></i>
+					</div>
+					<div class="info-details">
+						<span class="info-label">Créé le</span>
+						<span class="info-value">{{ report.createdAt|date('d/m/Y H:i') }}</span>
 					</div>
 				</div>
 			</div>
 
-			{# === AGENTS IMPLIQUÉS WIDGET === #}
+			{# === AGENTS === #}
 			{% if report.agents|length > 0 %}
-			<div class="sidebar-widget team-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-users"></i>
-						<span>Agents impliqués</span>
-					</div>
-					<span class="team-count">{{ report.agents|length }}</span>
-				</div>
-				<div class="team-list">
+			<div class="section-block">
+				<h3 class="section-title">
+					<i class="fas fa-users"></i>
+					Agents impliqués
+				</h3>
+				<div class="agents-grid">
 					{% for agent in report.agents %}
-					<div class="team-member">
-						{% if agent.avatarName %}
-						<img src="{{ asset('uploads/avatars/' ~ agent.avatarName) }}" alt="{{ agent.prenom }}" class="member-avatar">
-						{% else %}
-						<div class="member-avatar member-avatar-placeholder">
+					<div class="agent-card">
+						<div class="agent-avatar">
+							{% if agent.avatarName %}
+							<img src="{{ asset('uploads/avatars/' ~ agent.avatarName) }}" alt="{{ agent.prenom }}">
+							{% else %}
 							<i class="fas fa-user"></i>
+							{% endif %}
 						</div>
-						{% endif %}
-						<div class="member-info">
-							<span class="member-name">{{ agent.prenom }} {{ agent.nom }}</span>
-							<span class="member-role">{{ agent.fonction ? agent.fonction.label : '—' }}</span>
+						<div class="agent-info">
+							<span class="agent-name">{{ agent.prenom }} {{ agent.nom }}</span>
+							<span class="agent-role">{{ agent.fonction ? agent.fonction.label : '—' }}</span>
 						</div>
 					</div>
 					{% endfor %}
@@ -282,48 +139,86 @@
 			</div>
 			{% endif %}
 
-			{# === VÉHICULE WIDGET === #}
-			{% if report.vehicleRef %}
-			<div class="sidebar-widget info-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-car"></i>
-						<span>Véhicule concerné</span>
-					</div>
-				</div>
-				<div class="info-display">
-					<span class="info-value-large">{{ report.vehicleRef }}</span>
+			{# === DESCRIPTION === #}
+			{% if report.description %}
+			<div class="section-block">
+				<h3 class="section-title">
+					<i class="fas fa-file-alt"></i>
+					Description des faits
+				</h3>
+				<div class="section-content">
+					{{ report.description|nl2br }}
 				</div>
 			</div>
 			{% endif %}
 
-			{# === MÉTADONNÉES WIDGET === #}
-			<div class="sidebar-widget meta-widget">
-				<div class="widget-header">
-					<div class="widget-title">
-						<i class="fas fa-info-circle"></i>
-						<span>Informations</span>
-					</div>
+			{# === ACTIONS MENÉES === #}
+			{% if report.actionsTaken %}
+			<div class="section-block section-success">
+				<h3 class="section-title">
+					<i class="fas fa-check-circle"></i>
+					Actions menées
+				</h3>
+				<div class="section-content">
+					{{ report.actionsTaken|nl2br }}
 				</div>
-				<div class="meta-list">
-					<div class="meta-item">
-						<span class="meta-label">ID Rapport</span>
-						<span class="meta-value">#{{ report.id }}</span>
-					</div>
-					<div class="meta-item">
-						<span class="meta-label">Créé le</span>
-						<span class="meta-value">{{ report.createdAt|date('d/m/Y H:i') }}</span>
-					</div>
-					<div class="meta-item">
-						<span class="meta-label">Site</span>
-						<span class="meta-value">{{ report.site ? report.site.name : '—' }}</span>
-					</div>
+			</div>
+			{% endif %}
+
+			{# === DÉGÂTS === #}
+			{% if report.damages %}
+			<div class="section-block section-warning">
+				<h3 class="section-title">
+					<i class="fas fa-exclamation-triangle"></i>
+					Dégâts constatés
+				</h3>
+				<div class="section-content">
+					{{ report.damages|nl2br }}
 				</div>
+			</div>
+			{% endif %}
+
+			{# === BLESSURES === #}
+			{% if report.injuries %}
+			<div class="section-block section-danger">
+				<h3 class="section-title">
+					<i class="fas fa-first-aid"></i>
+					Blessures / Dommages corporels
+				</h3>
+				<div class="section-content">
+					{{ report.injuries|nl2br }}
+				</div>
+			</div>
+			{% endif %}
+
+			{# === PHOTOS === #}
+			<div class="section-block">
+				<h3 class="section-title">
+					<i class="fas fa-camera"></i>
+					Photos
+					<span class="title-badge">{{ report.photos|length }}</span>
+				</h3>
+				{% if report.photos|length > 0 %}
+				<div class="photos-grid">
+					{% for photo in report.photos %}
+					<a href="{{ asset('uploads/incidents/' ~ photo.filename) }}" class="photo-item" target="_blank">
+						<img src="{{ asset('uploads/incidents/' ~ photo.filename) }}" alt="Photo {{ loop.index }}">
+						<div class="photo-zoom">
+							<i class="fas fa-search-plus"></i>
+						</div>
+					</a>
+					{% endfor %}
+				</div>
+				{% else %}
+				<div class="empty-message">
+					<i class="fas fa-image"></i>
+					<span>Aucune photo jointe à ce rapport</span>
+				</div>
+				{% endif %}
 			</div>
 
 		</div>
 
 	</div>
-
 </div>
 {% endblock %}
