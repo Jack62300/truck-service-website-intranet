@@ -158,8 +158,9 @@ class AdminEmailController extends AbstractController
 
             if ($failCount > 0) {
                 $this->addFlash('error', sprintf(
-                    'Échec d\'envoi pour %d destinataire(s).',
-                    $failCount
+                    'Échec d\'envoi pour %d destinataire(s). Erreurs: %s',
+                    $failCount,
+                    implode(' | ', $errors)
                 ));
             }
 
