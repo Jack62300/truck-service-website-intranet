@@ -6,11 +6,21 @@
 /* ============================================
    BASE PAGE
    ============================================ */
+body.report-page-body {
+    background: #0a0a0a !important;
+    min-height: 100vh;
+}
+
 .report-page {
     min-height: 100vh;
-    background: #0a0a0a;
+    background: #0a0a0a !important;
     padding: 30px 20px;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    color: #fff;
+}
+
+.report-page * {
+    box-sizing: border-box;
 }
 
 .report-wrapper {
@@ -584,8 +594,9 @@
 /* ============================================
    LIGHT THEME
    ============================================ */
+[data-theme="light"] body.report-page-body,
 [data-theme="light"] .report-page {
-    background: #f0f0f0;
+    background: #f0f0f0 !important;
 }
 
 [data-theme="light"] .back-link {
