@@ -81,7 +81,7 @@
 				<div class="form-group">
 					<label for="{{ form.email.vars.id }}" class="form-label">
 						<i class="fas fa-envelope"></i>
-						{{ form.email.vars.label }}
+						{{ form.email.vars.label|trans }}
 					</label>
 					
 					{{ form_widget(form.email, { 
@@ -108,7 +108,7 @@
 					<div class="form-group form-col">
 						<label for="{{ form.prenom.vars.id }}" class="form-label">
 							<i class="fas fa-user"></i>
-							{{ form.prenom.vars.label }}
+							{{ form.prenom.vars.label|trans }}
 						</label>
 						
 						{{ form_widget(form.prenom, { 
@@ -132,7 +132,7 @@
 					<div class="form-group form-col">
 						<label for="{{ form.nom.vars.id }}" class="form-label">
 							<i class="fas fa-user"></i>
-							{{ form.nom.vars.label }}
+							{{ form.nom.vars.label|trans }}
 						</label>
 						
 						{{ form_widget(form.nom, { 
@@ -159,7 +159,7 @@
 					<div class="form-group form-col">
 						<label for="{{ form.matricule.vars.id }}" class="form-label">
 							<i class="fas fa-id-card"></i>
-							{{ form.matricule.vars.label }}
+							{{ form.matricule.vars.label|trans }}
 						</label>
 						
 						{{ form_widget(form.matricule, { 
@@ -183,7 +183,7 @@
 					<div class="form-group form-col">
 						<label for="{{ form.fonction.vars.id }}" class="form-label">
 							<i class="fas fa-briefcase"></i>
-							{{ form.fonction.vars.label }}
+							{{ form.fonction.vars.label|trans }}
 						</label>
 						
 						{{ form_widget(form.fonction, { 
@@ -207,7 +207,7 @@
 				<div class="form-group">
 					<label for="{{ form.roles.vars.id }}" class="form-label">
 						<i class="fas fa-shield-alt"></i>
-						{{ form.roles.vars.label }}
+						{{ form.roles.vars.label|trans }}
 					</label>
 					
 					{{ form_widget(form.roles, { 
@@ -235,7 +235,7 @@
 				<div class="form-group">
 					<label for="{{ form.password.vars.id }}" class="form-label">
 						<i class="fas fa-lock"></i>
-						{{ form.password.vars.label }}
+						{{ form.password.vars.label|trans }}
 					</label>
 					
 					{{ form_widget(form.password, { 
@@ -265,7 +265,7 @@
 				<div class="form-group">
 					<label class="form-label">
 						<i class="fas fa-toggle-on"></i>
-						{{ form.isActive.vars.label }}
+						{{ form.isActive.vars.label|trans }}
 					</label>
 
 					<div class="form-toggle-wrapper">
@@ -302,7 +302,7 @@
 				<div class="form-group">
 					<label class="form-label">
 						<i class="fas fa-building"></i>
-						{{ form.allowedSectors.vars.label }}
+						{{ form.allowedSectors.vars.label|trans }}
 					</label>
 
 					<div class="sectors-checkbox-group">
@@ -324,7 +324,7 @@
 
 					<p class="form-help-text">
 						<i class="fas fa-info-circle"></i>
-						{{ form.allowedSectors.vars.help }}
+						{{ form.allowedSectors.vars.help|trans }}
 					</p>
 
 					{% if form.allowedSectors.vars.errors|length > 0 %}
