@@ -26,6 +26,7 @@ body.report-page-body {
 .report-wrapper {
     max-width: 960px;
     margin: 0 auto;
+    overflow: hidden;
 }
 
 /* ============================================
@@ -125,10 +126,13 @@ body.report-page-body {
     border: 1px solid #252525;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
 }
 
 .header-title {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .report-id {
@@ -150,6 +154,8 @@ body.report-page-body {
     font-weight: 700;
     color: #ffffff;
     line-height: 1.35;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .report-meta {
@@ -279,9 +285,8 @@ body.report-page-body {
     font-size: 15px;
     font-weight: 600;
     color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 /* ============================================
@@ -331,6 +336,8 @@ body.report-page-body {
     line-height: 1.8;
     color: #ccc;
     white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 /* Section Color Variants */
@@ -422,6 +429,8 @@ body.report-page-body {
     font-size: 14px;
     font-weight: 600;
     color: #fff;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .agent-role {
