@@ -114,7 +114,7 @@ class ParkingStorageService
                     $stats[$parking]['filled']++;
                     $stats['total']++;
                 }
-                if (!empty($spot['cales'])) $stats['cales']++;
+                if (!empty($spot['cales'])) $stats['cales'] += 2;
                 if (!empty($spot['remorque'])) $stats['remorques']++;
                 if (!empty($spot['sale'])) $stats['sales']++;
             }
