@@ -6,8 +6,8 @@ After=network.target
 Type=simple
 User=www-data
 Group=www-data
-WorkingDirectory=/var/www/twvparkintranet
-ExecStart=/usr/bin/php /var/www/twvparkintranet/bin/console messenger:consume async --time-limit=3600 --memory-limit=256M -vv
+WorkingDirectory=/var/www/app/twv/twvparkintranet
+ExecStart=/usr/bin/php /var/www/app/twv/twvparkintranet/bin/console messenger:consume async --time-limit=3600 --memory-limit=256M -vv
 Restart=always
 RestartSec=5
 

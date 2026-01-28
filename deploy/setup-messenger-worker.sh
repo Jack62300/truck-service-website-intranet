@@ -10,7 +10,7 @@ sudo mkdir -p /var/log/twvparkintranet
 sudo chown www-data:www-data /var/log/twvparkintranet
 
 # Copier le fichier de service systemd
-sudo cp /var/www/twvparkintranet/deploy/messenger-worker.service /etc/systemd/system/twv-messenger.service
+sudo cp /var/www/app/twv/twvparkintranet/deploy/messenger-worker.service /etc/systemd/system/twv-messenger.service
 
 # Recharger systemd
 sudo systemctl daemon-reload
