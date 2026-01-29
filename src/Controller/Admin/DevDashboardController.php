@@ -60,7 +60,7 @@ class DevDashboardController extends AbstractController
 
         $cmd = self::ALLOWED_COMMANDS[$commandKey]['cmd'];
         $projectDir = $this->getParameter('kernel.project_dir');
-        $phpBin = PHP_BINARY ?: 'php';
+        $phpBin = PHP_SAPI === 'cli' ? PHP_BINARY : 'php';
         $fullCmd = sprintf(
             'cd %s && %s bin/console %s 2>&1',
             escapeshellarg($projectDir),
