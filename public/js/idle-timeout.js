@@ -179,8 +179,12 @@
     }
 
     function logout() {
-        // Rediriger vers la page de logout
-        window.location.href = '/logout?idle=1';
+        // Envoyer l'alerte inactivité par email avant de déconnecter
+        fetch('/api/inactivity-alert', { method: 'POST', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .catch(() => {})
+            .finally(() => {
+                window.location.href = '/logout?idle=1';
+            });
     }
 
     function checkIdle() {

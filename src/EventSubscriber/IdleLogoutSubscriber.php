@@ -39,7 +39,7 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
         // Ignorer les routes de login/logout et les routes API d'inactivité
         $route = $request->attributes->get('_route');
-        $excludedRoutes = ['app_login', 'app_logout', 'api_idle_logout', 'api_check_session'];
+        $excludedRoutes = ['app_login', 'app_logout', 'api_idle_logout', 'api_check_session', 'api_inactivity_alert'];
         if (in_array($route, $excludedRoutes)) {
             return;
         }
