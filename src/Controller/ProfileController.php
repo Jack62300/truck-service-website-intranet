@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Form\AvatarType;
 use App\Form\ChangePasswordType;
 use App\Repository\PlanningShiftRepository;
+use App\Repository\TicketRepository;
 use App\Repository\TimeOffRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
@@ -30,7 +31,8 @@ final class ProfileController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         UserPasswordHasherInterface $hasher,
-        GoogleAuthenticatorInterface $googleAuthenticator
+        GoogleAuthenticatorInterface $googleAuthenticator,
+        TicketRepository $ticketRepo
     ): Response {
         /** @var User|null $user */
         $user = $this->getUser();
@@ -106,6 +108,7 @@ final class ProfileController extends AbstractController
             'passwordForm' => $passwordForm->createView(),
             'avatarForm' => $avatarForm->createView(),
             'qrDataUri' => $qrDataUri,
+            'tickets' => $ticketRepo->findByUser($user),
         ]);
     }
 

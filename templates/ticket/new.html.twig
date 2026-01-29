@@ -1,0 +1,185 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau ticket{% endblock %}
+
+{% block stylesheets %}
+<style>
+.ticket-page {
+    min-height: 100vh;
+    background: var(--twv-dark);
+    padding: 2rem 1rem;
+}
+.ticket-form-container {
+    max-width: 700px;
+    margin: 0 auto;
+}
+.ticket-form-header {
+    margin-bottom: 2rem;
+}
+.ticket-form-header h1 {
+    color: var(--twv-yellow);
+    font-size: 1.5rem;
+    margin: 0 0 0.5rem;
+}
+.ticket-form-header h1 i { margin-right: 0.5rem; }
+.ticket-form-card {
+    background: var(--twv-card-bg, #1e1e2e);
+    border: 1px solid var(--twv-border, #2d2d3d);
+    border-radius: 12px;
+    padding: 2rem;
+}
+.form-group {
+    margin-bottom: 1.5rem;
+}
+.form-group label {
+    display: block;
+    color: var(--twv-text);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.form-group select,
+.form-group input[type="text"],
+.form-group textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--twv-border, #2d2d3d);
+    background: var(--twv-dark, #121220);
+    color: var(--twv-text);
+    font-size: 0.95rem;
+}
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+.form-group select:focus,
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+}
+.category-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 0.75rem;
+}
+.category-option {
+    position: relative;
+}
+.category-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+.category-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 2px solid var(--twv-border, #2d2d3d);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-weight: 500;
+}
+.category-option label i {
+    font-size: 1.3rem;
+}
+.category-option input:checked + label {
+    border-color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.1);
+}
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+.btn-submit {
+    background: var(--twv-yellow);
+    color: #000;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+.btn-submit:hover { background: #e6b800; }
+.btn-cancel {
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--twv-border, #2d2d3d);
+    background: transparent;
+    color: var(--twv-text-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+.btn-cancel:hover { border-color: var(--twv-text-muted); color: var(--twv-text); }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="ticket-page">
+    <div class="ticket-form-container">
+
+        <div class="ticket-form-header">
+            <h1><i class="fas fa-plus-circle"></i> Nouveau ticket</h1>
+        </div>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" style="margin-bottom: 1rem;">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="ticket-form-card">
+            <form method="POST" action="{{ path('ticket_new') }}">
+
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <div class="category-options">
+                        {% for cat in categories %}
+                            <div class="category-option">
+                                <input type="radio" name="category" value="{{ cat.id }}" id="cat_{{ cat.id }}" {% if loop.first %}checked{% endif %}>
+                                <label for="cat_{{ cat.id }}">
+                                    <i class="{{ cat.icon }}" style="color: {{ cat.color }};"></i>
+                                    <span>{{ cat.name }}</span>
+                                </label>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Sujet</label>
+                    <input type="text" id="subject" name="subject" placeholder="Résumé de votre demande" required maxlength="255">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" placeholder="Décrivez votre demande en détail..." required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ path('ticket_index') }}" class="btn-cancel">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

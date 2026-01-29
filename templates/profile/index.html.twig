@@ -633,6 +633,10 @@
                     <i class="fas fa-lock"></i>
                     <span>{{ 'profile.tab_security'|trans|default('Sécurité') }}</span>
                 </button>
+                <button class="profile-nav-item" data-tab="tickets">
+                    <i class="fas fa-ticket-alt"></i>
+                    <span>Mes tickets</span>
+                </button>
             </div>
 
             <!-- Tab: Overview -->
@@ -871,6 +875,51 @@
                             </div>
                         </form>
                     {% endif %}
+                </div>
+            </div>
+
+            <!-- Tab: Tickets -->
+            <div class="profile-section" id="tab-tickets">
+                <div class="profile-card">
+                    <div class="profile-card-header">
+                        <div class="profile-card-icon blue">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <div>
+                            <h3 class="profile-card-title">Mes tickets</h3>
+                            <p class="profile-card-subtitle">Suivi de vos demandes</p>
+                        </div>
+                        <a href="{{ path('ticket_new') }}" style="margin-left: auto; background: var(--twv-yellow); color: #000; padding: 0.5rem 1rem; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+                            <i class="fas fa-plus"></i> Nouveau
+                        </a>
+                    </div>
+                    <div style="padding: 0 1.5rem 1.5rem;">
+                        {% if tickets|length > 0 %}
+                            {% for ticket in tickets|slice(0, 10) %}
+                                <a href="{{ path('ticket_show', {id: ticket.id}) }}" style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; border: 1px solid var(--twv-border, #2d2d3d); border-radius: 8px; margin-bottom: 0.5rem; text-decoration: none; color: inherit; transition: all 0.2s; gap: 1rem;" onmouseover="this.style.borderColor='var(--twv-yellow)'" onmouseout="this.style.borderColor='var(--twv-border, #2d2d3d)'">
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; min-width: 0;">
+                                        <i class="{{ ticket.category.icon }}" style="color: {{ ticket.category.color }}; font-size: 0.9rem;"></i>
+                                        <span style="font-weight: 600; color: var(--twv-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ ticket.subject }}</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0;">
+                                        <span style="font-size: 0.75rem; color: var(--twv-text-muted);">{{ ticket.createdAt|date('d/m/Y') }}</span>
+                                        <span style="padding: 0.15rem 0.5rem; border-radius: 12px; font-size: 0.7rem; font-weight: 600; color: #fff; background: {{ ticket.statusColor }};">{{ ticket.statusLabel }}</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                            {% if tickets|length > 10 %}
+                                <div style="text-align: center; margin-top: 0.75rem;">
+                                    <a href="{{ path('ticket_index') }}" style="color: var(--twv-yellow); text-decoration: none; font-size: 0.85rem;">Voir tous les tickets ({{ tickets|length }}) <i class="fas fa-arrow-right"></i></a>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <div style="text-align: center; padding: 2rem; color: var(--twv-text-muted);">
+                                <i class="fas fa-ticket-alt" style="font-size: 2rem; opacity: 0.4; display: block; margin-bottom: 0.75rem;"></i>
+                                <p>Aucun ticket pour le moment.</p>
+                                <a href="{{ path('ticket_new') }}" style="color: var(--twv-yellow); text-decoration: none;">Créer un ticket <i class="fas fa-arrow-right"></i></a>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
         </div>

@@ -162,6 +162,8 @@ class DashboardController extends AbstractController
                 'color' => 'cyan',
                 'items' => [
                     ['label' => 'Monitoring Serveur', 'route' => 'admin_dev_dashboard', 'icon' => 'fas fa-server'],
+                    ['label' => 'Gestion tickets', 'route' => 'admin_ticket_index', 'icon' => 'fas fa-ticket-alt'],
+                    ['label' => 'Catégories tickets', 'route' => 'admin_ticket_category_index', 'icon' => 'fas fa-tags'],
                 ],
             ];
         }

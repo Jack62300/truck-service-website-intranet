@@ -1,0 +1,171 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Ticket #{{ ticket.id }} - Admin{% endblock %}
+
+{% block stylesheets %}
+<style>
+.ticket-page { min-height: 100vh; background: var(--twv-dark); padding: 2rem 1rem; }
+.ticket-admin-detail { max-width: 900px; margin: 0 auto; }
+.ticket-back { color: var(--twv-text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1.5rem; font-size: 0.9rem; }
+.ticket-back:hover { color: var(--twv-yellow); }
+.detail-card {
+    background: var(--twv-card-bg, #1e1e2e); border: 1px solid var(--twv-border, #2d2d3d); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem;
+}
+.detail-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.detail-title { font-size: 1.3rem; font-weight: 700; color: var(--twv-text); }
+.detail-status { padding: 0.3rem 0.9rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600; color: #fff; }
+.detail-info { display: flex; gap: 1.5rem; margin-bottom: 1rem; color: var(--twv-text-muted); font-size: 0.85rem; flex-wrap: wrap; }
+.detail-info i { margin-right: 0.3rem; }
+.detail-cat { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.15rem 0.6rem; border-radius: 12px; font-size: 0.78rem; font-weight: 500; color: #fff; }
+.detail-desc { color: var(--twv-text); line-height: 1.7; white-space: pre-wrap; }
+.admin-actions-card {
+    background: var(--twv-card-bg, #1e1e2e); border: 1px solid var(--twv-border, #2d2d3d); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;
+}
+.admin-actions-card h3 { color: var(--twv-yellow); font-size: 1rem; margin-bottom: 1rem; }
+.admin-actions-card h3 i { margin-right: 0.5rem; }
+.status-change-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.status-btn {
+    padding: 0.4rem 0.8rem; border-radius: 8px; border: none; color: #fff; cursor: pointer; font-size: 0.8rem;
+    font-weight: 600; transition: all 0.2s; opacity: 0.8;
+}
+.status-btn:hover { opacity: 1; transform: translateY(-1px); }
+.status-btn.current { opacity: 1; box-shadow: 0 0 0 2px var(--twv-yellow); }
+.admin-reply-section { margin-top: 1rem; }
+.admin-reply-section textarea {
+    width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--twv-border, #2d2d3d);
+    background: var(--twv-dark); color: var(--twv-text); min-height: 100px; resize: vertical; font-size: 0.95rem; margin-bottom: 0.75rem;
+}
+.admin-reply-section textarea:focus { outline: none; border-color: var(--twv-yellow); }
+.admin-reply-btns { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.btn-admin-reply {
+    padding: 0.6rem 1.2rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; transition: all 0.2s;
+}
+.btn-admin-reply.reply { background: var(--twv-yellow); color: #000; }
+.btn-admin-reply.reply:hover { background: #e6b800; }
+.btn-admin-reply.info { background: #8b5cf6; color: #fff; }
+.btn-admin-reply.info:hover { background: #7c3aed; }
+.messages-section h3 { color: var(--twv-yellow); font-size: 1.1rem; margin-bottom: 1rem; }
+.messages-section h3 i { margin-right: 0.5rem; }
+.msg-item {
+    background: var(--twv-card-bg, #1e1e2e); border: 1px solid var(--twv-border, #2d2d3d); border-radius: 10px;
+    padding: 1rem 1.2rem; margin-bottom: 0.75rem;
+}
+.msg-item.is-admin { border-left: 3px solid var(--twv-yellow); }
+.msg-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.85rem; }
+.msg-author { font-weight: 600; color: var(--twv-text); }
+.msg-date { color: var(--twv-text-muted); font-size: 0.8rem; }
+.msg-content { color: var(--twv-text); line-height: 1.6; white-space: pre-wrap; }
+.delete-section { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--twv-border, #2d2d3d); }
+.btn-delete {
+    background: #ef4444; color: #fff; padding: 0.6rem 1.2rem; border-radius: 8px; border: none;
+    font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.85rem;
+}
+.btn-delete:hover { background: #dc2626; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="ticket-page">
+    <div class="ticket-admin-detail">
+
+        <a href="{{ path('admin_ticket_index') }}" class="ticket-back"><i class="fas fa-arrow-left"></i> Retour à la liste</a>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" style="margin-bottom: 1rem;">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="detail-card">
+            <div class="detail-header">
+                <span class="detail-title">Ticket #{{ ticket.id }} — {{ ticket.subject }}</span>
+                <span class="detail-status" style="background: {{ ticket.statusColor }};">{{ ticket.statusLabel }}</span>
+            </div>
+            <div class="detail-info">
+                <span>
+                    <span class="detail-cat" style="background: {{ ticket.category.color }};">
+                        <i class="{{ ticket.category.icon }}"></i> {{ ticket.category.name }}
+                    </span>
+                </span>
+                <span><i class="fas fa-user"></i> {{ ticket.createdBy.prenom }} {{ ticket.createdBy.nom }}</span>
+                <span><i class="fas fa-clock"></i> {{ ticket.createdAt|date('d/m/Y H:i') }}</span>
+                {% if ticket.updatedAt %}
+                    <span><i class="fas fa-sync-alt"></i> {{ ticket.updatedAt|date('d/m/Y H:i') }}</span>
+                {% endif %}
+            </div>
+            <div class="detail-desc">{{ ticket.description }}</div>
+        </div>
+
+        <div class="admin-actions-card">
+            <h3><i class="fas fa-cog"></i> Actions</h3>
+
+            <div class="status-change-row">
+                {% for key, label in statuses %}
+                    <form method="POST" action="{{ path('admin_ticket_show', {id: ticket.id}) }}" style="display: inline;">
+                        <input type="hidden" name="action" value="change_status">
+                        <input type="hidden" name="status" value="{{ key }}">
+                        <button type="submit" class="status-btn {% if ticket.status == key %}current{% endif %}" style="background: {{ constant('App\\Entity\\Ticket::STATUS_COLORS')[key] }};">
+                            {{ label }}
+                        </button>
+                    </form>
+                {% endfor %}
+            </div>
+
+            <div class="admin-reply-section">
+                <textarea id="adminMessage" placeholder="Écrire un message..."></textarea>
+                <div class="admin-reply-btns">
+                    <form method="POST" action="{{ path('admin_ticket_show', {id: ticket.id}) }}" style="display: inline;">
+                        <input type="hidden" name="action" value="reply">
+                        <input type="hidden" name="message" class="admin-msg-field">
+                        <button type="submit" class="btn-admin-reply reply"><i class="fas fa-reply"></i> Répondre</button>
+                    </form>
+                    <form method="POST" action="{{ path('admin_ticket_show', {id: ticket.id}) }}" style="display: inline;">
+                        <input type="hidden" name="action" value="request_info">
+                        <input type="hidden" name="message" class="admin-msg-field">
+                        <button type="submit" class="btn-admin-reply info"><i class="fas fa-question-circle"></i> Demander info</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if ticket.messages|length > 0 %}
+            <div class="messages-section">
+                <h3><i class="fas fa-comments"></i> Messages ({{ ticket.messages|length }})</h3>
+                {% for message in ticket.messages %}
+                    <div class="msg-item {% if 'ROLE_DEV' in message.author.roles %}is-admin{% endif %}">
+                        <div class="msg-header">
+                            <span class="msg-author">
+                                <i class="fas fa-user"></i> {{ message.author.prenom }} {{ message.author.nom }}
+                                {% if 'ROLE_DEV' in message.author.roles %}<small style="color: var(--twv-yellow);">(Admin)</small>{% endif %}
+                            </span>
+                            <span class="msg-date">{{ message.createdAt|date('d/m/Y H:i') }}</span>
+                        </div>
+                        <div class="msg-content">{{ message.content }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="delete-section">
+            <form method="POST" action="{{ path('admin_ticket_delete', {id: ticket.id}) }}" onsubmit="return confirm('Supprimer définitivement ce ticket ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket_' ~ ticket.id) }}">
+                <button type="submit" class="btn-delete"><i class="fas fa-trash"></i> Supprimer le ticket</button>
+            </form>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.querySelectorAll('.admin-reply-btns form').forEach(form => {
+    form.addEventListener('submit', () => {
+        const msgField = form.querySelector('.admin-msg-field');
+        if (msgField) msgField.value = document.getElementById('adminMessage').value;
+    });
+});
+</script>
+{% endblock %}

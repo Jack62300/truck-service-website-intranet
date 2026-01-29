@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category ? 'Modifier' : 'Nouvelle' }} catégorie de ticket{% endblock %}
+
+{% block body %}
+<div style="min-height: 100vh; background: var(--twv-dark); padding: 2rem 1rem;">
+    <div style="max-width: 600px; margin: 0 auto;">
+
+        <a href="{{ path('admin_ticket_category_index') }}" style="color: var(--twv-text-muted); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+
+        <h1 style="color: var(--twv-yellow); font-size: 1.5rem; margin-bottom: 2rem;">
+            <i class="fas fa-{{ category ? 'edit' : 'plus-circle' }}"></i>
+            {{ category ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
+        </h1>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" style="margin-bottom: 1rem;">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div style="background: var(--twv-card-bg, #1e1e2e); border: 1px solid var(--twv-border, #2d2d3d); border-radius: 12px; padding: 2rem;">
+            <form method="POST" action="{{ category ? path('admin_ticket_category_edit', {id: category.id}) : path('admin_ticket_category_new') }}">
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: var(--twv-text); font-weight: 600; margin-bottom: 0.5rem;">Nom</label>
+                    <input type="text" name="name" value="{{ category ? category.name : '' }}" required maxlength="100"
+                        style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--twv-border, #2d2d3d); background: var(--twv-dark); color: var(--twv-text); font-size: 0.95rem;">
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: var(--twv-text); font-weight: 600; margin-bottom: 0.5rem;">Couleur</label>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <input type="color" name="color" value="{{ category ? category.color : '#3b82f6' }}" id="colorPicker"
+                            style="width: 50px; height: 40px; border: none; border-radius: 8px; cursor: pointer; background: none;">
+                        <input type="text" id="colorText" value="{{ category ? category.color : '#3b82f6' }}" readonly
+                            style="padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--twv-border, #2d2d3d); background: var(--twv-dark); color: var(--twv-text-muted); font-size: 0.85rem; width: 100px;">
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; color: var(--twv-text); font-weight: 600; margin-bottom: 0.5rem;">Icône (classe Font Awesome)</label>
+                    <input type="text" name="icon" value="{{ category ? category.icon : 'fas fa-tag' }}" required maxlength="50" id="iconInput"
+                        style="width: 100%; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--twv-border, #2d2d3d); background: var(--twv-dark); color: var(--twv-text); font-size: 0.95rem;">
+                    <div style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.75rem; color: var(--twv-text-muted); font-size: 0.85rem;">
+                        <span>Aperçu :</span>
+                        <i id="iconPreview" class="{{ category ? category.icon : 'fas fa-tag' }}" style="font-size: 1.3rem; color: var(--twv-yellow);"></i>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{{ path('admin_ticket_category_index') }}" style="padding: 0.7rem 1.2rem; border-radius: 8px; border: 1px solid var(--twv-border, #2d2d3d); color: var(--twv-text-muted); text-decoration: none;">
+                        Annuler
+                    </a>
+                    <button type="submit" style="background: var(--twv-yellow); color: #000; padding: 0.7rem 1.5rem; border-radius: 8px; border: none; font-weight: 600; cursor: pointer;">
+                        <i class="fas fa-save"></i> {{ category ? 'Modifier' : 'Créer' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.getElementById('colorPicker').addEventListener('input', e => {
+    document.getElementById('colorText').value = e.target.value;
+});
+document.getElementById('iconInput').addEventListener('input', e => {
+    document.getElementById('iconPreview').className = e.target.value;
+});
+</script>
+{% endblock %}

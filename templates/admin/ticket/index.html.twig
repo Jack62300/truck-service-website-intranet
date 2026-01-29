@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des tickets{% endblock %}
+
+{% block stylesheets %}
+<style>
+.ticket-admin-page { min-height: 100vh; background: var(--twv-dark); padding: 2rem 1rem; }
+.ticket-admin-container { max-width: 1200px; margin: 0 auto; }
+.ticket-admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+.ticket-admin-header h1 { color: var(--twv-yellow); font-size: 1.5rem; margin: 0; }
+.ticket-admin-header h1 i { margin-right: 0.5rem; }
+.ticket-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.filter-btn {
+    padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid var(--twv-border, #2d2d3d);
+    background: transparent; color: var(--twv-text-muted); cursor: pointer; font-size: 0.8rem; transition: all 0.2s;
+}
+.filter-btn:hover, .filter-btn.active { border-color: var(--twv-yellow); color: var(--twv-yellow); background: rgba(242,195,0,0.1); }
+.ticket-table-container {
+    background: var(--twv-card-bg, #1e1e2e); border: 1px solid var(--twv-border, #2d2d3d); border-radius: 12px; overflow: hidden;
+}
+.ticket-table { width: 100%; border-collapse: collapse; }
+.ticket-table th {
+    background: rgba(0,0,0,0.3); padding: 0.75rem 1rem; text-align: left; color: var(--twv-text-muted);
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.ticket-table td { padding: 0.75rem 1rem; border-top: 1px solid var(--twv-border, #2d2d3d); color: var(--twv-text); }
+.ticket-table tr:hover td { background: rgba(242,195,0,0.03); }
+.ticket-table .ticket-subject-link { color: var(--twv-text); text-decoration: none; font-weight: 600; }
+.ticket-table .ticket-subject-link:hover { color: var(--twv-yellow); }
+.ticket-status-sm { padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.72rem; font-weight: 600; color: #fff; white-space: nowrap; }
+.ticket-cat-sm { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; }
+.ticket-cat-sm i { font-size: 0.75rem; }
+.ticket-user-sm { font-size: 0.85rem; color: var(--twv-text-muted); }
+.ticket-date-sm { font-size: 0.8rem; color: var(--twv-text-muted); white-space: nowrap; }
+.empty-admin { text-align: center; padding: 3rem; color: var(--twv-text-muted); }
+.empty-admin i { font-size: 2rem; margin-bottom: 0.75rem; opacity: 0.4; display: block; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="ticket-admin-page">
+    <div class="ticket-admin-container">
+
+        <div class="ticket-admin-header">
+            <h1><i class="fas fa-ticket-alt"></i> Gestion des tickets</h1>
+        </div>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}" style="margin-bottom: 1rem;">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="ticket-filters">
+            <button class="filter-btn active" data-filter="all">Tous</button>
+            {% for key, label in statuses %}
+                <button class="filter-btn" data-filter="{{ key }}">{{ label }}</button>
+            {% endfor %}
+        </div>
+
+        <div class="ticket-table-container">
+            <table class="ticket-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Sujet</th>
+                        <th>Catégorie</th>
+                        <th>Auteur</th>
+                        <th>Statut</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in tickets %}
+                        <tr data-status="{{ ticket.status }}">
+                            <td>{{ ticket.id }}</td>
+                            <td>
+                                <a href="{{ path('admin_ticket_show', {id: ticket.id}) }}" class="ticket-subject-link">{{ ticket.subject }}</a>
+                            </td>
+                            <td>
+                                <span class="ticket-cat-sm">
+                                    <i class="{{ ticket.category.icon }}" style="color: {{ ticket.category.color }};"></i>
+                                    {{ ticket.category.name }}
+                                </span>
+                            </td>
+                            <td class="ticket-user-sm">{{ ticket.createdBy.prenom }} {{ ticket.createdBy.nom }}</td>
+                            <td><span class="ticket-status-sm" style="background: {{ ticket.statusColor }};">{{ ticket.statusLabel }}</span></td>
+                            <td class="ticket-date-sm">{{ ticket.createdAt|date('d/m/Y H:i') }}</td>
+                            <td>
+                                <a href="{{ path('admin_ticket_show', {id: ticket.id}) }}" title="Voir" style="color: var(--twv-yellow); margin-right: 0.5rem;">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <form method="POST" action="{{ path('admin_ticket_delete', {id: ticket.id}) }}" style="display: inline;" onsubmit="return confirm('Supprimer ce ticket ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket_' ~ ticket.id) }}">
+                                    <button type="submit" style="background: none; border: none; color: #ef4444; cursor: pointer;" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-admin"><i class="fas fa-ticket-alt"></i><p>Aucun ticket</p></div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        document.querySelectorAll('.ticket-table tbody tr[data-status]').forEach(row => {
+            row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+        });
+    });
+});
+</script>
+{% endblock %}
