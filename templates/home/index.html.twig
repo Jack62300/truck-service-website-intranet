@@ -12,7 +12,7 @@
     {# Welcome Header #}
     <div class="home-header">
         <h1>{{ 'common.welcome'|trans }}, {{ app.user.prenom }} !</h1>
-        <p class="home-date">{{ "now"|date('l d F Y') }}</p>
+        <p class="home-date">{{ "now"|format_datetime('full', 'none', locale='fr') }}</p>
     </div>
 
     {# Widgets Row #}
