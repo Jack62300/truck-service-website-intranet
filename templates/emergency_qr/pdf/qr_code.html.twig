@@ -5,152 +5,274 @@
     <title>QR Code Urgence - {{ qrCode.name }}</title>
     <style>
         @page {
-            margin: 15mm;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
         }
         body {
             font-family: DejaVu Sans, Arial, sans-serif;
             margin: 0;
             padding: 0;
-            color: #333;
+            color: #222;
+            background: #f5f5f5;
         }
-        .container {
-            text-align: center;
-            padding: 10px;
+        .page {
+            width: 100%;
+            min-height: 100%;
+            background: white;
         }
+
+        /* === HEADER === */
         .header {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            padding: 25px 40px;
+            display: table;
+            width: 100%;
+        }
+        .header-left {
+            display: table-cell;
+            vertical-align: middle;
+            width: 80px;
+        }
+        .header-logo {
+            width: 65px;
+            height: 65px;
+            border-radius: 14px;
+        }
+        .header-center {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: center;
+        }
+        .header-brand {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: #f2c300;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        .header-title {
+            font-size: 30px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 0;
+        }
+        .header-right {
+            display: table-cell;
+            vertical-align: middle;
+            width: 80px;
+        }
+
+        /* === RED BANNER === */
+        .alert-banner {
             background: #dc2626;
             color: white;
-            padding: 20px 30px;
-            margin: -10px -10px 20px -10px;
-        }
-        .header h1 {
-            font-size: 28px;
-            margin: 0;
+            text-align: center;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
             text-transform: uppercase;
-            letter-spacing: 3px;
+        }
+
+        /* === CONTENT === */
+        .content {
+            padding: 25px 40px 20px;
+        }
+
+        /* === ZONE === */
+        .zone-box {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .zone-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 6px;
         }
         .zone-name {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: bold;
-            color: #dc2626;
-            margin: 15px 0;
-            padding: 10px;
+            color: #1a1a2e;
+            padding: 10px 30px;
             border: 3px solid #dc2626;
-            border-radius: 10px;
+            border-radius: 12px;
             display: inline-block;
+            background: #fef2f2;
         }
+
+        /* === QR CODE === */
         .qr-section {
+            text-align: center;
             margin: 20px 0;
         }
-        .qr-code {
+        .qr-frame {
             display: inline-block;
-            padding: 15px;
+            padding: 18px;
             background: white;
-            border: 4px solid #dc2626;
-            border-radius: 15px;
+            border: 5px solid #1a1a2e;
+            border-radius: 18px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
         }
-        .qr-code img {
+        .qr-frame img {
             display: block;
-            width: 280px;
-            height: 280px;
+            width: 250px;
+            height: 250px;
         }
+        .qr-instruction {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* === MESSAGES === */
         .messages {
-            text-align: left;
-            margin: 20px 0;
-            border: 2px solid #dc2626;
+            margin: 15px 0;
+            border: 2px solid #e5e7eb;
             border-radius: 12px;
             overflow: hidden;
         }
+        .messages-header {
+            background: #1a1a2e;
+            color: #f2c300;
+            padding: 10px 18px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
         .msg-row {
-            padding: 12px 18px;
-            border-bottom: 1px solid #eee;
-            font-size: 16px;
-            line-height: 1.6;
+            padding: 10px 18px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .msg-row:nth-child(even) {
+            background: #fafafa;
         }
         .msg-row:last-child {
             border-bottom: none;
         }
         .msg-flag {
-            font-weight: bold;
-            color: #dc2626;
-            font-size: 18px;
             display: inline-block;
-            width: 35px;
-        }
-        .msg-title {
+            background: #dc2626;
+            color: white;
             font-weight: bold;
-            font-size: 16px;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin-right: 8px;
+            min-width: 28px;
+            text-align: center;
         }
-        .msg-examples {
-            color: #555;
-            font-style: italic;
-            margin-top: 4px;
-            font-size: 14px;
+        .msg-text strong {
+            color: #dc2626;
         }
+        .msg-gps {
+            color: #666;
+            font-size: 12px;
+            margin-top: 2px;
+            padding-left: 44px;
+        }
+
+        /* === FOOTER === */
         .footer {
-            margin-top: 20px;
-            padding-top: 10px;
-            border-top: 2px solid #eee;
-            font-size: 10px;
+            background: #1a1a2e;
             color: #888;
+            text-align: center;
+            padding: 12px 40px;
+            font-size: 11px;
+            margin-top: 15px;
+        }
+        .footer .brand {
+            color: #f2c300;
+            font-weight: bold;
         }
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="page">
+        <!-- HEADER -->
         <div class="header">
-            <h1>URGENCE / EMERGENCY</h1>
+            <div class="header-left">
+                {% if logoImage %}
+                    <img src="{{ logoImage }}" alt="TWV Park" class="header-logo">
+                {% endif %}
+            </div>
+            <div class="header-center">
+                <div class="header-brand">TWV PARK</div>
+                <div class="header-title">URGENCE / EMERGENCY</div>
+            </div>
+            <div class="header-right"></div>
         </div>
 
-        <div class="zone-name">{{ qrCode.name }}</div>
+        <!-- RED ALERT BANNER -->
+        <div class="alert-banner">
+            EMERGENCY QR CODE
+        </div>
 
-        <div class="qr-section">
-            <div class="qr-code">
-                <img src="{{ qrImage }}" alt="QR Code Urgence">
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- ZONE -->
+            <div class="zone-box">
+                <div class="zone-label">Zone / Area</div>
+                <div class="zone-name">{{ qrCode.name }}</div>
+            </div>
+
+            <!-- QR CODE -->
+            <div class="qr-section">
+                <div class="qr-frame">
+                    <img src="{{ qrImage }}" alt="QR Code Urgence">
+                </div>
+            </div>
+
+            <!-- MESSAGES 6 LANGUES -->
+            <div class="messages">
+                <div class="messages-header">
+                    En cas d'urgence, scannez ce QR code / In case of emergency, scan this QR code
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">FR</span>
+                    <span class="msg-text">En cas d'urgence (accident, malaise, incendie, agression, situation dangereuse), <strong>scannez ce QR code</strong> pour avertir la s&eacute;curit&eacute;.</span>
+                    <div class="msg-gps">Votre position GPS sera transmise automatiquement.</div>
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">EN</span>
+                    <span class="msg-text">In case of emergency (accident, illness, fire, assault, dangerous situation), <strong>scan this QR code</strong> to alert security.</span>
+                    <div class="msg-gps">Your GPS location will be sent automatically.</div>
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">ES</span>
+                    <span class="msg-text">En caso de emergencia (accidente, malestar, incendio, agresi&oacute;n, situaci&oacute;n peligrosa), <strong>escanee este c&oacute;digo QR</strong> para avisar a seguridad.</span>
+                    <div class="msg-gps">Su posici&oacute;n GPS se transmitir&aacute; autom&aacute;ticamente.</div>
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">RU</span>
+                    <span class="msg-text">&#x412; &#x441;&#x43B;&#x443;&#x447;&#x430;&#x435; &#x44D;&#x43A;&#x441;&#x442;&#x440;&#x435;&#x43D;&#x43D;&#x43E;&#x439; &#x441;&#x438;&#x442;&#x443;&#x430;&#x446;&#x438;&#x438; (&#x430;&#x432;&#x430;&#x440;&#x438;&#x44F;, &#x43D;&#x435;&#x434;&#x43E;&#x43C;&#x43E;&#x433;&#x430;&#x43D;&#x438;&#x435;, &#x43F;&#x43E;&#x436;&#x430;&#x440;, &#x43D;&#x430;&#x43F;&#x430;&#x434;&#x435;&#x43D;&#x438;&#x435;), <strong>&#x43E;&#x442;&#x441;&#x43A;&#x430;&#x43D;&#x438;&#x440;&#x443;&#x439;&#x442;&#x435; &#x44D;&#x442;&#x43E;&#x442; QR-&#x43A;&#x43E;&#x434;</strong>, &#x447;&#x442;&#x43E;&#x431;&#x44B; &#x43E;&#x43F;&#x43E;&#x432;&#x435;&#x441;&#x442;&#x438;&#x442;&#x44C; &#x43E;&#x445;&#x440;&#x430;&#x43D;&#x443;.</span>
+                    <div class="msg-gps">&#x412;&#x430;&#x448;&#x435; GPS-&#x43C;&#x435;&#x441;&#x442;&#x43E;&#x43F;&#x43E;&#x43B;&#x43E;&#x436;&#x435;&#x43D;&#x438;&#x435; &#x431;&#x443;&#x434;&#x435;&#x442; &#x43F;&#x435;&#x440;&#x435;&#x434;&#x430;&#x43D;&#x43E; &#x430;&#x432;&#x442;&#x43E;&#x43C;&#x430;&#x442;&#x438;&#x447;&#x435;&#x441;&#x43A;&#x438;.</div>
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">PL</span>
+                    <span class="msg-text">W nag&#x142;ym przypadku (wypadek, zas&#x142;abni&#x119;cie, po&#x17C;ar, napa&#x15B;&#x107;, niebezpieczna sytuacja), <strong>zeskanuj ten kod QR</strong>, aby powiadomi&#x107; ochron&#x119;.</span>
+                    <div class="msg-gps">Twoja pozycja GPS zostanie przes&#x142;ana automatycznie.</div>
+                </div>
+                <div class="msg-row">
+                    <span class="msg-flag">BE</span>
+                    <span class="msg-text">&#x423; &#x432;&#x44B;&#x43F;&#x430;&#x434;&#x43A;&#x443; &#x44D;&#x43A;&#x441;&#x442;&#x440;&#x430;&#x43D;&#x430;&#x439; &#x441;&#x456;&#x442;&#x443;&#x430;&#x446;&#x44B;&#x456; (&#x430;&#x432;&#x430;&#x440;&#x44B;&#x44F;, &#x43D;&#x435;&#x434;&#x430;&#x43C;&#x430;&#x433;&#x430;&#x43D;&#x43D;&#x435;, &#x43F;&#x430;&#x436;&#x430;&#x440;, &#x43D;&#x430;&#x43F;&#x430;&#x434;&#x437;&#x435;&#x43D;&#x43D;&#x435;), <strong>&#x430;&#x434;&#x441;&#x43A;&#x430;&#x43D;&#x456;&#x440;&#x443;&#x439;&#x446;&#x435; &#x433;&#x44D;&#x442;&#x44B; QR-&#x43A;&#x43E;&#x434;</strong>, &#x43A;&#x430;&#x431; &#x43F;&#x430;&#x432;&#x435;&#x434;&#x430;&#x43C;&#x456;&#x446;&#x44C; &#x430;&#x445;&#x43E;&#x432;&#x443;.</span>
+                    <div class="msg-gps">&#x412;&#x430;&#x448;&#x430; GPS-&#x43C;&#x435;&#x441;&#x446;&#x430;&#x437;&#x43D;&#x430;&#x445;&#x43E;&#x434;&#x436;&#x430;&#x43D;&#x43D;&#x435; &#x431;&#x443;&#x434;&#x437;&#x435; &#x43F;&#x435;&#x440;&#x430;&#x434;&#x430;&#x43D;&#x430; &#x430;&#x45E;&#x442;&#x430;&#x43C;&#x430;&#x442;&#x44B;&#x447;&#x43D;&#x430;.</div>
+                </div>
             </div>
         </div>
 
-        <div class="messages">
-            <div class="msg-row">
-                <span class="msg-flag">FR</span>
-                <span class="msg-title">En cas d'urgence</span> (accident, malaise, incendie, agression, situation dangereuse),
-                <strong>scannez ce QR code</strong> pour avertir la sécurité.
-                <div class="msg-examples">Votre position GPS sera transmise automatiquement.</div>
-            </div>
-            <div class="msg-row">
-                <span class="msg-flag">EN</span>
-                <span class="msg-title">In case of emergency</span> (accident, illness, fire, assault, dangerous situation),
-                <strong>scan this QR code</strong> to alert security.
-                <div class="msg-examples">Your GPS location will be sent automatically.</div>
-            </div>
-            <div class="msg-row">
-                <span class="msg-flag">ES</span>
-                <span class="msg-title">En caso de emergencia</span> (accidente, malestar, incendio, agresión, situación peligrosa),
-                <strong>escanee este código QR</strong> para avisar a seguridad.
-                <div class="msg-examples">Su posición GPS se transmitirá automáticamente.</div>
-            </div>
-            <div class="msg-row">
-                <span class="msg-flag">RU</span>
-                <span class="msg-title">В случае экстренной ситуации</span> (авария, недомогание, пожар, нападение, опасная ситуация),
-                <strong>отсканируйте этот QR-код</strong>, чтобы оповестить охрану.
-                <div class="msg-examples">Ваше местоположение GPS будет передано автоматически.</div>
-            </div>
-            <div class="msg-row">
-                <span class="msg-flag">PL</span>
-                <span class="msg-title">W nagłym przypadku</span> (wypadek, zasłabnięcie, pożar, napaść, niebezpieczna sytuacja),
-                <strong>zeskanuj ten kod QR</strong>, aby powiadomić ochronę.
-                <div class="msg-examples">Twoja pozycja GPS zostanie przesłana automatycznie.</div>
-            </div>
-            <div class="msg-row">
-                <span class="msg-flag">BE</span>
-                <span class="msg-title">У выпадку экстранай сітуацыі</span> (аварыя, недамаганне, пажар, нападзенне, небяспечная сітуацыя),
-                <strong>адсканіруйце гэты QR-код</strong>, каб паведаміць ахову.
-                <div class="msg-examples">Ваша GPS-месцазнаходжанне будзе перадана аўтаматычна.</div>
-            </div>
-        </div>
-
+        <!-- FOOTER -->
         <div class="footer">
-            {{ qrCode.name }} | ID: {{ qrCode.id }} | {{ "now"|date("d/m/Y H:i") }}
+            <span class="brand">TWV PARK</span> &mdash; {{ qrCode.name }} | ID: {{ qrCode.id }} | {{ "now"|date("d/m/Y H:i") }}
         </div>
     </div>
 </body>

@@ -136,9 +136,16 @@ class EmergencyQrAdminController extends AbstractController
     ): Response {
         $qrImage = $qrService->generateQrCodeImage($qrCode, 400);
 
+        $logoPath = $this->getParameter('kernel.project_dir') . '/public/images/logo-twv.png';
+        $logoBase64 = '';
+        if (file_exists($logoPath)) {
+            $logoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
+        }
+
         $html = $this->renderView('emergency_qr/pdf/qr_code.html.twig', [
             'qrCode' => $qrCode,
             'qrImage' => $qrImage,
+            'logoImage' => $logoBase64,
         ]);
 
         $pdfContent = $pdf->getOutputFromHtml($html, [
