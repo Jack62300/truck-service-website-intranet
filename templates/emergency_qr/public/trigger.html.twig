@@ -437,6 +437,16 @@
         }
 
         function getGPS() {
+            // Check secure context (HTTPS required for geolocation)
+            if (!window.isSecureContext) {
+                gpsBtn.className = 'gps-btn error';
+                gpsBtn.innerHTML = '<i class="fas fa-lock"></i> <span id="gpsBtnText">HTTPS requis</span>';
+                gpsResult.className = 'gps-result err';
+                gpsResult.textContent = 'GPS requires HTTPS';
+                console.warn('Geolocation blocked: not a secure context (HTTPS required)');
+                return;
+            }
+
             if (!navigator.geolocation) {
                 gpsBtn.className = 'gps-btn error';
                 gpsBtn.innerHTML = '<i class="fas fa-times"></i> <span id="gpsBtnText">' + t('gpsNotSupported') + '</span>';
@@ -447,30 +457,48 @@
             gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> <span id="gpsBtnText">' + t('gpsSearching') + '</span>';
             gpsResult.textContent = '';
 
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    lat = pos.coords.latitude;
-                    lon = pos.coords.longitude;
-                    acc = Math.round(pos.coords.accuracy);
+            // Try high accuracy first, fallback to low accuracy
+            function tryPosition(highAccuracy, retryCount) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        lat = pos.coords.latitude;
+                        lon = pos.coords.longitude;
+                        acc = Math.round(pos.coords.accuracy);
 
-                    gpsBtn.className = 'gps-btn success';
-                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> <span id="gpsBtnText">' + t('gpsSuccess') + '</span>';
-                    gpsResult.className = 'gps-result ok';
-                    gpsResult.textContent = '\u00b1' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
-                    skipLink.style.display = 'none';
-                },
-                (err) => {
-                    gpsBtn.className = 'gps-btn error';
-                    let msg = 'GPS Error', help = '';
-                    if (err.code === 1) { msg = t('gpsRefused'); help = t('gpsHelpRefused'); }
-                    if (err.code === 2) { msg = t('gpsUnavailable'); help = t('gpsHelpUnavailable'); }
-                    if (err.code === 3) { msg = t('gpsTimeout'); help = t('gpsHelpTimeout'); }
-                    gpsBtn.innerHTML = '<i class="fas fa-redo"></i> <span id="gpsBtnText">' + msg + '</span>';
-                    gpsResult.className = 'gps-result err';
-                    gpsResult.innerHTML = help || t('gpsHelpTimeout');
-                },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
+                        gpsBtn.className = 'gps-btn success';
+                        gpsBtn.innerHTML = '<i class="fas fa-check"></i> <span id="gpsBtnText">' + t('gpsSuccess') + '</span>';
+                        gpsResult.className = 'gps-result ok';
+                        gpsResult.textContent = '\u00b1' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
+                        skipLink.style.display = 'none';
+                    },
+                    (err) => {
+                        console.error('GPS error:', err.code, err.message);
+
+                        // Retry with low accuracy if high accuracy failed with timeout
+                        if (highAccuracy && (err.code === 3 || err.code === 2) && retryCount < 1) {
+                            console.log('Retrying with low accuracy...');
+                            tryPosition(false, retryCount + 1);
+                            return;
+                        }
+
+                        gpsBtn.className = 'gps-btn error';
+                        let msg = 'GPS Error', help = '';
+                        if (err.code === 1) { msg = t('gpsRefused'); help = t('gpsHelpRefused'); }
+                        if (err.code === 2) { msg = t('gpsUnavailable'); help = t('gpsHelpUnavailable'); }
+                        if (err.code === 3) { msg = t('gpsTimeout'); help = t('gpsHelpTimeout'); }
+                        gpsBtn.innerHTML = '<i class="fas fa-redo"></i> <span id="gpsBtnText">' + msg + '</span>';
+                        gpsResult.className = 'gps-result err';
+                        gpsResult.innerHTML = help || t('gpsHelpTimeout');
+                    },
+                    {
+                        enableHighAccuracy: highAccuracy,
+                        timeout: highAccuracy ? 10000 : 20000,
+                        maximumAge: 60000
+                    }
+                );
+            }
+
+            tryPosition(true, 0);
         }
 
         function skipGPS() {
@@ -524,8 +552,6 @@
 
         // Init
         applyTranslations();
-        // Auto-start GPS
-        getGPS();
     </script>
 </body>
 </html>
