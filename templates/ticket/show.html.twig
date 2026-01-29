@@ -7,104 +7,94 @@
 {% endblock %}
 
 {% block body %}
-<div class="tickets-page">
-    <div class="tickets-wrapper" style="max-width: 850px;">
+<div class="tk-page">
+    <div class="tk-wrap" style="max-width: 850px;">
 
-        <a href="{{ path('ticket_index') }}" class="ticket-back-link">
+        <a href="{{ path('ticket_index') }}" class="tk-back">
             <i class="fas fa-arrow-left"></i> Retour à mes tickets
         </a>
 
-        <!-- Flash messages -->
         {% for label, messages in app.flashes %}
             {% for message in messages %}
-                <div class="ticket-alert ticket-alert-{{ label }}">
+                <div class="tk-alert tk-alert-{{ label }}">
                     <i class="fas fa-{% if label == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
                     {{ message }}
                 </div>
             {% endfor %}
         {% endfor %}
 
-        <!-- Ticket detail card -->
-        <div class="ticket-detail-top">
-            <div class="ticket-detail-header">
-                <span class="ticket-detail-id">#{{ ticket.id }}</span>
-                <span class="ticket-badge" style="background: {{ ticket.statusColor }};">
-                    <span class="ticket-badge-dot"></span>
+        <div class="tk-card">
+            <div class="tk-card-header">
+                <span class="tk-detail-id">#{{ ticket.id }}</span>
+                <span class="tk-badge" style="background: {{ ticket.statusColor }};">
+                    <span class="tk-badge-dot"></span>
                     {{ ticket.statusLabel }}
                 </span>
             </div>
-            <div class="ticket-detail-body">
-                <h1 class="ticket-detail-subject">{{ ticket.subject }}</h1>
-                <div class="ticket-detail-info">
-                    <div class="ticket-detail-info-item">
+            <div class="tk-card-body">
+                <h1 class="tk-detail-subject">{{ ticket.subject }}</h1>
+                <div class="tk-detail-info">
+                    <div class="tk-detail-info-item">
                         <i class="{{ ticket.category.icon }}" style="color: {{ ticket.category.color }};"></i>
                         <span>{{ ticket.category.name }}</span>
                     </div>
-                    <div class="ticket-detail-info-item">
+                    <div class="tk-detail-info-item">
                         <i class="fas fa-calendar-alt"></i>
                         <span>{{ ticket.createdAt|date('d/m/Y à H:i') }}</span>
                     </div>
                     {% if ticket.updatedAt %}
-                        <div class="ticket-detail-info-item">
+                        <div class="tk-detail-info-item">
                             <i class="fas fa-sync-alt"></i>
                             <span>Mis à jour le {{ ticket.updatedAt|date('d/m/Y à H:i') }}</span>
                         </div>
                     {% endif %}
                 </div>
-                <div class="ticket-detail-description">{{ ticket.description }}</div>
+                <div class="tk-detail-desc">{{ ticket.description }}</div>
             </div>
         </div>
 
-        <!-- Info complémentaire banner -->
         {% if ticket.status == 'info_complementaire' %}
-            <div class="ticket-info-banner">
-                <div class="ticket-info-banner-icon">
-                    <i class="fas fa-question-circle"></i>
-                </div>
-                <div class="ticket-info-banner-text">
+            <div class="tk-info-banner">
+                <div class="tk-info-banner-icon"><i class="fas fa-question-circle"></i></div>
+                <div class="tk-info-banner-text">
                     Une information complémentaire vous a été demandée. Veuillez répondre ci-dessous.
                 </div>
             </div>
         {% endif %}
 
-        <!-- Messages -->
         {% if ticket.messages|length > 0 %}
-            <div class="ticket-conversation">
-                <div class="ticket-conversation-title">
-                    <i class="fas fa-comments"></i>
-                    Conversation
-                    <span class="msg-count">{{ ticket.messages|length }}</span>
+            <div style="margin-bottom: 1.5rem;">
+                <div class="tk-conv-title">
+                    <i class="fas fa-comments"></i> Conversation
+                    <span class="tk-conv-count">{{ ticket.messages|length }}</span>
                 </div>
                 {% for message in ticket.messages %}
                     {% set isAdmin = 'ROLE_DEV' in message.author.roles %}
-                    <div class="ticket-msg {% if isAdmin %}is-admin{% endif %}">
-                        <div class="ticket-msg-avatar">
+                    <div class="tk-msg {% if isAdmin %}is-admin{% endif %}">
+                        <div class="tk-msg-avatar">
                             <i class="fas fa-{% if isAdmin %}headset{% else %}user{% endif %}"></i>
                         </div>
-                        <div class="ticket-msg-bubble">
-                            <div class="ticket-msg-header">
+                        <div class="tk-msg-bubble">
+                            <div class="tk-msg-top">
                                 <div>
-                                    <span class="ticket-msg-author">{{ message.author.prenom }} {{ message.author.nom }}</span>
-                                    {% if isAdmin %}
-                                        <span class="ticket-msg-admin-tag">Support</span>
-                                    {% endif %}
+                                    <span class="tk-msg-author">{{ message.author.prenom }} {{ message.author.nom }}</span>
+                                    {% if isAdmin %}<span class="tk-msg-tag">Support</span>{% endif %}
                                 </div>
-                                <span class="ticket-msg-time">{{ message.createdAt|date('d/m/Y H:i') }}</span>
+                                <span class="tk-msg-time">{{ message.createdAt|date('d/m/Y H:i') }}</span>
                             </div>
-                            <div class="ticket-msg-body">{{ message.content }}</div>
+                            <div class="tk-msg-body">{{ message.content }}</div>
                         </div>
                     </div>
                 {% endfor %}
             </div>
         {% endif %}
 
-        <!-- Reply form -->
         {% if ticket.status == 'info_complementaire' %}
-            <div class="ticket-reply-box">
+            <div class="tk-reply">
                 <h3><i class="fas fa-reply"></i> Votre réponse</h3>
                 <form method="POST" action="{{ path('ticket_show', {id: ticket.id}) }}">
-                    <textarea name="message" class="ticket-reply-textarea" placeholder="Écrivez votre réponse ici..." required></textarea>
-                    <button type="submit" class="btn-ticket-reply">
+                    <textarea name="message" class="tk-textarea" placeholder="Écrivez votre réponse ici..." required></textarea>
+                    <button type="submit" class="tk-btn tk-btn-primary">
                         <i class="fas fa-paper-plane"></i> Envoyer la réponse
                     </button>
                 </form>

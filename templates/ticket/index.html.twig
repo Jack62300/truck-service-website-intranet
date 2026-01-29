@@ -7,24 +7,22 @@
 {% endblock %}
 
 {% block body %}
-<div class="tickets-page">
-    <div class="tickets-wrapper">
+<div class="tk-page">
+    <div class="tk-wrap">
 
-        <!-- Header -->
-        <div class="tickets-header">
-            <div class="tickets-header-left">
+        <div class="tk-header">
+            <div>
                 <h1><i class="fas fa-ticket-alt"></i> Mes tickets</h1>
                 <p>Suivez l'avancement de vos demandes</p>
             </div>
-            <a href="{{ path('ticket_new') }}" class="btn-ticket-new">
+            <a href="{{ path('ticket_new') }}" class="tk-btn tk-btn-primary">
                 <i class="fas fa-plus"></i> Nouveau ticket
             </a>
         </div>
 
-        <!-- Flash messages -->
         {% for label, messages in app.flashes %}
             {% for message in messages %}
-                <div class="ticket-alert ticket-alert-{{ label }}">
+                <div class="tk-alert tk-alert-{{ label }}">
                     <i class="fas fa-{% if label == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
                     {{ message }}
                 </div>
@@ -32,62 +30,57 @@
         {% endfor %}
 
         {% if tickets|length > 0 %}
-            <!-- Stats -->
             {% set open = tickets|filter(t => t.status not in ['terminee', 'refusee'])|length %}
             {% set waiting = tickets|filter(t => t.status == 'info_complementaire')|length %}
-            <div class="tickets-stats">
-                <div class="stat-card">
-                    <div class="stat-value">{{ tickets|length }}</div>
-                    <div class="stat-label">Total</div>
+            <div class="tk-stats">
+                <div class="tk-stat">
+                    <div class="tk-stat-val">{{ tickets|length }}</div>
+                    <div class="tk-stat-lbl">Total</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value" style="color: #3b82f6;">{{ open }}</div>
-                    <div class="stat-label">En cours</div>
+                <div class="tk-stat">
+                    <div class="tk-stat-val" style="color: var(--theme-info);">{{ open }}</div>
+                    <div class="tk-stat-lbl">En cours</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value" style="color: #8b5cf6;">{{ waiting }}</div>
-                    <div class="stat-label">En attente</div>
+                <div class="tk-stat">
+                    <div class="tk-stat-val" style="color: var(--theme-purple);">{{ waiting }}</div>
+                    <div class="tk-stat-lbl">En attente</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-value" style="color: #10b981;">{{ tickets|filter(t => t.status == 'terminee')|length }}</div>
-                    <div class="stat-label">Terminés</div>
+                <div class="tk-stat">
+                    <div class="tk-stat-val" style="color: var(--theme-success);">{{ tickets|filter(t => t.status == 'terminee')|length }}</div>
+                    <div class="tk-stat-lbl">Terminés</div>
                 </div>
             </div>
 
-            <!-- Ticket list -->
-            <div class="tickets-list">
+            <div class="tk-list">
                 {% for ticket in tickets %}
-                    <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="ticket-row">
-                        <div class="ticket-row-icon" style="background: {{ ticket.category.color }}20; color: {{ ticket.category.color }};">
+                    <a href="{{ path('ticket_show', {id: ticket.id}) }}" class="tk-row">
+                        <div class="tk-row-icon" style="background: {{ ticket.category.color }}15; color: {{ ticket.category.color }};">
                             <i class="{{ ticket.category.icon }}"></i>
                         </div>
-                        <div class="ticket-row-content">
-                            <div class="ticket-row-subject">{{ ticket.subject }}</div>
-                            <div class="ticket-row-meta">
+                        <div class="tk-row-body">
+                            <div class="tk-row-subject">{{ ticket.subject }}</div>
+                            <div class="tk-row-meta">
                                 <span>{{ ticket.category.name }}</span>
                                 <span><i class="fas fa-comments"></i> {{ ticket.messages|length }}</span>
                             </div>
                         </div>
-                        <span class="ticket-badge" style="background: {{ ticket.statusColor }};">
-                            <span class="ticket-badge-dot"></span>
+                        <span class="tk-badge" style="background: {{ ticket.statusColor }};">
+                            <span class="tk-badge-dot"></span>
                             {{ ticket.statusLabel }}
                         </span>
-                        <div class="ticket-row-date">
-                            <span class="date-full">{{ ticket.createdAt|date('d/m/Y') }}</span>
-                            <span class="date-time">{{ ticket.createdAt|date('H:i') }}</span>
+                        <div class="tk-row-date">
+                            <span class="d-full">{{ ticket.createdAt|date('d/m/Y') }}</span>
+                            <span class="d-time">{{ ticket.createdAt|date('H:i') }}</span>
                         </div>
                     </a>
                 {% endfor %}
             </div>
         {% else %}
-            <!-- Empty state -->
-            <div class="tickets-empty">
-                <div class="tickets-empty-icon">
-                    <i class="fas fa-ticket-alt"></i>
-                </div>
+            <div class="tk-empty">
+                <div class="tk-empty-icon"><i class="fas fa-ticket-alt"></i></div>
                 <h3>Aucun ticket</h3>
                 <p>Vous n'avez pas encore soumis de demande.</p>
-                <a href="{{ path('ticket_new') }}" class="btn-ticket-new">
+                <a href="{{ path('ticket_new') }}" class="tk-btn tk-btn-primary">
                     <i class="fas fa-plus"></i> Créer un ticket
                 </a>
             </div>

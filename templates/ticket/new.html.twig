@@ -7,43 +7,41 @@
 {% endblock %}
 
 {% block body %}
-<div class="tickets-page">
-    <div class="tickets-wrapper" style="max-width: 750px;">
+<div class="tk-page">
+    <div class="tk-wrap" style="max-width: 750px;">
 
-        <!-- Header -->
-        <div class="tickets-header">
-            <div class="tickets-header-left">
+        <div class="tk-header">
+            <div>
                 <h1><i class="fas fa-plus-circle"></i> Nouveau ticket</h1>
                 <p>Décrivez votre demande, nous vous répondrons rapidement</p>
             </div>
         </div>
 
-        <!-- Flash messages -->
         {% for label, messages in app.flashes %}
             {% for message in messages %}
-                <div class="ticket-alert ticket-alert-{{ label }}">
+                <div class="tk-alert tk-alert-{{ label }}">
                     <i class="fas fa-exclamation-circle"></i> {{ message }}
                 </div>
             {% endfor %}
         {% endfor %}
 
-        <!-- Form -->
         <form method="POST" action="{{ path('ticket_new') }}">
-            <div class="ticket-form-card">
-                <div class="ticket-form-top">
-                    <h2><i class="fas fa-pen-fancy"></i> Détails de la demande</h2>
+            <div class="tk-card">
+                <div class="tk-card-header">
+                    <span style="font-weight: 700; color: var(--theme-accent); font-size: 0.9rem;">
+                        <i class="fas fa-pen-fancy"></i> Détails de la demande
+                    </span>
                 </div>
 
-                <div class="ticket-form-body">
-
-                    <div class="ticket-field">
-                        <label class="ticket-field-label">Catégorie</label>
-                        <span class="ticket-field-hint">Sélectionnez le type de demande</span>
-                        <div class="ticket-categories">
+                <div class="tk-card-body">
+                    <div class="tk-field">
+                        <label class="tk-label">Catégorie</label>
+                        <span class="tk-hint">Sélectionnez le type de demande</span>
+                        <div class="tk-cats">
                             {% for cat in categories %}
-                                <div class="ticket-cat-option">
+                                <div class="tk-cat-opt">
                                     <input type="radio" name="category" value="{{ cat.id }}" id="cat_{{ cat.id }}" {% if loop.first %}checked{% endif %}>
-                                    <label class="ticket-cat-label" for="cat_{{ cat.id }}">
+                                    <label class="tk-cat-lbl" for="cat_{{ cat.id }}">
                                         <i class="{{ cat.icon }}" style="color: {{ cat.color }};"></i>
                                         <span>{{ cat.name }}</span>
                                     </label>
@@ -52,24 +50,23 @@
                         </div>
                     </div>
 
-                    <div class="ticket-field">
-                        <label class="ticket-field-label" for="subject">Sujet</label>
-                        <input type="text" id="subject" name="subject" class="ticket-input" placeholder="Résumé court de votre demande" required maxlength="255">
+                    <div class="tk-field">
+                        <label class="tk-label" for="subject">Sujet</label>
+                        <input type="text" id="subject" name="subject" class="tk-input" placeholder="Résumé court de votre demande" required maxlength="255">
                     </div>
 
-                    <div class="ticket-field">
-                        <label class="ticket-field-label" for="description">Description</label>
-                        <span class="ticket-field-hint">Soyez le plus précis possible pour faciliter le traitement</span>
-                        <textarea id="description" name="description" class="ticket-textarea" placeholder="Décrivez votre demande en détail..." required></textarea>
+                    <div class="tk-field">
+                        <label class="tk-label" for="description">Description</label>
+                        <span class="tk-hint">Soyez le plus précis possible pour faciliter le traitement</span>
+                        <textarea id="description" name="description" class="tk-textarea" placeholder="Décrivez votre demande en détail..." required></textarea>
                     </div>
-
                 </div>
 
-                <div class="ticket-form-actions">
-                    <a href="{{ path('ticket_index') }}" class="btn-ticket-cancel">
+                <div class="tk-card-footer" style="display: flex; gap: 1rem; justify-content: flex-end;">
+                    <a href="{{ path('ticket_index') }}" class="tk-btn tk-btn-secondary">
                         <i class="fas fa-arrow-left"></i> Annuler
                     </a>
-                    <button type="submit" class="btn-ticket-submit">
+                    <button type="submit" class="tk-btn tk-btn-primary">
                         <i class="fas fa-paper-plane"></i> Envoyer le ticket
                     </button>
                 </div>
