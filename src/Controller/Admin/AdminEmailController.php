@@ -5,6 +5,7 @@ namespace App\Controller\Admin;
 use App\Entity\SentEmail;
 use App\Form\AdminEmailType;
 use App\Repository\SentEmailRepository;
+use App\Repository\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -23,6 +24,7 @@ class AdminEmailController extends AbstractController
     public function __construct(
         private EntityManagerInterface $em,
         private SentEmailRepository $sentEmailRepository,
+        private UserRepository $userRepository,
         private MailerInterface $mailer,
         private Environment $twig
     ) {}
@@ -62,9 +64,11 @@ class AdminEmailController extends AbstractController
 
             if (empty($validRecipients)) {
                 $this->addFlash('error', 'Aucune adresse email valide trouvée.');
+                $users = $this->userRepository->findBy(['isActive' => true], ['nom' => 'ASC', 'prenom' => 'ASC']);
                 return $this->render('admin/email/new.html.twig', [
                     'form' => $form,
                     'templates' => SentEmail::TEMPLATES,
+                    'users' => $users,
                 ]);
             }
 
@@ -186,9 +190,12 @@ class AdminEmailController extends AbstractController
             return $this->redirectToRoute('admin_email_index');
         }
 
+        $users = $this->userRepository->findBy(['isActive' => true], ['nom' => 'ASC', 'prenom' => 'ASC']);
+
         return $this->render('admin/email/new.html.twig', [
             'form' => $form,
             'templates' => SentEmail::TEMPLATES,
+            'users' => $users,
         ]);
     }
 

@@ -198,6 +198,90 @@
 			font-size: 14px;
 			margin-bottom: 16px;
 		}
+		/* User selector for reunion */
+		.user-selector {
+			display: none;
+			background: #252525;
+			border-radius: 12px;
+			padding: 20px;
+			margin-bottom: 24px;
+			border-left: 4px solid #81e6d9;
+		}
+		.user-selector.active { display: block; }
+		.user-selector h4 {
+			margin: 0 0 12px;
+			color: #fff;
+			font-size: 16px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.user-selector h4 i { color: #81e6d9; }
+		.user-selector-actions {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 12px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+		.user-selector-actions .user-search {
+			flex: 1;
+			min-width: 200px;
+			padding: 10px 14px;
+			background: #1a1a1a;
+			border: 1px solid #333;
+			border-radius: 8px;
+			color: #fff;
+			font-size: 14px;
+		}
+		.user-selector-actions .user-search:focus { outline: none; border-color: #81e6d9; }
+		.user-selector-actions button {
+			padding: 8px 14px;
+			border-radius: 8px;
+			border: 1px solid #333;
+			background: #1a1a1a;
+			color: #ccc;
+			font-size: 13px;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+		.user-selector-actions button:hover { border-color: #81e6d9; color: #81e6d9; }
+		.user-selector-count {
+			font-size: 13px;
+			color: #81e6d9;
+			font-weight: 600;
+		}
+		.user-list-container {
+			max-height: 300px;
+			overflow-y: auto;
+			border: 1px solid #333;
+			border-radius: 8px;
+			background: #1a1a1a;
+		}
+		.user-list-container::-webkit-scrollbar { width: 6px; }
+		.user-list-container::-webkit-scrollbar-track { background: transparent; }
+		.user-list-container::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+		.user-list-item {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			padding: 10px 14px;
+			border-bottom: 1px solid #2a2a2a;
+			cursor: pointer;
+			transition: background 0.15s;
+		}
+		.user-list-item:last-child { border-bottom: none; }
+		.user-list-item:hover { background: #252525; }
+		.user-list-item.selected { background: rgba(129, 230, 217, 0.08); }
+		.user-list-item input[type="checkbox"] {
+			accent-color: #81e6d9;
+			width: 16px;
+			height: 16px;
+			cursor: pointer;
+		}
+		.user-list-item .user-name { color: #fff; font-weight: 500; font-size: 14px; }
+		.user-list-item .user-email { color: #888; font-size: 12px; }
+		.user-list-item .user-info { flex: 1; }
 	</style>
 {% endblock %}
 
@@ -251,6 +335,28 @@
 			{{ form_widget(form.recipients) }}
 			<p class="form-text">Séparez les adresses email par des virgules (ex: email1@example.com, email2@example.com)</p>
 			{{ form_errors(form.recipients) }}
+		</div>
+
+		<!-- Sélecteur d'utilisateurs (Réunion) -->
+		<div id="user-selector" class="user-selector">
+			<h4><i class="fas fa-user-check"></i> Sélectionner les participants</h4>
+			<div class="user-selector-actions">
+				<input type="text" class="user-search" id="userSearch" placeholder="Rechercher un utilisateur...">
+				<button type="button" onclick="selectAllUsers()">Tout sélectionner</button>
+				<button type="button" onclick="deselectAllUsers()">Tout décocher</button>
+				<span class="user-selector-count" id="userCount">0 sélectionné(s)</span>
+			</div>
+			<div class="user-list-container">
+				{% for user in users %}
+					<label class="user-list-item" data-name="{{ user.nom|lower }} {{ user.prenom|lower }}" data-email="{{ user.email|lower }}">
+						<input type="checkbox" class="user-checkbox" value="{{ user.email }}" data-label="{{ user.prenom }} {{ user.nom }}">
+						<div class="user-info">
+							<div class="user-name">{{ user.nom|upper }} {{ user.prenom }}</div>
+							<div class="user-email">{{ user.email }}</div>
+						</div>
+					</label>
+				{% endfor %}
+			</div>
 		</div>
 
 		<!-- Champs Convocation -->
@@ -338,25 +444,61 @@
 
 <script>
 function updateTemplateFields(template) {
-	// Hide all template-specific fields
 	document.querySelectorAll('.template-fields').forEach(el => el.classList.remove('active'));
+	document.getElementById('user-selector').classList.remove('active');
 
-	// Show relevant fields
 	if (template === 'convocation') {
 		document.getElementById('convocation-fields').classList.add('active');
 	} else if (template === 'reunion') {
 		document.getElementById('reunion-fields').classList.add('active');
+		document.getElementById('user-selector').classList.add('active');
 	} else if (template === 'note_service') {
 		document.getElementById('note-service-fields').classList.add('active');
 	}
 }
 
-// Initialize on page load
+function syncUsersToRecipients() {
+	const checked = document.querySelectorAll('.user-checkbox:checked');
+	const emails = Array.from(checked).map(cb => cb.value);
+	const recipientsField = document.getElementById('{{ form.recipients.vars.id }}');
+	// Keep any manually typed emails that aren't from users
+	const existing = recipientsField.value.split(',').map(e => e.trim()).filter(e => e);
+	const userEmails = Array.from(document.querySelectorAll('.user-checkbox')).map(cb => cb.value);
+	const manual = existing.filter(e => !userEmails.includes(e));
+	const all = [...new Set([...manual, ...emails])].filter(e => e);
+	recipientsField.value = all.join(', ');
+	document.getElementById('userCount').textContent = checked.length + ' sélectionné(s)';
+}
+
+function selectAllUsers() {
+	const visible = document.querySelectorAll('.user-list-item:not([style*="display: none"]) .user-checkbox');
+	visible.forEach(cb => cb.checked = true);
+	syncUsersToRecipients();
+}
+
+function deselectAllUsers() {
+	document.querySelectorAll('.user-checkbox').forEach(cb => cb.checked = false);
+	syncUsersToRecipients();
+}
+
 document.addEventListener('DOMContentLoaded', function() {
 	const checkedTemplate = document.querySelector('input[name="{{ form.template.vars.full_name }}"]:checked');
 	if (checkedTemplate) {
 		updateTemplateFields(checkedTemplate.value);
 	}
+
+	document.querySelectorAll('.user-checkbox').forEach(cb => {
+		cb.addEventListener('change', syncUsersToRecipients);
+	});
+
+	document.getElementById('userSearch').addEventListener('input', function() {
+		const q = this.value.toLowerCase();
+		document.querySelectorAll('.user-list-item').forEach(item => {
+			const name = item.dataset.name || '';
+			const email = item.dataset.email || '';
+			item.style.display = (name.includes(q) || email.includes(q)) ? '' : 'none';
+		});
+	});
 });
 </script>
 {% endblock %}
