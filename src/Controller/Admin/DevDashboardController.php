@@ -23,9 +23,8 @@ class DevDashboardController extends AbstractController
         'messenger:stats' => ['cmd' => 'messenger:stats --no-interaction', 'label' => 'Messenger Stats', 'icon' => 'envelope', 'color' => 'cyan'],
         'doctrine:schema:validate' => ['cmd' => 'doctrine:schema:validate --no-interaction', 'label' => 'Schema Validate', 'icon' => 'check-double', 'color' => 'green'],
         'app:check-inactivity' => ['cmd' => 'app:check-inactivity --no-interaction', 'label' => 'Check Inactivité', 'icon' => 'eye', 'color' => 'yellow'],
-        'app:check-key-loans' => ['cmd' => 'app:check-key-loans --no-interaction', 'label' => 'Check Clés', 'icon' => 'key', 'color' => 'teal'],
-        'app:generate-task-runs_DAY' => ['cmd' => 'app:generate-task-runs DAY --no-interaction', 'label' => 'Tasks JOUR', 'icon' => 'sun', 'color' => 'yellow'],
-        'app:generate-task-runs_NIGHT' => ['cmd' => 'app:generate-task-runs NIGHT --no-interaction', 'label' => 'Tasks NUIT', 'icon' => 'moon', 'color' => 'indigo'],
+        'app:check-key-loans' => ['cmd' => 'app:check-key-loans --no-interaction', 'label' => 'Check Clés (alertes)', 'icon' => 'key', 'color' => 'teal'],
+        'app:check-unreturned-keys' => ['cmd' => 'app:check-unreturned-keys --no-interaction', 'label' => 'Check Clés (email)', 'icon' => 'envelope', 'color' => 'orange'],
         'app:driver-ban:archive-expired' => ['cmd' => 'app:driver-ban:archive-expired --no-interaction', 'label' => 'Archive Bans', 'icon' => 'archive', 'color' => 'pink'],
         'debug:container' => ['cmd' => 'debug:container --no-interaction --show-arguments 2>&1 | head -50', 'label' => 'Services (50)', 'icon' => 'cubes', 'color' => 'indigo'],
     ];
