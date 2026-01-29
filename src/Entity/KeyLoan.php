@@ -47,6 +47,9 @@ class KeyLoan
     #[ORM\Column(type: 'boolean')]
     private bool $alertSent = false;
 
+    #[ORM\Column(type: 'datetime_immutable', nullable: true)]
+    private ?\DateTimeImmutable $lastAlertAt = null;
+
     public function __construct()
     {
         $this->loanedAt = new \DateTimeImmutable();
@@ -134,6 +137,17 @@ class KeyLoan
     public function setAlertSent(bool $sent): self
     {
         $this->alertSent = $sent;
+        return $this;
+    }
+
+    public function getLastAlertAt(): ?\DateTimeImmutable
+    {
+        return $this->lastAlertAt;
+    }
+
+    public function setLastAlertAt(?\DateTimeImmutable $dt): self
+    {
+        $this->lastAlertAt = $dt;
         return $this;
     }
 }

@@ -39,20 +39,29 @@ class CheckKeyLoansCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $io->title('🔑 Vérification des prêts de clefs');
 
-        // Récupérer tous les prêts non retournés et sans alerte envoyée
-        $activeLoans = $this->keyLoanRepo->findBy([
-            'returnedAt' => null,
-            'alertSent' => false,
-        ]);
+        $now = new \DateTimeImmutable();
+        $oneHourAgo = $now->modify('-1 hour');
+
+        // Récupérer les prêts non retournés, prêtés depuis >1h,
+        // et dont la dernière alerte date de >1h (ou jamais alertés)
+        $qb = $this->em->createQueryBuilder();
+        $activeLoans = $qb->select('kl')
+            ->from(\App\Entity\KeyLoan::class, 'kl')
+            ->where('kl.returnedAt IS NULL')
+            ->andWhere('kl.loanedAt <= :oneHourAgo')
+            ->andWhere('kl.lastAlertAt IS NULL OR kl.lastAlertAt <= :alertLimit')
+            ->setParameter('oneHourAgo', $oneHourAgo)
+            ->setParameter('alertLimit', $oneHourAgo)
+            ->getQuery()
+            ->getResult();
 
         if (empty($activeLoans)) {
-            $io->success('✅ Aucun prêt de clef actif sans alerte.');
+            $io->success('Aucun prêt de clef nécessitant une alerte.');
             return Command::SUCCESS;
         }
 
-        $io->info(sprintf('📋 %d prêt(s) de clef actif(s) trouvé(s)', count($activeLoans)));
+        $io->info(sprintf('%d prêt(s) de clef nécessitant une alerte', count($activeLoans)));
 
-        $now = new \DateTimeImmutable();
         $alertsCreated = 0;
 
         foreach ($activeLoans as $loan) {
@@ -64,49 +73,37 @@ class CheckKeyLoansCommand extends Command
             $keyNumber = $loan->getKeyEntity()->getNumber();
             $keyDescription = $loan->getKeyEntity()->getDescription();
             $borrower = $loan->getBorrowerName();
+            $isRelance = $loan->isAlertSent();
 
-            if ($hoursDiff >= 1.0) {
-                $io->warning(sprintf(
-                    '⚠️  Clef #%s (%s) - Prêtée depuis %.1f heures à %s',
+            $io->warning(sprintf(
+                '%s Clef #%s (%s) - Prêtée depuis %.1f heures à %s',
+                $isRelance ? '[RELANCE]' : '[NOUVEAU]',
+                $keyNumber,
+                $keyDescription,
+                $hoursDiff,
+                $borrower
+            ));
+
+            try {
+                $this->alertService->createKeyLoanAlert($loan, $hoursDiff);
+
+                $loan->setAlertSent(true);
+                $loan->setLastAlertAt($now);
+                $this->em->flush();
+
+                $io->success(sprintf('Alerte créée pour la clef #%s', $keyNumber));
+                $alertsCreated++;
+            } catch (\Exception $e) {
+                $io->error(sprintf(
+                    'Erreur lors de la création de l\'alerte pour la clef #%s: %s',
                     $keyNumber,
-                    $keyDescription,
-                    $hoursDiff,
-                    $borrower
-                ));
-
-                try {
-                    // Création d'une alerte interne (remplace l'email)
-                    $this->alertService->createKeyLoanAlert($loan, $hoursDiff);
-
-                    // Marquer l'alerte comme envoyée
-                    $loan->setAlertSent(true);
-                    $this->em->flush();
-
-                    $io->success(sprintf('🔔 Alerte créée pour la clef #%s', $keyNumber));
-                    $alertsCreated++;
-                } catch (\Exception $e) {
-                    $io->error(sprintf(
-                        '❌ Erreur lors de la création de l\'alerte pour la clef #%s: %s',
-                        $keyNumber,
-                        $e->getMessage()
-                    ));
-                }
-            } else {
-                $io->text(sprintf(
-                    '  Clef #%s (%s) - Prêtée depuis %.1f heures (< 1h, pas d\'alerte)',
-                    $keyNumber,
-                    $keyDescription,
-                    $hoursDiff
+                    $e->getMessage()
                 ));
             }
         }
 
         $io->newLine();
-        if ($alertsCreated > 0) {
-            $io->success(sprintf('✅ %d alerte(s) créée(s) avec succès', $alertsCreated));
-        } else {
-            $io->info('ℹ️  Aucune alerte à créer (tous les prêts < 1 heure)');
-        }
+        $io->success(sprintf('%d alerte(s) créée(s)', $alertsCreated));
 
         $this->release();
         return Command::SUCCESS;

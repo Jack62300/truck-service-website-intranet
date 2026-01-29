@@ -40,13 +40,13 @@ class CheckUnreturnedKeysCommand extends Command
         // Calculer la date limite (1 heure avant maintenant)
         $oneHourAgo = new \DateTimeImmutable('-1 hour');
 
-        // Récupérer tous les prêts non restitués depuis plus d'1h et sans alerte déjà envoyée
+        // Récupérer les prêts non restitués depuis >1h et dont la dernière alerte date de >1h
         $qb = $this->em->createQueryBuilder();
         $qb->select('kl')
             ->from('App\Entity\KeyLoan', 'kl')
             ->where('kl.returnedAt IS NULL')
             ->andWhere('kl.loanedAt <= :oneHourAgo')
-            ->andWhere('kl.alertSent = false')
+            ->andWhere('kl.lastAlertAt IS NULL OR kl.lastAlertAt <= :oneHourAgo')
             ->setParameter('oneHourAgo', $oneHourAgo);
 
         $unreturnedLoans = $qb->getQuery()->getResult();
@@ -70,6 +70,7 @@ class CheckUnreturnedKeysCommand extends Command
 
                 // Marquer l'alerte comme envoyée
                 $loan->setAlertSent(true);
+                $loan->setLastAlertAt(new \DateTimeImmutable());
                 $sentCount++;
 
                 $io->writeln(sprintf(

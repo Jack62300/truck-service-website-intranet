@@ -78,6 +78,7 @@ class KeyOverdueNotifyCommand extends Command
             );
 
             $loan->setAlertSent(true);
+            $loan->setLastAlertAt(new \DateTimeImmutable());
         }
 
         $this->em->flush();
