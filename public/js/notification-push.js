@@ -412,6 +412,10 @@ class NotificationPush {
             `;
         }
 
+        const reasonHtml = alert.reason
+            ? `<p class="mb-1" style="color:#f2c300;font-style:italic;"><i class="fas fa-comment-alt"></i> ${this.escapeHtml(alert.reason)}</p>`
+            : '';
+
         toast.innerHTML = `
             <div class="notification-toast-header">
                 <i class="fas fa-truck"></i>
@@ -419,7 +423,8 @@ class NotificationPush {
             </div>
             <div class="notification-toast-body">
                 <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
-                <p class="mb-0"><i class="fas fa-map-marker-alt"></i> Zone: ${this.escapeHtml(alert.zoneName)}</p>
+                <p class="mb-1"><i class="fas fa-map-marker-alt"></i> Zone: ${this.escapeHtml(alert.zoneName)}</p>
+                ${reasonHtml}
                 ${locationHtml}
             </div>
             <div class="notification-toast-footer">
@@ -461,6 +466,15 @@ class NotificationPush {
         // Animer la sortie
         toast.style.opacity = '0';
         toast.style.transform = 'translateX(100%)';
+
+        // Marquer comme lue côté serveur
+        try {
+            await fetch(`/admin/emergency-alerts/api/${alertId}/mark-read`, {
+                method: 'POST',
+            });
+        } catch (error) {
+            console.error('Erreur lors du marquage comme lu:', error);
+        }
 
         // Ajouter à la liste des alertes lues pour éviter de la re-afficher
         const emergencyId = `emergency_qr_${alertId}`;

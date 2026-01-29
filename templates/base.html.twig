@@ -358,7 +358,7 @@
                         </div>
                         {% endif %}
                         {# Sécurité & Alertes #}
-                        {% if is_granted('SOS_VIEW_ALERTS') or is_granted('INCIDENT_ADMIN_VIEW') %}
+                        {% if is_granted('SOS_VIEW_ALERTS') or is_granted('INCIDENT_ADMIN_VIEW') or is_granted('IS_AUTHENTICATED_FULLY') %}
                         <div class="dropdown-section">
                             <div class="section-title text-red">
                                 <i class="fas fa-shield-alt"></i>
@@ -376,6 +376,10 @@
                                 <span>{{ 'navbar.incident_reports'|trans }}</span>
                             </a>
                             {% endif %}
+                            <a href="{{ path('admin_emergency_alerts_history') }}" class="dropdown-item">
+                                <i class="fas fa-history"></i>
+                                <span>Historique alertes QR</span>
+                            </a>
                         </div>
                         {% endif %}
                         {# Rondes #}

@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\EmergencyQrAlertRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmergencyQrAlertRepository::class)]
@@ -48,9 +50,13 @@ class EmergencyQrAlert
     #[ORM\Column(length: 500, nullable: true)]
     private ?string $reason = null;
 
+    #[ORM\OneToMany(targetEntity: EmergencyQrAlertRead::class, mappedBy: 'emergencyQrAlert', cascade: ['persist', 'remove'])]
+    private Collection $reads;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->reads = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -173,6 +179,21 @@ class EmergencyQrAlert
         $this->resolvedAt = new \DateTimeImmutable();
         $this->resolvedBy = $by;
         return $this;
+    }
+
+    public function getReads(): Collection
+    {
+        return $this->reads;
+    }
+
+    public function isReadBy(User $user): bool
+    {
+        foreach ($this->reads as $read) {
+            if ($read->getUser()->getId() === $user->getId()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public function getZoneName(): string
