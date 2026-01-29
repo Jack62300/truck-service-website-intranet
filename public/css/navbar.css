@@ -107,19 +107,11 @@
     background: rgba(242, 195, 0, 0.1);
 }
 
-.brand-icon {
-    width: 32px;
-    height: 32px;
-    background: linear-gradient(135deg, var(--nav-accent) 0%, var(--nav-accent-hover) 100%);
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.brand-icon i {
-    font-size: 14px;
-    color: var(--nav-bg);
+.brand-icon-img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
 }
 
 .brand-text {
@@ -1278,7 +1270,7 @@
 /* =====================================================
    LIGHT THEME SPECIFIC OVERRIDES
    ===================================================== */
-[data-theme="light"] .brand-icon {
+[data-theme="light"] .brand-icon-img {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
