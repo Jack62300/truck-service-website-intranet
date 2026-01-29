@@ -496,7 +496,8 @@
                         latitude: lat,
                         longitude: lon,
                         accuracy: acc,
-                        reason: reasonInput.value.trim()
+                        reason: reasonInput.value.trim(),
+                        lang: currentLang
                     })
                 });
                 const data = await res.json();

@@ -5,6 +5,7 @@ namespace App\Controller\Api;
 use App\Repository\EmergencyQrCodeRepository;
 use App\Service\EmergencyQrAlertManager;
 use App\Service\EmergencyQrCodeService;
+use App\Service\TranslationService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,7 +21,8 @@ class EmergencyQrApiController extends AbstractController
         Request $request,
         EmergencyQrCodeService $qrService,
         EmergencyQrCodeRepository $qrCodeRepo,
-        EmergencyQrAlertManager $alertManager
+        EmergencyQrAlertManager $alertManager,
+        TranslationService $translationService
     ): Response {
         // 1) Validate token
         $payload = $qrService->validateToken($token);
@@ -81,6 +83,12 @@ class EmergencyQrApiController extends AbstractController
         $reason = isset($data['reason']) ? trim((string) $data['reason']) : null;
         if ($reason === '') {
             $reason = null;
+        }
+
+        // Translate reason to French if needed
+        $lang = isset($data['lang']) ? trim((string) $data['lang']) : 'fr';
+        if ($reason !== null && $lang !== 'fr') {
+            $reason = $translationService->translateToFrench($reason, $lang);
         }
 
         // 5) Create alert
