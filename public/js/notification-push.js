@@ -73,28 +73,25 @@ class NotificationPush {
         // Charger les notifications au démarrage
         this.checkNotifications();
 
-        // Démarrer Mercure SSE
+        // Toujours démarrer le polling (fiable, fonctionne sans Mercure)
+        this.startPolling();
+
+        // Tenter aussi Mercure SSE pour du vrai temps réel
         this.startMercure();
     }
 
     async startMercure() {
         try {
-            // Récupérer l'URL Mercure depuis l'API
             const response = await fetch('/admin/notifications/api/mercure-url');
             const data = await response.json();
 
             if (data.success && data.url) {
                 this.mercureUrl = data.url;
                 this.subscribeToMercure();
-            } else {
-                console.error('Impossible de récupérer l\'URL Mercure');
-                // Fallback sur polling
-                this.startPollingFallback();
             }
+            // Polling est déjà actif, pas besoin de fallback
         } catch (error) {
-            console.error('Erreur lors de la configuration Mercure:', error);
-            // Fallback sur polling
-            this.startPollingFallback();
+            console.log('Mercure non disponible, polling actif');
         }
     }
 
@@ -149,20 +146,31 @@ class NotificationPush {
         };
     }
 
-    startPollingFallback() {
-        console.log('Fallback: Utilisation du polling AJAX');
+    startPolling() {
+        // Polling toujours actif pour garantir la réception des notifications
+        if (this.pollingInterval) return; // Éviter les doublons
         this.pollingInterval = setInterval(() => {
             this.checkNotifications();
         }, 5000);
     }
 
     async checkNotifications() {
+        // Lancer les 3 vérifications en parallèle et indépendamment
+        const checks = [
+            this.checkRegularNotifications(),
+            this.checkSOSAlerts(),
+            this.checkEmergencyQrAlerts(),
+        ];
+        await Promise.allSettled(checks);
+    }
+
+    async checkRegularNotifications() {
         try {
-            // Vérifier les notifications normales
             const response = await fetch('/admin/notifications/api/unread');
+            if (!response.ok) return;
             const data = await response.json();
 
-            if (data.success && data.notifications.length > 0) {
+            if (data.success && data.notifications && data.notifications.length > 0) {
                 data.notifications.forEach(notification => {
                     if (!this.shownNotifications.has(notification.id)) {
                         this.showNotification(notification);
@@ -171,13 +179,17 @@ class NotificationPush {
                     }
                 });
             }
+        } catch (e) { /* silently ignore */ }
+    }
 
-            // Vérifier les alertes SOS (seulement pour ROLE_SUPPORT et au-dessus)
-            const sosResponse = await fetch('/sos/api/unread');
-            const sosData = await sosResponse.json();
+    async checkSOSAlerts() {
+        try {
+            const response = await fetch('/sos/api/unread');
+            if (!response.ok) return;
+            const data = await response.json();
 
-            if (sosData.success && sosData.alerts.length > 0) {
-                sosData.alerts.forEach(alert => {
+            if (data.success && data.alerts && data.alerts.length > 0) {
+                data.alerts.forEach(alert => {
                     const sosId = `sos_${alert.id}`;
                     if (!this.shownSOSAlerts.has(sosId)) {
                         this.showSOSAlert(alert);
@@ -186,13 +198,17 @@ class NotificationPush {
                     }
                 });
             }
+        } catch (e) { /* silently ignore */ }
+    }
 
-            // Vérifier les alertes QR d'urgence
-            const emergencyResponse = await fetch('/admin/emergency-alerts/api/unread');
-            const emergencyData = await emergencyResponse.json();
+    async checkEmergencyQrAlerts() {
+        try {
+            const response = await fetch('/admin/emergency-alerts/api/unread');
+            if (!response.ok) return;
+            const data = await response.json();
 
-            if (emergencyData.success && emergencyData.alerts.length > 0) {
-                emergencyData.alerts.forEach(alert => {
+            if (data.success && data.alerts && data.alerts.length > 0) {
+                data.alerts.forEach(alert => {
                     const emergencyId = `emergency_qr_${alert.id}`;
                     if (!this.shownSOSAlerts.has(emergencyId)) {
                         this.showEmergencyQrAlert(alert);
@@ -201,9 +217,7 @@ class NotificationPush {
                     }
                 });
             }
-        } catch (error) {
-            console.error('Erreur lors de la récupération des notifications:', error);
-        }
+        } catch (e) { /* silently ignore */ }
     }
 
     showNotification(notification) {
