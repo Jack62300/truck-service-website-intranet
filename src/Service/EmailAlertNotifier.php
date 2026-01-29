@@ -18,7 +18,7 @@ class EmailAlertNotifier implements AlertNotifierInterface
     public function notify(string $message): void
     {
         // Priorité : contacts actifs de type "alertes" en base, sinon fallback sur .env
-        $emails = $this->contactRepository->findActiveEmailsByType('alertes');
+        $emails = $this->contactRepository->findActiveEmailsByType('deconnexion_inactivite');
 
         if (empty($emails)) {
             $emails = array_filter(array_map('trim', explode(',', $this->recipients)));
