@@ -293,215 +293,171 @@ class NotificationPush {
     }
 
     showSOSAlert(alert) {
-        const container = document.getElementById('notification-toast-container');
+        const agentName = alert.triggeredBy
+            ? `${alert.triggeredBy.prenom} ${alert.triggeredBy.nom}`
+            : 'Inconnu';
 
-        const toast = document.createElement('div');
-        toast.className = 'notification-toast toast-sos';
-        toast.setAttribute('data-sos-id', alert.id);
-
-        const agentName = `${alert.triggeredBy.prenom} ${alert.triggeredBy.nom}`;
-
-        // Debug: Afficher les données reçues
-        console.log('Données SOS reçues:', alert);
-        console.log('hasLocation:', alert.hasLocation);
-        console.log('location:', alert.location);
-
-        // Construire le HTML de la localisation si disponible
-        let locationHtml = '';
+        let mapHtml = '';
         if (alert.hasLocation && alert.location) {
             const lat = parseFloat(alert.location.latitude);
             const lon = parseFloat(alert.location.longitude);
             const accuracy = alert.location.accuracy;
             const bbox = `${lon - 0.005},${lat - 0.005},${lon + 0.005},${lat + 0.005}`;
-
-            locationHtml = `
-                <div class="sos-location-section">
-                    <div class="sos-location-header">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>Position GPS</span>
-                        ${accuracy ? `<span class="sos-accuracy">±${accuracy}m</span>` : ''}
-                    </div>
-                    <div class="sos-map-container">
-                        <iframe
-                            class="sos-map-frame"
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}"
-                            frameborder="0"
-                            scrolling="no"
-                            loading="eager">
-                        </iframe>
-                        <a href="https://www.google.com/maps?q=${lat},${lon}"
-                           target="_blank"
-                           class="sos-map-link">
-                            <i class="fas fa-external-link-alt"></i>
-                            Ouvrir dans Google Maps
-                        </a>
-                    </div>
-                </div>
-            `;
+            mapHtml = this.buildMapHtml(lat, lon, accuracy, bbox);
         }
 
-        toast.innerHTML = `
-            <div class="notification-toast-header">
-                <i class="fas fa-exclamation-triangle"></i>
-                <strong>🚨 ALERTE SOS 🚨</strong>
-            </div>
-            <div class="notification-toast-body">
-                <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
-                <p class="mb-0">Agent: ${this.escapeHtml(agentName)}</p>
-                ${locationHtml}
-            </div>
-            <div class="notification-toast-footer">
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">${this.formatTime(alert.createdAt)}</small>
-                    <button type="button" class="notification-toast-mark-read btn btn-sm" aria-label="Marquer comme vue">
-                        <i class="fas fa-check"></i> J'ai vu
-                    </button>
+        const overlay = this.createAlertModal({
+            type: 'sos',
+            icon: 'fa-exclamation-triangle',
+            badge: 'ALERTE SOS',
+            title: this.escapeHtml(alert.message),
+            time: this.formatTime(alert.createdAt),
+            infoRows: `
+                <div class="sos-modal-info-row">
+                    <div class="sos-modal-info-icon agent"><i class="fas fa-user-shield"></i></div>
+                    <div>
+                        <div class="sos-modal-info-label">Agent</div>
+                        <div class="sos-modal-info-value">${this.escapeHtml(agentName)}</div>
+                    </div>
                 </div>
-            </div>
-        `;
-
-        // Animation d'entrée
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        container.appendChild(toast);
-
-        // Forcer le reflow pour l'animation
-        toast.offsetHeight;
-
-        // Animer l'entrée
-        requestAnimationFrame(() => {
-            toast.style.transition = 'all 0.3s ease';
-            toast.style.opacity = '1';
-            toast.style.transform = 'translateX(0)';
+            `,
+            mapHtml,
+            alertId: alert.id,
+            closeMethod: 'closeSOSModal',
         });
 
-        // Bouton "J'ai vu"
-        const markReadBtn = toast.querySelector('.notification-toast-mark-read');
-        markReadBtn.addEventListener('click', () => {
-            this.closeSOSToast(toast, alert.id);
-        });
+        document.body.appendChild(overlay);
     }
 
     showEmergencyQrAlert(alert) {
-        const container = document.getElementById('notification-toast-container');
-
-        const toast = document.createElement('div');
-        toast.className = 'notification-toast toast-sos';
-        toast.setAttribute('data-emergency-qr-id', alert.id);
-
-        // Debug: Afficher les données reçues
-        console.log('Données Emergency QR reçues:', alert);
-
-        // Construire le HTML de la localisation si disponible
-        let locationHtml = '';
+        let mapHtml = '';
         if (alert.hasLocation && alert.location) {
             const lat = parseFloat(alert.location.latitude);
             const lon = parseFloat(alert.location.longitude);
             const accuracy = alert.location.accuracy;
             const bbox = `${lon - 0.005},${lat - 0.005},${lon + 0.005},${lat + 0.005}`;
+            mapHtml = this.buildMapHtml(lat, lon, accuracy, bbox);
+        }
 
-            locationHtml = `
-                <div class="sos-location-section">
-                    <div class="sos-location-header">
-                        <i class="fas fa-map-marker-alt"></i>
-                        <span>Position GPS</span>
-                        ${accuracy ? `<span class="sos-accuracy">±${accuracy}m</span>` : ''}
-                    </div>
-                    <div class="sos-map-container">
-                        <iframe
-                            class="sos-map-frame"
-                            src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}"
-                            frameborder="0"
-                            scrolling="no"
-                            loading="eager">
-                        </iframe>
-                        <a href="https://www.google.com/maps?q=${lat},${lon}"
-                           target="_blank"
-                           class="sos-map-link">
-                            <i class="fas fa-external-link-alt"></i>
-                            Ouvrir dans Google Maps
-                        </a>
+        let infoRows = `
+            <div class="sos-modal-info-row">
+                <div class="sos-modal-info-icon zone"><i class="fas fa-map-marker-alt"></i></div>
+                <div>
+                    <div class="sos-modal-info-label">Zone</div>
+                    <div class="sos-modal-info-value">${this.escapeHtml(alert.zoneName || '')}</div>
+                </div>
+            </div>
+        `;
+
+        if (alert.reason) {
+            infoRows += `
+                <div class="sos-modal-info-row">
+                    <div class="sos-modal-info-icon reason"><i class="fas fa-comment-alt"></i></div>
+                    <div>
+                        <div class="sos-modal-info-label">Raison</div>
+                        <div class="sos-modal-info-value">${this.escapeHtml(alert.reason)}</div>
                     </div>
                 </div>
             `;
         }
 
-        const reasonHtml = alert.reason
-            ? `<p class="mb-1" style="color:#f2c300;font-style:italic;"><i class="fas fa-comment-alt"></i> ${this.escapeHtml(alert.reason)}</p>`
-            : '';
+        const overlay = this.createAlertModal({
+            type: 'qr',
+            icon: 'fa-qrcode',
+            badge: 'ALERTE QR CODE',
+            title: this.escapeHtml(alert.message),
+            time: this.formatTime(alert.createdAt),
+            infoRows,
+            mapHtml,
+            alertId: alert.id,
+            closeMethod: 'closeEmergencyQrModal',
+        });
 
-        toast.innerHTML = `
-            <div class="notification-toast-header">
-                <i class="fas fa-truck"></i>
-                <strong>🚨 ALERTE URGENCE (QR Code) 🚨</strong>
-            </div>
-            <div class="notification-toast-body">
-                <p class="mb-2"><strong>${this.escapeHtml(alert.message)}</strong></p>
-                <p class="mb-1"><i class="fas fa-map-marker-alt"></i> Zone: ${this.escapeHtml(alert.zoneName)}</p>
-                ${reasonHtml}
-                ${locationHtml}
-            </div>
-            <div class="notification-toast-footer">
-                <div class="d-flex justify-content-between align-items-center">
-                    <small class="text-muted">${this.formatTime(alert.createdAt)}</small>
-                    <button type="button" class="notification-toast-mark-read btn btn-sm" aria-label="Marquer comme vue">
-                        <i class="fas fa-check"></i> J'ai vu
+        document.body.appendChild(overlay);
+    }
+
+    createAlertModal({ type, icon, badge, title, time, infoRows, mapHtml, alertId, closeMethod }) {
+        const overlay = document.createElement('div');
+        overlay.className = 'sos-overlay';
+        overlay.setAttribute('data-alert-id', alertId);
+        overlay.setAttribute('data-alert-type', type);
+
+        const typeClass = type === 'sos' ? 'sos-type' : 'qr-type';
+
+        overlay.innerHTML = `
+            <div class="sos-overlay-bg"></div>
+            <div class="sos-modal">
+                <div class="sos-modal-stripe"></div>
+                <div class="sos-modal-header">
+                    <div class="sos-modal-icon ${typeClass}">
+                        <i class="fas ${icon}"></i>
+                    </div>
+                    <div class="sos-modal-title-wrap">
+                        <div class="sos-modal-badge ${typeClass}">
+                            <span class="sos-modal-badge-dot"></span>
+                            ${badge}
+                        </div>
+                        <div class="sos-modal-title">${title}</div>
+                    </div>
+                    <div class="sos-modal-time">${time}</div>
+                </div>
+                <div class="sos-modal-body">
+                    <div class="sos-modal-info-grid">
+                        ${infoRows}
+                    </div>
+                    ${mapHtml}
+                </div>
+                <div class="sos-modal-footer">
+                    <div class="sos-modal-footer-time"><i class="fas fa-clock"></i> ${time}</div>
+                    <button type="button" class="sos-modal-btn-ack">
+                        <i class="fas fa-check-circle"></i> J'ai vu
                     </button>
                 </div>
             </div>
         `;
 
-        // Animation d'entrée
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
-        container.appendChild(toast);
-
-        // Forcer le reflow pour l'animation
-        toast.offsetHeight;
-
-        // Animer l'entrée
-        requestAnimationFrame(() => {
-            toast.style.transition = 'all 0.3s ease';
-            toast.style.opacity = '1';
-            toast.style.transform = 'translateX(0)';
+        const btn = overlay.querySelector('.sos-modal-btn-ack');
+        btn.addEventListener('click', () => {
+            this[closeMethod](overlay, alertId);
         });
 
-        // Bouton "J'ai vu"
-        const markReadBtn = toast.querySelector('.notification-toast-mark-read');
-        markReadBtn.addEventListener('click', () => {
-            this.closeEmergencyQrToast(toast, alert.id);
-        });
+        return overlay;
     }
 
-    async closeEmergencyQrToast(toast, alertId) {
-        // Arrêter le son SOS
+    buildMapHtml(lat, lon, accuracy, bbox) {
+        return `
+            <div class="sos-modal-map">
+                <div class="sos-modal-map-header">
+                    <div class="sos-modal-map-title">
+                        <i class="fas fa-satellite"></i> Position GPS
+                    </div>
+                    ${accuracy ? `<span class="sos-modal-map-accuracy">\u00b1${accuracy}m</span>` : ''}
+                </div>
+                <iframe
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat},${lon}"
+                    frameborder="0" scrolling="no" loading="eager">
+                </iframe>
+                <a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" class="sos-modal-map-link">
+                    <i class="fas fa-external-link-alt"></i> Ouvrir dans Google Maps
+                </a>
+            </div>
+        `;
+    }
+
+    async closeEmergencyQrModal(overlay, alertId) {
         this.stopSOSSound();
 
-        // Animer la sortie
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
+        overlay.style.opacity = '0';
+        overlay.style.transition = 'opacity 0.3s ease';
 
-        // Marquer comme lue côté serveur
         try {
-            await fetch(`/admin/emergency-alerts/api/${alertId}/mark-read`, {
-                method: 'POST',
-            });
-        } catch (error) {
-            console.error('Erreur lors du marquage comme lu:', error);
-        }
+            await fetch(`/admin/emergency-alerts/api/${alertId}/mark-read`, { method: 'POST' });
+        } catch (e) {}
 
-        // Ajouter à la liste des alertes lues pour éviter de la re-afficher
-        const emergencyId = `emergency_qr_${alertId}`;
-        this.shownSOSAlerts.add(emergencyId);
-        console.log(`Alerte Emergency QR ${alertId} marquée comme lue`);
+        this.shownSOSAlerts.add(`emergency_qr_${alertId}`);
 
-        // Attendre la fin de l'animation
-        await new Promise(resolve => setTimeout(resolve, 300));
-
-        // Retirer du DOM
-        if (toast.parentNode) {
-            toast.parentNode.removeChild(toast);
-        }
+        await new Promise(r => setTimeout(r, 300));
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
 
     async closeToast(toast, notificationId) {
@@ -527,37 +483,19 @@ class NotificationPush {
         }
     }
 
-    async closeSOSToast(toast, alertId) {
-        // Arrêter le son SOS
+    async closeSOSModal(overlay, alertId) {
         this.stopSOSSound();
 
-        // Animer la sortie
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(100%)';
+        overlay.style.opacity = '0';
+        overlay.style.transition = 'opacity 0.3s ease';
 
-        // Marquer comme lue côté serveur AVANT de retirer du DOM
         try {
-            const response = await fetch(`/sos/api/${alertId}/mark-read`, {
-                method: 'POST',
-            });
+            await fetch(`/sos/api/${alertId}/mark-read`, { method: 'POST' });
+            this.shownSOSAlerts.add(`sos_${alertId}`);
+        } catch (e) {}
 
-            if (response.ok) {
-                // Ajouter à la liste des alertes lues pour éviter de la re-afficher
-                const sosId = `sos_${alertId}`;
-                this.shownSOSAlerts.add(sosId);
-                console.log(`Alerte SOS ${alertId} marquée comme lue définitivement`);
-            }
-        } catch (error) {
-            console.error('Erreur lors du marquage comme lu:', error);
-        }
-
-        // Attendre la fin de l'animation
-        await new Promise(resolve => setTimeout(resolve, 300));
-
-        // Retirer du DOM
-        if (toast.parentNode) {
-            toast.parentNode.removeChild(toast);
-        }
+        await new Promise(r => setTimeout(r, 300));
+        if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
 
     startSOSSound() {
