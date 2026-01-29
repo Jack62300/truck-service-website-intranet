@@ -64,7 +64,7 @@ class CheckUnreturnedKeysCommand extends Command
                 $this->emailService->sendUnreturnedKeyEmail(
                     $loan->getId(),
                     $loan->getAgent()->getPrenom() . ' ' . $loan->getAgent()->getNom(),
-                    $loan->getKeyEntity()->getName(),
+                    $loan->getKeyEntity()->getNumber() . ' - ' . $loan->getKeyEntity()->getDescription(),
                     $loan->getLoanedAt()
                 );
 
@@ -75,7 +75,7 @@ class CheckUnreturnedKeysCommand extends Command
 
                 $io->writeln(sprintf(
                     '  → Email envoyé pour la clef "%s" empruntée par %s',
-                    $loan->getKeyEntity()->getName(),
+                    $loan->getKeyEntity()->getNumber(),
                     $loan->getAgent()->getPrenom() . ' ' . $loan->getAgent()->getNom()
                 ));
             } catch (\Exception $e) {
