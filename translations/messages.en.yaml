@@ -1505,14 +1505,12 @@ faq:
     categories:
         general:
             title: "General Questions"
-            q1: "What is TWV?"
-            a1: "TWV (The Watch Vault) is a comprehensive management platform for security and surveillance agents. It allows you to manage scheduling, patrol rounds, controls, incidents and much more."
-            q2: "How do I access the application?"
-            a2: "The application is accessible via a web browser. Log in with the credentials provided by your supervisor. The application works on computers, tablets and smartphones."
-            q3: "Which browsers are supported?"
-            a3: "TWV works on all modern browsers: Chrome, Firefox, Safari, Edge. We recommend using the latest version of your browser for the best experience."
-            q4: "Is the application available in multiple languages?"
-            a4: "Yes, TWV is available in French and English. You can change the language at any time via the language selector in the navigation bar (flags)."
+            q1: "How do I access the application?"
+            a1: "The application is accessible via a web browser. Log in with the credentials provided by your supervisor. The application works on computers, tablets and smartphones."
+            q2: "Which browsers are supported?"
+            a2: "TWV works on all modern browsers: Chrome, Firefox, Safari, Edge. We recommend using the latest version of your browser for the best experience."
+            q3: "Is the application available in multiple languages?"
+            a3: "Yes, TWV is available in French and English. You can change the language at any time via the language selector in the navigation bar (flags)."
 
         account:
             title: "My Account"

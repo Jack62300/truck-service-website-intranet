@@ -1505,14 +1505,12 @@ faq:
     categories:
         general:
             title: "Questions Générales"
-            q1: "Qu'est-ce que TWV ?"
-            a1: "TWV (The Watch Vault) est une plateforme de gestion complète pour les agents de sécurité et de surveillance. Elle permet de gérer le planning, les rondes, les contrôles, les incidents et bien plus encore."
-            q2: "Comment accéder à l'application ?"
-            a2: "L'application est accessible via un navigateur web. Connectez-vous avec vos identifiants fournis par votre responsable. L'application fonctionne sur ordinateur, tablette et smartphone."
-            q3: "Quels navigateurs sont supportés ?"
-            a3: "TWV fonctionne sur tous les navigateurs modernes : Chrome, Firefox, Safari, Edge. Nous recommandons d'utiliser la dernière version de votre navigateur pour une expérience optimale."
-            q4: "L'application est-elle disponible en plusieurs langues ?"
-            a4: "Oui, TWV est disponible en français et en anglais. Vous pouvez changer la langue à tout moment via le sélecteur de langue dans la barre de navigation (drapeaux)."
+            q1: "Comment accéder à l'application ?"
+            a1: "L'application est accessible via un navigateur web. Connectez-vous avec vos identifiants fournis par votre responsable. L'application fonctionne sur ordinateur, tablette et smartphone."
+            q2: "Quels navigateurs sont supportés ?"
+            a2: "TWV fonctionne sur tous les navigateurs modernes : Chrome, Firefox, Safari, Edge. Nous recommandons d'utiliser la dernière version de votre navigateur pour une expérience optimale."
+            q3: "L'application est-elle disponible en plusieurs langues ?"
+            a3: "Oui, TWV est disponible en français et en anglais. Vous pouvez changer la langue à tout moment via le sélecteur de langue dans la barre de navigation (drapeaux)."
 
         account:
             title: "Mon Compte"

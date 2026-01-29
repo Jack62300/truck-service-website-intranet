@@ -37,7 +37,6 @@ class FaqController extends AbstractController
                     ['q' => $t->trans('faq.categories.general.q1'), 'a' => $t->trans('faq.categories.general.a1')],
                     ['q' => $t->trans('faq.categories.general.q2'), 'a' => $t->trans('faq.categories.general.a2')],
                     ['q' => $t->trans('faq.categories.general.q3'), 'a' => $t->trans('faq.categories.general.a3')],
-                    ['q' => $t->trans('faq.categories.general.q4'), 'a' => $t->trans('faq.categories.general.a4')],
                 ]
             ],
             'account' => [
