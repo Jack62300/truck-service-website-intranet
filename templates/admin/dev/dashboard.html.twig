@@ -45,6 +45,7 @@
         <button class="dev-tab" data-tab="services"><i class="fas fa-cogs"></i> Services</button>
         <button class="dev-tab" data-tab="symfony"><i class="fab fa-symfony"></i> Symfony+</button>
         <button class="dev-tab" data-tab="cron"><i class="fas fa-clock"></i> Cron</button>
+        <button class="dev-tab" data-tab="console"><i class="fas fa-terminal"></i> Console</button>
     </div>
 
     {# ================================================================ #}
@@ -665,6 +666,41 @@
         </div>
     </div>
 
+    {# ================================================================ #}
+    {# TAB: CONSOLE SYMFONY                                               #}
+    {# ================================================================ #}
+    <div class="dev-tab-content" id="tab-console">
+
+        <div class="section-bar"><i class="fas fa-play"></i> Commandes Symfony</div>
+        <p class="console-hint">Cliquez sur une commande pour l'exécuter. Le résultat s'affiche ci-dessous.</p>
+
+        <div class="console-commands-grid">
+            {% for key, cmd in commands %}
+            <button class="console-cmd-btn" data-command="{{ key }}" title="php bin/console {{ cmd.cmd }}">
+                <div class="console-cmd-icon {{ cmd.color }}"><i class="fas fa-{{ cmd.icon }}"></i></div>
+                <span class="console-cmd-label">{{ cmd.label }}</span>
+            </button>
+            {% endfor %}
+        </div>
+
+        <div class="section-bar" style="margin-top:24px;"><i class="fas fa-tv"></i> Sortie</div>
+        <div class="console-output-wrapper">
+            <div class="console-output-header">
+                <span class="console-output-cmd" id="consoleCmd">En attente d'une commande...</span>
+                <span class="console-output-duration" id="consoleDuration"></span>
+                <button class="btn-copy" id="consoleCopyBtn" style="display:none;" onclick="navigator.clipboard.writeText(document.getElementById('consoleOutput').textContent).then(()=>{this.textContent='Copié!';setTimeout(()=>{this.innerHTML='<i class=\'fas fa-copy\'></i>';},1500);})"><i class="fas fa-copy"></i></button>
+            </div>
+            <div class="console-output" id="consoleOutput">
+                <span class="console-placeholder">Le résultat de la commande apparaîtra ici...</span>
+            </div>
+        </div>
+
+        <div class="section-bar" style="margin-top:24px;"><i class="fas fa-history"></i> Historique</div>
+        <div class="console-history" id="consoleHistory">
+            <span class="console-placeholder">Aucune commande exécutée.</span>
+        </div>
+    </div>
+
 </div>
 {% endblock %}
 
@@ -860,6 +896,68 @@
     }
 
     setInterval(refresh, 2000);
+
+    // ===== CONSOLE =====
+    const consoleUrl = '{{ path('admin_dev_api_console') }}';
+    const consoleOutput = document.getElementById('consoleOutput');
+    const consoleCmd = document.getElementById('consoleCmd');
+    const consoleDuration = document.getElementById('consoleDuration');
+    const consoleCopyBtn = document.getElementById('consoleCopyBtn');
+    const consoleHistory = document.getElementById('consoleHistory');
+    let historyInitialized = false;
+
+    document.querySelectorAll('.console-cmd-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const command = btn.dataset.command;
+            const label = btn.querySelector('.console-cmd-label').textContent;
+
+            // Disable all buttons
+            document.querySelectorAll('.console-cmd-btn').forEach(b => b.disabled = true);
+            btn.classList.add('running');
+
+            consoleCmd.textContent = 'Exécution: ' + label + '...';
+            consoleDuration.textContent = '';
+            consoleCopyBtn.style.display = 'none';
+            consoleOutput.innerHTML = '<div class="console-spinner"><i class="fas fa-circle-notch fa-spin"></i> Exécution en cours...</div>';
+
+            const formData = new FormData();
+            formData.append('command', command);
+
+            fetch(consoleUrl, { method: 'POST', body: formData })
+                .then(r => r.json())
+                .then(data => {
+                    consoleCmd.textContent = data.command || label;
+                    consoleDuration.textContent = data.duration ? data.duration + 'ms' : '';
+                    consoleCopyBtn.style.display = '';
+                    consoleOutput.textContent = data.output || '(aucune sortie)';
+                    consoleOutput.scrollTop = consoleOutput.scrollHeight;
+
+                    // Add to history
+                    if (!historyInitialized) {
+                        consoleHistory.innerHTML = '';
+                        historyInitialized = true;
+                    }
+                    const entry = document.createElement('div');
+                    entry.className = 'console-history-entry';
+                    const now = new Date();
+                    const time = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0') + ':' + now.getSeconds().toString().padStart(2,'0');
+                    entry.innerHTML = '<span class="ch-time">' + time + '</span>'
+                        + '<span class="ch-cmd">' + (data.command || label) + '</span>'
+                        + '<span class="ch-dur">' + (data.duration || '?') + 'ms</span>'
+                        + '<span class="ch-status ' + (data.success ? 'ch-ok' : 'ch-fail') + '">' + (data.success ? 'OK' : 'ERREUR') + '</span>';
+                    consoleHistory.insertBefore(entry, consoleHistory.firstChild);
+                })
+                .catch(err => {
+                    consoleCmd.textContent = label;
+                    consoleOutput.textContent = 'Erreur réseau: ' + err.message;
+                    consoleOutput.classList.add('console-error');
+                })
+                .finally(() => {
+                    document.querySelectorAll('.console-cmd-btn').forEach(b => b.disabled = false);
+                    btn.classList.remove('running');
+                });
+        });
+    });
 })();
 </script>
 {% endblock %}
