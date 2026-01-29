@@ -40,7 +40,7 @@ class SecurityHeadersSubscriber implements EventSubscriberInterface
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
 
         // Permissions Policy - disable unnecessary browser features
-        $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
+        $response->headers->set('Permissions-Policy', 'geolocation=(self), microphone=(), camera=()');
 
         // Only add HSTS in production (HTTPS required)
         if ($this->appEnv === 'prod') {
