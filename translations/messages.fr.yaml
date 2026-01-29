@@ -1343,6 +1343,8 @@ admin_menu:
         title: "Sécurité & Alertes"
         sos_alerts: "Alertes SOS"
         incident_reports: "Rapports incidents"
+        emergency_qr_codes: "QR Codes d'urgence"
+        emergency_alerts: "Alertes d'urgence"
     rounds:
         title: "Rondes de Patrouille"
         history: "Historique rondes"
@@ -1608,6 +1610,89 @@ faq:
             a2: "Dans la boutique, consultez 'Mes commandes' pour voir le statut : En attente, Validée, En préparation, Livrée. Vous serez notifié à chaque changement de statut."
             q3: "Puis-je annuler une commande ?"
             a3: "Tant que la commande n'est pas validée, vous pouvez l'annuler depuis 'Mes commandes'. Une fois validée, contactez votre responsable."
+
+        maincourante:
+            title: "Main Courante"
+            q1: "Qu'est-ce que la main courante ?"
+            a1: "La main courante est le journal de bord du site. Elle enregistre chronologiquement tous les événements survenus pendant un shift : arrivées, départs, incidents, observations, passages de consignes. Elle est essentielle pour la traçabilité."
+            q2: "Comment ajouter une entrée à la main courante ?"
+            a2: "Menu Action Rapide > Main Courante. Cliquez sur 'Nouvelle entrée', sélectionnez le type d'événement, rédigez votre observation et validez. L'entrée est horodatée automatiquement."
+            q3: "Puis-je modifier une entrée de la main courante ?"
+            a3: "Non, les entrées de la main courante sont immuables pour garantir l'intégrité du journal. Si vous avez fait une erreur, ajoutez une nouvelle entrée corrective en faisant référence à l'entrée précédente."
+            q4: "Comment consulter la main courante d'un shift précédent ?"
+            a4: "Dans la main courante, utilisez les filtres de date et de shift (Jour/Nuit) pour naviguer dans l'historique. Les données sont conservées pendant 3 ans conformément à la politique de rétention."
+
+        consignes:
+            title: "Passage de Consignes"
+            q1: "Comment fonctionne le passage de consignes ?"
+            a1: "Le passage de consignes permet de transmettre des informations importantes au shift suivant. Lors de la fin de votre shift, rédigez vos consignes : événements en cours, tâches à suivre, points d'attention. Le shift suivant les verra dès sa connexion."
+            q2: "Comment rédiger une consigne ?"
+            a2: "Menu Action Rapide > Passage de Consignes. Rédigez votre message, vous pouvez joindre des photos si nécessaire. Sélectionnez la priorité (normale, importante, urgente) et validez."
+            q3: "Comment voir les consignes du shift précédent ?"
+            a3: "Les consignes actives s'affichent automatiquement sur votre tableau de bord. Vous pouvez aussi accéder à l'historique complet via le menu Passage de Consignes."
+
+        driverbans:
+            title: "Chauffeurs Bannis"
+            q1: "Comment signaler un chauffeur à bannir ?"
+            a1: "Menu Action Rapide > Signaler un chauffeur. Renseignez la plaque d'immatriculation, le nom du chauffeur si connu, le motif du bannissement et la durée. Ajoutez des photos comme preuve si nécessaire."
+            q2: "Comment vérifier si un chauffeur est banni ?"
+            a2: "Menu Action Rapide > Chauffeurs bannis. Recherchez par plaque d'immatriculation ou nom. La liste affiche les bannissements actifs avec les dates de début et fin."
+            q3: "Que se passe-t-il quand un ban expire ?"
+            a3: "Les bannissements expirés sont automatiquement archivés par le système chaque nuit. Ils restent consultables dans l'historique mais n'apparaissent plus dans la liste active."
+
+        tasks:
+            title: "Tâches & Pointage"
+            q1: "Comment voir mes tâches du jour ?"
+            a1: "Vos tâches apparaissent sur votre tableau de bord dès votre connexion. Elles sont générées automatiquement selon votre shift (Jour ou Nuit) et les modèles configurés par l'administration."
+            q2: "Comment pointer une tâche ?"
+            a2: "Cliquez sur la tâche à effectuer, puis sur 'Démarrer'. Une fois terminée, cliquez sur 'Terminer'. Le système enregistre l'heure de début et de fin. Vous pouvez ajouter un commentaire et des photos."
+            q3: "Que signifient les statuts des tâches ?"
+            a3: "En attente = pas encore commencée, En cours = démarrée, Terminée = accomplie, En retard = non démarrée après l'heure prévue. Les tâches en retard sont signalées visuellement."
+            q4: "Que se passe-t-il si je ne peux pas effectuer une tâche ?"
+            a4: "Signalez-le en ajoutant un commentaire sur la tâche expliquant la raison. L'administration sera notifiée. Ne laissez jamais une tâche sans action ni commentaire."
+
+        entries:
+            title: "Entrées & Sorties Véhicules"
+            q1: "Comment enregistrer l'entrée d'un véhicule ?"
+            a1: "Menu Outils > Entrées Véhicules. Saisissez la plaque d'immatriculation, le type de véhicule, et l'heure d'entrée. Le système vérifie automatiquement si le véhicule est sur la liste des chauffeurs bannis."
+            q2: "Comment enregistrer la sortie d'un véhicule ?"
+            a2: "Recherchez le véhicule dans les entrées actives et cliquez sur 'Enregistrer sortie'. L'heure est automatiquement enregistrée et la durée de stationnement calculée."
+            q3: "Comment consulter l'historique des entrées/sorties ?"
+            a3: "Dans Entrées Véhicules, accédez à l'onglet Historique. Filtrez par date, plaque ou type de véhicule. Vous pouvez exporter les données au format CSV."
+
+        bikecontrol:
+            title: "Contrôle Vélos"
+            q1: "Comment effectuer un contrôle vélo ?"
+            a1: "Menu Contrôle > Contrôle Vélos. Scannez l'identifiant du vélo ou saisissez-le manuellement. Vérifiez les points de contrôle : état des pneus, freins, cadenas, éclairage. Indiquez les anomalies et prenez des photos."
+            q2: "Quelle est la fréquence des contrôles vélos ?"
+            a2: "Consultez les consignes de votre site. En général, un contrôle visuel est effectué à chaque ronde et un contrôle approfondi est planifié périodiquement."
+
+        firecontrol:
+            title: "Contrôle Incendie"
+            q1: "Quels équipements incendie dois-je contrôler ?"
+            a1: "Selon votre site : extincteurs, RIA (Robinets d'Incendie Armés), détecteurs de fumée, issues de secours, éclairages de sécurité, colonnes sèches. La liste est définie par l'administration."
+            q2: "Comment signaler un équipement hors service ?"
+            a2: "Lors du contrôle, cochez 'Hors service' pour l'équipement concerné, ajoutez une description du problème et des photos. Un rapport est automatiquement envoyé aux responsables."
+            q3: "Où trouver les rapports de contrôle incendie ?"
+            a3: "Menu Contrôle > Contrôle Incendie > Historique. Les rapports sont classés par date et équipement. Les anomalies non résolues sont signalées en rouge."
+
+        emergencyqr:
+            title: "QR Codes d'Urgence"
+            q1: "Qu'est-ce qu'un QR code d'urgence ?"
+            a1: "Les QR codes d'urgence sont placés sur le site (parking, zones sensibles). Toute personne peut scanner le code avec son téléphone pour envoyer une alerte instantanée avec sa position GPS à l'équipe de sécurité."
+            q2: "Comment fonctionne l'alerte QR code ?"
+            a2: "En scannant le QR code, une page s'ouvre sur le téléphone. La personne active le GPS puis appuie sur 'ALERTER'. L'équipe de sécurité reçoit immédiatement la notification avec la zone et la position."
+            q3: "Qui reçoit les alertes QR d'urgence ?"
+            a3: "Les alertes sont envoyées par notification push, email et Discord (si configuré) aux responsables et agents de sécurité définis dans l'administration."
+
+        notifications:
+            title: "Notifications"
+            q1: "Comment activer les notifications push ?"
+            a1: "Lors de votre première visite, autorisez les notifications dans votre navigateur. Si vous avez refusé, allez dans les paramètres de votre navigateur > Notifications > Autorisez TWV."
+            q2: "Quels types de notifications puis-je recevoir ?"
+            a2: "Alertes SOS, alertes clés non restituées, nouvelles consignes, incidents signalés, rappels de tâches en retard, alertes d'urgence QR, et messages de l'administration."
+            q3: "Je ne reçois pas les notifications, que faire ?"
+            a3: "Vérifiez : 1) Les notifications sont autorisées dans le navigateur. 2) Le mode 'Ne pas déranger' n'est pas activé. 3) Rechargez la page TWV pour réinitialiser la connexion. 4) Essayez de vous déconnecter/reconnecter."
 
         technical:
             title: "Problèmes Techniques"

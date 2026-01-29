@@ -65,6 +65,8 @@ class DashboardController extends AbstractController
                 'items' => [
                     ['label' => $t->trans('admin_menu.security.sos_alerts'), 'route' => 'admin_panic_dashboard', 'icon' => 'fas fa-exclamation-triangle', 'badge' => $stats['activePanicAlerts'] > 0 ? $stats['activePanicAlerts'] : null],
                     ['label' => $t->trans('admin_menu.security.incident_reports'), 'route' => 'admin_incident_report_index', 'icon' => 'fas fa-file-alt'],
+                    ['label' => $t->trans('admin_menu.security.emergency_qr_codes'), 'route' => 'admin_emergency_qr', 'icon' => 'fas fa-qrcode'],
+                    ['label' => $t->trans('admin_menu.security.emergency_alerts'), 'route' => 'admin_emergency_alerts', 'icon' => 'fas fa-bell'],
                 ],
             ],
             'rondes' => [

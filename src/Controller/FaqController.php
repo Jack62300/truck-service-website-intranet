@@ -137,6 +137,97 @@ class FaqController extends AbstractController
                     ['q' => $t->trans('faq.categories.shop.q3'), 'a' => $t->trans('faq.categories.shop.a3')],
                 ]
             ],
+            'maincourante' => [
+                'title' => $t->trans('faq.categories.maincourante.title'),
+                'icon' => 'fas fa-book',
+                'color' => 'info',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.maincourante.q1'), 'a' => $t->trans('faq.categories.maincourante.a1')],
+                    ['q' => $t->trans('faq.categories.maincourante.q2'), 'a' => $t->trans('faq.categories.maincourante.a2')],
+                    ['q' => $t->trans('faq.categories.maincourante.q3'), 'a' => $t->trans('faq.categories.maincourante.a3')],
+                    ['q' => $t->trans('faq.categories.maincourante.q4'), 'a' => $t->trans('faq.categories.maincourante.a4')],
+                ]
+            ],
+            'consignes' => [
+                'title' => $t->trans('faq.categories.consignes.title'),
+                'icon' => 'fas fa-clipboard-list',
+                'color' => 'primary',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.consignes.q1'), 'a' => $t->trans('faq.categories.consignes.a1')],
+                    ['q' => $t->trans('faq.categories.consignes.q2'), 'a' => $t->trans('faq.categories.consignes.a2')],
+                    ['q' => $t->trans('faq.categories.consignes.q3'), 'a' => $t->trans('faq.categories.consignes.a3')],
+                ]
+            ],
+            'driverbans' => [
+                'title' => $t->trans('faq.categories.driverbans.title'),
+                'icon' => 'fas fa-ban',
+                'color' => 'danger',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.driverbans.q1'), 'a' => $t->trans('faq.categories.driverbans.a1')],
+                    ['q' => $t->trans('faq.categories.driverbans.q2'), 'a' => $t->trans('faq.categories.driverbans.a2')],
+                    ['q' => $t->trans('faq.categories.driverbans.q3'), 'a' => $t->trans('faq.categories.driverbans.a3')],
+                ]
+            ],
+            'tasks' => [
+                'title' => $t->trans('faq.categories.tasks.title'),
+                'icon' => 'fas fa-tasks',
+                'color' => 'success',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.tasks.q1'), 'a' => $t->trans('faq.categories.tasks.a1')],
+                    ['q' => $t->trans('faq.categories.tasks.q2'), 'a' => $t->trans('faq.categories.tasks.a2')],
+                    ['q' => $t->trans('faq.categories.tasks.q3'), 'a' => $t->trans('faq.categories.tasks.a3')],
+                    ['q' => $t->trans('faq.categories.tasks.q4'), 'a' => $t->trans('faq.categories.tasks.a4')],
+                ]
+            ],
+            'entries' => [
+                'title' => $t->trans('faq.categories.entries.title'),
+                'icon' => 'fas fa-car',
+                'color' => 'info',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.entries.q1'), 'a' => $t->trans('faq.categories.entries.a1')],
+                    ['q' => $t->trans('faq.categories.entries.q2'), 'a' => $t->trans('faq.categories.entries.a2')],
+                    ['q' => $t->trans('faq.categories.entries.q3'), 'a' => $t->trans('faq.categories.entries.a3')],
+                ]
+            ],
+            'bikecontrol' => [
+                'title' => $t->trans('faq.categories.bikecontrol.title'),
+                'icon' => 'fas fa-bicycle',
+                'color' => 'success',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.bikecontrol.q1'), 'a' => $t->trans('faq.categories.bikecontrol.a1')],
+                    ['q' => $t->trans('faq.categories.bikecontrol.q2'), 'a' => $t->trans('faq.categories.bikecontrol.a2')],
+                ]
+            ],
+            'firecontrol' => [
+                'title' => $t->trans('faq.categories.firecontrol.title'),
+                'icon' => 'fas fa-fire-extinguisher',
+                'color' => 'danger',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.firecontrol.q1'), 'a' => $t->trans('faq.categories.firecontrol.a1')],
+                    ['q' => $t->trans('faq.categories.firecontrol.q2'), 'a' => $t->trans('faq.categories.firecontrol.a2')],
+                    ['q' => $t->trans('faq.categories.firecontrol.q3'), 'a' => $t->trans('faq.categories.firecontrol.a3')],
+                ]
+            ],
+            'emergencyqr' => [
+                'title' => $t->trans('faq.categories.emergencyqr.title'),
+                'icon' => 'fas fa-qrcode',
+                'color' => 'danger',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.emergencyqr.q1'), 'a' => $t->trans('faq.categories.emergencyqr.a1')],
+                    ['q' => $t->trans('faq.categories.emergencyqr.q2'), 'a' => $t->trans('faq.categories.emergencyqr.a2')],
+                    ['q' => $t->trans('faq.categories.emergencyqr.q3'), 'a' => $t->trans('faq.categories.emergencyqr.a3')],
+                ]
+            ],
+            'notifications' => [
+                'title' => $t->trans('faq.categories.notifications.title'),
+                'icon' => 'fas fa-bell',
+                'color' => 'warning',
+                'questions' => [
+                    ['q' => $t->trans('faq.categories.notifications.q1'), 'a' => $t->trans('faq.categories.notifications.a1')],
+                    ['q' => $t->trans('faq.categories.notifications.q2'), 'a' => $t->trans('faq.categories.notifications.a2')],
+                    ['q' => $t->trans('faq.categories.notifications.q3'), 'a' => $t->trans('faq.categories.notifications.a3')],
+                ]
+            ],
             'technical' => [
                 'title' => $t->trans('faq.categories.technical.title'),
                 'icon' => 'fas fa-cogs',

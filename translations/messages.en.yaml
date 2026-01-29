@@ -1343,6 +1343,8 @@ admin_menu:
         title: "Security & Alerts"
         sos_alerts: "SOS Alerts"
         incident_reports: "Incident Reports"
+        emergency_qr_codes: "Emergency QR Codes"
+        emergency_alerts: "Emergency Alerts"
     rounds:
         title: "Patrol Rounds"
         history: "Round History"
@@ -1608,6 +1610,89 @@ faq:
             a2: "In the shop, check 'My orders' to see the status: Pending, Approved, In preparation, Delivered. You'll be notified of each status change."
             q3: "Can I cancel an order?"
             a3: "As long as the order is not approved, you can cancel it from 'My orders'. Once approved, contact your supervisor."
+
+        maincourante:
+            title: "Main Log"
+            q1: "What is the main log?"
+            a1: "The main log is the site's logbook. It chronologically records all events during a shift: arrivals, departures, incidents, observations, shift handovers. It is essential for traceability."
+            q2: "How do I add an entry to the main log?"
+            a2: "Menu Quick Action > Main Log. Click 'New entry', select the event type, write your observation and validate. The entry is automatically timestamped."
+            q3: "Can I modify a main log entry?"
+            a3: "No, main log entries are immutable to ensure journal integrity. If you made a mistake, add a new corrective entry referencing the previous one."
+            q4: "How do I view a previous shift's main log?"
+            a4: "In the main log, use the date and shift filters (Day/Night) to navigate the history. Data is retained for 3 years in accordance with the retention policy."
+
+        consignes:
+            title: "Shift Handover"
+            q1: "How does the shift handover work?"
+            a1: "The shift handover allows you to pass important information to the next shift. At the end of your shift, write your handover notes: ongoing events, tasks to follow up, points of attention. The next shift will see them upon login."
+            q2: "How do I write a handover note?"
+            a2: "Menu Quick Action > Shift Handover. Write your message, you can attach photos if needed. Select the priority (normal, important, urgent) and validate."
+            q3: "How do I see the previous shift's handover notes?"
+            a3: "Active handover notes are automatically displayed on your dashboard. You can also access the full history via the Shift Handover menu."
+
+        driverbans:
+            title: "Banned Drivers"
+            q1: "How do I report a driver to ban?"
+            a1: "Menu Quick Action > Report a driver. Enter the license plate, driver name if known, the reason for banning and the duration. Add photos as evidence if necessary."
+            q2: "How do I check if a driver is banned?"
+            a2: "Menu Quick Action > Banned Drivers. Search by license plate or name. The list shows active bans with start and end dates."
+            q3: "What happens when a ban expires?"
+            a3: "Expired bans are automatically archived by the system every night. They remain viewable in the history but no longer appear in the active list."
+
+        tasks:
+            title: "Tasks & Check-in"
+            q1: "How do I see my tasks for the day?"
+            a1: "Your tasks appear on your dashboard upon login. They are automatically generated based on your shift (Day or Night) and templates configured by administration."
+            q2: "How do I check in on a task?"
+            a2: "Click on the task to perform, then 'Start'. Once finished, click 'Complete'. The system records the start and end times. You can add a comment and photos."
+            q3: "What do the task statuses mean?"
+            a3: "Pending = not started yet, In progress = started, Completed = done, Late = not started after the scheduled time. Late tasks are visually flagged."
+            q4: "What if I can't complete a task?"
+            a4: "Report it by adding a comment on the task explaining the reason. Administration will be notified. Never leave a task without action or comment."
+
+        entries:
+            title: "Vehicle Entries & Exits"
+            q1: "How do I register a vehicle entry?"
+            a1: "Menu Tools > Vehicle Entries. Enter the license plate, vehicle type, and entry time. The system automatically checks if the vehicle is on the banned drivers list."
+            q2: "How do I register a vehicle exit?"
+            a2: "Search for the vehicle in active entries and click 'Register exit'. The time is automatically recorded and parking duration calculated."
+            q3: "How do I view entry/exit history?"
+            a3: "In Vehicle Entries, access the History tab. Filter by date, plate or vehicle type. You can export data in CSV format."
+
+        bikecontrol:
+            title: "Bike Control"
+            q1: "How do I perform a bike control?"
+            a1: "Menu Control > Bike Control. Scan the bike ID or enter it manually. Check the control points: tire condition, brakes, lock, lighting. Indicate anomalies and take photos."
+            q2: "How often should bike controls be performed?"
+            a2: "Check your site's instructions. Generally, a visual check is done during each patrol and a thorough control is scheduled periodically."
+
+        firecontrol:
+            title: "Fire Control"
+            q1: "What fire equipment should I check?"
+            a1: "Depending on your site: fire extinguishers, fire hose reels, smoke detectors, emergency exits, safety lighting, dry risers. The list is defined by administration."
+            q2: "How do I report equipment out of service?"
+            a2: "During the control, check 'Out of service' for the affected equipment, add a description of the problem and photos. A report is automatically sent to supervisors."
+            q3: "Where can I find fire control reports?"
+            a3: "Menu Control > Fire Control > History. Reports are sorted by date and equipment. Unresolved anomalies are flagged in red."
+
+        emergencyqr:
+            title: "Emergency QR Codes"
+            q1: "What is an emergency QR code?"
+            a1: "Emergency QR codes are placed on site (parking, sensitive areas). Anyone can scan the code with their phone to send an instant alert with their GPS position to the security team."
+            q2: "How does the QR code alert work?"
+            a2: "By scanning the QR code, a page opens on the phone. The person activates GPS then presses 'ALERT'. The security team immediately receives the notification with the zone and position."
+            q3: "Who receives emergency QR alerts?"
+            a3: "Alerts are sent via push notification, email and Discord (if configured) to supervisors and security agents defined in administration."
+
+        notifications:
+            title: "Notifications"
+            q1: "How do I enable push notifications?"
+            a1: "On your first visit, allow notifications in your browser. If you declined, go to your browser settings > Notifications > Allow TWV."
+            q2: "What types of notifications can I receive?"
+            a2: "SOS alerts, unreturned key alerts, new handover notes, reported incidents, late task reminders, emergency QR alerts, and administration messages."
+            q3: "I'm not receiving notifications, what should I do?"
+            a3: "Check: 1) Notifications are allowed in the browser. 2) 'Do not disturb' mode is not enabled. 3) Reload the TWV page to reset the connection. 4) Try logging out and back in."
 
         technical:
             title: "Technical Issues"
