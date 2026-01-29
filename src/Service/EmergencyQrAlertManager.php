@@ -137,8 +137,9 @@ class EmergencyQrAlertManager
             $lat,
             $lon,
             sprintf(
-                "ALERTE URGENCE (QR Code)\n\nZone: %s\nHeure: %s\n\nGoogle Maps: %s",
+                "ALERTE URGENCE (QR Code)\n\nZone: %s\nRaison: %s\nHeure: %s\n\nGoogle Maps: %s",
                 $alert->getQrCode()->getName(),
+                $alert->getReason() ?? 'Non spécifiée',
                 $alert->getCreatedAt()->format('d/m/Y H:i:s'),
                 $googleMapsUrl
             )
