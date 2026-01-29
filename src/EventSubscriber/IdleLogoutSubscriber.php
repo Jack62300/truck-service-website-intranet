@@ -5,14 +5,13 @@ namespace App\EventSubscriber;
 use App\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 class IdleLogoutSubscriber implements EventSubscriberInterface
 {
-    private const IDLE_TIMEOUT_MINUTES = 10;
+    private const IDLE_TIMEOUT_MINUTES = 15;
 
     public function __construct(
         private Security $security,
@@ -52,17 +51,11 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
         $now = new \DateTimeImmutable();
         $idleSeconds = $now->getTimestamp() - $lastActivity->getTimestamp();
-        $idleThresholdSeconds = self::IDLE_TIMEOUT_MINUTES * 60;
 
-        if ($idleSeconds > $idleThresholdSeconds) {
-            // Pour les requêtes AJAX, renvoyer un 401 sans tuer la session
-            // (le JS gère le logout et l'envoi d'email)
-            if ($request->isXmlHttpRequest()) {
-                $event->setResponse(new JsonResponse(['idle' => true], 401));
-                return;
-            }
-
-            // Pour les requêtes classiques (navigation directe), invalider la session
+        // Seuil serveur à 15 min (plus large que le JS à 10 min)
+        // Le JS gère le modal + envoi email + logout à 10 min
+        // Le serveur est un filet de sécurité si le JS n'a pas tourné
+        if ($idleSeconds > self::IDLE_TIMEOUT_MINUTES * 60) {
             $session = $request->getSession();
             $session->invalidate();
 
