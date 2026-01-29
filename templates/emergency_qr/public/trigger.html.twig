@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ app.request.locale }}">
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>{{ 'emergency_qr.page_title_emergency'|trans }} - {{ qrCode.name }}</title>
+    <title>URGENCE - {{ qrCode.name }}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -19,6 +19,29 @@
             padding: 15px;
         }
         .container { max-width: 380px; width: 100%; text-align: center; }
+
+        /* LANG SELECTOR */
+        .lang-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            color: white;
+            transition: border-color 0.2s;
+        }
+        .lang-btn.active {
+            border-color: #f2c300;
+            background: rgba(242,195,0,0.15);
+        }
 
         .header { margin-bottom: 15px; }
         .header i { font-size: 2.5rem; color: #ff4444; }
@@ -44,23 +67,10 @@
             cursor: pointer;
         }
         .gps-btn:active { transform: scale(0.98); }
-        .gps-btn.loading {
-            border-color: #fbbf24;
-            color: #fbbf24;
-        }
-        .gps-btn.success {
-            border-color: #4ade80;
-            background: rgba(74, 222, 128, 0.15);
-        }
-        .gps-btn.error {
-            border-color: #f87171;
-            color: #f87171;
-        }
-        .gps-result {
-            margin-top: 10px;
-            font-size: 0.8rem;
-            color: #888;
-        }
+        .gps-btn.loading { border-color: #fbbf24; color: #fbbf24; }
+        .gps-btn.success { border-color: #4ade80; background: rgba(74, 222, 128, 0.15); }
+        .gps-btn.error { border-color: #f87171; color: #f87171; }
+        .gps-result { margin-top: 10px; font-size: 0.8rem; color: #888; }
         .gps-result.ok { color: #4ade80; }
         .gps-result.err { color: #f87171; }
         .skip-link {
@@ -71,6 +81,38 @@
             cursor: pointer;
             text-decoration: underline;
         }
+
+        /* REASON */
+        .reason-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .reason-box label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #f2c300;
+        }
+        .reason-box textarea {
+            width: 100%;
+            min-height: 80px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.08);
+            color: white;
+            padding: 10px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .reason-box textarea:focus {
+            outline: none;
+            border-color: #f2c300;
+        }
+        .reason-box textarea::placeholder { color: #666; }
 
         /* ALERT BUTTON */
         .alert-btn {
@@ -95,6 +137,7 @@
             background: linear-gradient(145deg, #555, #333);
             border-color: #666;
             box-shadow: none;
+            cursor: not-allowed;
         }
         .alert-btn i { font-size: 2rem; margin-bottom: 5px; }
         .alert-btn .sub { font-size: 0.7rem; color: #ffcccc; margin-top: 3px; }
@@ -106,18 +149,11 @@
             border-radius: 10px;
             display: none;
         }
-        .status.success {
-            background: rgba(34, 84, 61, 0.8);
-            border: 2px solid #4ade80;
-        }
-        .status.error {
-            background: rgba(116, 42, 42, 0.8);
-            border: 2px solid #f87171;
-        }
+        .status.success { background: rgba(34, 84, 61, 0.8); border: 2px solid #4ade80; }
+        .status.error { background: rgba(116, 42, 42, 0.8); border: 2px solid #f87171; }
         .status h3 { font-size: 1rem; margin-bottom: 5px; }
         .status p { font-size: 0.8rem; color: #ccc; }
 
-        /* INSTRUCTIONS */
         .info {
             margin-top: 15px;
             padding: 10px;
@@ -127,7 +163,6 @@
             color: #666;
             text-align: left;
         }
-        .info b { color: #f2c300; }
 
         .spin { animation: spin 1s linear infinite; }
         @keyframes spin { to { transform: rotate(360deg); } }
@@ -135,82 +170,281 @@
 </head>
 <body>
     <div class="container">
+        <!-- Language selector -->
+        <div class="lang-bar" id="langBar"></div>
+
         <div class="header">
             <i class="fas fa-exclamation-triangle"></i>
-            <h1>{{ 'emergency_qr.trigger.title'|trans }}</h1>
+            <h1 id="title"></h1>
             <div class="zone"><i class="fas fa-map-marker-alt"></i> {{ qrCode.name }}</div>
         </div>
 
         <!-- GPS -->
         <div class="gps-box">
             <button class="gps-btn" id="gpsBtn" onclick="getGPS()">
-                <i class="fas fa-location-crosshairs"></i> {{ 'emergency_qr.trigger.gps.activate'|trans }}
+                <i class="fas fa-location-crosshairs"></i> <span id="gpsBtnText"></span>
             </button>
             <div class="gps-result" id="gpsResult"></div>
-            <span class="skip-link" id="skipLink" onclick="skipGPS()">{{ 'emergency_qr.trigger.gps.skip'|trans }}</span>
+            <span class="skip-link" id="skipLink" onclick="skipGPS()"></span>
+        </div>
+
+        <!-- Reason -->
+        <div class="reason-box">
+            <label id="reasonLabel"></label>
+            <textarea id="reasonInput" maxlength="500" oninput="checkReason()"></textarea>
         </div>
 
         <!-- ALERT -->
-        <button class="alert-btn" id="alertBtn" onclick="sendAlert()">
+        <button class="alert-btn" id="alertBtn" onclick="sendAlert()" disabled>
             <i class="fas fa-bell"></i>
-            {{ 'emergency_qr.trigger.alert.button'|trans }}
-            <span class="sub">{{ 'emergency_qr.trigger.alert.button_sub'|trans }}</span>
+            <span id="alertBtnText"></span>
+            <span class="sub" id="alertBtnSub"></span>
         </button>
 
         <div class="status" id="status"></div>
 
-        <div class="info">
-            <b>FR</b> {{ 'emergency_qr.trigger.instructions.fr'|trans }}<br>
-            <b>EN</b> {{ 'emergency_qr.trigger.instructions.en'|trans }}
-        </div>
+        <div class="info" id="infoBox"></div>
     </div>
 
     <script>
-        // Translation strings for JavaScript
-        const translations = {
-            gps: {
-                activate: "{{ 'emergency_qr.trigger.gps.activate'|trans|e('js') }}",
-                searching: "{{ 'emergency_qr.trigger.gps.searching'|trans|e('js') }}",
-                success: "{{ 'emergency_qr.trigger.gps.success'|trans|e('js') }}",
-                notSupported: "{{ 'emergency_qr.trigger.gps.not_supported'|trans|e('js') }}",
-                refused: "{{ 'emergency_qr.trigger.gps.refused'|trans|e('js') }}",
-                unavailable: "{{ 'emergency_qr.trigger.gps.unavailable'|trans|e('js') }}",
-                timeout: "{{ 'emergency_qr.trigger.gps.timeout'|trans|e('js') }}",
-                without: "{{ 'emergency_qr.trigger.gps.without'|trans|e('js') }}",
-                notAvailable: "{{ 'emergency_qr.trigger.gps.not_available'|trans|e('js') }}",
-                helpRefused: "{{ 'emergency_qr.trigger.gps.help_refused'|trans|e('js') }}",
-                helpUnavailable: "{{ 'emergency_qr.trigger.gps.help_unavailable'|trans|e('js') }}",
-                helpTimeout: "{{ 'emergency_qr.trigger.gps.help_timeout'|trans|e('js') }}",
-                clickRetry: "{{ 'emergency_qr.trigger.gps.click_retry'|trans|e('js') }}"
+        const LANGS = {
+            fr: {
+                flag: "\ud83c\uddeb\ud83c\uddf7", label: "FR",
+                title: "ALERTE URGENCE",
+                gpsActivate: "Activer la localisation GPS",
+                gpsSearching: "Recherche en cours\u2026",
+                gpsSuccess: "Position obtenue",
+                gpsNotSupported: "GPS non support\u00e9",
+                gpsRefused: "GPS refus\u00e9",
+                gpsUnavailable: "GPS indisponible",
+                gpsTimeout: "GPS timeout",
+                gpsWithout: "Continuer sans GPS",
+                gpsNotAvailable: "Position non disponible",
+                gpsHelpRefused: "Autorisez la g\u00e9olocalisation dans les r\u00e9glages",
+                gpsHelpUnavailable: "V\u00e9rifiez votre connexion",
+                gpsHelpTimeout: "Cliquez pour r\u00e9essayer",
+                skipGps: "Passer sans GPS",
+                reasonLabel: "Raison de l\u0027alerte (obligatoire)",
+                reasonPlaceholder: "D\u00e9crivez bri\u00e8vement la situation\u2026",
+                alertButton: "ALERTER",
+                alertSub: "Appuyez pour alerter",
+                alertSending: "Envoi en cours\u2026",
+                alertSent: "Alerte envoy\u00e9e",
+                alertRetry: "R\u00e9essayer",
+                successTitle: "Alerte envoy\u00e9e !",
+                successMessage: "Les \u00e9quipes de s\u00e9curit\u00e9 ont \u00e9t\u00e9 notifi\u00e9es. Restez sur place.",
+                errorTitle: "Erreur d\u0027envoi",
+                info: "Restez calme. Les secours arrivent."
             },
-            alert: {
-                sending: "{{ 'emergency_qr.trigger.alert.sending'|trans|e('js') }}",
-                sent: "{{ 'emergency_qr.trigger.alert.sent'|trans|e('js') }}",
-                retry: "{{ 'emergency_qr.trigger.alert.retry'|trans|e('js') }}"
+            en: {
+                flag: "\ud83c\uddec\ud83c\udde7", label: "EN",
+                title: "EMERGENCY ALERT",
+                gpsActivate: "Enable GPS location",
+                gpsSearching: "Searching\u2026",
+                gpsSuccess: "Location obtained",
+                gpsNotSupported: "GPS not supported",
+                gpsRefused: "GPS denied",
+                gpsUnavailable: "GPS unavailable",
+                gpsTimeout: "GPS timeout",
+                gpsWithout: "Continue without GPS",
+                gpsNotAvailable: "Location not available",
+                gpsHelpRefused: "Allow geolocation in your settings",
+                gpsHelpUnavailable: "Check your connection",
+                gpsHelpTimeout: "Click to retry",
+                skipGps: "Skip GPS",
+                reasonLabel: "Reason for alert (required)",
+                reasonPlaceholder: "Briefly describe the situation\u2026",
+                alertButton: "ALERT",
+                alertSub: "Press to alert",
+                alertSending: "Sending\u2026",
+                alertSent: "Alert sent",
+                alertRetry: "Retry",
+                successTitle: "Alert sent!",
+                successMessage: "Security teams have been notified. Stay where you are.",
+                errorTitle: "Send error",
+                info: "Stay calm. Help is on the way."
             },
-            status: {
-                successTitle: "{{ 'emergency_qr.trigger.status.success_title'|trans|e('js') }}",
-                successMessage: "{{ 'emergency_qr.trigger.status.success_message'|trans|e('js') }}",
-                errorTitle: "{{ 'emergency_qr.trigger.status.error_title'|trans|e('js') }}"
+            es: {
+                flag: "\ud83c\uddea\ud83c\uddf8", label: "ES",
+                title: "ALERTA DE EMERGENCIA",
+                gpsActivate: "Activar localizaci\u00f3n GPS",
+                gpsSearching: "Buscando\u2026",
+                gpsSuccess: "Posici\u00f3n obtenida",
+                gpsNotSupported: "GPS no soportado",
+                gpsRefused: "GPS denegado",
+                gpsUnavailable: "GPS no disponible",
+                gpsTimeout: "GPS timeout",
+                gpsWithout: "Continuar sin GPS",
+                gpsNotAvailable: "Posici\u00f3n no disponible",
+                gpsHelpRefused: "Permita la geolocalizaci\u00f3n en la configuraci\u00f3n",
+                gpsHelpUnavailable: "Verifique su conexi\u00f3n",
+                gpsHelpTimeout: "Pulse para reintentar",
+                skipGps: "Omitir GPS",
+                reasonLabel: "Motivo de la alerta (obligatorio)",
+                reasonPlaceholder: "Describa brevemente la situaci\u00f3n\u2026",
+                alertButton: "ALERTAR",
+                alertSub: "Pulse para alertar",
+                alertSending: "Enviando\u2026",
+                alertSent: "Alerta enviada",
+                alertRetry: "Reintentar",
+                successTitle: "\u00a1Alerta enviada!",
+                successMessage: "Los equipos de seguridad han sido notificados. Permanezca en el lugar.",
+                errorTitle: "Error de env\u00edo",
+                info: "Mantenga la calma. La ayuda est\u00e1 en camino."
+            },
+            ru: {
+                flag: "\ud83c\uddf7\ud83c\uddfa", label: "RU",
+                title: "\u042d\u041a\u0421\u0422\u0420\u0415\u041d\u041d\u041e\u0415 \u041e\u041f\u041e\u0412\u0415\u0429\u0415\u041d\u0418\u0415",
+                gpsActivate: "\u0412\u043a\u043b\u044e\u0447\u0438\u0442\u044c GPS",
+                gpsSearching: "\u041f\u043e\u0438\u0441\u043a\u2026",
+                gpsSuccess: "\u041c\u0435\u0441\u0442\u043e\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u043f\u043e\u043b\u0443\u0447\u0435\u043d\u043e",
+                gpsNotSupported: "GPS \u043d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f",
+                gpsRefused: "GPS \u043e\u0442\u043a\u043b\u043e\u043d\u0451\u043d",
+                gpsUnavailable: "GPS \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d",
+                gpsTimeout: "GPS \u0442\u0430\u0439\u043c\u0430\u0443\u0442",
+                gpsWithout: "\u041f\u0440\u043e\u0434\u043e\u043b\u0436\u0438\u0442\u044c \u0431\u0435\u0437 GPS",
+                gpsNotAvailable: "\u041c\u0435\u0441\u0442\u043e\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u043e",
+                gpsHelpRefused: "\u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u0435 \u0433\u0435\u043e\u043b\u043e\u043a\u0430\u0446\u0438\u044e \u0432 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0430\u0445",
+                gpsHelpUnavailable: "\u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435",
+                gpsHelpTimeout: "\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u0434\u043b\u044f \u043f\u043e\u0432\u0442\u043e\u0440\u0430",
+                skipGps: "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u044c GPS",
+                reasonLabel: "\u041f\u0440\u0438\u0447\u0438\u043d\u0430 \u0442\u0440\u0435\u0432\u043e\u0433\u0438 (\u043e\u0431\u044f\u0437\u0430\u0442\u0435\u043b\u044c\u043d\u043e)",
+                reasonPlaceholder: "\u041a\u0440\u0430\u0442\u043a\u043e \u043e\u043f\u0438\u0448\u0438\u0442\u0435 \u0441\u0438\u0442\u0443\u0430\u0446\u0438\u044e\u2026",
+                alertButton: "\u0422\u0420\u0415\u0412\u041e\u0413\u0410",
+                alertSub: "\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u0434\u043b\u044f \u043e\u043f\u043e\u0432\u0435\u0449\u0435\u043d\u0438\u044f",
+                alertSending: "\u041e\u0442\u043f\u0440\u0430\u0432\u043a\u0430\u2026",
+                alertSent: "\u0422\u0440\u0435\u0432\u043e\u0433\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0430",
+                alertRetry: "\u041f\u043e\u0432\u0442\u043e\u0440\u0438\u0442\u044c",
+                successTitle: "\u0422\u0440\u0435\u0432\u043e\u0433\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u0430!",
+                successMessage: "\u0421\u043b\u0443\u0436\u0431\u0430 \u0431\u0435\u0437\u043e\u043f\u0430\u0441\u043d\u043e\u0441\u0442\u0438 \u0443\u0432\u0435\u0434\u043e\u043c\u043b\u0435\u043d\u0430. \u041e\u0441\u0442\u0430\u0432\u0430\u0439\u0442\u0435\u0441\u044c \u043d\u0430 \u043c\u0435\u0441\u0442\u0435.",
+                errorTitle: "\u041e\u0448\u0438\u0431\u043a\u0430 \u043e\u0442\u043f\u0440\u0430\u0432\u043a\u0438",
+                info: "\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0439\u0442\u0435 \u0441\u043f\u043e\u043a\u043e\u0439\u0441\u0442\u0432\u0438\u0435. \u041f\u043e\u043c\u043e\u0449\u044c \u0443\u0436\u0435 \u0432 \u043f\u0443\u0442\u0438."
+            },
+            pl: {
+                flag: "\ud83c\uddf5\ud83c\uddf1", label: "PL",
+                title: "ALARM AWARYJNY",
+                gpsActivate: "W\u0142\u0105cz lokalizacj\u0119 GPS",
+                gpsSearching: "Szukanie\u2026",
+                gpsSuccess: "Lokalizacja uzyskana",
+                gpsNotSupported: "GPS nieobs\u0142ugiwany",
+                gpsRefused: "GPS odrzucony",
+                gpsUnavailable: "GPS niedost\u0119pny",
+                gpsTimeout: "GPS timeout",
+                gpsWithout: "Kontynuuj bez GPS",
+                gpsNotAvailable: "Lokalizacja niedost\u0119pna",
+                gpsHelpRefused: "Zezw\u00f3l na geolokalizacj\u0119 w ustawieniach",
+                gpsHelpUnavailable: "Sprawd\u017a po\u0142\u0105czenie",
+                gpsHelpTimeout: "Kliknij, aby ponowi\u0107",
+                skipGps: "Pomi\u0144 GPS",
+                reasonLabel: "Pow\u00f3d alarmu (wymagane)",
+                reasonPlaceholder: "Kr\u00f3tko opisz sytuacj\u0119\u2026",
+                alertButton: "ALARM",
+                alertSub: "Naci\u015bnij, aby zaalarmowa\u0107",
+                alertSending: "Wysy\u0142anie\u2026",
+                alertSent: "Alarm wys\u0142any",
+                alertRetry: "Pon\u00f3w",
+                successTitle: "Alarm wys\u0142any!",
+                successMessage: "S\u0142u\u017cby bezpiecze\u0144stwa zosta\u0142y powiadomione. Pozostan na miejscu.",
+                errorTitle: "B\u0142\u0105d wysy\u0142ania",
+                info: "Zachowaj spok\u00f3j. Pomoc jest w drodze."
+            },
+            be: {
+                flag: "\ud83c\udde7\ud83c\uddfe", label: "BE",
+                title: "\u042d\u041a\u0421\u0422\u0420\u0410\u041d\u041d\u0410\u0415 \u0410\u041f\u0410\u0412\u042f\u0428\u0427\u042d\u041d\u041d\u0415",
+                gpsActivate: "\u0423\u043a\u043b\u044e\u0447\u044b\u0446\u044c GPS",
+                gpsSearching: "\u041f\u043e\u0448\u0443\u043a\u2026",
+                gpsSuccess: "\u041c\u0435\u0441\u0446\u0430\u0437\u043d\u0430\u0445\u043e\u0434\u0436\u0430\u043d\u043d\u0435 \u0430\u0442\u0440\u044b\u043c\u0430\u043d\u0430",
+                gpsNotSupported: "GPS \u043d\u0435 \u043f\u0430\u0434\u0442\u0440\u044b\u043c\u043b\u0456\u0432\u0430\u0435\u0446\u0446\u0430",
+                gpsRefused: "GPS \u0430\u0434\u0445\u0456\u043b\u0435\u043d\u044b",
+                gpsUnavailable: "GPS \u043d\u0435\u0434\u0430\u0441\u0442\u0443\u043f\u043d\u044b",
+                gpsTimeout: "GPS \u0442\u0430\u0439\u043c\u0430\u0443\u0442",
+                gpsWithout: "\u041f\u0440\u0430\u0446\u044f\u0433\u043d\u0443\u0446\u044c \u0431\u0435\u0437 GPS",
+                gpsNotAvailable: "\u041c\u0435\u0441\u0446\u0430\u0437\u043d\u0430\u0445\u043e\u0434\u0436\u0430\u043d\u043d\u0435 \u043d\u0435\u0434\u0430\u0441\u0442\u0443\u043f\u043d\u0430",
+                gpsHelpRefused: "\u0414\u0430\u0437\u0432\u043e\u043b\u044c\u0446\u0435 \u0433\u0435\u0430\u043b\u0430\u043a\u0430\u0446\u044b\u044e \u045e \u043d\u0430\u043b\u0430\u0434\u0430\u0445",
+                gpsHelpUnavailable: "\u041f\u0440\u0430\u0432\u0435\u0440\u0446\u0435 \u043f\u0430\u0434\u043b\u0443\u0447\u044d\u043d\u043d\u0435",
+                gpsHelpTimeout: "\u041d\u0430\u0446\u0456\u0441\u043d\u0456\u0446\u0435 \u0434\u043b\u044f \u043f\u0430\u045e\u0442\u043e\u0440\u0443",
+                skipGps: "\u041f\u0440\u0430\u043f\u0443\u0441\u0446\u0456\u0446\u044c GPS",
+                reasonLabel: "\u041f\u0440\u044b\u0447\u044b\u043d\u0430 \u0442\u0440\u044b\u0432\u043e\u0433\u0456 (\u0430\u0431\u0430\u0432\u044f\u0437\u043a\u043e\u0432\u0430)",
+                reasonPlaceholder: "\u041a\u0430\u0440\u043e\u0442\u043a\u0430 \u0430\u043f\u0456\u0448\u044b\u0446\u0435 \u0441\u0456\u0442\u0443\u0430\u0446\u044b\u044e\u2026",
+                alertButton: "\u0422\u0420\u042b\u0412\u041e\u0413\u0410",
+                alertSub: "\u041d\u0430\u0446\u0456\u0441\u043d\u0456\u0446\u0435 \u0434\u043b\u044f \u0430\u043f\u0430\u0432\u044f\u0448\u0447\u044d\u043d\u043d\u044f",
+                alertSending: "\u0410\u0434\u043f\u0440\u0430\u045e\u043a\u0430\u2026",
+                alertSent: "\u0422\u0440\u044b\u0432\u043e\u0433\u0430 \u0430\u0434\u043f\u0440\u0430\u045e\u043b\u0435\u043d\u0430",
+                alertRetry: "\u041f\u0430\u045e\u0442\u0430\u0440\u044b\u0446\u044c",
+                successTitle: "\u0422\u0440\u044b\u0432\u043e\u0433\u0430 \u0430\u0434\u043f\u0440\u0430\u045e\u043b\u0435\u043d\u0430!",
+                successMessage: "\u0421\u043b\u0443\u0436\u0431\u0430 \u0431\u044f\u0441\u043f\u0435\u043a\u0456 \u0430\u043f\u0430\u0432\u0435\u0448\u0447\u0430\u043d\u0430. \u0417\u0430\u0441\u0442\u0430\u0432\u0430\u0439\u0446\u0435\u0441\u044f \u043d\u0430 \u043c\u0435\u0441\u0446\u044b.",
+                errorTitle: "\u041f\u0430\u043c\u044b\u043b\u043a\u0430 \u0430\u0434\u043f\u0440\u0430\u045e\u043a\u0456",
+                info: "\u0417\u0430\u0445\u043e\u045e\u0432\u0430\u0439\u0446\u0435 \u0441\u043f\u0430\u043a\u043e\u0439. \u041f\u0430\u043c\u043e\u0446 \u0443\u0436\u043e \u045e \u0448\u043b\u044f\u0445\u0443."
             }
         };
 
+        let currentLang = 'fr';
         let lat = null, lon = null, acc = null;
+
         const gpsBtn = document.getElementById('gpsBtn');
+        const gpsBtnText = document.getElementById('gpsBtnText');
         const gpsResult = document.getElementById('gpsResult');
         const skipLink = document.getElementById('skipLink');
         const alertBtn = document.getElementById('alertBtn');
-        const status = document.getElementById('status');
+        const alertBtnText = document.getElementById('alertBtnText');
+        const alertBtnSub = document.getElementById('alertBtnSub');
+        const statusEl = document.getElementById('status');
+        const reasonInput = document.getElementById('reasonInput');
+
+        // Build language buttons
+        (function buildLangBar() {
+            const bar = document.getElementById('langBar');
+            Object.keys(LANGS).forEach(code => {
+                const btn = document.createElement('button');
+                btn.className = 'lang-btn' + (code === currentLang ? ' active' : '');
+                btn.textContent = LANGS[code].flag + ' ' + LANGS[code].label;
+                btn.onclick = () => setLang(code);
+                btn.dataset.lang = code;
+                bar.appendChild(btn);
+            });
+        })();
+
+        function t(key) { return LANGS[currentLang][key] || key; }
+
+        function setLang(code) {
+            currentLang = code;
+            document.querySelectorAll('.lang-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.lang === code);
+            });
+            applyTranslations();
+        }
+
+        function applyTranslations() {
+            document.getElementById('title').textContent = t('title');
+            // GPS button text (only if not in a special state)
+            if (!gpsBtn.classList.contains('loading') && !gpsBtn.classList.contains('success') && !gpsBtn.classList.contains('error')) {
+                gpsBtnText.textContent = t('gpsActivate');
+            }
+            skipLink.textContent = t('skipGps');
+            document.getElementById('reasonLabel').textContent = t('reasonLabel');
+            reasonInput.placeholder = t('reasonPlaceholder');
+            // Alert button (only if not sending/sent)
+            if (!alertBtn.dataset.state) {
+                alertBtnText.textContent = t('alertButton');
+                alertBtnSub.textContent = t('alertSub');
+            }
+            document.getElementById('infoBox').textContent = t('info');
+        }
+
+        function checkReason() {
+            const hasReason = reasonInput.value.trim().length > 0;
+            alertBtn.disabled = !hasReason;
+        }
 
         function getGPS() {
             if (!navigator.geolocation) {
                 gpsBtn.className = 'gps-btn error';
-                gpsBtn.innerHTML = '<i class="fas fa-times"></i> ' + translations.gps.notSupported;
+                gpsBtn.innerHTML = '<i class="fas fa-times"></i> <span id="gpsBtnText">' + t('gpsNotSupported') + '</span>';
                 return;
             }
 
             gpsBtn.className = 'gps-btn loading';
-            gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> ' + translations.gps.searching;
+            gpsBtn.innerHTML = '<i class="fas fa-spinner spin"></i> <span id="gpsBtnText">' + t('gpsSearching') + '</span>';
             gpsResult.textContent = '';
 
             navigator.geolocation.getCurrentPosition(
@@ -220,30 +454,20 @@
                     acc = Math.round(pos.coords.accuracy);
 
                     gpsBtn.className = 'gps-btn success';
-                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> ' + translations.gps.success;
+                    gpsBtn.innerHTML = '<i class="fas fa-check"></i> <span id="gpsBtnText">' + t('gpsSuccess') + '</span>';
                     gpsResult.className = 'gps-result ok';
-                    gpsResult.textContent = '±' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
+                    gpsResult.textContent = '\u00b1' + acc + 'm | ' + lat.toFixed(5) + ', ' + lon.toFixed(5);
                     skipLink.style.display = 'none';
                 },
                 (err) => {
                     gpsBtn.className = 'gps-btn error';
-                    let msg = 'GPS Error';
-                    let help = '';
-                    if (err.code === 1) {
-                        msg = translations.gps.refused;
-                        help = translations.gps.helpRefused;
-                    }
-                    if (err.code === 2) {
-                        msg = translations.gps.unavailable;
-                        help = translations.gps.helpUnavailable;
-                    }
-                    if (err.code === 3) {
-                        msg = translations.gps.timeout;
-                        help = translations.gps.helpTimeout;
-                    }
-                    gpsBtn.innerHTML = '<i class="fas fa-redo"></i> ' + msg;
+                    let msg = 'GPS Error', help = '';
+                    if (err.code === 1) { msg = t('gpsRefused'); help = t('gpsHelpRefused'); }
+                    if (err.code === 2) { msg = t('gpsUnavailable'); help = t('gpsHelpUnavailable'); }
+                    if (err.code === 3) { msg = t('gpsTimeout'); help = t('gpsHelpTimeout'); }
+                    gpsBtn.innerHTML = '<i class="fas fa-redo"></i> <span id="gpsBtnText">' + msg + '</span>';
                     gpsResult.className = 'gps-result err';
-                    gpsResult.innerHTML = help || translations.gps.clickRetry;
+                    gpsResult.innerHTML = help || t('gpsHelpTimeout');
                 },
                 { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
             );
@@ -251,14 +475,15 @@
 
         function skipGPS() {
             skipLink.style.display = 'none';
-            gpsBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> ' + translations.gps.without;
+            gpsBtn.innerHTML = '<i class="fas fa-location-crosshairs"></i> <span id="gpsBtnText">' + t('gpsWithout') + '</span>';
             gpsBtn.disabled = true;
-            gpsResult.textContent = translations.gps.notAvailable;
+            gpsResult.textContent = t('gpsNotAvailable');
         }
 
         async function sendAlert() {
             alertBtn.disabled = true;
-            alertBtn.innerHTML = '<i class="fas fa-spinner spin"></i><br>' + translations.alert.sending;
+            alertBtn.dataset.state = 'sending';
+            alertBtn.innerHTML = '<i class="fas fa-spinner spin"></i><br>' + t('alertSending');
 
             try {
                 const res = await fetch('{{ path('api_emergency_qr_trigger', {token: token}) }}', {
@@ -267,26 +492,37 @@
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token('emergency_trigger') }}'
                     },
-                    body: JSON.stringify({ latitude: lat, longitude: lon, accuracy: acc })
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lon,
+                        accuracy: acc,
+                        reason: reasonInput.value.trim()
+                    })
                 });
                 const data = await res.json();
 
                 if (data.success) {
-                    status.className = 'status success';
-                    status.innerHTML = '<h3><i class="fas fa-check-circle"></i> ' + translations.status.successTitle + '</h3><p>' + translations.status.successMessage + '</p>';
-                    status.style.display = 'block';
-                    alertBtn.innerHTML = '<i class="fas fa-check"></i><br>' + translations.alert.sent;
+                    alertBtn.dataset.state = 'sent';
+                    statusEl.className = 'status success';
+                    statusEl.innerHTML = '<h3><i class="fas fa-check-circle"></i> ' + t('successTitle') + '</h3><p>' + t('successMessage') + '</p>';
+                    statusEl.style.display = 'block';
+                    alertBtn.innerHTML = '<i class="fas fa-check"></i><br>' + t('alertSent');
                 } else {
                     throw new Error(data.error || 'Error');
                 }
             } catch (e) {
-                status.className = 'status error';
-                status.innerHTML = '<h3>' + translations.status.errorTitle + '</h3><p>' + e.message + '</p>';
-                status.style.display = 'block';
+                delete alertBtn.dataset.state;
+                statusEl.className = 'status error';
+                statusEl.innerHTML = '<h3>' + t('errorTitle') + '</h3><p>' + e.message + '</p>';
+                statusEl.style.display = 'block';
                 alertBtn.disabled = false;
-                alertBtn.innerHTML = '<i class="fas fa-redo"></i><br>' + translations.alert.retry;
+                alertBtn.innerHTML = '<i class="fas fa-redo"></i><br>' + t('alertRetry');
+                checkReason();
             }
         }
+
+        // Init
+        applyTranslations();
     </script>
 </body>
 </html>

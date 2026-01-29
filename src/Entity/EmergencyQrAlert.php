@@ -45,6 +45,9 @@ class EmergencyQrAlert
     #[ORM\Column(length: 500, name: 'user_agent', nullable: true)]
     private ?string $userAgent = null;
 
+    #[ORM\Column(length: 500, nullable: true)]
+    private ?string $reason = null;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
@@ -150,6 +153,17 @@ class EmergencyQrAlert
     public function setUserAgent(?string $userAgent): self
     {
         $this->userAgent = $userAgent;
+        return $this;
+    }
+
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    public function setReason(?string $reason): self
+    {
+        $this->reason = $reason;
         return $this;
     }
 

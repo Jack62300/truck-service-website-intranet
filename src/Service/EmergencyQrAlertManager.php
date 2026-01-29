@@ -19,7 +19,6 @@ class EmergencyQrAlertManager
         private readonly HubInterface $hub,
         private readonly EmailNotificationService $emailNotificationService,
         private readonly UserRepository $userRepository,
-        private readonly DiscordWebhookService $discordService,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -28,7 +27,8 @@ class EmergencyQrAlertManager
         ?string $latitude = null,
         ?string $longitude = null,
         ?int $accuracy = null,
-        ?string $userAgent = null
+        ?string $userAgent = null,
+        ?string $reason = null
     ): EmergencyQrAlert {
         // 1) Création alerte
         $alert = new EmergencyQrAlert();
@@ -42,6 +42,10 @@ class EmergencyQrAlertManager
 
         if ($userAgent) {
             $alert->setUserAgent($userAgent);
+        }
+
+        if ($reason) {
+            $alert->setReason($reason);
         }
 
         $this->em->persist($alert);
@@ -59,8 +63,9 @@ class EmergencyQrAlertManager
                 $log,
                 $systemUser,
                 sprintf(
-                    "ALERTE URGENCE (QR Code) - Zone: %s\nPosition GPS: %s",
+                    "ALERTE URGENCE (QR Code) - Zone: %s\nRaison: %s\nPosition GPS: %s",
                     $qrCode->getName(),
+                    $alert->getReason() ?? 'Non spécifiée',
                     $alert->hasLocation()
                         ? sprintf('%s, %s (±%dm)', $alert->getLatitude(), $alert->getLongitude(), $alert->getAccuracy() ?? 0)
                         : 'Non disponible'
@@ -79,20 +84,6 @@ class EmergencyQrAlertManager
             $this->logger->error("Erreur email alerte urgence: " . $e->getMessage());
         }
 
-        // 5) Envoyer alerte Discord (ping rôle SOS + carte GPS)
-        try {
-            $discordSent = $this->discordService->sendEmergencyAlert(
-                $qrCode->getName(),
-                $alert->hasLocation() ? (float)$alert->getLatitude() : null,
-                $alert->hasLocation() ? (float)$alert->getLongitude() : null,
-                $alert->getAccuracy(),
-                $alert->getCreatedAt()
-            );
-            $this->logger->info("Discord: alerte " . ($discordSent ? 'envoyée' : 'échec') . " pour alerte #{$alert->getId()}");
-        } catch (\Exception $e) {
-            $this->logger->error("Erreur Discord alerte urgence: " . $e->getMessage());
-        }
-
         return $alert;
     }
 
@@ -107,6 +98,7 @@ class EmergencyQrAlertManager
                     'ALERTE URGENCE - Zone: %s',
                     $alert->getQrCode()->getName()
                 ),
+                'reason' => $alert->getReason(),
                 'createdAt' => $alert->getCreatedAt()->format('Y-m-d H:i:s'),
                 'hasLocation' => $alert->hasLocation(),
             ];

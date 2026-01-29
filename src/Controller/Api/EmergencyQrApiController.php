@@ -78,8 +78,13 @@ class EmergencyQrApiController extends AbstractController
             }
         }
 
+        $reason = isset($data['reason']) ? trim((string) $data['reason']) : null;
+        if ($reason === '') {
+            $reason = null;
+        }
+
         // 5) Create alert
-        $alert = $alertManager->trigger($qrCode, $latitude, $longitude, $accuracy, $userAgent);
+        $alert = $alertManager->trigger($qrCode, $latitude, $longitude, $accuracy, $userAgent, $reason);
 
         return new JsonResponse([
             'success' => true,
