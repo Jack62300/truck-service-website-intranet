@@ -112,6 +112,7 @@ services:
 
     App\Service\EmailAlertNotifier:
         arguments:
+            $from: '%mailer_from%'
             $recipients: '%alert.recipients%'
         tags: ['alert.notifier']
         public: false
