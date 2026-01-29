@@ -121,6 +121,32 @@
                             <i class="fas fa-hashtag"></i>
                             Alerte #{{ a.id }}
                         </span>
+                        <div class="panic-card-actions">
+                            {% if a.isActive %}
+                                <form method="post" action="{{ path('admin_panic_resolve', {id: a.id}) }}" style="display:inline" onsubmit="return confirm('Clôturer cette alerte SOS ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('resolve_' ~ a.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="fas fa-check"></i> Clôturer
+                                    </button>
+                                </form>
+                            {% else %}
+                                {% if a.resolvedBy %}
+                                    <span class="text-muted" style="font-size:.85em">
+                                        <i class="fas fa-user-check"></i>
+                                        Clôturée par {{ a.resolvedBy.prenom }} {{ a.resolvedBy.nom }}
+                                        le {{ a.resolvedAt|date('d/m/Y à H:i') }}
+                                    </span>
+                                {% endif %}
+                            {% endif %}
+                            {% if is_granted('SOS_VIEW_ALERTS') %}
+                                <form method="post" action="{{ path('admin_panic_delete', {id: a.id}) }}" style="display:inline" onsubmit="return confirm('Supprimer définitivement cette alerte ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_' ~ a.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             {% endfor %}
