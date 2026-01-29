@@ -350,7 +350,7 @@
                                     <i class="fas fa-external-link-alt"></i> {{ 'emergency_qr.alerts.view_maps'|trans }}
                                 </a>
                             {% endif %}
-                            {% if alert.isActive and is_granted('EMERGENCY_QR_ALERTS_ACKNOWLEDGE') %}
+                            {% if alert.isActive %}
                                 <form action="{{ path('admin_emergency_alert_resolve', {id: alert.id}) }}" method="post" style="display: inline;">
                                     <input type="hidden" name="_token" value="{{ csrf_token('resolve_' ~ alert.id) }}">
                                     <button type="submit" class="btn-resolve">

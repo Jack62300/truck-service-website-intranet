@@ -5,7 +5,7 @@
     <title>QR Code Urgence - {{ qrCode.name }}</title>
     <style>
         @page {
-            margin: 20mm;
+            margin: 15mm;
         }
         body {
             font-family: DejaVu Sans, Arial, sans-serif;
@@ -15,105 +15,81 @@
         }
         .container {
             text-align: center;
-            padding: 20px;
+            padding: 10px;
         }
         .header {
-            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            background: #dc2626;
             color: white;
-            padding: 30px;
-            margin: -20px -20px 30px -20px;
-            border-radius: 0 0 20px 20px;
+            padding: 20px 30px;
+            margin: -10px -10px 20px -10px;
         }
         .header h1 {
-            font-size: 32px;
-            margin: 0 0 10px 0;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-        }
-        .header p {
-            font-size: 18px;
+            font-size: 28px;
             margin: 0;
-            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        .zone-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 15px 0;
+            padding: 10px;
+            border: 3px solid #dc2626;
+            border-radius: 10px;
+            display: inline-block;
         }
         .qr-section {
-            margin: 40px 0;
+            margin: 20px 0;
         }
         .qr-code {
             display: inline-block;
-            padding: 20px;
+            padding: 15px;
             background: white;
             border: 4px solid #dc2626;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
         }
         .qr-code img {
             display: block;
-            width: 300px;
-            height: 300px;
+            width: 280px;
+            height: 280px;
         }
-        .zone-name {
-            font-size: 28px;
+        .messages {
+            text-align: left;
+            margin: 20px 0;
+            border: 2px solid #dc2626;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .msg-row {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .msg-row:last-child {
+            border-bottom: none;
+        }
+        .msg-flag {
             font-weight: bold;
             color: #dc2626;
-            margin: 30px 0 10px 0;
-        }
-        .zone-desc {
-            font-size: 16px;
-            color: #666;
-            margin-bottom: 30px;
-        }
-        .instructions {
-            background: #fef3c7;
-            border: 2px solid #f59e0b;
-            border-radius: 15px;
-            padding: 25px;
-            margin: 30px 0;
-            text-align: left;
-        }
-        .instructions h2 {
-            color: #b45309;
-            font-size: 20px;
-            margin: 0 0 15px 0;
-            text-align: center;
-        }
-        .instructions ul {
-            margin: 0;
-            padding-left: 25px;
-        }
-        .instructions li {
-            margin: 10px 0;
-            font-size: 14px;
-            line-height: 1.5;
-        }
-        .languages {
-            display: table;
-            width: 100%;
-            margin-top: 30px;
-            border-collapse: collapse;
-        }
-        .lang-col {
-            display: table-cell;
-            width: 50%;
-            padding: 15px;
-            vertical-align: top;
-            border: 1px solid #ddd;
-        }
-        .lang-col h3 {
-            font-size: 14px;
-            color: #666;
-            margin: 0 0 10px 0;
-            text-transform: uppercase;
-        }
-        .lang-col p {
             font-size: 13px;
-            margin: 0;
-            line-height: 1.5;
+            display: inline-block;
+            width: 30px;
+        }
+        .msg-title {
+            font-weight: bold;
+        }
+        .msg-examples {
+            color: #666;
+            font-style: italic;
+            margin-top: 2px;
         }
         .footer {
-            margin-top: 40px;
-            padding-top: 20px;
+            margin-top: 20px;
+            padding-top: 10px;
             border-top: 2px solid #eee;
-            font-size: 11px;
+            font-size: 10px;
             color: #888;
         }
     </style>
@@ -122,8 +98,9 @@
     <div class="container">
         <div class="header">
             <h1>URGENCE / EMERGENCY</h1>
-            <p>Scannez ce QR code en cas d'urgence</p>
         </div>
+
+        <div class="zone-name">{{ qrCode.name }}</div>
 
         <div class="qr-section">
             <div class="qr-code">
@@ -131,40 +108,47 @@
             </div>
         </div>
 
-        <div class="zone-name">{{ qrCode.name }}</div>
-        {% if qrCode.description %}
-            <div class="zone-desc">{{ qrCode.description }}</div>
-        {% endif %}
-
-        <div class="instructions">
-            <h2>Instructions / Instructions</h2>
-            <ul>
-                <li><strong>FR:</strong> En cas d'urgence, scannez ce QR code avec votre téléphone. Votre position sera transmise aux secours.</li>
-                <li><strong>EN:</strong> In case of emergency, scan this QR code with your phone. Your location will be sent to security.</li>
-                <li><strong>DE:</strong> Im Notfall scannen Sie diesen QR-Code mit Ihrem Telefon. Ihr Standort wird an die Sicherheit übermittelt.</li>
-                <li><strong>PL:</strong> W nagłych przypadkach zeskanuj ten kod QR telefonem. Twoja lokalizacja zostanie przesłana do ochrony.</li>
-            </ul>
-        </div>
-
-        <div class="languages">
-            <div class="lang-col">
-                <h3>Français</h3>
-                <p>1. Ouvrez l'appareil photo de votre téléphone<br>
-                2. Pointez vers le QR code<br>
-                3. Appuyez sur le bouton rouge<br>
-                4. Attendez les secours</p>
+        <div class="messages">
+            <div class="msg-row">
+                <span class="msg-flag">FR</span>
+                <span class="msg-title">En cas d'urgence</span> (accident, malaise, incendie, agression, situation dangereuse),
+                <strong>scannez ce QR code</strong> pour avertir la sécurité.
+                <div class="msg-examples">Votre position GPS sera transmise automatiquement.</div>
             </div>
-            <div class="lang-col">
-                <h3>English</h3>
-                <p>1. Open your phone's camera<br>
-                2. Point at the QR code<br>
-                3. Press the red button<br>
-                4. Wait for help</p>
+            <div class="msg-row">
+                <span class="msg-flag">EN</span>
+                <span class="msg-title">In case of emergency</span> (accident, illness, fire, assault, dangerous situation),
+                <strong>scan this QR code</strong> to alert security.
+                <div class="msg-examples">Your GPS location will be sent automatically.</div>
+            </div>
+            <div class="msg-row">
+                <span class="msg-flag">ES</span>
+                <span class="msg-title">En caso de emergencia</span> (accidente, malestar, incendio, agresión, situación peligrosa),
+                <strong>escanee este código QR</strong> para avisar a seguridad.
+                <div class="msg-examples">Su posición GPS se transmitirá automáticamente.</div>
+            </div>
+            <div class="msg-row">
+                <span class="msg-flag">RU</span>
+                <span class="msg-title">В случае экстренной ситуации</span> (авария, недомогание, пожар, нападение, опасная ситуация),
+                <strong>отсканируйте этот QR-код</strong>, чтобы оповестить охрану.
+                <div class="msg-examples">Ваше местоположение GPS будет передано автоматически.</div>
+            </div>
+            <div class="msg-row">
+                <span class="msg-flag">PL</span>
+                <span class="msg-title">W nagłym przypadku</span> (wypadek, zasłabnięcie, pożar, napaść, niebezpieczna sytuacja),
+                <strong>zeskanuj ten kod QR</strong>, aby powiadomić ochronę.
+                <div class="msg-examples">Twoja pozycja GPS zostanie przesłana automatycznie.</div>
+            </div>
+            <div class="msg-row">
+                <span class="msg-flag">BE</span>
+                <span class="msg-title">У выпадку экстранай сітуацыі</span> (аварыя, недамаганне, пажар, нападзенне, небяспечная сітуацыя),
+                <strong>адсканіруйце гэты QR-код</strong>, каб паведаміць ахову.
+                <div class="msg-examples">Ваша GPS-месцазнаходжанне будзе перадана аўтаматычна.</div>
             </div>
         </div>
 
         <div class="footer">
-            Généré le {{ "now"|date("d/m/Y H:i") }} | ID: {{ qrCode.id }}
+            {{ qrCode.name }} | ID: {{ qrCode.id }} | {{ "now"|date("d/m/Y H:i") }}
         </div>
     </div>
 </body>

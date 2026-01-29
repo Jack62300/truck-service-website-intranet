@@ -109,7 +109,6 @@ class EmergencyQrAlertController extends AbstractController
     }
 
     #[Route('/{id}/resolve', name: 'admin_emergency_alert_resolve', methods: ['POST'])]
-    #[IsGranted(Permission::EMERGENCY_QR_ALERTS_ACKNOWLEDGE)]
     public function resolve(
         EmergencyQrAlert $alert,
         Request $request,
