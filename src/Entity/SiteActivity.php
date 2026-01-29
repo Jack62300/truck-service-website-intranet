@@ -16,6 +16,9 @@ class SiteActivity
     #[ORM\Column(type: 'datetime')]
     private \DateTimeInterface $lastActivityAt;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTimeInterface $alertSentAt = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -29,6 +32,17 @@ class SiteActivity
     public function setLastActivityAt(\DateTimeInterface $lastActivityAt): self
     {
         $this->lastActivityAt = $lastActivityAt;
+        return $this;
+    }
+
+    public function getAlertSentAt(): ?\DateTimeInterface
+    {
+        return $this->alertSentAt;
+    }
+
+    public function setAlertSentAt(?\DateTimeInterface $alertSentAt): self
+    {
+        $this->alertSentAt = $alertSentAt;
         return $this;
     }
 }
