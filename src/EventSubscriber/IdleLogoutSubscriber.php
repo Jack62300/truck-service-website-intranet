@@ -3,10 +3,9 @@
 namespace App\EventSubscriber;
 
 use App\Entity\User;
-use App\Service\EmailNotificationService;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -17,15 +16,13 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
     public function __construct(
         private Security $security,
-        private EntityManagerInterface $em,
-        private UrlGeneratorInterface $urlGenerator,
-        private EmailNotificationService $emailNotificationService
+        private UrlGeneratorInterface $urlGenerator
     ) {}
 
     public static function getSubscribedEvents(): array
     {
         return [
-            RequestEvent::class => ['onRequest', 10] // Priorité plus haute que ActivitySubscriber
+            RequestEvent::class => ['onRequest', 10]
         ];
     }
 
@@ -37,7 +34,6 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
         $request = $event->getRequest();
 
-        // Ignorer les routes de login/logout et les routes API d'inactivité
         $route = $request->attributes->get('_route');
         $excludedRoutes = ['app_login', 'app_logout', 'api_idle_logout', 'api_check_session', 'api_inactivity_alert'];
         if (in_array($route, $excludedRoutes)) {
@@ -59,30 +55,22 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
         $idleThresholdSeconds = self::IDLE_TIMEOUT_MINUTES * 60;
 
         if ($idleSeconds > $idleThresholdSeconds) {
-            // Envoyer l'email de notification
-            $this->sendIdleLogoutEmail($user);
+            // Pour les requêtes AJAX, renvoyer un 401 sans tuer la session
+            // (le JS gère le logout et l'envoi d'email)
+            if ($request->isXmlHttpRequest()) {
+                $event->setResponse(new JsonResponse(['idle' => true], 401));
+                return;
+            }
 
-            // Invalider la session
+            // Pour les requêtes classiques (navigation directe), invalider la session
             $session = $request->getSession();
             $session->invalidate();
 
-            // Rediriger vers la page de login avec un message
             $loginUrl = $this->urlGenerator->generate('app_login', [
                 'idle_logout' => 1
             ]);
 
             $event->setResponse(new RedirectResponse($loginUrl));
         }
-    }
-
-    private function sendIdleLogoutEmail(User $user): void
-    {
-        $this->emailNotificationService->sendIdleLogoutEmail(
-            $user->getId(),
-            $user->getPrenom() . ' ' . $user->getNom(),
-            $user->getEmail(),
-            $user->getLastActivityAt(),
-            self::IDLE_TIMEOUT_MINUTES
-        );
     }
 }
