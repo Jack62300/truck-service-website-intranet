@@ -27,7 +27,6 @@ class EmergencyQrAlertController extends AbstractController
     ) {}
 
     #[Route('', name: 'admin_emergency_alerts')]
-    #[IsGranted(Permission::EMERGENCY_QR_ALERTS_VIEW)]
     public function index(Request $request, EmergencyQrAlertRepository $repo): Response
     {
         $dateFrom = $request->query->get('from');
@@ -107,25 +106,6 @@ class EmergencyQrAlertController extends AbstractController
         $this->em->flush();
 
         return new JsonResponse(['success' => true]);
-    }
-
-    #[Route('/history', name: 'admin_emergency_alerts_history')]
-    public function history(Request $request, EmergencyQrAlertRepository $repo): Response
-    {
-        $dateFrom = $request->query->get('from');
-        $dateTo = $request->query->get('to');
-        $status = $request->query->get('status');
-
-        $alerts = $repo->findFiltered($dateFrom, $dateTo, $status);
-
-        return $this->render('admin/emergency_qr/alerts/history.html.twig', [
-            'alerts' => $alerts,
-            'filters' => [
-                'from' => $dateFrom,
-                'to' => $dateTo,
-                'status' => $status,
-            ],
-        ]);
     }
 
     #[Route('/{id}/resolve', name: 'admin_emergency_alert_resolve', methods: ['POST'])]
