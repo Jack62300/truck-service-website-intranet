@@ -84,8 +84,9 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function countCPDaysForYear(User $user, int $year): int
     {
-        $start = new \DateTime("$year-01-01");
-        $end = new \DateTime("$year-12-31");
+        $tz = new \DateTimeZone('Europe/Paris');
+        $start = new \DateTime("$year-01-01", $tz);
+        $end = new \DateTime("$year-12-31", $tz);
 
         $timeOffs = $this->createQueryBuilder('t')
             ->andWhere('t.user = :user')
@@ -152,8 +153,9 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function getStatsForUser(User $user, int $year): array
     {
-        $start = new \DateTime("$year-01-01");
-        $end = new \DateTime("$year-12-31");
+        $tz = new \DateTimeZone('Europe/Paris');
+        $start = new \DateTime("$year-01-01", $tz);
+        $end = new \DateTime("$year-12-31", $tz);
 
         $timeOffs = $this->createQueryBuilder('t')
             ->andWhere('t.user = :user')
@@ -190,8 +192,9 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function countDaysByType(User $user, int $year, string $type): float
     {
-        $start = new \DateTime("$year-01-01");
-        $end = new \DateTime("$year-12-31");
+        $tz = new \DateTimeZone('Europe/Paris');
+        $start = new \DateTime("$year-01-01", $tz);
+        $end = new \DateTime("$year-12-31", $tz);
 
         $timeOffs = $this->createQueryBuilder('t')
             ->andWhere('t.user = :user')
