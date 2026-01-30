@@ -25,6 +25,26 @@ class UserAdminController extends AbstractController
         private TranslatorInterface $translator
     ) {}
 
+    private function isDevUser(User $user): bool
+    {
+        return in_array('ROLE_DEV', $user->getRoles(), true);
+    }
+
+    private function currentUserIsDev(): bool
+    {
+        $current = $this->getUser();
+        return $current instanceof User && $this->isDevUser($current);
+    }
+
+    private function denyIfTargetDevAndNotDev(User $target): ?Response
+    {
+        if ($this->isDevUser($target) && !$this->currentUserIsDev()) {
+            $this->addFlash('danger', 'Seul un développeur peut modifier un compte développeur.');
+            return $this->redirectToRoute('admin_users_index');
+        }
+        return null;
+    }
+
     /**
      * Liste + recherche + pagination
      */
@@ -138,6 +158,10 @@ class UserAdminController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
+        if ($redirect = $this->denyIfTargetDevAndNotDev($user)) {
+            return $redirect;
+        }
+
         $form = $this->createForm(UserType::class, $user, [
             'admin_mode' => true,
         ]);
@@ -209,9 +233,8 @@ class UserAdminController extends AbstractController
             return $this->redirectToRoute('admin_users_index');
         }
 
-        if (in_array('ROLE_DEV', $user->getRoles(), true)) {
-            $this->addFlash('danger', 'Les comptes développeur ne peuvent pas être modifiés.');
-            return $this->redirectToRoute('admin_users_index');
+        if ($redirect = $this->denyIfTargetDevAndNotDev($user)) {
+            return $redirect;
         }
 
         $user->setIsActive(!$user->isActive());
@@ -229,7 +252,6 @@ class UserAdminController extends AbstractController
 
     /**
      * Réinitialisation du 2FA d'un utilisateur
-     * Force l'utilisateur à reconfigurer son authentification à deux facteurs
      */
     #[Route('/{id}/reset-2fa', name: 'admin_users_reset_2fa', methods: ['POST'])]
     public function reset2fa(
@@ -239,7 +261,6 @@ class UserAdminController extends AbstractController
     ): Response {
         $this->denyAccessUnlessGranted(Permission::ADMIN_USERS_VIEW);
 
-        // Vérification du token CSRF
         if (
             !$this->isCsrfTokenValid(
                 'reset_2fa_' . $user->getId(),
@@ -249,13 +270,10 @@ class UserAdminController extends AbstractController
             throw $this->createAccessDeniedException('Token CSRF invalide.');
         }
 
-        // Empêcher de modifier un compte dev
-        if (in_array('ROLE_DEV', $user->getRoles(), true)) {
-            $this->addFlash('danger', 'Les comptes développeur ne peuvent pas être modifiés.');
-            return $this->redirectToRoute('admin_users_index');
+        if ($redirect = $this->denyIfTargetDevAndNotDev($user)) {
+            return $redirect;
         }
 
-        // Empêcher de réinitialiser son propre 2FA
         if ($user === $this->getUser()) {
             $this->addFlash(
                 'danger',
@@ -264,7 +282,6 @@ class UserAdminController extends AbstractController
             return $this->redirectToRoute('admin_users_index');
         }
 
-        // Réinitialisation du 2FA
         $user->resetTwoFactor();
         $em->flush();
 
@@ -274,6 +291,44 @@ class UserAdminController extends AbstractController
                 '%name%' => $user->getPrenom() . ' ' . $user->getNom()
             ])
         );
+
+        return $this->redirectToRoute('admin_users_index');
+    }
+
+    /**
+     * Suppression d'un utilisateur
+     */
+    #[Route('/{id}/delete', name: 'admin_users_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_ADMIN')]
+    public function delete(
+        User $user,
+        Request $request,
+        EntityManagerInterface $em
+    ): Response {
+        if (
+            !$this->isCsrfTokenValid(
+                'delete_user_' . $user->getId(),
+                $request->request->get('_token')
+            )
+        ) {
+            throw $this->createAccessDeniedException();
+        }
+
+        if ($user === $this->getUser()) {
+            $this->addFlash('danger', 'Vous ne pouvez pas supprimer votre propre compte.');
+            return $this->redirectToRoute('admin_users_index');
+        }
+
+        if ($redirect = $this->denyIfTargetDevAndNotDev($user)) {
+            return $redirect;
+        }
+
+        $name = $user->getPrenom() . ' ' . $user->getNom();
+
+        $em->remove($user);
+        $em->flush();
+
+        $this->addFlash('success', 'L\'utilisateur ' . $name . ' a été supprimé.');
 
         return $this->redirectToRoute('admin_users_index');
     }

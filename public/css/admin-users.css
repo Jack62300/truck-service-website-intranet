@@ -643,6 +643,18 @@
     transform: translateY(-2px);
 }
 
+/* Delete button */
+.btn-delete {
+    background-color: #dc2626;
+    color: var(--twv-white);
+}
+
+.btn-delete:hover {
+    background-color: #b91c1c;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    transform: translateY(-2px);
+}
+
 /* ===============================
    TABLE FOOTER
    =============================== */

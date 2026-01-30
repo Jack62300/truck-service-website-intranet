@@ -172,8 +172,12 @@
 										{% endif %}
 									</td>
 									<td class="cell-actions">
+										{% set targetIsDev = 'ROLE_DEV' in u.roles %}
+										{% set currentIsDev = is_granted('ROLE_DEV') %}
+										{% set canEdit = not targetIsDev or currentIsDev %}
+										{% set canDelete = is_granted('ROLE_ADMIN') and u != app.user and canEdit %}
 										<div class="action-buttons">
-											{% if 'ROLE_DEV' in u.roles %}
+											{% if targetIsDev and not currentIsDev %}
 												<span class="badge-dev" title="Compte protégé"><i class="fas fa-shield-alt"></i> Dev</span>
 											{% else %}
 												<a class="btn-action btn-edit"
@@ -182,16 +186,18 @@
 													<i class="fas fa-edit"></i>
 												</a>
 
-												<form method="post"
-													action="{{ path('admin_users_toggle', {id: u.id}) }}"
-													style="display: inline;">
-													<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
-													<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
-														type="submit"
-														title="{{ u.isActive ? 'admin.deactivate_user'|trans : 'admin.reactivate_user'|trans }}">
-														<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
-													</button>
-												</form>
+												{% if u != app.user %}
+													<form method="post"
+														action="{{ path('admin_users_toggle', {id: u.id}) }}"
+														style="display: inline;">
+														<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
+														<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
+															type="submit"
+															title="{{ u.isActive ? 'admin.deactivate_user'|trans : 'admin.reactivate_user'|trans }}">
+															<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
+														</button>
+													</form>
+												{% endif %}
 
 												{% if u.isTwoFactorEnabled or u.isTwoFactorRequired %}
 													<form method="post"
@@ -203,6 +209,20 @@
 															type="submit"
 															title="{{ 'admin.reset_2fa'|trans }}">
 															<i class="fas fa-redo"></i>
+														</button>
+													</form>
+												{% endif %}
+
+												{% if canDelete %}
+													<form method="post"
+														action="{{ path('admin_users_delete', {id: u.id}) }}"
+														style="display: inline;"
+														onsubmit="return confirm('Supprimer définitivement {{ u.prenom|e('js') }} {{ u.nom|e('js') }} ? Cette action est irréversible.');">
+														<input type="hidden" name="_token" value="{{ csrf_token('delete_user_' ~ u.id) }}">
+														<button class="btn-action btn-delete"
+															type="submit"
+															title="Supprimer l'utilisateur">
+															<i class="fas fa-trash-alt"></i>
 														</button>
 													</form>
 												{% endif %}
