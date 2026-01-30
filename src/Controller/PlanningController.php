@@ -87,18 +87,24 @@ class PlanningController extends AbstractController
             }
 
             $events[] = [
-                'id' => $shift->getId(),
+                'id' => 'shift-' . $shift->getId(),
                 'title' => $shift->getSite() . ' - ' . $shift->getPoste(),
                 'start' => $shift->getStartAt()->format('c'),
                 'end' => $shift->getEndAt()->format('c'),
                 'backgroundColor' => $this->getColorForStatus($shift->getStatut()),
                 'borderColor' => $this->getColorForStatus($shift->getStatut()),
                 'extendedProps' => [
+                    'type' => 'shift',
+                    'shiftId' => $shift->getId(),
                     'site' => $shift->getSite(),
                     'poste' => $shift->getPoste(),
                     'statut' => $shift->getStatut(),
-                    'agents' => $agentNames,
-                    'notes' => $shift->getNotes(),
+                    'agentCount' => count($agentNames),
+                    'agents' => array_map(fn(User $u) => [
+                        'id' => $u->getId(),
+                        'name' => $u->getPrenom() . ' ' . $u->getNom(),
+                    ], $shift->getAgents()->toArray()),
+                    'commentaire' => $shift->getCommentaire(),
                 ],
             ];
         }

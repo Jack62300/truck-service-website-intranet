@@ -22,7 +22,7 @@ class PlanningApiController extends AbstractController
     /**
      * Retourne tous les shifts pour une période (format FullCalendar)
      */
-    #[Route('/events', name: 'events', methods: ['GET'])]
+    #[Route('/events', name: 'events_legacy', methods: ['GET'])]
     #[IsGranted(Permission::PLANNING_VIEW)]
     public function getEvents(
         Request $request,
