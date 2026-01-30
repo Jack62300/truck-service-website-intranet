@@ -67,6 +67,21 @@ class TimeOffBalanceRepository extends ServiceEntityRepository
     /**
      * Récupère tous les soldes groupés par utilisateur pour une année
      */
+    /**
+     * Récupère toutes les années distinctes ayant des soldes en base
+     * @return int[]
+     */
+    public function findDistinctYears(): array
+    {
+        $rows = $this->createQueryBuilder('b')
+            ->select('DISTINCT b.year')
+            ->orderBy('b.year', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_map('intval', $rows);
+    }
+
     public function findGroupedByUser(int $year): array
     {
         $balances = $this->findByYear($year);

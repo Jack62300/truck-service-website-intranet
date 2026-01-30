@@ -37,8 +37,15 @@ class TimeOffBalanceController extends AbstractController
         // Types de congés standards
         $types = ['CP', 'RTT', 'Récupération', 'Ancienneté'];
 
+        // Années disponibles : fusionner les années en DB + année courante + année sélectionnée + année suivante
+        $currentYear = (int) date('Y');
+        $dbYears = $balanceRepo->findDistinctYears();
+        $availableYears = array_unique(array_merge($dbYears, [$currentYear, $currentYear + 1, $year]));
+        sort($availableYears);
+
         return $this->render('time_off_balance/index.html.twig', [
             'year' => $year,
+            'years' => $availableYears,
             'users' => $users,
             'balancesByUser' => $balancesByUser,
             'types' => $types,
