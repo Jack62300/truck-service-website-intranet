@@ -260,25 +260,38 @@
 
       <!-- Stats annuelles -->
       <div class="row mb-4 g-3">
-        <div class="col-md-4">
+        <div class="col-md-3">
           <div class="stat-card">
             <h6>Total Heures {{ year }}</h6>
             <h2>{{ yearlyTotalHours|number_format(1) }}h</h2>
           </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
           <div class="stat-card">
             <h6>Total Postes {{ year }}</h6>
             <h2>{{ yearlyTotalShifts }}</h2>
           </div>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
+          <div class="stat-card">
+            <h6>Heures Contrat</h6>
+            <h2>{{ contractHours is not null ? contractHours|number_format(0) ~ 'h/mois' : 'N/D' }}</h2>
+          </div>
+        </div>
+        <div class="col-md-3">
           <div class="stat-card">
             <h6>Congés Payés {{ year }}</h6>
             <h2>{{ timeOffStats['CP'] ? timeOffStats['CP'].days : 0 }} jours</h2>
           </div>
         </div>
       </div>
+
+      {% if contractHours is null %}
+        <div class="alert alert-warning" role="alert" style="border-left: 4px solid var(--twv-yellow);">
+          <i class="fas fa-exclamation-triangle"></i>
+          <strong>Heures contrat non définies.</strong> Les heures supplémentaires ne peuvent pas être calculées. Configurez les heures contrat/mois dans la fiche de l'agent (admin).
+        </div>
+      {% endif %}
 
       <!-- Tableau mensuel -->
       <h4 class="section-title">
@@ -291,6 +304,9 @@
               <th>Mois</th>
               <th class="text-end">Heures</th>
               <th class="text-end">Postes</th>
+              {% if contractHours is not null %}
+                <th class="text-end">H. Sup</th>
+              {% endif %}
               <th>Sites principaux</th>
               <th>Postes types</th>
             </tr>
@@ -308,6 +324,26 @@
                 <td class="text-end">
                   <span class="badge-twv">{{ stats.totalShifts }}</span>
                 </td>
+                {% if contractHours is not null %}
+                  <td class="text-end">
+                    {% if overtimeData[month] is defined and overtimeData[month].overtime > 0 %}
+                      <span class="badge-hours" title="Total: {{ overtimeData[month].overtime|number_format(1) }}h sup">
+                        {{ overtimeData[month].overtime|number_format(1) }}h
+                      </span>
+                      <br>
+                      <small style="color: var(--text-secondary);">
+                        {% if overtimeData[month].hours25 > 0 %}
+                          {{ overtimeData[month].hours25|number_format(1) }}h +25%
+                        {% endif %}
+                        {% if overtimeData[month].hours50 > 0 %}
+                          | {{ overtimeData[month].hours50|number_format(1) }}h +50%
+                        {% endif %}
+                      </small>
+                    {% else %}
+                      <span style="color: var(--text-secondary);">-</span>
+                    {% endif %}
+                  </td>
+                {% endif %}
                 <td>
                   <small>
                     {% for site, count in stats.sites|slice(0, 3) %}
@@ -330,6 +366,26 @@
               <th>TOTAL {{ year }}</th>
               <th class="text-end">{{ yearlyTotalHours|number_format(1) }}h</th>
               <th class="text-end">{{ yearlyTotalShifts }}</th>
+              {% if contractHours is not null %}
+                {% set totalOvertime = 0 %}
+                {% set totalHours25 = 0 %}
+                {% set totalHours50 = 0 %}
+                {% set totalEquivalent = 0 %}
+                {% for month, ot in overtimeData %}
+                  {% set totalOvertime = totalOvertime + ot.overtime %}
+                  {% set totalHours25 = totalHours25 + ot.hours25 %}
+                  {% set totalHours50 = totalHours50 + ot.hours50 %}
+                  {% set totalEquivalent = totalEquivalent + ot.totalEquivalent %}
+                {% endfor %}
+                <th class="text-end">
+                  {{ totalOvertime|number_format(1) }}h
+                  <br>
+                  <small style="font-weight: normal;">
+                    {{ totalHours25|number_format(1) }}h +25% | {{ totalHours50|number_format(1) }}h +50%
+                    <br>Equiv: {{ totalEquivalent|number_format(1) }}h
+                  </small>
+                </th>
+              {% endif %}
               <th colspan="2"></th>
             </tr>
           </tfoot>

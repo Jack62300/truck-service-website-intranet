@@ -110,6 +110,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     #[ORM\Column(length: 64, nullable: true, unique: true)]
     private ?string $icsToken = null;
 
+    #[ORM\Column(type: 'float', nullable: true)]
+    private ?float $contractHours = null;
+
     /**
      * Secteurs autorisés pour la connexion: exploitation, securite, administration
      */
@@ -587,6 +590,17 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleT
     public function generateIcsToken(): self
     {
         $this->icsToken = bin2hex(random_bytes(32));
+        return $this;
+    }
+
+    public function getContractHours(): ?float
+    {
+        return $this->contractHours;
+    }
+
+    public function setContractHours(?float $contractHours): self
+    {
+        $this->contractHours = $contractHours;
         return $this;
     }
 

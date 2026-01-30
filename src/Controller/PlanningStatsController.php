@@ -6,6 +6,7 @@ use App\Repository\PlanningShiftRepository;
 use App\Repository\TimeOffRepository;
 use App\Repository\UserRepository;
 use App\Security\Permission;
+use App\Service\OvertimeCalculator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -75,7 +76,8 @@ class PlanningStatsController extends AbstractController
         \App\Entity\User $user,
         Request $request,
         PlanningShiftRepository $shiftRepo,
-        TimeOffRepository $timeOffRepo
+        TimeOffRepository $timeOffRepo,
+        OvertimeCalculator $overtimeCalculator
     ): Response {
         $year = $request->query->getInt('year', (int) date('Y'));
 
@@ -92,6 +94,15 @@ class PlanningStatsController extends AbstractController
         $yearlyTotalHours = array_sum(array_column($monthlyStats, 'totalHours'));
         $yearlyTotalShifts = array_sum(array_column($monthlyStats, 'totalShifts'));
 
+        // Calcul heures supplémentaires
+        $contractHours = $user->getContractHours();
+        $overtimeData = [];
+        if ($contractHours !== null) {
+            foreach ($monthlyStats as $month => $stats) {
+                $overtimeData[$month] = $overtimeCalculator->calculate($stats['totalHours'], $contractHours);
+            }
+        }
+
         $currentYear = (int) date('Y');
         $years = array_unique(array_merge($shiftRepo->findDistinctYears(), [$currentYear, $currentYear + 1, $year]));
         sort($years);
@@ -104,6 +115,8 @@ class PlanningStatsController extends AbstractController
             'timeOffStats' => $timeOffStats,
             'yearlyTotalHours' => $yearlyTotalHours,
             'yearlyTotalShifts' => $yearlyTotalShifts,
+            'contractHours' => $contractHours,
+            'overtimeData' => $overtimeData,
         ]);
     }
 }

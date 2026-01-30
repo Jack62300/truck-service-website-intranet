@@ -261,6 +261,35 @@
 					{% endif %}
 				</div>
 
+				<!-- Contract Hours Field -->
+				<div class="form-group">
+					<label for="{{ form.contractHours.vars.id }}" class="form-label">
+						<i class="fas fa-clock"></i>
+						Heures contrat/mois
+					</label>
+
+					{{ form_widget(form.contractHours, {
+						attr: {
+							class: 'form-control',
+							placeholder: 'Ex: 151'
+						}
+					}) }}
+
+					<p class="form-help-text">
+						<i class="fas fa-info-circle"></i>
+						Nombre d'heures mensuelles du contrat de travail (ex: 151h pour 35h/semaine). Utilisé pour le calcul des heures supplémentaires.
+					</p>
+
+					{% if form.contractHours.vars.errors|length > 0 %}
+						<div class="form-error">
+							<i class="fas fa-exclamation-circle"></i>
+							{% for error in form.contractHours.vars.errors %}
+								<span>{{ error.message }}</span>
+							{% endfor %}
+						</div>
+					{% endif %}
+				</div>
+
 				<!-- IsActive Field -->
 				<div class="form-group">
 					<label class="form-label">

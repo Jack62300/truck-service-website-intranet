@@ -9,6 +9,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\NumberType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -69,6 +70,12 @@ class UserType extends AbstractType
                     'expanded' => true,
                     'multiple' => false,
                     'choice_translation_domain' => 'messages',
+                ])
+
+                ->add('contractHours', NumberType::class, [
+                    'required' => false,
+                    'label' => 'Heures contrat/mois',
+                    'attr' => ['placeholder' => 'Ex: 151'],
                 ])
 
                 ->add('allowedSectors', ChoiceType::class, [
