@@ -122,9 +122,8 @@ class PlanningShiftRepository extends ServiceEntityRepository
      */
     public function findDistinctYears(): array
     {
-        $rows = $this->getEntityManager()
-            ->createQuery('SELECT DISTINCT YEAR(s.startAt) AS y FROM App\Entity\PlanningShift s ORDER BY y ASC')
-            ->getSingleColumnResult();
+        $conn = $this->getEntityManager()->getConnection();
+        $rows = $conn->fetchFirstColumn('SELECT DISTINCT YEAR(start_at) AS y FROM planning_shift ORDER BY y ASC');
 
         return array_map('intval', $rows);
     }
