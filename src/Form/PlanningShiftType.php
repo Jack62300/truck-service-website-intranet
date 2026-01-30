@@ -39,11 +39,15 @@ class PlanningShiftType extends AbstractType
                 'label' => 'Début',
                 'widget' => 'single_text',
                 'html5' => true,
+                'model_timezone' => 'Europe/Paris',
+                'view_timezone' => 'Europe/Paris',
             ])
             ->add('endAt', DateTimeType::class, [
                 'label' => 'Fin',
                 'widget' => 'single_text',
                 'html5' => true,
+                'model_timezone' => 'Europe/Paris',
+                'view_timezone' => 'Europe/Paris',
             ])
 
             // ===== MÉTIER =====

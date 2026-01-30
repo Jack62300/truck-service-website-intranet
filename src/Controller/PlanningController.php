@@ -89,8 +89,8 @@ class PlanningController extends AbstractController
             $events[] = [
                 'id' => 'shift-' . $shift->getId(),
                 'title' => $shift->getSite() . ' - ' . $shift->getPoste(),
-                'start' => $shift->getStartAt()->format('c'),
-                'end' => $shift->getEndAt()->format('c'),
+                'start' => $shift->getStartAt()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('c'),
+                'end' => $shift->getEndAt()->setTimezone(new \DateTimeZone('Europe/Paris'))->format('c'),
                 'backgroundColor' => $this->getColorForStatus($shift->getStatut()),
                 'borderColor' => $this->getColorForStatus($shift->getStatut()),
                 'extendedProps' => [
