@@ -1,6 +1,7 @@
 /**
  * Idle Timeout Manager
  * Déconnecte automatiquement l'utilisateur après 10 minutes d'inactivité
+ * Synchronisé entre onglets via localStorage
  */
 (function() {
     'use strict';
@@ -8,8 +9,8 @@
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
     const WARNING_BEFORE_MS = 60 * 1000; // Avertir 1 minute avant
     const CHECK_INTERVAL_MS = 1000; // Vérifier chaque seconde
+    const STORAGE_KEY = 'twv_last_activity';
 
-    let lastActivityTime = Date.now();
     let warningShown = false;
     let warningModal = null;
     let countdownInterval = null;
@@ -17,8 +18,17 @@
     // Événements qui comptent comme activité
     const activityEvents = ['mousedown', 'mousemove', 'keydown', 'scroll', 'touchstart', 'click'];
 
+    function getLastActivity() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        return stored ? parseInt(stored, 10) : Date.now();
+    }
+
+    function setLastActivity() {
+        localStorage.setItem(STORAGE_KEY, Date.now().toString());
+    }
+
     function resetTimer() {
-        lastActivityTime = Date.now();
+        setLastActivity();
         if (warningShown) {
             hideWarning();
         }
@@ -155,9 +165,17 @@
         const countdownEl = document.getElementById('idle-countdown');
 
         countdownInterval = setInterval(function() {
+            // Revérifier localStorage : un autre onglet a peut-être reset le timer
+            const idleTime = Date.now() - getLastActivity();
+            if (idleTime < IDLE_TIMEOUT_MS - WARNING_BEFORE_MS) {
+                // L'utilisateur est actif dans un autre onglet
+                hideWarning();
+                return;
+            }
+
             remainingSeconds--;
             if (countdownEl) {
-                countdownEl.textContent = remainingSeconds;
+                countdownEl.textContent = Math.max(0, remainingSeconds);
             }
 
             if (remainingSeconds <= 0) {
@@ -188,18 +206,35 @@
     }
 
     function checkIdle() {
-        const idleTime = Date.now() - lastActivityTime;
+        const idleTime = Date.now() - getLastActivity();
         const timeUntilLogout = IDLE_TIMEOUT_MS - idleTime;
 
         if (timeUntilLogout <= 0) {
             logout();
         } else if (timeUntilLogout <= WARNING_BEFORE_MS && !warningShown) {
             showWarning();
+        } else if (timeUntilLogout > WARNING_BEFORE_MS && warningShown) {
+            // Un autre onglet a reset le timer → fermer le warning
+            hideWarning();
         }
     }
 
+    // Écouter les changements localStorage depuis d'autres onglets
+    window.addEventListener('storage', function(e) {
+        if (e.key === STORAGE_KEY && warningShown) {
+            // Activité détectée dans un autre onglet
+            const idleTime = Date.now() - parseInt(e.newValue, 10);
+            if (idleTime < IDLE_TIMEOUT_MS - WARNING_BEFORE_MS) {
+                hideWarning();
+            }
+        }
+    });
+
     // Initialisation
     function init() {
+        // Initialiser le timestamp
+        setLastActivity();
+
         // Écouter les événements d'activité
         activityEvents.forEach(function(eventName) {
             document.addEventListener(eventName, resetTimer, { passive: true });
@@ -208,7 +243,7 @@
         // Vérifier périodiquement l'inactivité
         setInterval(checkIdle, CHECK_INTERVAL_MS);
 
-        console.log('[IdleTimeout] Initialized - Timeout: ' + (IDLE_TIMEOUT_MS / 1000 / 60) + ' minutes');
+        console.log('[IdleTimeout] Initialized - Timeout: ' + (IDLE_TIMEOUT_MS / 1000 / 60) + ' minutes (synced across tabs)');
     }
 
     // Démarrer quand le DOM est prêt
