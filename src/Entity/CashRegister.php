@@ -282,8 +282,8 @@ class CashRegister
     {
         $diff = (float)$this->difference;
         if (abs($diff) < 0.01) {
-            return 'success'; // Vert
+            return 'success';
         }
-        return $diff > 0 ? 'warning' : 'danger'; // Jaune si excédent, rouge si manquant
+        return $diff > 0 ? 'success' : 'danger';
     }
 }

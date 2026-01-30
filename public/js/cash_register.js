@@ -496,14 +496,20 @@ function updateResultDisplay(data) {
 	const statusElement = document.getElementById('result-status');
 	const resultCard = document.querySelector('.result-card');
 
+	const diff = parseFloat(data.difference);
 	if (data.isBalanced) {
 		diffElement.className = 'positive';
 		statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Caisse équilibrée';
 		resultCard.classList.remove('not-balanced');
 		resultCard.classList.add('balanced');
+	} else if (diff > 0) {
+		diffElement.className = 'positive';
+		statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Excédent de ' + diff.toFixed(2) + '€';
+		resultCard.classList.remove('not-balanced');
+		resultCard.classList.add('balanced');
 	} else {
-		diffElement.className = parseFloat(data.difference) >= 0 ? 'positive' : 'negative';
-		statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Écart constaté';
+		diffElement.className = 'negative';
+		statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Écart négatif constaté';
 		resultCard.classList.remove('balanced');
 		resultCard.classList.add('not-balanced');
 	}

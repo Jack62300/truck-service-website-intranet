@@ -212,7 +212,7 @@
 						<td>{{ closure.closedBy.prenom }} {{ closure.closedBy.nom }}</td>
 						<td class="amount-positive">{{ closure.totalCash|number_format(2, ',', ' ') }} €</td>
 						<td class="amount-neutral">{{ closure.totalBook|number_format(2, ',', ' ') }} €</td>
-						<td class="{% if closure.difference == '0.00' %}amount-neutral{% elseif closure.difference > 0 %}amount-positive{% else %}amount-negative{% endif %}">
+						<td class="{% if closure.difference < 0 %}amount-negative{% else %}amount-neutral{% endif %}">
 							{{ closure.difference|number_format(2, ',', ' ') }} €
 						</td>
 						<td class="amount-positive">{{ closure.totalRecettes|number_format(2, ',', ' ') }} €</td>

@@ -212,7 +212,7 @@
 				</div>
 
 				{# Résultat final #}
-				<div class="result-card {{ register.isBalanced ? 'balanced' : 'not-balanced' }}">
+				<div class="result-card {{ (register.isBalanced or register.difference > 0) ? 'balanced' : 'not-balanced' }}">
 					<h2><i class="fas fa-balance-scale"></i> Résultat</h2>
 					<div class="result-row">
 						<span>Total caisse (espèces comptées)</span>
@@ -229,8 +229,16 @@
 						</strong>
 					</div>
 					<div class="result-status">
-						<i class="fas {{ register.isBalanced ? 'fa-check-circle' : 'fa-exclamation-triangle' }}"></i>
-						<span id="result-status">{{ register.isBalanced ? 'Caisse équilibrée' : 'Écart constaté' }}</span>
+						{% if register.isBalanced %}
+							<i class="fas fa-check-circle"></i>
+							<span id="result-status">Caisse équilibrée</span>
+						{% elseif register.difference > 0 %}
+							<i class="fas fa-check-circle"></i>
+							<span id="result-status">Excédent de {{ register.difference|number_format(2, '.', ' ') }}€</span>
+						{% else %}
+							<i class="fas fa-exclamation-triangle"></i>
+							<span id="result-status">Écart négatif constaté</span>
+						{% endif %}
 					</div>
 				</div>
 
