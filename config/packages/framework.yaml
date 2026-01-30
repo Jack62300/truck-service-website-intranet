@@ -6,6 +6,8 @@ framework:
         handler_id: '%env(REDIS_URL)%/0'
         cookie_secure: auto
         cookie_samesite: lax
+        gc_maxlifetime: 1800
+        cookie_lifetime: 0
 
     lock: '%env(REDIS_URL)%/3'
 

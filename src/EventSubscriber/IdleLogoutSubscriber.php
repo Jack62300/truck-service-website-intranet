@@ -33,6 +33,11 @@ class IdleLogoutSubscriber implements EventSubscriberInterface
 
         $request = $event->getRequest();
 
+        // Ne pas vérifier sur les requêtes AJAX (elles ne doivent pas déclencher un redirect)
+        if ($request->isXmlHttpRequest() || $request->headers->get('Accept') === 'application/json') {
+            return;
+        }
+
         $route = $request->attributes->get('_route');
         $excludedRoutes = ['app_login', 'app_logout', 'api_idle_logout', 'api_check_session', 'api_inactivity_alert'];
         if (in_array($route, $excludedRoutes)) {
