@@ -124,7 +124,7 @@ class TimeOffBalanceController extends AbstractController
         TimeOffBalanceRepository $balanceRepo
     ): Response {
         $year = $request->request->getInt('year');
-        $defaultCp = (float) $request->request->get('default_cp', 25.0);
+        $defaultCp = (float) $request->request->get('default_cp', 0);
 
         $users = $userRepo->findBy(['isActive' => true]);
         $count = 0;

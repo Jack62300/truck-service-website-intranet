@@ -168,38 +168,38 @@
           </h1>
         </div>
         <div class="card-body">
-          <!-- Statistiques CP -->
+          <!-- Soldes de congés {{ year }} -->
           <div class="row mb-4">
-            <div class="col-md-4">
-              <div class="card bg-success text-white">
-                <div class="card-body">
-                  <h5 class="card-title">
-                    <i class="fas fa-check-circle"></i> CP Restants
-                  </h5>
-                  <h2 class="mb-0">{{ cpRemaining }} jours</h2>
+            {% for type, data in balances %}
+              {% if data.acquired > 0 or data.consumed > 0 %}
+              <div class="col-md-3 mb-3">
+                <div class="card text-white">
+                  <div class="card-body">
+                    <h5 class="card-title">
+                      <i class="fas fa-{% if type == 'CP' %}umbrella-beach{% elseif type == 'RTT' %}clock{% elseif type == 'Récupération' %}redo{% else %}award{% endif %}"></i>
+                      {{ type }}
+                    </h5>
+                    <h2 class="mb-1">{{ data.available }} <small style="font-size: 0.5em;">disponible{{ data.available > 1 ? 's' : '' }}</small></h2>
+                    <small>{{ data.consumed }} pris / {{ data.acquired }} acquis</small>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card bg-warning text-white">
-                <div class="card-body">
-                  <h5 class="card-title">
-                    <i class="fas fa-calendar-check"></i> CP Pris
-                  </h5>
-                  <h2 class="mb-0">{{ cpTaken }} jours</h2>
+              {% endif %}
+            {% endfor %}
+            {% set hasAny = false %}
+            {% for type, data in balances %}
+              {% if data.acquired > 0 or data.consumed > 0 %}
+                {% set hasAny = true %}
+              {% endif %}
+            {% endfor %}
+            {% if not hasAny %}
+              <div class="col-12">
+                <div class="alert alert-info">
+                  <i class="fas fa-info-circle"></i>
+                  Aucun solde de congé configuré pour {{ year }}. Contactez votre administrateur.
                 </div>
               </div>
-            </div>
-            <div class="col-md-4">
-              <div class="card bg-info text-white">
-                <div class="card-body">
-                  <h5 class="card-title">
-                    <i class="fas fa-calculator"></i> Total Annuel
-                  </h5>
-                  <h2 class="mb-0">{{ cpTotal }} jours</h2>
-                </div>
-              </div>
-            </div>
+            {% endif %}
           </div>
 
           <!-- Actions -->

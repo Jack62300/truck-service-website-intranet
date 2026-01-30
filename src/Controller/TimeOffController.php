@@ -6,6 +6,7 @@ use App\Entity\TimeOff;
 use App\Repository\TimeOffRepository;
 use App\Security\Permission;
 use App\Service\EmailNotificationService;
+use App\Service\TimeOffBalanceService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,22 +27,19 @@ class TimeOffController extends AbstractController
      * Liste des demandes de congés de l'utilisateur
      */
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(TimeOffRepository $repo): Response
+    public function index(TimeOffRepository $repo, TimeOffBalanceService $balanceService): Response
     {
         $user = $this->getUser();
         $timeOffs = $repo->findByUser($user);
-
-        // Calculer les CP restants (exemple: 25 jours par an)
         $currentYear = (int) date('Y');
-        $cpTaken = $repo->countCPDaysForYear($user, $currentYear);
-        $cpTotal = 25; // À récupérer depuis une config ou profil user
-        $cpRemaining = $cpTotal - $cpTaken;
+
+        // Récupérer tous les soldes depuis l'admin (défaut 0 si non configuré)
+        $allBalances = $balanceService->getAllBalances($user, $currentYear);
 
         return $this->render('time_off/index.html.twig', [
             'timeOffs' => $timeOffs,
-            'cpTaken' => $cpTaken,
-            'cpRemaining' => $cpRemaining,
-            'cpTotal' => $cpTotal,
+            'balances' => $allBalances,
+            'year' => $currentYear,
         ]);
     }
 
