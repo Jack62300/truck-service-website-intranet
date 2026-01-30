@@ -3,106 +3,254 @@
 <head>
     <meta charset="UTF-8">
     <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: DejaVu Sans, sans-serif;
+            font-size: 11px;
+            color: #1a1a1a;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background-color: #111827;
+            color: #ffffff;
+            padding: 24px 30px;
+            margin-bottom: 0;
+        }
+        .header-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        .header-sub {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+        .header-id {
+            font-size: 13px;
+            color: #f59e0b;
+            font-weight: bold;
+        }
+
+        /* Severity bar */
+        .severity-bar {
+            padding: 10px 30px;
+            color: #ffffff;
             font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-        h1 {
-            font-size: 18px;
-            margin-bottom: 10px;
+        .severity-critique { background-color: #dc2626; }
+        .severity-elevee, .severity-haute, .severity-high { background-color: #ea580c; }
+        .severity-moyenne, .severity-medium { background-color: #d97706; }
+        .severity-faible, .severity-low, .severity-default { background-color: #0891b2; }
+
+        /* Content */
+        .content { padding: 24px 30px; }
+
+        /* Info grid */
+        .info-section {
+            margin-bottom: 20px;
         }
-        table {
+        .info-section-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #111827;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+        .info-table {
             width: 100%;
             border-collapse: collapse;
+            margin-bottom: 8px;
         }
-        td {
-            padding: 6px;
+        .info-table td {
+            padding: 7px 10px;
+            vertical-align: top;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 11px;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #374151;
+            width: 160px;
+            background-color: #f9fafb;
+        }
+        .info-value {
+            color: #1f2937;
+        }
+
+        /* Text blocks */
+        .text-block {
+            margin-bottom: 20px;
+        }
+        .text-block-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #111827;
+            background-color: #f3f4f6;
+            padding: 8px 12px;
+            border-left: 3px solid #3b82f6;
+            margin-bottom: 8px;
+        }
+        .text-block-content {
+            padding: 10px 12px;
+            background-color: #fafafa;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            font-size: 11px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Photos */
+        .photos-section {
+            margin-top: 10px;
+            page-break-inside: avoid;
+        }
+        .photos-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #111827;
+            background-color: #f3f4f6;
+            padding: 8px 12px;
+            border-left: 3px solid #8b5cf6;
+            margin-bottom: 12px;
+        }
+        .photo-item {
+            display: inline-block;
+            margin: 0 8px 12px 0;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
             vertical-align: top;
         }
-        .label {
-            font-weight: bold;
-            width: 180px;
+        .photo-item img {
+            width: 220px;
+            height: auto;
+            display: block;
         }
-        .box {
-            border: 1px solid #ccc;
-            padding: 8px;
-            margin-bottom: 10px;
+        .photo-caption {
+            padding: 4px 8px;
+            font-size: 9px;
+            color: #6b7280;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            text-align: center;
         }
-        img {
-            width: 150px;
-            height: 100px;
-            margin: 4px;
-            border: 1px solid #ccc;
+
+        /* Footer */
+        .footer {
+            margin-top: 30px;
+            padding: 12px 30px;
+            border-top: 1px solid #d1d5db;
+            font-size: 9px;
+            color: #9ca3af;
+            text-align: center;
         }
     </style>
 </head>
-
 <body>
 
-<h1>Rapport #{{ report.id }}</h1>
+    <div class="header">
+        <table width="100%">
+            <tr>
+                <td>
+                    <div class="header-title">Rapport d'incident</div>
+                    <div class="header-sub">{{ report.title }}</div>
+                </td>
+                <td style="text-align: right; vertical-align: top;">
+                    <div class="header-id">Rapport #{{ report.id }}</div>
+                    <div class="header-sub">{{ report.createdAt|date('d/m/Y H:i') }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
 
-<div class="box">
-    <table>
-        <tr>
-            <td class="label">Type</td>
-            <td>{{ report.type }}</td>
-        </tr>
-        <tr>
-            <td class="label">Titre</td>
-            <td>{{ report.title }}</td>
-        </tr>
-        <tr>
-            <td class="label">Date</td>
-            <td>{{ report.occurredAt|date('d/m/Y H:i') }}</td>
-        </tr>
-        <tr>
-            <td class="label">Lieu</td>
-            <td>{{ report.location ?? '—' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Gravité</td>
-            <td>{{ report.severity ?? '—' }}</td>
-        </tr>
-        <tr>
-            <td class="label">Auteur</td>
-            <td>{{ report.author.prenom }} {{ report.author.nom }}</td>
-        </tr>
-        <tr>
-            <td class="label">Agents présents</td>
-            <td>
-                {% if report.agents|length %}
-                    {% for a in report.agents %}
-                        {{ a.prenom }} {{ a.nom }}{% if not loop.last %}, {% endif %}
-                    {% endfor %}
-                {% else %}
-                    —
-                {% endif %}
-            </td>
-        </tr>
-    </table>
-</div>
+    {% set sev = report.severity|default('non-définie')|lower %}
+    <div class="severity-bar severity-{% if sev in ['critique', 'critical'] %}critique{% elseif sev in ['élevée', 'haute', 'high', 'elevee'] %}elevee{% elseif sev in ['moyenne', 'medium'] %}moyenne{% else %}default{% endif %}">
+        Gravité : {{ report.severity|default('Non définie') }}
+    </div>
 
-<h2>Description</h2>
-<div class="box">{{ report.description }}</div>
+    <div class="content">
 
-{% if report.actionsTaken %}
-<h2>Actions menées</h2>
-<div class="box">{{ report.actionsTaken }}</div>
-{% endif %}
+        <div class="info-section">
+            <div class="info-section-title">Informations générales</div>
+            <table class="info-table">
+                <tr>
+                    <td class="info-label">Type</td>
+                    <td class="info-value">{{ report.type }}</td>
+                </tr>
+                <tr>
+                    <td class="info-label">Date de l'incident</td>
+                    <td class="info-value">{{ report.occurredAt|date('d/m/Y à H:i') }}</td>
+                </tr>
+                <tr>
+                    <td class="info-label">Lieu</td>
+                    <td class="info-value">{{ report.location|default('—') }}</td>
+                </tr>
+                <tr>
+                    <td class="info-label">Auteur du rapport</td>
+                    <td class="info-value">{{ report.author.prenom }} {{ report.author.nom }}</td>
+                </tr>
+                <tr>
+                    <td class="info-label">Agents présents</td>
+                    <td class="info-value">
+                        {% if report.agents|length %}
+                            {% for a in report.agents %}{{ a.prenom }} {{ a.nom }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="info-label">Date du rapport</td>
+                    <td class="info-value">{{ report.createdAt|date('d/m/Y à H:i') }}</td>
+                </tr>
+            </table>
+        </div>
 
-{% if report.damages %}
-<h2>Dégâts</h2>
-<div class="box">{{ report.damages }}</div>
-{% endif %}
+        <div class="text-block">
+            <div class="text-block-title">Description</div>
+            <div class="text-block-content">{{ report.description }}</div>
+        </div>
 
-{% if report.photos|length %}
-<h2>Photos</h2>
-<div>
-    {% for photo in report.photos %}
-        <img src="/uploads/incidents/{{ photo.filename }}">
-    {% endfor %}
-</div>
-{% endif %}
+        {% if report.actionsTaken %}
+        <div class="text-block">
+            <div class="text-block-title">Actions menées</div>
+            <div class="text-block-content">{{ report.actionsTaken }}</div>
+        </div>
+        {% endif %}
+
+        {% if report.damages %}
+        <div class="text-block">
+            <div class="text-block-title">Dégâts constatés</div>
+            <div class="text-block-content">{{ report.damages }}</div>
+        </div>
+        {% endif %}
+
+        {% if report.photos|length %}
+        <div class="photos-section">
+            <div class="photos-title">Photos ({{ report.photos|length }})</div>
+            {% for photo in report.photos %}
+                <div class="photo-item">
+                    <img src="{{ publicDir }}/uploads/incidents/{{ photo.filename }}">
+                    <div class="photo-caption">{{ photo.originalName|default('Photo ' ~ loop.index) }}</div>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+
+    <div class="footer">
+        Document généré le {{ "now"|date('d/m/Y à H:i') }} — TWV Intranet — Rapport d'incident #{{ report.id }}
+    </div>
 
 </body>
 </html>

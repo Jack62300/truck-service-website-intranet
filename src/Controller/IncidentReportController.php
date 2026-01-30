@@ -92,13 +92,24 @@ class IncidentReportController extends AbstractController
                 "Création d'un rapport d'incident : {$report->getTitle()}"
             );
 
+            // Préparer les photos pour l'email
+            $uploadDir = $this->getParameter('kernel.project_dir') . '/public/uploads/incidents/';
+            $photoFiles = [];
+            foreach ($report->getPhotos() as $photo) {
+                $photoFiles[] = [
+                    'path' => $uploadDir . $photo->getFilename(),
+                    'filename' => $photo->getOriginalName() ?: $photo->getFilename(),
+                ];
+            }
+
             // Envoyer email de notification
             try {
                 $result = $emailService->sendIncidentEmail(
                     $report->getId(),
                     $report->getLocation() ?? 'Non spécifié',
                     $report->getSeverity() ?? 'non-définie',
-                    $report->getDescription()
+                    $report->getDescription(),
+                    $photoFiles
                 );
                 if (!$result) {
                     error_log("Email incident #{$report->getId()}: Aucun contact 'incidents' actif trouvé");

@@ -53,6 +53,7 @@ class IncidentReportAdminController extends AbstractController
 
         $html = $this->renderView('admin/incident_report/pdf.html.twig', [
             'report' => $report,
+            'publicDir' => $publicDir,
         ]);
 
         $dompdf->loadHtml($html, 'UTF-8');

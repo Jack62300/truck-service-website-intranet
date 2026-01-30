@@ -470,7 +470,8 @@ HTML;
         int $incidentId,
         string $siteName,
         string $severity,
-        string $description
+        string $description,
+        array $photoFiles = []
     ): bool {
         $subject = "Nouvel incident - {$siteName} [{$severity}]";
         $escapedDescription = htmlspecialchars($description);
@@ -525,11 +526,22 @@ HTML;
             $priority
         );
 
+        $attachments = [];
+        foreach ($photoFiles as $photo) {
+            if (isset($photo['path']) && file_exists($photo['path'])) {
+                $attachments[] = [
+                    'content' => file_get_contents($photo['path']),
+                    'filename' => $photo['filename'] ?? basename($photo['path']),
+                    'contentType' => mime_content_type($photo['path']) ?: 'image/jpeg',
+                ];
+            }
+        }
+
         return $this->sendNotification(
             'incidents',
             $subject,
             $body,
-            [],
+            $attachments,
             [
                 'incident_id' => $incidentId,
                 'site' => $siteName,
