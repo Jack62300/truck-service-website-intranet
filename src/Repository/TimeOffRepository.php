@@ -84,7 +84,7 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function countCPDaysForYear(User $user, int $year): int
     {
-        $tz = new \DateTimeZone('Europe/Paris');
+        $tz = new \DateTimeZone('UTC');
         $start = new \DateTime("$year-01-01", $tz);
         $end = new \DateTime("$year-12-31", $tz);
 
@@ -153,7 +153,7 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function getStatsForUser(User $user, int $year): array
     {
-        $tz = new \DateTimeZone('Europe/Paris');
+        $tz = new \DateTimeZone('UTC');
         $start = new \DateTime("$year-01-01", $tz);
         $end = new \DateTime("$year-12-31", $tz);
 
@@ -192,7 +192,7 @@ class TimeOffRepository extends ServiceEntityRepository
      */
     public function countDaysByType(User $user, int $year, string $type): float
     {
-        $tz = new \DateTimeZone('Europe/Paris');
+        $tz = new \DateTimeZone('UTC');
         $start = new \DateTime("$year-01-01", $tz);
         $end = new \DateTime("$year-12-31", $tz);
 

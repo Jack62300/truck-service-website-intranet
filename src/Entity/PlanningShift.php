@@ -78,7 +78,7 @@ class PlanningShift
     public function __construct()
     {
         $this->agents = new ArrayCollection();
-        $now = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $now = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
         $this->createdAt = $now;
         $this->updatedAt = $now;
     }
@@ -86,7 +86,7 @@ class PlanningShift
     #[ORM\PreUpdate]
     public function touch(): void
     {
-        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $this->updatedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
     }
 
     public function getId(): ?int { return $this->id; }

@@ -159,7 +159,7 @@ class PlanningShiftRepository extends ServiceEntityRepository
      */
     public function getMonthlyStats(User $agent, int $year, int $month): array
     {
-        $tz = new \DateTimeZone('Europe/Paris');
+        $tz = new \DateTimeZone('UTC');
         $start = new \DateTimeImmutable("$year-$month-01 00:00:00", $tz);
         $end = $start->modify('last day of this month 23:59:59');
 
