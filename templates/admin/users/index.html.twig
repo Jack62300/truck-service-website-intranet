@@ -173,35 +173,39 @@
 									</td>
 									<td class="cell-actions">
 										<div class="action-buttons">
-											<a class="btn-action btn-edit"
-												href="{{ path('admin_users_edit', {id: u.id}) }}"
-												title="{{ 'admin.edit_user'|trans }}">
-												<i class="fas fa-edit"></i>
-											</a>
+											{% if 'ROLE_DEV' in u.roles %}
+												<span class="badge-dev" title="Compte protégé"><i class="fas fa-shield-alt"></i> Dev</span>
+											{% else %}
+												<a class="btn-action btn-edit"
+													href="{{ path('admin_users_edit', {id: u.id}) }}"
+													title="{{ 'admin.edit_user'|trans }}">
+													<i class="fas fa-edit"></i>
+												</a>
 
-											<form method="post"
-												action="{{ path('admin_users_toggle', {id: u.id}) }}"
-												style="display: inline;">
-												<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
-												<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
-													type="submit"
-													title="{{ u.isActive ? 'admin.deactivate_user'|trans : 'admin.reactivate_user'|trans }}">
-													<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
-												</button>
-											</form>
-
-											{% if u.isTwoFactorEnabled or u.isTwoFactorRequired %}
 												<form method="post"
-													action="{{ path('admin_users_reset_2fa', {id: u.id}) }}"
-													style="display: inline;"
-													onsubmit="return confirm('{{ 'admin.reset_2fa_confirm'|trans({'%name%': u.prenom ~ ' ' ~ u.nom})|e('js') }}');">
-													<input type="hidden" name="_token" value="{{ csrf_token('reset_2fa_' ~ u.id) }}">
-													<button class="btn-action btn-reset-2fa"
+													action="{{ path('admin_users_toggle', {id: u.id}) }}"
+													style="display: inline;">
+													<input type="hidden" name="_token" value="{{ csrf_token('toggle_user_' ~ u.id) }}">
+													<button class="btn-action {% if u.isActive %}btn-deactivate{% else %}btn-activate{% endif %}"
 														type="submit"
-														title="{{ 'admin.reset_2fa'|trans }}">
-														<i class="fas fa-redo"></i>
+														title="{{ u.isActive ? 'admin.deactivate_user'|trans : 'admin.reactivate_user'|trans }}">
+														<i class="fas fa-{% if u.isActive %}ban{% else %}check{% endif %}"></i>
 													</button>
 												</form>
+
+												{% if u.isTwoFactorEnabled or u.isTwoFactorRequired %}
+													<form method="post"
+														action="{{ path('admin_users_reset_2fa', {id: u.id}) }}"
+														style="display: inline;"
+														onsubmit="return confirm('{{ 'admin.reset_2fa_confirm'|trans({'%name%': u.prenom ~ ' ' ~ u.nom})|e('js') }}');">
+														<input type="hidden" name="_token" value="{{ csrf_token('reset_2fa_' ~ u.id) }}">
+														<button class="btn-action btn-reset-2fa"
+															type="submit"
+															title="{{ 'admin.reset_2fa'|trans }}">
+															<i class="fas fa-redo"></i>
+														</button>
+													</form>
+												{% endif %}
 											{% endif %}
 										</div>
 									</td>

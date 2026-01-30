@@ -209,6 +209,11 @@ class UserAdminController extends AbstractController
             return $this->redirectToRoute('admin_users_index');
         }
 
+        if (in_array('ROLE_DEV', $user->getRoles(), true)) {
+            $this->addFlash('danger', 'Les comptes développeur ne peuvent pas être modifiés.');
+            return $this->redirectToRoute('admin_users_index');
+        }
+
         $user->setIsActive(!$user->isActive());
         $em->flush();
 
@@ -242,6 +247,12 @@ class UserAdminController extends AbstractController
             )
         ) {
             throw $this->createAccessDeniedException('Token CSRF invalide.');
+        }
+
+        // Empêcher de modifier un compte dev
+        if (in_array('ROLE_DEV', $user->getRoles(), true)) {
+            $this->addFlash('danger', 'Les comptes développeur ne peuvent pas être modifiés.');
+            return $this->redirectToRoute('admin_users_index');
         }
 
         // Empêcher de réinitialiser son propre 2FA
