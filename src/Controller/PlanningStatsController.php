@@ -52,9 +52,14 @@ class PlanningStatsController extends AbstractController
         $totalShifts = array_sum(array_column(array_column($statsPerUser, 'shifts'), 'totalShifts'));
         $averageHoursPerAgent = count($statsPerUser) > 0 ? $totalHours / count($statsPerUser) : 0;
 
+        $currentYear = (int) date('Y');
+        $years = array_unique(array_merge($shiftRepo->findDistinctYears(), [$currentYear, $currentYear + 1, $year]));
+        sort($years);
+
         return $this->render('planning/stats/index.html.twig', [
             'year' => $year,
             'month' => $month,
+            'years' => $years,
             'statsPerUser' => $statsPerUser,
             'totalHours' => $totalHours,
             'totalShifts' => $totalShifts,
@@ -87,9 +92,14 @@ class PlanningStatsController extends AbstractController
         $yearlyTotalHours = array_sum(array_column($monthlyStats, 'totalHours'));
         $yearlyTotalShifts = array_sum(array_column($monthlyStats, 'totalShifts'));
 
+        $currentYear = (int) date('Y');
+        $years = array_unique(array_merge($shiftRepo->findDistinctYears(), [$currentYear, $currentYear + 1, $year]));
+        sort($years);
+
         return $this->render('planning/stats/agent.html.twig', [
             'user' => $user,
             'year' => $year,
+            'years' => $years,
             'monthlyStats' => $monthlyStats,
             'timeOffStats' => $timeOffStats,
             'yearlyTotalHours' => $yearlyTotalHours,

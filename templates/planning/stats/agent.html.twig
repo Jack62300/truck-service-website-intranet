@@ -225,10 +225,7 @@
         </h1>
         <form method="get">
           <select name="year" class="stats-year-selector" onchange="this.form.submit()">
-            {% set currentYear = "now"|date("Y")|number_format(0, '', '') %}
-            {% set startYear = currentYear - 3 %}
-            {% set endYear = currentYear + 2 %}
-            {% for y in startYear..endYear %}
+            {% for y in years %}
               <option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}</option>
             {% endfor %}
           </select>

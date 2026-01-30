@@ -82,6 +82,7 @@ class TimeOffBalanceRepository extends ServiceEntityRepository
         return array_map('intval', $rows);
     }
 
+
     public function findGroupedByUser(int $year): array
     {
         $balances = $this->findByYear($year);

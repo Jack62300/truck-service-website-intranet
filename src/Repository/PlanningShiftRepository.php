@@ -118,6 +118,18 @@ class PlanningShiftRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return int[]
+     */
+    public function findDistinctYears(): array
+    {
+        $rows = $this->getEntityManager()
+            ->createQuery('SELECT DISTINCT YEAR(s.startAt) AS y FROM App\Entity\PlanningShift s ORDER BY y ASC')
+            ->getSingleColumnResult();
+
+        return array_map('intval', $rows);
+    }
+
+    /**
      * Vérifie si un agent a un conflit d'horaires sur une période
      */
     public function hasConflict(
