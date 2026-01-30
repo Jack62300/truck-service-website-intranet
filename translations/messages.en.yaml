@@ -1330,6 +1330,7 @@ form:
 admin_menu:
     planning:
         title: "Planning & Time Off"
+        general_planning: "General Planning"
         admin_planning: "Admin Planning"
         validate_vacations: "Validate Time Off"
         planning_stats: "Planning Statistics"

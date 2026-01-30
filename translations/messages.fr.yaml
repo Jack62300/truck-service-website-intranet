@@ -1330,6 +1330,7 @@ form:
 admin_menu:
     planning:
         title: "Planning & Congés"
+        general_planning: "Planning Général"
         admin_planning: "Planning Admin"
         validate_vacations: "Valider Congés"
         planning_stats: "Statistiques Planning"

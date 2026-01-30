@@ -42,6 +42,7 @@ class DashboardController extends AbstractController
                 'icon' => 'fas fa-calendar-alt',
                 'color' => 'info',
                 'items' => [
+                    ['label' => $t->trans('admin_menu.planning.general_planning'), 'route' => 'planning_calendar', 'icon' => 'fas fa-calendar'],
                     ['label' => $t->trans('admin_menu.planning.admin_planning'), 'route' => 'planning_admin_index', 'icon' => 'fas fa-calendar-alt'],
                     ['label' => $t->trans('admin_menu.planning.validate_vacations'), 'route' => 'time_off_pending', 'icon' => 'fas fa-clock'],
                     ['label' => $t->trans('admin_menu.planning.planning_stats'), 'route' => 'planning_stats_index', 'icon' => 'fas fa-chart-bar'],
