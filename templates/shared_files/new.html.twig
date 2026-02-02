@@ -2,56 +2,71 @@
 
 {% block title %}Nouveau partage{% endblock %}
 
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/shared-files.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="container-lg" style="padding: 2rem;">
+<div class="shared-files-container">
+	<div class="container-lg">
 
-	{% include '_partials/_back_button.html.twig' %}
+		{% include '_partials/_back_button.html.twig' %}
 
-	<div class="page-header">
-		<div class="header-left">
-			<h1 class="page-title">
-				<i class="fas fa-upload"></i>
-				Nouveau partage de fichier
-			</h1>
-			<p class="page-subtitle">Uploadez un fichier et obtenez un lien de partage protégé par mot de passe</p>
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">
+					<i class="fas fa-upload"></i>
+					Nouveau partage de fichier
+				</h1>
+				<p class="page-subtitle">Uploadez un fichier et obtenez un lien de partage protégé par mot de passe</p>
+			</div>
+			<a href="{{ path('shared_file_index') }}" class="btn-secondary-twv">
+				<i class="fas fa-arrow-left"></i>
+				Retour
+			</a>
 		</div>
-	</div>
 
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="alert alert-{{ label }}">{{ message }}</div>
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
 		{% endfor %}
-	{% endfor %}
 
-	<div class="form-container" style="max-width: 600px; margin-top: 1.5rem;">
 		<div class="form-card">
 			<div class="form-header">
 				<h2><i class="fas fa-file-upload"></i> Fichier à partager</h2>
 			</div>
 
-			{{ form_start(form, {'attr': {'class': 'ban-form', 'enctype': 'multipart/form-data'}}) }}
+			{{ form_start(form, {'attr': {'class': 'admin-form', 'enctype': 'multipart/form-data'}}) }}
 
-				<div class="form-section">
-					<div class="form-group">
+				<div class="form-group">
+					<label for="{{ form.displayName.vars.id }}" class="form-label">
+						<i class="fas fa-tag"></i>
 						{{ form_label(form.displayName) }}
-						{{ form_widget(form.displayName) }}
-						{{ form_errors(form.displayName) }}
-					</div>
+					</label>
+					{{ form_widget(form.displayName, { attr: { class: 'form-control', placeholder: 'Ex: Procédure évacuation' }}) }}
+					{{ form_errors(form.displayName) }}
+				</div>
 
-					<div class="form-group" style="margin-top: 1rem;">
+				<div class="form-group">
+					<label for="{{ form.file.vars.id }}" class="form-label">
+						<i class="fas fa-paperclip"></i>
 						{{ form_label(form.file) }}
-						{{ form_widget(form.file) }}
-						{{ form_errors(form.file) }}
-						<small style="opacity: 0.6;">50 Mo maximum</small>
-					</div>
+					</label>
+					{{ form_widget(form.file, { attr: { class: 'form-control' }}) }}
+					{{ form_errors(form.file) }}
+					<span class="form-help">1 Go maximum — images, vidéos, documents...</span>
 				</div>
 
 				<div class="form-actions">
-					<button type="submit" class="btn-primary">
+					<button type="submit" class="btn-primary-twv">
 						<i class="fas fa-cloud-upload-alt"></i>
 						Partager
 					</button>
-					<a href="{{ path('shared_file_index') }}" class="btn-secondary">
+					<a href="{{ path('shared_file_index') }}" class="btn-secondary-twv">
 						<i class="fas fa-times"></i>
 						Annuler
 					</a>
@@ -59,7 +74,7 @@
 
 			{{ form_end(form) }}
 		</div>
-	</div>
 
+	</div>
 </div>
 {% endblock %}

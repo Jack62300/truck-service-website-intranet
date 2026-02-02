@@ -436,9 +436,12 @@
 
 				</div>
 
+				<!-- Hidden field for role conservation -->
+				<input type="hidden" name="_keep_role" id="keep-role-field" value="">
+
 				<!-- Form Actions -->
 				<div class="form-actions">
-					<button class="btn-submit" type="submit">
+					<button class="btn-submit" type="submit" id="btn-submit-user">
 						<i class="fas fa-save"></i>
 						{{ 'admin.save_changes'|trans }}
 					</button>
@@ -454,4 +457,43 @@
 
 	</div>
 </div>
+{% endblock %}
+
+{% block javascripts %}
+{% if hadPrivilegedRole|default(false) %}
+<script>
+(function() {
+	const form = document.querySelector('.user-form');
+	const keepRoleField = document.getElementById('keep-role-field');
+	const originalRole = '{{ originalRole }}';
+	const roleSelect = document.getElementById('{{ form.roles.vars.id }}');
+
+	if (!form || !keepRoleField || !roleSelect) return;
+
+	form.addEventListener('submit', function(e) {
+		const selectedRole = roleSelect.value;
+
+		if (selectedRole !== originalRole) {
+			e.preventDefault();
+
+			const roleName = originalRole.replace('ROLE_', '');
+			const confirmed = confirm(
+				'Cet utilisateur a actuellement le rôle ' + roleName + '.\n\n' +
+				'Voulez-vous conserver son rôle actuel ?\n\n' +
+				'OK = Conserver le rôle ' + roleName + '\n' +
+				'Annuler = Appliquer le nouveau rôle sélectionné'
+			);
+
+			if (confirmed) {
+				keepRoleField.value = '1';
+			} else {
+				keepRoleField.value = '0';
+			}
+
+			form.submit();
+		}
+	});
+})();
+</script>
+{% endif %}
 {% endblock %}

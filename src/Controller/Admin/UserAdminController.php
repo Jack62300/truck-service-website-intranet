@@ -162,12 +162,27 @@ class UserAdminController extends AbstractController
             return $redirect;
         }
 
+        // Sauvegarder le rôle original avant le handleRequest
+        $originalRoles = $user->getRoles();
+        $hadPrivilegedRole = in_array('ROLE_ADMIN', $originalRoles, true) || in_array('ROLE_DEV', $originalRoles, true);
+
         $form = $this->createForm(UserType::class, $user, [
             'admin_mode' => true,
         ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            // Si l'utilisateur avait un rôle privilégié et que le rôle a changé,
+            // vérifier si l'admin a confirmé la conservation du rôle
+            if ($hadPrivilegedRole) {
+                $keepRole = $request->request->get('_keep_role');
+                if ($keepRole === '1') {
+                    // Conserver le rôle original
+                    $user->setRoles($originalRoles);
+                }
+                // Si keepRole === '0' ou absent avec confirmation, on garde le nouveau rôle du formulaire
+            }
 
             $plainPassword = $form->get('password')->getData();
             if ($plainPassword) {
@@ -202,6 +217,8 @@ class UserAdminController extends AbstractController
         return $this->render('admin/users/edit.html.twig', [
             'user' => $user,
             'form' => $form->createView(),
+            'hadPrivilegedRole' => $hadPrivilegedRole,
+            'originalRole' => $originalRoles[0] ?? 'ROLE_USER',
         ]);
     }
 

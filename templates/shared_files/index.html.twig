@@ -2,86 +2,94 @@
 
 {% block title %}Mes fichiers partagés{% endblock %}
 
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/shared-files.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="container-lg" style="padding: 2rem;">
+<div class="shared-files-container">
+	<div class="container-lg">
 
-	{% include '_partials/_back_button.html.twig' %}
+		{% include '_partials/_back_button.html.twig' %}
 
-	<div class="page-header">
-		<div class="header-left">
-			<h1 class="page-title">
-				<i class="fas fa-share-alt"></i>
-				Mes fichiers partagés
-			</h1>
-			<p class="page-subtitle">Gérez vos fichiers et liens de partage</p>
-		</div>
-		<div class="header-actions">
-			<a href="{{ path('shared_file_new') }}" class="btn-primary">
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">
+					<i class="fas fa-share-alt"></i>
+					Mes fichiers partagés
+				</h1>
+				<p class="page-subtitle">Gérez vos fichiers et liens de partage</p>
+			</div>
+			<a href="{{ path('shared_file_new') }}" class="btn-primary-twv">
 				<i class="fas fa-plus"></i>
 				Nouveau partage
 			</a>
 		</div>
-	</div>
 
-	{% for label, messages in app.flashes %}
-		{% for message in messages %}
-			<div class="alert alert-{{ label }}">
-				{% if label == 'success' %}<i class="fas fa-check-circle"></i>{% endif %}
-				{% if label == 'danger' %}<i class="fas fa-exclamation-circle"></i>{% endif %}
-				{{ message }}
-			</div>
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
 		{% endfor %}
-	{% endfor %}
 
-	{% if files|length > 0 %}
-		<div class="table-responsive" style="margin-top: 1.5rem;">
-			<table class="table" style="width: 100%; border-collapse: collapse;">
+		{% if files|length > 0 %}
+			<table class="shared-files-table">
 				<thead>
-					<tr style="background: rgba(255,255,255,0.05); text-align: left;">
-						<th style="padding: 0.75rem;">Nom</th>
-						<th style="padding: 0.75rem;">Fichier original</th>
-						<th style="padding: 0.75rem;">Taille</th>
-						<th style="padding: 0.75rem;">Téléchargements</th>
-						<th style="padding: 0.75rem;">Date</th>
-						<th style="padding: 0.75rem;">Lien</th>
-						<th style="padding: 0.75rem;">Actions</th>
+					<tr>
+						<th>Nom</th>
+						<th>Fichier original</th>
+						<th>Taille</th>
+						<th>Téléchargements</th>
+						<th>Date</th>
+						<th>Lien</th>
+						<th>Actions</th>
 					</tr>
 				</thead>
 				<tbody>
 					{% for file in files %}
-						<tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
-							<td style="padding: 0.75rem; font-weight: 600;">{{ file.displayName }}</td>
-							<td style="padding: 0.75rem; opacity: 0.7;">{{ file.originalName }}</td>
-							<td style="padding: 0.75rem;">{{ file.humanFileSize }}</td>
-							<td style="padding: 0.75rem;">{{ file.downloadCount }}</td>
-							<td style="padding: 0.75rem;">{{ file.createdAt|date('d/m/Y H:i') }}</td>
-							<td style="padding: 0.75rem;">
-								<button type="button" class="btn-secondary" style="font-size: 0.8rem; padding: 0.3rem 0.6rem;" onclick="navigator.clipboard.writeText('{{ url('public_shared_file_download', {token: file.shareToken}) }}'); this.innerHTML='<i class=\'fas fa-check\'></i> Copié';">
+						<tr>
+							<td class="file-name">{{ file.displayName }}</td>
+							<td class="file-original">{{ file.originalName }}</td>
+							<td class="file-meta">{{ file.humanFileSize }}</td>
+							<td>
+								<span class="download-count">
+									<i class="fas fa-download"></i>
+									{{ file.downloadCount }}
+								</span>
+							</td>
+							<td class="file-meta">{{ file.createdAt|date('d/m/Y H:i') }}</td>
+							<td>
+								<button type="button" class="btn-secondary-twv" onclick="navigator.clipboard.writeText('{{ url('public_shared_file_download', {token: file.shareToken}) }}'); this.innerHTML='<i class=\'fas fa-check\'></i> Copié';">
 									<i class="fas fa-copy"></i> Copier
 								</button>
 							</td>
-							<td style="padding: 0.75rem;">
-								<form method="post" action="{{ path('shared_file_delete', {id: file.id}) }}" onsubmit="return confirm('Supprimer ce fichier ?');" style="display:inline;">
-									<input type="hidden" name="_token" value="{{ csrf_token('delete-shared-file-' ~ file.id) }}">
-									<button type="submit" class="btn-secondary" style="font-size: 0.8rem; padding: 0.3rem 0.6rem; color: #e74c3c;">
-										<i class="fas fa-trash"></i>
-									</button>
-								</form>
+							<td>
+								<div class="actions-cell">
+									<form method="post" action="{{ path('shared_file_delete', {id: file.id}) }}" onsubmit="return confirm('Supprimer ce fichier ?');">
+										<input type="hidden" name="_token" value="{{ csrf_token('delete-shared-file-' ~ file.id) }}">
+										<button type="submit" class="btn-danger-twv">
+											<i class="fas fa-trash"></i>
+										</button>
+									</form>
+								</div>
 							</td>
 						</tr>
 					{% endfor %}
 				</tbody>
 			</table>
-		</div>
-	{% else %}
-		<div class="empty-state" style="text-align: center; padding: 3rem; opacity: 0.6;">
-			<i class="fas fa-share-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
-			<p>Vous n'avez pas encore partagé de fichier.</p>
-			<a href="{{ path('shared_file_new') }}" class="btn-primary" style="margin-top: 1rem;">
-				<i class="fas fa-plus"></i> Nouveau partage
-			</a>
-		</div>
-	{% endif %}
+		{% else %}
+			<div class="shared-files-empty">
+				<i class="fas fa-share-alt"></i>
+				<p>Vous n'avez pas encore partagé de fichier.</p>
+				<a href="{{ path('shared_file_new') }}" class="btn-primary-twv">
+					<i class="fas fa-plus"></i> Nouveau partage
+				</a>
+			</div>
+		{% endif %}
 
+	</div>
 </div>
 {% endblock %}

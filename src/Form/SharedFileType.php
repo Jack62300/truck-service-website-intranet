@@ -26,7 +26,7 @@ class SharedFileType extends AbstractType
                 'constraints' => [
                     new Assert\NotBlank(['message' => 'Veuillez sélectionner un fichier.']),
                     new Assert\File([
-                        'maxSize' => '50M',
+                        'maxSize' => '1G',
                     ]),
                 ],
             ]);

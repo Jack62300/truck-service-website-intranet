@@ -1,0 +1,463 @@
+/* =====================================================
+   SHARED FILES PAGE STYLES – shared-files.css
+   ===================================================== */
+
+/* ===============================
+   CONTAINER & LAYOUT
+   =============================== */
+.shared-files-container {
+    min-height: calc(100vh - 100px);
+    padding: 2.5rem 0;
+    background-color: var(--bg-main);
+}
+
+.shared-files-container .container-lg {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ===============================
+   PAGE HEADER
+   =============================== */
+.shared-files-container .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.shared-files-container .page-title {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--twv-yellow);
+    margin-bottom: 0.5rem;
+}
+
+.shared-files-container .page-title i {
+    margin-right: 0.5rem;
+}
+
+.shared-files-container .page-subtitle {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    font-weight: 500;
+}
+
+/* ===============================
+   BUTTONS
+   =============================== */
+.shared-files-container .btn-primary-twv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1.75rem;
+    background: var(--twv-yellow);
+    color: var(--text-inverse);
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shared-files-container .btn-primary-twv:hover {
+    background: #e0b000;
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.3);
+    transform: translateY(-2px);
+}
+
+.shared-files-container .btn-secondary-twv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.shared-files-container .btn-secondary-twv:hover {
+    border-color: var(--twv-yellow);
+    color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.1);
+}
+
+.shared-files-container .btn-danger-twv {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.shared-files-container .btn-danger-twv:hover {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: #ef4444;
+}
+
+/* ===============================
+   TABLE
+   =============================== */
+.shared-files-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    margin-top: 1.5rem;
+}
+
+.shared-files-table thead th {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--twv-yellow);
+    border-bottom: 2px solid var(--border-color);
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.shared-files-table tbody td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+}
+
+.shared-files-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.shared-files-table tbody tr:hover {
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.shared-files-table .file-name {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.shared-files-table .file-original {
+    opacity: 0.6;
+    font-size: 0.85rem;
+}
+
+.shared-files-table .file-meta {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.shared-files-table .download-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    background: rgba(242, 195, 0, 0.1);
+    border: 1px solid rgba(242, 195, 0, 0.2);
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: var(--twv-yellow);
+}
+
+.shared-files-table .actions-cell {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* ===============================
+   EMPTY STATE
+   =============================== */
+.shared-files-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    margin-top: 1.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.shared-files-empty i {
+    font-size: 4rem;
+    color: var(--twv-yellow);
+    opacity: 0.4;
+    margin-bottom: 1.5rem;
+}
+
+.shared-files-empty p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* ===============================
+   CREATED / SUCCESS PAGE
+   =============================== */
+.share-info-card {
+    background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    max-width: 700px;
+    margin-top: 1.5rem;
+    overflow: hidden;
+}
+
+.share-info-card .card-header {
+    padding: 1.5rem 2rem;
+    border-bottom: 2px solid var(--border-color);
+    background: rgba(242, 195, 0, 0.05);
+}
+
+.share-info-card .card-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    margin: 0;
+}
+
+.share-info-card .card-body {
+    padding: 2rem;
+}
+
+.share-info-card .alert-warning-twv {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 8px;
+    color: #f59e0b;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+}
+
+.share-info-card .info-row {
+    margin-bottom: 1.5rem;
+}
+
+.share-info-card .info-label {
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.share-info-card .copy-field {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.share-info-card .copy-field input,
+.share-info-card .copy-field code {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: monospace;
+    font-size: 0.95rem;
+}
+
+.share-info-card .copy-field code {
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+}
+
+.share-info-card .card-footer {
+    padding: 1.5rem 2rem;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    gap: 1rem;
+}
+
+/* ===============================
+   FORM CONTAINER (uses admin-form-twv classes)
+   =============================== */
+.shared-files-container .form-card {
+    background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2.5rem;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    transition: all 0.3s ease;
+    max-width: 600px;
+}
+
+.shared-files-container .form-card:hover {
+    border-color: var(--twv-yellow);
+    box-shadow: 0 15px 50px rgba(242, 195, 0, 0.15);
+}
+
+.shared-files-container .form-card .form-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border-color);
+    display: block;
+}
+
+.shared-files-container .form-card .form-header h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--twv-yellow);
+    margin: 0;
+}
+
+.shared-files-container .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.shared-files-container .form-group label {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.shared-files-container .form-group input[type="text"],
+.shared-files-container .form-group input[type="file"] {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.shared-files-container .form-group input:focus {
+    outline: none;
+    border-color: var(--twv-yellow);
+    box-shadow: 0 0 0 3px rgba(242, 195, 0, 0.2);
+}
+
+.shared-files-container .form-help {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.shared-files-container .form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+/* ===============================
+   ALERTS
+   =============================== */
+.shared-files-container .alert {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+}
+
+.shared-files-container .alert-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+}
+
+.shared-files-container .alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #ef4444;
+}
+
+/* ===============================
+   RESPONSIVE
+   =============================== */
+@media (max-width: 992px) {
+    .shared-files-container .page-header {
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .shared-files-container .page-title {
+        font-size: 1.8rem;
+    }
+
+    .shared-files-table {
+        font-size: 0.85rem;
+    }
+
+    .shared-files-table thead th,
+    .shared-files-table tbody td {
+        padding: 0.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .shared-files-container {
+        padding: 1.5rem 0;
+    }
+
+    .shared-files-container .container-lg {
+        padding: 0 1rem;
+    }
+
+    .shared-files-container .page-title {
+        font-size: 1.5rem;
+    }
+
+    .shared-files-table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    .share-info-card .card-footer {
+        flex-direction: column;
+    }
+
+    .shared-files-container .form-card {
+        padding: 1.5rem;
+    }
+
+    .shared-files-container .form-actions {
+        flex-direction: column;
+    }
+}
