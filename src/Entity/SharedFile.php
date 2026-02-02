@@ -39,6 +39,9 @@ class SharedFile
     #[ORM\Column(length: 255)]
     private string $passwordHash = '';
 
+    #[ORM\Column(length: 32)]
+    private string $plainSharePassword = '';
+
     #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?User $uploadedBy = null;
@@ -142,6 +145,17 @@ class SharedFile
         return $this;
     }
 
+    public function getPlainSharePassword(): string
+    {
+        return $this->plainSharePassword;
+    }
+
+    public function setPlainSharePassword(string $plainSharePassword): self
+    {
+        $this->plainSharePassword = $plainSharePassword;
+        return $this;
+    }
+
     public function getUploadedBy(): ?User
     {
         return $this->uploadedBy;
@@ -167,6 +181,16 @@ class SharedFile
     {
         $this->downloadCount++;
         return $this;
+    }
+
+    public function isImage(): bool
+    {
+        return str_starts_with($this->mimeType, 'image/');
+    }
+
+    public function isVideo(): bool
+    {
+        return str_starts_with($this->mimeType, 'video/');
     }
 
     public function getHumanFileSize(): string

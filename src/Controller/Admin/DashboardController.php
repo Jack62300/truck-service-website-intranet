@@ -125,6 +125,7 @@ class DashboardController extends AbstractController
                     ['label' => $t->trans('admin_menu.users.user_management'), 'route' => 'admin_users_index', 'icon' => 'fas fa-users'],
                     ['label' => $t->trans('admin_menu.users.functions'), 'route' => 'admin_fonctions_index', 'icon' => 'fas fa-user-tie'],
                     ['label' => $t->trans('admin_menu.users.bans'), 'route' => 'admin_driver_ban_index', 'icon' => 'fas fa-ban'],
+                    ['label' => 'Fichiers partagés', 'route' => 'admin_shared_file_index', 'icon' => 'fas fa-share-alt'],
                 ],
             ],
             'boutique' => [

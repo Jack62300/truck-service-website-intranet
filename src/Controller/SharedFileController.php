@@ -9,6 +9,7 @@ use App\Security\Permission;
 use App\Service\SharedFileUploader;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -62,8 +63,9 @@ class SharedFileController extends AbstractController
             $sharedFile->setMimeType($mimeType);
             $sharedFile->setUploadedBy($this->getUser());
 
-            // Generate plain password and hash it
+            // Generate plain password, store it, and hash it
             $plainPassword = bin2hex(random_bytes(4)); // 8 chars hex
+            $sharedFile->setPlainSharePassword($plainPassword);
             $sharedFile->setPasswordHash(password_hash($plainPassword, PASSWORD_BCRYPT));
 
             $em->persist($sharedFile);
@@ -83,6 +85,22 @@ class SharedFileController extends AbstractController
         return $this->render('shared_files/new.html.twig', [
             'form' => $form,
         ]);
+    }
+
+    #[Route('/{id}/preview', name: 'shared_file_preview', methods: ['GET'])]
+    #[IsGranted(Permission::SHARED_FILE_VIEW)]
+    public function preview(SharedFile $sharedFile, SharedFileUploader $uploader): Response
+    {
+        $filePath = $uploader->getFilePath($sharedFile->getFilename());
+
+        if (!file_exists($filePath)) {
+            throw $this->createNotFoundException();
+        }
+
+        $response = new BinaryFileResponse($filePath);
+        $response->headers->set('Content-Type', $sharedFile->getMimeType());
+
+        return $response;
     }
 
     #[Route('/{id}/delete', name: 'shared_file_delete', methods: ['POST'])]

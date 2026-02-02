@@ -1,0 +1,118 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin — Fichiers partagés{% endblock %}
+
+{% block stylesheets %}
+	<link rel="stylesheet" href="{{ asset('css/shared-files.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="shared-files-container">
+	<div class="container-lg">
+
+		{% include '_partials/_back_button.html.twig' %}
+
+		<div class="page-header">
+			<div>
+				<h1 class="page-title">
+					<i class="fas fa-share-alt"></i>
+					Historique des fichiers partagés
+				</h1>
+				<p class="page-subtitle">Tous les fichiers partagés par les utilisateurs ({{ files|length }} fichier{{ files|length > 1 ? 's' : '' }})</p>
+			</div>
+		</div>
+
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{% if files|length > 0 %}
+			<div class="shared-files-grid">
+				{% for file in files %}
+					<div class="shared-file-card">
+						<div class="file-preview">
+							{% if file.isImage %}
+								<img src="{{ path('admin_shared_file_preview', {id: file.id}) }}" alt="{{ file.displayName }}">
+							{% elseif file.isVideo %}
+								<video src="{{ path('admin_shared_file_preview', {id: file.id}) }}" preload="metadata"></video>
+								<div class="preview-overlay"><i class="fas fa-play-circle"></i></div>
+							{% else %}
+								<div class="preview-icon">
+									{% if file.extension in ['pdf'] %}
+										<i class="fas fa-file-pdf"></i>
+									{% elseif file.extension in ['doc', 'docx'] %}
+										<i class="fas fa-file-word"></i>
+									{% elseif file.extension in ['xls', 'xlsx'] %}
+										<i class="fas fa-file-excel"></i>
+									{% elseif file.extension in ['zip', 'rar', '7z'] %}
+										<i class="fas fa-file-archive"></i>
+									{% else %}
+										<i class="fas fa-file"></i>
+									{% endif %}
+								</div>
+							{% endif %}
+						</div>
+
+						<div class="file-details">
+							<h3 class="file-name">{{ file.displayName }}</h3>
+							<p class="file-original">{{ file.originalName }}</p>
+
+							<div class="file-uploader">
+								<i class="fas fa-user"></i>
+								{{ file.uploadedBy.prenom }} {{ file.uploadedBy.nom }}
+							</div>
+
+							<div class="file-info-row">
+								<span class="file-meta"><i class="fas fa-weight-hanging"></i> {{ file.humanFileSize }}</span>
+								<span class="file-meta"><i class="fas fa-calendar"></i> {{ file.createdAt|date('d/m/Y H:i') }}</span>
+								<span class="download-count"><i class="fas fa-download"></i> {{ file.downloadCount }}</span>
+							</div>
+
+							<div class="file-credentials">
+								<div class="credential-item">
+									<span class="credential-label">Lien</span>
+									<div class="credential-value">
+										<input type="text" value="{{ url('public_shared_file_download', {token: file.shareToken}) }}" readonly class="credential-input">
+										<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='<i class=\'fas fa-check\'></i>';">
+											<i class="fas fa-copy"></i>
+										</button>
+									</div>
+								</div>
+								<div class="credential-item">
+									<span class="credential-label">Mot de passe</span>
+									<div class="credential-value">
+										<code class="credential-password">{{ file.plainSharePassword }}</code>
+										<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText('{{ file.plainSharePassword }}'); this.innerHTML='<i class=\'fas fa-check\'></i>';">
+											<i class="fas fa-copy"></i>
+										</button>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="file-card-actions">
+							<form method="post" action="{{ path('admin_shared_file_delete', {id: file.id}) }}" onsubmit="return confirm('Supprimer ce fichier ?');">
+								<input type="hidden" name="_token" value="{{ csrf_token('admin-delete-shared-file-' ~ file.id) }}">
+								<button type="submit" class="btn-danger-twv">
+									<i class="fas fa-trash"></i> Supprimer
+								</button>
+							</form>
+						</div>
+					</div>
+				{% endfor %}
+			</div>
+		{% else %}
+			<div class="shared-files-empty">
+				<i class="fas fa-share-alt"></i>
+				<p>Aucun fichier partagé pour le moment.</p>
+			</div>
+		{% endif %}
+
+	</div>
+</div>
+{% endblock %}
