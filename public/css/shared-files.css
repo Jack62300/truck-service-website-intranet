@@ -510,6 +510,19 @@
     gap: 0.3rem;
 }
 
+.file-expired {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.6rem;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #ef4444;
+}
+
 /* Credentials */
 .file-credentials {
     display: flex;

@@ -52,9 +52,13 @@ class SharedFile
     #[ORM\Column]
     private int $downloadCount = 0;
 
+    #[ORM\Column(type: 'datetime_immutable')]
+    private \DateTimeImmutable $expiresAt;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->expiresAt = new \DateTimeImmutable('+10 days');
         $this->shareToken = bin2hex(random_bytes(32));
     }
 
@@ -181,6 +185,16 @@ class SharedFile
     {
         $this->downloadCount++;
         return $this;
+    }
+
+    public function getExpiresAt(): \DateTimeImmutable
+    {
+        return $this->expiresAt;
+    }
+
+    public function isExpired(): bool
+    {
+        return new \DateTimeImmutable() > $this->expiresAt;
     }
 
     public function isImage(): bool

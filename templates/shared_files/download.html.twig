@@ -91,7 +91,22 @@
         button:hover {
             background: #2980b9;
         }
+        .expired-msg {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+            padding: 1.25rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+        .expired-msg i {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
     </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
     <div class="card">
@@ -101,17 +116,25 @@
         <div class="file-name">{{ sharedFile.displayName }}</div>
         <div class="file-meta">{{ sharedFile.humanFileSize }} &middot; {{ sharedFile.extension|upper }}</div>
 
-        {% if error %}
-            <div class="error">{{ error }}</div>
-        {% endif %}
+        {% if expired|default(false) %}
+            <div class="expired-msg">
+                <i class="fas fa-clock"></i>
+                Ce lien a expiré.<br>
+                Veuillez contacter la personne qui vous l'a envoyé pour obtenir un nouveau lien.
+            </div>
+        {% else %}
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
 
-        <form method="post">
-            <label for="password">Mot de passe</label>
-            <input type="password" id="password" name="password" placeholder="Entrez le mot de passe" required autofocus>
-            <button type="submit">
-                Télécharger
-            </button>
-        </form>
+            <form method="post">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" placeholder="Entrez le mot de passe" required autofocus>
+                <button type="submit">
+                    Télécharger
+                </button>
+            </form>
+        {% endif %}
     </div>
 </body>
 </html>

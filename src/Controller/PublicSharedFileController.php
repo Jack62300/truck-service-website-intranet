@@ -28,6 +28,14 @@ class PublicSharedFileController extends AbstractController
             throw $this->createNotFoundException('Fichier introuvable.');
         }
 
+        if ($sharedFile->isExpired()) {
+            return $this->render('shared_files/download.html.twig', [
+                'sharedFile' => $sharedFile,
+                'error' => null,
+                'expired' => true,
+            ]);
+        }
+
         $error = null;
 
         if ($request->isMethod('POST')) {
@@ -56,6 +64,7 @@ class PublicSharedFileController extends AbstractController
         return $this->render('shared_files/download.html.twig', [
             'sharedFile' => $sharedFile,
             'error' => $error,
+            'expired' => false,
         ]);
     }
 }

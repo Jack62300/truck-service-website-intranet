@@ -70,6 +70,11 @@
 							<div class="file-info-row">
 								<span class="file-meta"><i class="fas fa-weight-hanging"></i> {{ file.humanFileSize }}</span>
 								<span class="file-meta"><i class="fas fa-calendar"></i> {{ file.createdAt|date('d/m/Y H:i') }}</span>
+								{% if file.isExpired %}
+									<span class="file-expired"><i class="fas fa-clock"></i> Expiré</span>
+								{% else %}
+									<span class="file-meta"><i class="fas fa-hourglass-half"></i> Expire le {{ file.expiresAt|date('d/m/Y') }}</span>
+								{% endif %}
 								<span class="download-count"><i class="fas fa-download"></i> {{ file.downloadCount }}</span>
 							</div>
 
