@@ -47,13 +47,19 @@ class SharedFileController extends AbstractController
             /** @var \Symfony\Component\HttpFoundation\File\UploadedFile $uploadedFile */
             $uploadedFile = $form->get('file')->getData();
 
+            // Capture file info BEFORE upload() moves the temp file
+            $originalName = $uploadedFile->getClientOriginalName();
+            $extension = $uploadedFile->getClientOriginalExtension();
+            $fileSize = $uploadedFile->getSize();
+            $mimeType = $uploadedFile->getClientMimeType() ?? 'application/octet-stream';
+
             $filename = $uploader->upload($uploadedFile);
 
             $sharedFile->setFilename($filename);
-            $sharedFile->setOriginalName($uploadedFile->getClientOriginalName());
-            $sharedFile->setExtension($uploadedFile->getClientOriginalExtension());
-            $sharedFile->setFileSize($uploadedFile->getSize());
-            $sharedFile->setMimeType($uploadedFile->getClientMimeType() ?? 'application/octet-stream');
+            $sharedFile->setOriginalName($originalName);
+            $sharedFile->setExtension($extension);
+            $sharedFile->setFileSize($fileSize);
+            $sharedFile->setMimeType($mimeType);
             $sharedFile->setUploadedBy($this->getUser());
 
             // Generate plain password and hash it
