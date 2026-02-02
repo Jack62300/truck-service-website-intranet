@@ -1,0 +1,67 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Fichier partagé{% endblock %}
+
+{% block body %}
+<div class="container-lg" style="padding: 2rem;">
+
+	<div class="page-header">
+		<div class="header-left">
+			<h1 class="page-title">
+				<i class="fas fa-check-circle" style="color: #2ecc71;"></i>
+				Fichier partagé avec succès
+			</h1>
+		</div>
+	</div>
+
+	<div class="form-card" style="max-width: 700px; margin-top: 1.5rem;">
+		<div class="form-header">
+			<h2><i class="fas fa-link"></i> Informations de partage</h2>
+		</div>
+
+		<div class="form-section" style="padding: 1.5rem;">
+			<div class="alert alert-warning" style="margin-bottom: 1.5rem;">
+				<i class="fas fa-exclamation-triangle"></i>
+				<strong>Important :</strong> Le mot de passe ne sera affiché qu'une seule fois. Copiez-le maintenant.
+			</div>
+
+			<div style="margin-bottom: 1.5rem;">
+				<label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Fichier :</label>
+				<span>{{ sharedFile.displayName }} ({{ sharedFile.originalName }} — {{ sharedFile.humanFileSize }})</span>
+			</div>
+
+			<div style="margin-bottom: 1.5rem;">
+				<label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Lien de partage :</label>
+				<div style="display: flex; gap: 0.5rem; align-items: center;">
+					<input type="text" value="{{ shareUrl }}" readonly id="share-url" style="flex: 1; padding: 0.5rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; color: inherit; font-family: monospace; font-size: 0.9rem;">
+					<button type="button" class="btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('share-url').value); this.innerHTML='<i class=\'fas fa-check\'></i> Copié';">
+						<i class="fas fa-copy"></i> Copier
+					</button>
+				</div>
+			</div>
+
+			<div style="margin-bottom: 1.5rem;">
+				<label style="font-weight: 600; display: block; margin-bottom: 0.5rem;">Mot de passe :</label>
+				<div style="display: flex; gap: 0.5rem; align-items: center;">
+					<code style="flex: 1; padding: 0.5rem; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 4px; font-size: 1.2rem; letter-spacing: 2px;" id="share-password">{{ plainPassword }}</code>
+					<button type="button" class="btn-secondary" onclick="navigator.clipboard.writeText(document.getElementById('share-password').textContent); this.innerHTML='<i class=\'fas fa-check\'></i> Copié';">
+						<i class="fas fa-copy"></i> Copier
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<div class="form-actions" style="padding: 1.5rem; border-top: 1px solid rgba(255,255,255,0.1);">
+			<a href="{{ path('shared_file_index') }}" class="btn-primary">
+				<i class="fas fa-list"></i>
+				Voir mes fichiers
+			</a>
+			<a href="{{ path('shared_file_new') }}" class="btn-secondary">
+				<i class="fas fa-plus"></i>
+				Partager un autre fichier
+			</a>
+		</div>
+	</div>
+
+</div>
+{% endblock %}

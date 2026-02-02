@@ -25,6 +25,7 @@ parameters:
     consignes_photos_dir: '%kernel.project_dir%/public/uploads/consignes'
     rounds_photo_directory: '%kernel.project_dir%/public/uploads/rounds'
     driver_ban_photos_dir: '%kernel.project_dir%/public/uploads/driver_bans'
+    shared_files_dir: '%kernel.project_dir%/var/shared_files'
 
     mainlog_shifts:
         - { name: 'Jour', start: '05:00', end: '17:00' }
@@ -172,6 +173,10 @@ services:
     App\Service\DriverBanPhotoUploader:
         arguments:
             $targetDir: '%driver_ban_photos_dir%'
+
+    App\Service\SharedFileUploader:
+        arguments:
+            $sharedFilesDir: '%shared_files_dir%'
 
     App\Service\SecureFileUploadService:
         arguments:

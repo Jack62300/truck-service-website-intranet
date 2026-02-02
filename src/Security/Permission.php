@@ -219,6 +219,12 @@ final class Permission
     public const EMERGENCY_QR_ALERTS_ACKNOWLEDGE = 'EMERGENCY_QR_ALERTS_ACKNOWLEDGE';
 
     // ============================================
+    // PARTAGE DE FICHIERS
+    // ============================================
+    public const SHARED_FILE_VIEW = 'SHARED_FILE_VIEW';
+    public const SHARED_FILE_CREATE = 'SHARED_FILE_CREATE';
+
+    // ============================================
     // ACCÈS RAPIDE
     // ============================================
     public const QUICK_ACCESS_MANAGE = 'QUICK_ACCESS_MANAGE';
@@ -385,6 +391,10 @@ final class Permission
                 self::EMERGENCY_QR_ADMIN => 'Admin: Gérer les QR codes',
                 self::EMERGENCY_QR_ALERTS_VIEW => 'Voir les alertes d\'urgence',
                 self::EMERGENCY_QR_ALERTS_ACKNOWLEDGE => 'Acquitter une alerte d\'urgence',
+            ],
+            'Partage de Fichiers' => [
+                self::SHARED_FILE_VIEW => 'Voir les fichiers partagés',
+                self::SHARED_FILE_CREATE => 'Partager un fichier',
             ],
             'Accès Rapide' => [
                 self::QUICK_ACCESS_MANAGE => 'Gérer les boutons d\'accès rapide',

@@ -145,6 +145,14 @@
                     <span>FAQ</span>
                 </a>
 
+                {# Partage de fichiers #}
+                {% if is_granted('SHARED_FILE_VIEW') %}
+                <a href="{{ path('shared_file_index') }}" class="nav-btn">
+                    <i class="fas fa-share-alt"></i>
+                    <span>Partage</span>
+                </a>
+                {% endif %}
+
             </div>
 
             {# === MENU CENTRAL === #}
