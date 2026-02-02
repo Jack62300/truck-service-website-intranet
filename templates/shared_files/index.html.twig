@@ -36,74 +36,68 @@
 		{% endfor %}
 
 		{% if files|length > 0 %}
-			<div class="shared-files-grid">
+			<div class="shared-files-list">
 				{% for file in files %}
-					<div class="shared-file-card">
-						<div class="file-preview">
+					<div class="shared-file-row {% if file.isExpired %}row-expired{% endif %}">
+						<div class="row-preview">
 							{% if file.isImage %}
 								<img src="{{ path('shared_file_preview', {id: file.id}) }}" alt="{{ file.displayName }}">
 							{% elseif file.isVideo %}
-								<video src="{{ path('shared_file_preview', {id: file.id}) }}" preload="metadata"></video>
-								<div class="preview-overlay"><i class="fas fa-play-circle"></i></div>
+								<div class="row-preview-icon"><i class="fas fa-video"></i></div>
+							{% elseif file.extension in ['pdf'] %}
+								<div class="row-preview-icon"><i class="fas fa-file-pdf"></i></div>
+							{% elseif file.extension in ['doc', 'docx'] %}
+								<div class="row-preview-icon"><i class="fas fa-file-word"></i></div>
+							{% elseif file.extension in ['xls', 'xlsx'] %}
+								<div class="row-preview-icon"><i class="fas fa-file-excel"></i></div>
+							{% elseif file.extension in ['zip', 'rar', '7z'] %}
+								<div class="row-preview-icon"><i class="fas fa-file-archive"></i></div>
 							{% else %}
-								<div class="preview-icon">
-									{% if file.extension in ['pdf'] %}
-										<i class="fas fa-file-pdf"></i>
-									{% elseif file.extension in ['doc', 'docx'] %}
-										<i class="fas fa-file-word"></i>
-									{% elseif file.extension in ['xls', 'xlsx'] %}
-										<i class="fas fa-file-excel"></i>
-									{% elseif file.extension in ['zip', 'rar', '7z'] %}
-										<i class="fas fa-file-archive"></i>
-									{% else %}
-										<i class="fas fa-file"></i>
-									{% endif %}
-								</div>
+								<div class="row-preview-icon"><i class="fas fa-file"></i></div>
 							{% endif %}
 						</div>
 
-						<div class="file-details">
-							<h3 class="file-name">{{ file.displayName }}</h3>
-							<p class="file-original">{{ file.originalName }}</p>
-
-							<div class="file-info-row">
-								<span class="file-meta"><i class="fas fa-weight-hanging"></i> {{ file.humanFileSize }}</span>
-								<span class="file-meta"><i class="fas fa-calendar"></i> {{ file.createdAt|date('d/m/Y H:i') }}</span>
+						<div class="row-info">
+							<div class="row-name">{{ file.displayName }}</div>
+							<div class="row-original">{{ file.originalName }}</div>
+							<div class="row-meta-line">
+								<span>{{ file.humanFileSize }}</span>
+								<span>{{ file.createdAt|date('d/m/Y H:i') }}</span>
 								{% if file.isExpired %}
 									<span class="file-expired"><i class="fas fa-clock"></i> Expiré</span>
 								{% else %}
-									<span class="file-meta"><i class="fas fa-hourglass-half"></i> Expire le {{ file.expiresAt|date('d/m/Y') }}</span>
+									<span>Expire le {{ file.expiresAt|date('d/m/Y') }}</span>
 								{% endif %}
 								<span class="download-count"><i class="fas fa-download"></i> {{ file.downloadCount }}</span>
 							</div>
+						</div>
 
-							<div class="file-credentials">
-								<div class="credential-item">
-									<span class="credential-label">Lien</span>
-									<div class="credential-value">
-										<input type="text" value="{{ url('public_shared_file_download', {token: file.shareToken}) }}" readonly class="credential-input">
-										<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='<i class=\'fas fa-check\'></i>';">
-											<i class="fas fa-copy"></i>
-										</button>
-									</div>
+						<div class="row-credentials">
+							<div class="credential-item">
+								<span class="credential-label">Lien</span>
+								<div class="credential-value">
+									<input type="text" value="{{ url('public_shared_file_download', {token: file.shareToken}) }}" readonly class="credential-input">
+									<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.value); this.innerHTML='<i class=\'fas fa-check\'></i>';">
+										<i class="fas fa-copy"></i>
+									</button>
 								</div>
-								<div class="credential-item">
-									<span class="credential-label">Mot de passe</span>
-									<div class="credential-value">
-										<code class="credential-password">{{ file.plainSharePassword }}</code>
-										<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText('{{ file.plainSharePassword }}'); this.innerHTML='<i class=\'fas fa-check\'></i>';">
-											<i class="fas fa-copy"></i>
-										</button>
-									</div>
+							</div>
+							<div class="credential-item">
+								<span class="credential-label">Mot de passe</span>
+								<div class="credential-value">
+									<code class="credential-password">{{ file.plainSharePassword }}</code>
+									<button type="button" class="btn-copy" onclick="navigator.clipboard.writeText('{{ file.plainSharePassword }}'); this.innerHTML='<i class=\'fas fa-check\'></i>';">
+										<i class="fas fa-copy"></i>
+									</button>
 								</div>
 							</div>
 						</div>
 
-						<div class="file-card-actions">
+						<div class="row-actions">
 							<form method="post" action="{{ path('shared_file_delete', {id: file.id}) }}" onsubmit="return confirm('Supprimer ce fichier ?');">
 								<input type="hidden" name="_token" value="{{ csrf_token('delete-shared-file-' ~ file.id) }}">
 								<button type="submit" class="btn-danger-twv">
-									<i class="fas fa-trash"></i> Supprimer
+									<i class="fas fa-trash"></i>
 								</button>
 							</form>
 						</div>
