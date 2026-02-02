@@ -1,0 +1,81 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Configuration Travis API{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-form-twv.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="admin-form-container">
+	<div class="container-lg">
+
+		<div class="form-header">
+			<div>
+				<h1><i class="fas fa-truck"></i> Configuration Travis API</h1>
+				<p class="header-subtitle">Paramètres de connexion à l'API Travis Road Services</p>
+			</div>
+			<a href="{{ path('admin_dashboard') }}" class="btn-secondary-twv">
+				<i class="fas fa-arrow-left"></i> Retour
+			</a>
+		</div>
+
+		{% for label, messages in app.flashes %}
+			{% for message in messages %}
+				<div class="alert alert-{{ label }}">
+					<i class="fas fa-{% if label == 'success' %}check-circle{% elseif label == 'danger' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endfor %}
+
+		{% if isConfigured %}
+		<div class="alert alert-success">
+			<i class="fas fa-check-circle"></i>
+			L'API Travis est configurée et prête à l'emploi.
+		</div>
+		{% endif %}
+
+		<div class="form-card">
+			<form method="post" action="{{ path('admin_travis_settings') }}" novalidate>
+				<div class="form-section">
+					<h3 class="form-section-title"><i class="fas fa-key"></i> Identifiants OAuth</h3>
+
+					<div class="form-group">
+						<label for="client_id" class="form-label">Client ID</label>
+						<input type="text" id="client_id" name="client_id" value="{{ client_id }}" class="form-control" placeholder="Votre Client ID Travis">
+					</div>
+
+					<div class="form-group">
+						<label for="client_secret" class="form-label">Client Secret</label>
+						<input type="password" id="client_secret" name="client_secret" value="{{ client_secret }}" class="form-control" placeholder="Votre Client Secret Travis">
+					</div>
+				</div>
+
+				<div class="form-section">
+					<h3 class="form-section-title"><i class="fas fa-user"></i> Identifiants utilisateur (optionnel)</h3>
+					<p class="form-section-desc">Si renseignés, l'authentification utilisera le mode "password grant" au lieu de "client credentials".</p>
+
+					<div class="form-group">
+						<label for="username" class="form-label">Nom d'utilisateur</label>
+						<input type="text" id="username" name="username" value="{{ username }}" class="form-control" placeholder="Nom d'utilisateur Travis">
+					</div>
+
+					<div class="form-group">
+						<label for="password" class="form-label">Mot de passe</label>
+						<input type="password" id="password" name="password" value="{{ password }}" class="form-control" placeholder="Mot de passe Travis">
+					</div>
+				</div>
+
+				<div class="form-actions">
+					<button type="submit" class="btn-primary-twv">
+						<i class="fas fa-save"></i> Enregistrer
+					</button>
+				</div>
+			</form>
+		</div>
+
+	</div>
+</div>
+{% endblock %}

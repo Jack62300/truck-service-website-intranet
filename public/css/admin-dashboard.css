@@ -1057,3 +1057,111 @@
     background: var(--dash-success);
     box-shadow: 0 0 6px var(--dash-success);
 }
+
+/* === TRAVIS WIDGET === */
+.travis-widget .travis-loading,
+.travis-widget .travis-empty,
+.travis-widget .travis-error {
+    padding: 16px;
+    text-align: center;
+    color: var(--dash-text-muted);
+    font-size: 0.85rem;
+}
+.travis-widget .travis-error { color: var(--dash-danger); }
+
+.travis-stats {
+    display: flex;
+    gap: 12px;
+    padding: 12px 16px;
+}
+.travis-stat {
+    flex: 1;
+    text-align: center;
+    background: var(--dash-card-bg);
+    border: 1px solid var(--dash-border);
+    border-radius: 8px;
+    padding: 10px 8px;
+}
+.travis-stat-value {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--dash-accent);
+}
+.travis-stat-label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--dash-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+}
+
+.travis-section-title {
+    padding: 8px 16px 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--dash-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.travis-payment-list {
+    padding: 0 16px 8px;
+}
+.travis-payment-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--dash-border);
+    font-size: 0.85rem;
+}
+.travis-payment-row:last-child { border-bottom: none; }
+.travis-pm-name { color: var(--dash-text); }
+.travis-pm-count {
+    font-weight: 700;
+    color: var(--dash-accent);
+    background: rgba(242,195,0,0.15);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+}
+
+.travis-bookings-list {
+    padding: 0 16px 12px;
+}
+.travis-booking-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--dash-border);
+    font-size: 0.82rem;
+}
+.travis-booking-row:last-child { border-bottom: none; }
+.travis-bk-plate {
+    font-weight: 600;
+    color: var(--dash-text);
+    font-family: monospace;
+}
+.travis-bk-status {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+.badge-planned { background: rgba(96,165,250,0.2); color: #60a5fa; }
+.badge-active { background: rgba(52,211,153,0.2); color: #34d399; }
+.travis-bk-date {
+    margin-left: auto;
+    color: var(--dash-text-muted);
+    font-size: 0.75rem;
+}
+.travis-more {
+    text-align: center;
+    padding: 6px;
+    color: var(--dash-text-muted);
+    font-size: 0.8rem;
+}

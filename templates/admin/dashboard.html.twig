@@ -250,6 +250,26 @@
                 {% endif %}
             </div>
 
+            {# === TRAVIS WIDGET === #}
+            {% if travisConfigured %}
+            <div class="sidebar-widget travis-widget">
+                <div class="widget-header">
+                    <div class="widget-title">
+                        <i class="fas fa-truck"></i>
+                        <span>Travis Parking</span>
+                    </div>
+                    <a href="{{ path('admin_travis_settings') }}" class="widget-link">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                </div>
+                <div id="travis-widget-content">
+                    <div class="travis-loading">
+                        <i class="fas fa-spinner fa-spin"></i> Chargement...
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             {# === ACTIVITY WIDGET === #}
             <div class="sidebar-widget activity-widget">
                 <div class="widget-header">
@@ -334,4 +354,66 @@
 {% block javascripts %}
     {{ parent() }}
     <script src="{{ asset('js/admin-chat.js') }}"></script>
+    {% if travisConfigured %}
+    <script>
+    (function() {
+        fetch('{{ path('admin_travis_dashboard_data') }}')
+            .then(r => r.json())
+            .then(data => {
+                const container = document.getElementById('travis-widget-content');
+                if (data.error) {
+                    container.innerHTML = '<div class="travis-error"><i class="fas fa-exclamation-triangle"></i> ' + data.error + '</div>';
+                    return;
+                }
+
+                let html = '';
+
+                // Stats row
+                const s = data.stats || {};
+                html += '<div class="travis-stats">';
+                html += '<div class="travis-stat"><span class="travis-stat-value">' + (s.transactionCount || 0) + '</span><span class="travis-stat-label">Transactions</span></div>';
+                html += '<div class="travis-stat"><span class="travis-stat-value">' + (s.totalRevenue ? s.totalRevenue.toFixed(2) + '€' : '0€') + '</span><span class="travis-stat-label">CA du mois</span></div>';
+                html += '</div>';
+
+                // Payment methods
+                const pm = s.paymentMethods || {};
+                if (Object.keys(pm).length > 0) {
+                    html += '<div class="travis-section-title">Moyens de paiement</div>';
+                    html += '<div class="travis-payment-list">';
+                    for (const [method, count] of Object.entries(pm)) {
+                        html += '<div class="travis-payment-row"><span class="travis-pm-name">' + method + '</span><span class="travis-pm-count">' + count + '</span></div>';
+                    }
+                    html += '</div>';
+                }
+
+                // Bookings
+                const bookings = data.bookings || [];
+                if (bookings.length > 0) {
+                    html += '<div class="travis-section-title">Réservations (' + bookings.length + ')</div>';
+                    html += '<div class="travis-bookings-list">';
+                    bookings.slice(0, 5).forEach(b => {
+                        const plate = b.licensePlate || b.vehicle?.licensePlate || b.plateNumber || '—';
+                        const status = b.status || '—';
+                        const date = b.startDate || b.dateFrom || b.arrivalDate || '';
+                        const shortDate = date ? new Date(date).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+                        html += '<div class="travis-booking-row">';
+                        html += '<span class="travis-bk-plate">' + plate + '</span>';
+                        html += '<span class="travis-bk-status badge-' + status + '">' + status + '</span>';
+                        if (shortDate) html += '<span class="travis-bk-date">' + shortDate + '</span>';
+                        html += '</div>';
+                    });
+                    if (bookings.length > 5) {
+                        html += '<div class="travis-more">+ ' + (bookings.length - 5) + ' autres</div>';
+                    }
+                    html += '</div>';
+                }
+
+                container.innerHTML = html || '<div class="travis-empty">Aucune donnée disponible</div>';
+            })
+            .catch(err => {
+                document.getElementById('travis-widget-content').innerHTML = '<div class="travis-error"><i class="fas fa-exclamation-triangle"></i> Erreur de connexion</div>';
+            });
+    })();
+    </script>
+    {% endif %}
 {% endblock %}

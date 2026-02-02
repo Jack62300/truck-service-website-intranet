@@ -4,6 +4,7 @@ namespace App\Controller\Admin;
 
 use App\Security\Permission;
 use App\Service\DashboardStatsService;
+use App\Service\TravisApiService;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -19,7 +20,7 @@ class DashboardController extends AbstractController
 
     #[Route('/dashboard', name: 'admin_dashboard', methods: ['GET'])]
     #[IsGranted(Permission::ADMIN_DASHBOARD)]
-    public function index(DashboardStatsService $statsService): Response
+    public function index(DashboardStatsService $statsService, TravisApiService $travisApi): Response
     {
         // Get cached statistics
         $stats = $statsService->getStats();
@@ -153,6 +154,7 @@ class DashboardController extends AbstractController
                     ['label' => $t->trans('admin_menu.config.fire_equipment'), 'route' => 'admin_fire_equipments_index', 'icon' => 'fas fa-fire-extinguisher'],
                     ['label' => $t->trans('admin_menu.config.system_logs'), 'route' => 'admin_action_log_index', 'icon' => 'fas fa-server'],
                     ['label' => 'Types de blocage', 'route' => 'admin_blockage_type_index', 'icon' => 'fas fa-truck'],
+                    ['label' => 'Travis API', 'route' => 'admin_travis_settings', 'icon' => 'fas fa-truck'],
                 ],
             ],
         ];
@@ -175,6 +177,7 @@ class DashboardController extends AbstractController
             'menuCategories' => $menuCategories,
             'connectedUsers' => $connectedUsers,
             'disconnectedUsers' => $disconnectedUsers,
+            'travisConfigured' => $travisApi->isConfigured(),
         ]);
     }
 }
