@@ -60,31 +60,35 @@
             </div>
         </div>
 
-        {# Hours Calculator Widget #}
-        <div class="home-widget hours-calculator-widget">
+        {# Parking Duration Calculator Widget #}
+        <div class="home-widget parking-calc-widget">
             <div class="widget-header">
-                <i class="fas fa-clock"></i>
-                <h3>Calcul Forfaits</h3>
+                <i class="fas fa-calendar-alt"></i>
+                <h3>Simulateur Parking</h3>
             </div>
             <div class="widget-body">
-                <div class="hours-input-group">
-                    <label>Nombre d'heures total</label>
-                    <div class="input-with-icon">
-                        <input type="number" id="hours-input" class="form-control" min="1" placeholder="Ex: 96">
-                        <span class="input-icon">h</span>
+                <div class="parking-calc-dates">
+                    <div class="parking-calc-date-group">
+                        <label><i class="fas fa-sign-in-alt"></i> Date d'entrée</label>
+                        <input type="datetime-local" id="parking-entry-date" class="form-control parking-date-input">
+                    </div>
+                    <div class="parking-calc-date-group">
+                        <label><i class="fas fa-sign-out-alt"></i> Date de sortie</label>
+                        <input type="datetime-local" id="parking-exit-date" class="form-control parking-date-input">
                     </div>
                 </div>
-                <button type="button" id="calculate-hours-btn" class="calculate-btn">
-                    <i class="fas fa-calculator"></i> Calculer
-                </button>
-                <div id="hours-result" class="hours-result" style="display: none;">
+                <div id="parking-calc-duration" class="parking-calc-duration" style="display: none;">
+                    <i class="fas fa-hourglass-half"></i>
+                    <span id="parking-duration-text"></span>
+                </div>
+                <div id="parking-calc-result" class="hours-result" style="display: none;">
                     <div class="hours-result-title">
                         <i class="fas fa-receipt"></i> Forfaits recommandés
                     </div>
-                    <div id="hours-result-list" class="hours-result-list"></div>
+                    <div id="parking-result-list" class="hours-result-list"></div>
                     <div class="hours-result-total">
                         <span>Total</span>
-                        <span id="hours-total-price">0,00 €</span>
+                        <span id="parking-total-price">0,00 €</span>
                     </div>
                 </div>
             </div>
@@ -227,7 +231,7 @@
 
         vatInput.addEventListener('input', calculateVAT);
 
-        // ===== HOURS CALCULATOR =====
+        // ===== PARKING DURATION CALCULATOR =====
         const parkingRates = [
             {% for rate in parkingRates %}
             {
@@ -237,41 +241,32 @@
                 maxHours: {{ rate.maxHours ?? 0 }}
             }{% if not loop.last %},{% endif %}
             {% endfor %}
-        ].filter(r => r.maxHours > 0); // Only rates with maxHours defined
+        ].filter(r => r.maxHours > 0);
 
-        const hoursInput = document.getElementById('hours-input');
-        const calculateBtn = document.getElementById('calculate-hours-btn');
-        const hoursResult = document.getElementById('hours-result');
-        const hoursResultList = document.getElementById('hours-result-list');
-        const hoursTotalPrice = document.getElementById('hours-total-price');
+        const entryDate = document.getElementById('parking-entry-date');
+        const exitDate = document.getElementById('parking-exit-date');
+        const durationDiv = document.getElementById('parking-calc-duration');
+        const durationText = document.getElementById('parking-duration-text');
+        const parkingResult = document.getElementById('parking-calc-result');
+        const parkingResultList = document.getElementById('parking-result-list');
+        const parkingTotalPrice = document.getElementById('parking-total-price');
 
         function calculateOptimalRates(totalHours) {
             if (parkingRates.length === 0) return [];
-
-            // Sort rates by maxHours descending (largest first)
             const sortedRates = [...parkingRates].sort((a, b) => b.maxHours - a.maxHours);
-
             let remaining = totalHours;
             const result = [];
 
             while (remaining > 0) {
-                // Find the best rate for remaining hours
-                // First, try to find a rate that exactly covers or is the smallest that covers remaining
                 let bestRate = null;
-
-                // Find smallest rate that can cover remaining hours
                 const coveringRates = sortedRates.filter(r => r.maxHours >= remaining);
                 if (coveringRates.length > 0) {
-                    // Get the smallest one that covers
                     bestRate = coveringRates.reduce((a, b) => a.maxHours < b.maxHours ? a : b);
                     remaining = 0;
                 } else {
-                    // No rate covers remaining, use the largest rate
                     bestRate = sortedRates[0];
                     remaining -= bestRate.maxHours;
                 }
-
-                // Add to result
                 const existing = result.find(r => r.rate.name === bestRate.name);
                 if (existing) {
                     existing.count++;
@@ -279,24 +274,39 @@
                     result.push({ rate: bestRate, count: 1 });
                 }
             }
-
             return result;
         }
 
-        calculateBtn.addEventListener('click', function() {
-            const hours = parseInt(hoursInput.value) || 0;
+        function calculateParking() {
+            const entry = entryDate.value ? new Date(entryDate.value) : null;
+            const exit = exitDate.value ? new Date(exitDate.value) : null;
 
-            if (hours <= 0) {
-                hoursResult.style.display = 'none';
+            if (!entry || !exit || exit <= entry) {
+                durationDiv.style.display = 'none';
+                parkingResult.style.display = 'none';
                 return;
             }
 
-            const optimal = calculateOptimalRates(hours);
+            const diffMs = exit - entry;
+            const totalHours = Math.ceil(diffMs / (1000 * 60 * 60));
+            const days = Math.floor(totalHours / 24);
+            const hours = totalHours % 24;
+
+            let durationStr = '';
+            if (days > 0) durationStr += days + ' jour' + (days > 1 ? 's' : '');
+            if (days > 0 && hours > 0) durationStr += ' et ';
+            if (hours > 0 || days === 0) durationStr += hours + ' heure' + (hours > 1 ? 's' : '');
+            durationStr += ' (' + totalHours + 'h total)';
+
+            durationText.textContent = durationStr;
+            durationDiv.style.display = 'flex';
+
+            const optimal = calculateOptimalRates(totalHours);
 
             if (optimal.length === 0) {
-                hoursResultList.innerHTML = '<div class="no-rates">Aucun forfait configuré avec des heures</div>';
-                hoursTotalPrice.textContent = '0,00 €';
-                hoursResult.style.display = 'block';
+                parkingResultList.innerHTML = '<div class="no-rates">Aucun forfait configuré avec des heures</div>';
+                parkingTotalPrice.textContent = '0,00 €';
+                parkingResult.style.display = 'block';
                 return;
             }
 
@@ -315,17 +325,13 @@
                 `;
             });
 
-            hoursResultList.innerHTML = html;
-            hoursTotalPrice.textContent = total.toFixed(2).replace('.', ',') + ' €';
-            hoursResult.style.display = 'block';
-        });
+            parkingResultList.innerHTML = html;
+            parkingTotalPrice.textContent = total.toFixed(2).replace('.', ',') + ' €';
+            parkingResult.style.display = 'block';
+        }
 
-        // Calculate on Enter key
-        hoursInput.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                calculateBtn.click();
-            }
-        });
+        entryDate.addEventListener('change', calculateParking);
+        exitDate.addEventListener('change', calculateParking);
     });
     </script>
 {% endblock %}
