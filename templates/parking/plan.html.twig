@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         :root {
             /* TWV Base Colors */
@@ -534,6 +535,101 @@
             border-color: var(--twv-yellow);
         }
 
+        /* LAPI Scanner */
+        .lapi-scan-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .lapi-scan-row input[type="text"] {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        .btn-scan {
+            padding: 0 18px;
+            background: var(--twv-yellow);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-scan:hover {
+            background: #e0b000;
+            box-shadow: 0 0 15px var(--twv-yellow-glow);
+        }
+        .btn-scan:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .lapi-camera-container {
+            display: none;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+        .lapi-camera-container.active {
+            display: block;
+        }
+        .lapi-camera-container video {
+            width: 100%;
+            display: block;
+            border-radius: 10px;
+        }
+        .lapi-camera-container canvas {
+            display: none;
+        }
+        .lapi-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 60px;
+            border: 2px dashed var(--twv-yellow);
+            border-radius: 8px;
+            pointer-events: none;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+        }
+        .lapi-controls {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+        .lapi-controls .btn {
+            flex: 1;
+        }
+        .lapi-status {
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--twv-yellow);
+            padding: 8px;
+            display: none;
+        }
+        .lapi-status.active {
+            display: block;
+        }
+        .lapi-status .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid var(--twv-yellow);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
         .modal-options {
             display: flex;
             flex-wrap: wrap;
@@ -873,7 +969,25 @@
                 <div class="spot-location" id="modal-spot-location">--</div>
                 <div class="spot-type" id="modal-spot-type"></div>
             </div>
-            <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
+            <div class="lapi-scan-row">
+                <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
+                <button type="button" class="btn-scan" id="btn-lapi" onclick="lapiToggleCamera()" title="Scanner une plaque">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
+
+            <div class="lapi-camera-container" id="lapi-camera">
+                <video id="lapi-video" autoplay playsinline muted></video>
+                <canvas id="lapi-canvas"></canvas>
+                <div class="lapi-guide"></div>
+            </div>
+            <div class="lapi-controls" id="lapi-controls" style="display:none;">
+                <button type="button" class="btn btn-primary" onclick="lapiCapture()"><i class="fas fa-crosshairs"></i> Capturer</button>
+                <button type="button" class="btn btn-secondary" onclick="lapiStop()">Fermer</button>
+            </div>
+            <div class="lapi-status" id="lapi-status">
+                <span class="spinner"></span> Analyse de la plaque en cours...
+            </div>
 
             <div class="modal-options">
                 <div class="modal-option">
@@ -1236,6 +1350,7 @@
         }
 
         function closeModal() {
+            lapiStop();
             document.getElementById('modal-overlay').classList.remove('active');
             currentSpot = null;
         }
@@ -1543,6 +1658,117 @@
         document.getElementById('modal-overlay').addEventListener('click', (e) => {
             if (e.target === e.currentTarget) closeModal();
         });
+
+        // ============================================
+        // LAPI — Scanner de plaques (Tesseract.js)
+        // ============================================
+        let lapiStream = null;
+        let lapiWorker = null;
+
+        async function lapiGetWorker() {
+            if (!lapiWorker) {
+                lapiWorker = await Tesseract.createWorker('fra', 1, {
+                    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+                    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+                });
+                await lapiWorker.setParameters({
+                    tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ',
+                    tessedit_pageseg_mode: '7',
+                });
+            }
+            return lapiWorker;
+        }
+
+        async function lapiToggleCamera() {
+            const container = document.getElementById('lapi-camera');
+            if (container.classList.contains('active')) {
+                lapiStop();
+                return;
+            }
+
+            try {
+                const video = document.getElementById('lapi-video');
+                lapiStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                video.srcObject = lapiStream;
+                container.classList.add('active');
+                document.getElementById('lapi-controls').style.display = 'flex';
+            } catch (err) {
+                alert('Impossible d\'accéder à la caméra. Vérifiez les permissions.');
+                console.error('Camera error:', err);
+            }
+        }
+
+        function lapiStop() {
+            if (lapiStream) {
+                lapiStream.getTracks().forEach(t => t.stop());
+                lapiStream = null;
+            }
+            const video = document.getElementById('lapi-video');
+            if (video) video.srcObject = null;
+
+            document.getElementById('lapi-camera').classList.remove('active');
+            document.getElementById('lapi-controls').style.display = 'none';
+            document.getElementById('lapi-status').classList.remove('active');
+        }
+
+        async function lapiCapture() {
+            const video = document.getElementById('lapi-video');
+            const canvas = document.getElementById('lapi-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Capturer la zone du guide (centre de la vidéo)
+            const vw = video.videoWidth;
+            const vh = video.videoHeight;
+            const cropW = Math.floor(vw * 0.8);
+            const cropH = Math.floor(vh * 0.25);
+            const cropX = Math.floor((vw - cropW) / 2);
+            const cropY = Math.floor((vh - cropH) / 2);
+
+            canvas.width = cropW;
+            canvas.height = cropH;
+
+            // Dessiner la zone croppée
+            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+            // Pré-traitement: niveaux de gris + contraste fort
+            const imageData = ctx.getImageData(0, 0, cropW, cropH);
+            const data = imageData.data;
+            for (let i = 0; i < data.length; i += 4) {
+                let gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+                // Binarisation avec seuil adaptatif
+                gray = gray > 128 ? 255 : 0;
+                data[i] = data[i+1] = data[i+2] = gray;
+            }
+            ctx.putImageData(imageData, 0, 0);
+
+            // Afficher le statut
+            document.getElementById('lapi-status').classList.add('active');
+            document.getElementById('btn-lapi').disabled = true;
+
+            try {
+                const worker = await lapiGetWorker();
+                const { data: result } = await worker.recognize(canvas);
+
+                let plate = result.text.trim().toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')  // Garder que alphanum
+                    .replace(/(.{2,3})(\d{3})(.{2,3})/, '$1-$2-$3');  // Format XX-000-XX
+
+                if (plate.length >= 4) {
+                    document.getElementById('modal-input').value = plate;
+                    lapiStop();
+                } else {
+                    alert('Plaque non reconnue. Réessayez avec un meilleur cadrage.');
+                }
+            } catch (err) {
+                console.error('OCR error:', err);
+                alert('Erreur lors de l\'analyse. Réessayez.');
+            } finally {
+                document.getElementById('lapi-status').classList.remove('active');
+                document.getElementById('btn-lapi').disabled = false;
+            }
+        }
     </script>
 </body>
 </html>
