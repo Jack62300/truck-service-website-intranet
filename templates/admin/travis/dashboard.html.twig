@@ -1,0 +1,245 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Travis - Tableau de bord{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-form-twv.css') }}">
+	<style>
+		.travis-dashboard { min-height: calc(100vh - 100px); padding: 2.5rem 0; background: var(--bg-main); }
+		.travis-dashboard .container-lg { max-width: 1200px; }
+
+		.travis-top-stats {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 1.25rem;
+			margin-bottom: 2rem;
+		}
+		.travis-stat-card {
+			background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+			border: 1px solid var(--border-color);
+			border-radius: 12px;
+			padding: 1.5rem;
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			transition: all 0.3s ease;
+		}
+		.travis-stat-card:hover {
+			border-color: var(--twv-yellow);
+			box-shadow: 0 8px 30px rgba(242, 195, 0, 0.15);
+		}
+		.travis-stat-icon {
+			width: 50px; height: 50px;
+			border-radius: 12px;
+			display: flex; align-items: center; justify-content: center;
+			font-size: 1.3rem;
+			flex-shrink: 0;
+		}
+		.travis-stat-icon.bg-yellow { background: rgba(242,195,0,0.2); color: #f2c300; }
+		.travis-stat-icon.bg-green { background: rgba(16,185,129,0.2); color: #10b981; }
+		.travis-stat-icon.bg-blue { background: rgba(59,130,246,0.2); color: #3b82f6; }
+		.travis-stat-icon.bg-purple { background: rgba(139,92,246,0.2); color: #8b5cf6; }
+		.travis-stat-info .stat-value {
+			font-size: 1.6rem; font-weight: 800; color: var(--text-primary);
+		}
+		.travis-stat-info .stat-label {
+			font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase;
+			letter-spacing: 0.5px; font-weight: 600;
+		}
+
+		.travis-grid {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 1.5rem;
+		}
+		@media (max-width: 900px) { .travis-grid { grid-template-columns: 1fr; } }
+
+		.travis-panel {
+			background: linear-gradient(135deg, var(--bg-surface), var(--twv-gray));
+			border: 1px solid var(--border-color);
+			border-radius: 12px;
+			overflow: hidden;
+			transition: all 0.3s ease;
+		}
+		.travis-panel:hover { border-color: var(--twv-yellow); box-shadow: 0 10px 40px rgba(242,195,0,0.1); }
+
+		.travis-panel-header {
+			display: flex; justify-content: space-between; align-items: center;
+			padding: 1.25rem 1.5rem;
+			border-bottom: 1px solid var(--border-color);
+		}
+		.travis-panel-title {
+			font-size: 1rem; font-weight: 700; color: var(--twv-yellow);
+			display: flex; align-items: center; gap: 0.5rem;
+		}
+		.travis-panel-body { padding: 1rem 1.5rem; }
+
+		/* Payment methods table */
+		.payment-table { width: 100%; border-collapse: collapse; }
+		.payment-table tr { border-bottom: 1px solid var(--border-color); }
+		.payment-table tr:last-child { border-bottom: none; }
+		.payment-table td { padding: 0.75rem 0; }
+		.payment-table .pm-name {
+			font-weight: 600; color: var(--text-primary);
+			display: flex; align-items: center; gap: 0.5rem;
+		}
+		.payment-table .pm-count {
+			text-align: right; font-weight: 800; color: var(--twv-yellow);
+			font-size: 1.1rem;
+		}
+		.pm-bar {
+			height: 4px; background: rgba(242,195,0,0.15); border-radius: 2px;
+			margin-top: 4px; overflow: hidden;
+		}
+		.pm-bar-fill { height: 100%; background: var(--twv-yellow); border-radius: 2px; }
+
+		/* Bookings list */
+		.booking-row {
+			display: flex; align-items: center; gap: 1rem;
+			padding: 0.75rem 0;
+			border-bottom: 1px solid var(--border-color);
+		}
+		.booking-row:last-child { border-bottom: none; }
+		.booking-plate {
+			font-family: monospace; font-weight: 700; font-size: 1rem;
+			color: var(--text-primary);
+			background: rgba(242,195,0,0.1);
+			padding: 0.25rem 0.6rem;
+			border-radius: 6px;
+			border: 1px solid rgba(242,195,0,0.3);
+		}
+		.booking-status {
+			font-size: 0.7rem; padding: 0.2rem 0.5rem; border-radius: 4px;
+			text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;
+		}
+		.booking-status.status-planned { background: rgba(59,130,246,0.2); color: #60a5fa; }
+		.booking-status.status-active { background: rgba(16,185,129,0.2); color: #34d399; }
+		.booking-status.status-completed { background: rgba(156,163,175,0.2); color: #9ca3af; }
+		.booking-date { margin-left: auto; color: var(--text-secondary); font-size: 0.85rem; }
+
+		/* Loading & error */
+		.travis-loading-page {
+			text-align: center; padding: 4rem 2rem; color: var(--text-secondary);
+		}
+		.travis-loading-page i { font-size: 2rem; color: var(--twv-yellow); margin-bottom: 1rem; display: block; }
+		.travis-error-page {
+			text-align: center; padding: 3rem; background: rgba(239,68,68,0.1);
+			border: 1px solid rgba(239,68,68,0.3); border-radius: 12px;
+			color: #ef4444; margin-top: 1rem;
+		}
+		.travis-empty-msg { text-align: center; padding: 2rem; color: var(--text-secondary); }
+	</style>
+{% endblock %}
+
+{% block body %}
+<div class="travis-dashboard">
+	<div class="container-lg">
+
+		<div class="form-header">
+			<div>
+				<h1><i class="fas fa-truck"></i> Travis Parking</h1>
+				<p class="header-subtitle">Réservations, revenus et statistiques du mois</p>
+			</div>
+			<a href="{{ path('admin_travis_settings') }}" class="btn-back">
+				<i class="fas fa-cog"></i> Configuration
+			</a>
+		</div>
+
+		<div id="travis-content">
+			<div class="travis-loading-page">
+				<i class="fas fa-spinner fa-spin"></i>
+				Chargement des données Travis...
+			</div>
+		</div>
+
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+	(function() {
+		fetch('{{ path('admin_travis_dashboard_data') }}')
+			.then(r => r.json())
+			.then(data => {
+				const container = document.getElementById('travis-content');
+
+				if (data.error) {
+					container.innerHTML = '<div class="travis-error-page"><i class="fas fa-exclamation-triangle"></i><br>' + data.error + '</div>';
+					return;
+				}
+
+				const s = data.stats || {};
+				const bookings = data.bookings || [];
+				const pm = s.paymentMethods || {};
+				const pmTotal = Object.values(pm).reduce((a, b) => a + b, 0) || 1;
+
+				let html = '';
+
+				// Top stat cards
+				html += '<div class="travis-top-stats">';
+				html += statCard('fa-receipt', 'bg-yellow', s.transactionCount || 0, 'Transactions');
+				html += statCard('fa-euro-sign', 'bg-green', (s.totalRevenue || 0).toFixed(2) + ' €', 'CA du mois');
+				html += statCard('fa-calendar-check', 'bg-blue', bookings.filter(b => b.status === 'planned').length, 'Réservations prévues');
+				html += statCard('fa-parking', 'bg-purple', bookings.filter(b => b.status === 'active').length, 'En cours');
+				html += '</div>';
+
+				// Grid
+				html += '<div class="travis-grid">';
+
+				// Payment methods panel
+				html += '<div class="travis-panel">';
+				html += '<div class="travis-panel-header"><span class="travis-panel-title"><i class="fas fa-credit-card"></i> Moyens de paiement</span><span style="color:var(--text-secondary);font-size:0.85rem;">' + Object.keys(pm).length + ' types</span></div>';
+				html += '<div class="travis-panel-body">';
+				if (Object.keys(pm).length > 0) {
+					html += '<table class="payment-table">';
+					for (const [method, count] of Object.entries(pm)) {
+						const pct = Math.round(count / pmTotal * 100);
+						html += '<tr><td><div class="pm-name"><i class="fas fa-circle" style="font-size:0.5rem;color:var(--twv-yellow)"></i> ' + method + '</div><div class="pm-bar"><div class="pm-bar-fill" style="width:' + pct + '%"></div></div></td><td class="pm-count">' + count + '</td></tr>';
+					}
+					html += '</table>';
+				} else {
+					html += '<div class="travis-empty-msg">Aucune donnée</div>';
+				}
+				html += '</div></div>';
+
+				// Bookings panel
+				html += '<div class="travis-panel">';
+				html += '<div class="travis-panel-header"><span class="travis-panel-title"><i class="fas fa-list-alt"></i> Réservations</span><span style="color:var(--text-secondary);font-size:0.85rem;">' + bookings.length + ' total</span></div>';
+				html += '<div class="travis-panel-body">';
+				if (bookings.length > 0) {
+					bookings.slice(0, 15).forEach(b => {
+						const plate = b.licensePlate || (b.vehicle ? b.vehicle.licensePlate : null) || b.plateNumber || '—';
+						const status = b.status || 'unknown';
+						const date = b.startDate || b.dateFrom || b.arrivalDate || '';
+						const shortDate = date ? new Date(date).toLocaleDateString('fr-FR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+						html += '<div class="booking-row">';
+						html += '<span class="booking-plate">' + plate + '</span>';
+						html += '<span class="booking-status status-' + status + '">' + status + '</span>';
+						if (shortDate) html += '<span class="booking-date">' + shortDate + '</span>';
+						html += '</div>';
+					});
+					if (bookings.length > 15) {
+						html += '<div class="travis-empty-msg">+ ' + (bookings.length - 15) + ' autres réservations</div>';
+					}
+				} else {
+					html += '<div class="travis-empty-msg">Aucune réservation</div>';
+				}
+				html += '</div></div>';
+
+				html += '</div>'; // grid
+
+				container.innerHTML = html;
+			})
+			.catch(err => {
+				document.getElementById('travis-content').innerHTML = '<div class="travis-error-page"><i class="fas fa-exclamation-triangle"></i><br>Erreur de connexion à l\'API Travis</div>';
+			});
+
+		function statCard(icon, bg, value, label) {
+			return '<div class="travis-stat-card"><div class="travis-stat-icon ' + bg + '"><i class="fas ' + icon + '"></i></div><div class="travis-stat-info"><div class="stat-value">' + value + '</div><div class="stat-label">' + label + '</div></div></div>';
+		}
+	})();
+	</script>
+{% endblock %}

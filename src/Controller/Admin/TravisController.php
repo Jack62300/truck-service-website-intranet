@@ -42,6 +42,17 @@ class TravisController extends AbstractController
         ]);
     }
 
+    #[Route('/dashboard', name: 'admin_travis_dashboard', methods: ['GET'])]
+    public function dashboard(TravisApiService $travisApi): Response
+    {
+        if (!$travisApi->isConfigured()) {
+            $this->addFlash('danger', 'Veuillez configurer l\'API Travis avant d\'accéder au tableau de bord.');
+            return $this->redirectToRoute('admin_travis_settings');
+        }
+
+        return $this->render('admin/travis/dashboard.html.twig');
+    }
+
     #[Route('/api/dashboard', name: 'admin_travis_dashboard_data', methods: ['GET'])]
     public function dashboardData(TravisApiService $travisApi): JsonResponse
     {
