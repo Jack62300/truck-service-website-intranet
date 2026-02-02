@@ -60,6 +60,36 @@
             </div>
         </div>
 
+        {# Hours Calculator Widget #}
+        <div class="home-widget hours-calculator-widget">
+            <div class="widget-header">
+                <i class="fas fa-clock"></i>
+                <h3>Calcul Forfaits</h3>
+            </div>
+            <div class="widget-body">
+                <div class="hours-input-group">
+                    <label>Nombre d'heures total</label>
+                    <div class="input-with-icon">
+                        <input type="number" id="hours-input" class="form-control" min="1" placeholder="Ex: 96">
+                        <span class="input-icon">h</span>
+                    </div>
+                </div>
+                <button type="button" id="calculate-hours-btn" class="calculate-btn">
+                    <i class="fas fa-calculator"></i> Calculer
+                </button>
+                <div id="hours-result" class="hours-result" style="display: none;">
+                    <div class="hours-result-title">
+                        <i class="fas fa-receipt"></i> Forfaits recommandés
+                    </div>
+                    <div id="hours-result-list" class="hours-result-list"></div>
+                    <div class="hours-result-total">
+                        <span>Total</span>
+                        <span id="hours-total-price">0,00 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {# Parking Duration Calculator Widget #}
         <div class="home-widget parking-calc-widget">
             <div class="widget-header">
@@ -231,6 +261,13 @@
 
         vatInput.addEventListener('input', calculateVAT);
 
+        // ===== HOURS CALCULATOR =====
+        const hoursInput = document.getElementById('hours-input');
+        const calculateBtn = document.getElementById('calculate-hours-btn');
+        const hoursResult = document.getElementById('hours-result');
+        const hoursResultList = document.getElementById('hours-result-list');
+        const hoursTotalPrice = document.getElementById('hours-total-price');
+
         // ===== PARKING DURATION CALCULATOR =====
         const parkingRates = [
             {% for rate in parkingRates %}
@@ -276,6 +313,41 @@
             }
             return result;
         }
+
+        calculateBtn.addEventListener('click', function() {
+            const hours = parseInt(hoursInput.value) || 0;
+            if (hours <= 0) {
+                hoursResult.style.display = 'none';
+                return;
+            }
+            const optimal = calculateOptimalRates(hours);
+            if (optimal.length === 0) {
+                hoursResultList.innerHTML = '<div class="no-rates">Aucun forfait configuré avec des heures</div>';
+                hoursTotalPrice.textContent = '0,00 €';
+                hoursResult.style.display = 'block';
+                return;
+            }
+            let html = '';
+            let total = 0;
+            optimal.forEach(item => {
+                const subtotal = item.rate.price * item.count;
+                total += subtotal;
+                html += `
+                    <div class="hours-result-item">
+                        <span class="item-qty">${item.count}x</span>
+                        <span class="item-name">${item.rate.name}</span>
+                        <span class="item-price">${subtotal.toFixed(2).replace('.', ',')} €</span>
+                    </div>
+                `;
+            });
+            hoursResultList.innerHTML = html;
+            hoursTotalPrice.textContent = total.toFixed(2).replace('.', ',') + ' €';
+            hoursResult.style.display = 'block';
+        });
+
+        hoursInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') calculateBtn.click();
+        });
 
         function calculateParking() {
             const entry = entryDate.value ? new Date(entryDate.value) : null;
