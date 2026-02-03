@@ -9,6 +9,7 @@ use App\Repository\EntryLogRepository;
 use App\Repository\PanicAlertRepository;
 use App\Security\Permission;
 use App\Service\ExportService;
+use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,79 +30,80 @@ class AnalyticsController extends AbstractController
     #[Route('/data', name: 'admin_analytics_data', methods: ['GET'])]
     public function getData(
         Request $request,
+        Connection $connection,
         IncidentReportRepository $incidentRepo,
         RoundExecutionRepository $roundRepo,
         ControleVehiculeRepository $controleRepo,
-        EntryLogRepository $entryRepo,
-        PanicAlertRepository $panicRepo,
     ): JsonResponse {
-        $period = $request->query->get('period', '30'); // days
+        $period = $request->query->get('period', '30');
         $days = min((int) $period, 365);
 
         $startDate = new \DateTimeImmutable("-{$days} days");
-        $endDate = new \DateTimeImmutable('now');
+        $startDateStr = $startDate->format('Y-m-d');
+
+        // Use native SQL for DATE() function compatibility
 
         // Incidents par jour et par type
-        $incidentsByDay = $incidentRepo->createQueryBuilder('i')
-            ->select("DATE(i.createdAt) as date, i.type, COUNT(i.id) as count")
-            ->where('i.createdAt >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('date, i.type')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $incidentsByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(created_at) as date, type, COUNT(id) as count
+             FROM incident_report
+             WHERE created_at >= :start
+             GROUP BY DATE(created_at), type
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
         // Rondes par jour et par statut
-        $roundsByDay = $roundRepo->createQueryBuilder('r')
-            ->select("DATE(r.startedAt) as date, r.status, COUNT(r.id) as count")
-            ->where('r.startedAt >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('date, r.status')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $roundsByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(started_at) as date, status, COUNT(id) as count
+             FROM round_execution
+             WHERE started_at >= :start
+             GROUP BY DATE(started_at), status
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
         // Contrôles véhicules par jour
-        $controlesByDay = $controleRepo->createQueryBuilder('c')
-            ->select("DATE(c.dateControle) as date, COUNT(c.id) as count")
-            ->where('c.dateControle >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $controlesByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(date_controle) as date, COUNT(id) as count
+             FROM controle_vehicule
+             WHERE date_controle >= :start
+             GROUP BY DATE(date_controle)
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
-        // Entrées/sorties par jour
-        $entriesByDay = $entryRepo->createQueryBuilder('e')
-            ->select("DATE(e.dateEntree) as date, COUNT(e.id) as entries")
-            ->where('e.dateEntree >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        // Entrées par jour
+        $entriesByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(date_entree) as date, COUNT(id) as entries
+             FROM entry_log
+             WHERE date_entree >= :start
+             GROUP BY DATE(date_entree)
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
-        $exitsByDay = $entryRepo->createQueryBuilder('e')
-            ->select("DATE(e.dateSortie) as date, COUNT(e.id) as exits")
-            ->where('e.dateSortie >= :start')
-            ->andWhere('e.dateSortie IS NOT NULL')
-            ->setParameter('start', $startDate)
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        // Sorties par jour
+        $exitsByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(date_sortie) as date, COUNT(id) as exits
+             FROM entry_log
+             WHERE date_sortie >= :start AND date_sortie IS NOT NULL
+             GROUP BY DATE(date_sortie)
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
         // Alertes SOS par jour
-        $panicByDay = $panicRepo->createQueryBuilder('p')
-            ->select("DATE(p.triggeredAt) as date, COUNT(p.id) as count")
-            ->where('p.triggeredAt >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('date')
-            ->orderBy('date', 'ASC')
-            ->getQuery()
-            ->getResult();
+        $panicByDay = $connection->fetchAllAssociative(
+            "SELECT DATE(triggered_at) as date, COUNT(id) as count
+             FROM panic_alert
+             WHERE triggered_at >= :start
+             GROUP BY DATE(triggered_at)
+             ORDER BY date ASC",
+            ['start' => $startDateStr]
+        );
 
-        // Statistiques agrégées
+        // Statistiques agrégées (using repositories for simplicity)
         $totalIncidents = $incidentRepo->createQueryBuilder('i')
             ->select('COUNT(i.id)')
             ->where('i.createdAt >= :start')
@@ -133,18 +135,18 @@ class AnalyticsController extends AbstractController
             ->getSingleScalarResult();
 
         // Incidents par type (pie chart)
-        $incidentsByType = $incidentRepo->createQueryBuilder('i')
-            ->select('i.type, COUNT(i.id) as count')
-            ->where('i.createdAt >= :start')
-            ->setParameter('start', $startDate)
-            ->groupBy('i.type')
-            ->getQuery()
-            ->getResult();
+        $incidentsByType = $connection->fetchAllAssociative(
+            "SELECT type, COUNT(id) as count
+             FROM incident_report
+             WHERE created_at >= :start
+             GROUP BY type",
+            ['start' => $startDateStr]
+        );
 
         return $this->json([
             'period' => $days,
             'startDate' => $startDate->format('Y-m-d'),
-            'endDate' => $endDate->format('Y-m-d'),
+            'endDate' => (new \DateTimeImmutable('now'))->format('Y-m-d'),
             'summary' => [
                 'totalIncidents' => (int) $totalIncidents,
                 'totalRounds' => (int) $totalRounds,
@@ -175,12 +177,24 @@ class AnalyticsController extends AbstractController
         $categories = [];
         foreach ($data as $row) {
             $cat = $row[$groupField] ?? 'other';
+            $dateKey = $row['date'] instanceof \DateTimeInterface
+                ? $row['date']->format('Y-m-d')
+                : (string) $row['date'];
+
             if (!isset($categories[$cat])) {
                 $categories[$cat] = array_fill_keys($dates, 0);
             }
-            if (isset($categories[$cat][$row['date']])) {
-                $categories[$cat][$row['date']] = (int) $row['count'];
+            if (isset($categories[$cat][$dateKey])) {
+                $categories[$cat][$dateKey] = (int) $row['count'];
             }
+        }
+
+        // If no data, return empty structure
+        if (empty($categories)) {
+            return [
+                'labels' => $dates,
+                'datasets' => [],
+            ];
         }
 
         return [
@@ -203,8 +217,11 @@ class AnalyticsController extends AbstractController
         }
 
         foreach ($data as $row) {
-            if (isset($values[$row['date']])) {
-                $values[$row['date']] = (int) $row['count'];
+            $dateKey = $row['date'] instanceof \DateTimeInterface
+                ? $row['date']->format('Y-m-d')
+                : (string) $row['date'];
+            if (isset($values[$dateKey])) {
+                $values[$dateKey] = (int) $row['count'];
             }
         }
 
@@ -228,14 +245,20 @@ class AnalyticsController extends AbstractController
         }
 
         foreach ($entries as $row) {
-            if (isset($entryValues[$row['date']])) {
-                $entryValues[$row['date']] = (int) $row['entries'];
+            $dateKey = $row['date'] instanceof \DateTimeInterface
+                ? $row['date']->format('Y-m-d')
+                : (string) $row['date'];
+            if (isset($entryValues[$dateKey])) {
+                $entryValues[$dateKey] = (int) $row['entries'];
             }
         }
 
         foreach ($exits as $row) {
-            if (isset($exitValues[$row['date']])) {
-                $exitValues[$row['date']] = (int) $row['exits'];
+            $dateKey = $row['date'] instanceof \DateTimeInterface
+                ? $row['date']->format('Y-m-d')
+                : (string) $row['date'];
+            if (isset($exitValues[$dateKey])) {
+                $exitValues[$dateKey] = (int) $row['exits'];
             }
         }
 
