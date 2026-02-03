@@ -35,13 +35,14 @@ class AnalyticsController extends AbstractController
         RoundExecutionRepository $roundRepo,
         ControleVehiculeRepository $controleRepo,
     ): JsonResponse {
-        $period = $request->query->get('period', '30');
-        $days = min((int) $period, 365);
+        try {
+            $period = $request->query->get('period', '30');
+            $days = min((int) $period, 365);
 
-        $startDate = new \DateTimeImmutable("-{$days} days");
-        $startDateStr = $startDate->format('Y-m-d 00:00:00');
+            $startDate = new \DateTimeImmutable("-{$days} days");
+            $startDateStr = $startDate->format('Y-m-d 00:00:00');
 
-        // Use native SQL for DATE() function compatibility
+            // Use native SQL for DATE() function compatibility
 
         // Incidents par jour et par type
         $incidentsByDay = $connection->fetchAllAssociative(
@@ -143,20 +144,10 @@ class AnalyticsController extends AbstractController
             ['start' => $startDateStr]
         );
 
-        // Debug: count total records in each table (all time)
-        $debugCounts = [
-            'incidents_all' => $connection->fetchOne("SELECT COUNT(*) FROM incident_report"),
-            'rounds_all' => $connection->fetchOne("SELECT COUNT(*) FROM round_execution"),
-            'controles_all' => $connection->fetchOne("SELECT COUNT(*) FROM controle_vehicule"),
-            'entries_all' => $connection->fetchOne("SELECT COUNT(*) FROM entry_log"),
-            'panic_all' => $connection->fetchOne("SELECT COUNT(*) FROM panic_alert"),
-        ];
-
         return $this->json([
             'period' => $days,
             'startDate' => $startDate->format('Y-m-d'),
             'endDate' => (new \DateTimeImmutable('now'))->format('Y-m-d'),
-            'debug' => $debugCounts,
             'summary' => [
                 'totalIncidents' => (int) $totalIncidents,
                 'totalRounds' => (int) $totalRounds,
@@ -173,6 +164,13 @@ class AnalyticsController extends AbstractController
                 'panicByDay' => $this->formatSimpleTimeSeries($panicByDay, $startDate, $days),
             ],
         ]);
+        } catch (\Throwable $e) {
+            return $this->json([
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ], 500);
+        }
     }
 
     private function formatTimeSeriesData(array $data, string $groupField, \DateTimeImmutable $startDate, int $days): array
