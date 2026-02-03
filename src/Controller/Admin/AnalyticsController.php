@@ -96,10 +96,10 @@ class AnalyticsController extends AbstractController
 
         // Alertes SOS par jour
         $panicByDay = $connection->fetchAllAssociative(
-            "SELECT DATE(triggered_at) as date, COUNT(id) as count
+            "SELECT DATE(created_at) as date, COUNT(id) as count
              FROM panic_alert
-             WHERE triggered_at >= :start
-             GROUP BY DATE(triggered_at)
+             WHERE created_at >= :start
+             GROUP BY DATE(created_at)
              ORDER BY date ASC",
             ['start' => $startDateStr]
         );
