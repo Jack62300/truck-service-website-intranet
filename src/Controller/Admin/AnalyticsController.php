@@ -333,7 +333,7 @@ class AnalyticsController extends AbstractController
                 $i->getCreatedAt()?->format('d/m/Y H:i') ?? '',
                 $this->translateCategory($i->getType()),
                 $i->getTitle() ?? '',
-                $i->getAuthor()?->getFullName() ?? '',
+                $i->getAuthor() ? $i->getAuthor()->getPrenom() . ' ' . $i->getAuthor()->getNom() : '',
                 $i->getLocation() ?? '',
             ];
         }
@@ -381,7 +381,7 @@ class AnalyticsController extends AbstractController
                 $r->getStartedAt()?->format('d/m/Y H:i') ?? '',
                 $r->getCompletedAt()?->format('d/m/Y H:i') ?? '',
                 $r->getRoute()?->getName() ?? '',
-                $r->getAgent()?->getFullName() ?? '',
+                $r->getAgent() ? $r->getAgent()->getPrenom() . ' ' . $r->getAgent()->getNom() : '',
                 $this->translateCategory($r->getStatus() ?? ''),
                 $duration,
             ];
@@ -421,7 +421,7 @@ class AnalyticsController extends AbstractController
         foreach ($controles as $c) {
             $rows[] = [
                 $c->getDateControle()?->format('d/m/Y H:i') ?? '',
-                $c->getAgent()?->getFullName() ?? '',
+                $c->getAgent() ? $c->getAgent()->getPrenom() . ' ' . $c->getAgent()->getNom() : '',
                 $c->getImmatriculation() ?? '',
                 $c->getMarque() ?? '',
                 $c->isConforme() ? 'Oui' : 'Non',
