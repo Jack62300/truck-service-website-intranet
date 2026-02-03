@@ -39,7 +39,7 @@ class AnalyticsController extends AbstractController
         $days = min((int) $period, 365);
 
         $startDate = new \DateTimeImmutable("-{$days} days");
-        $startDateStr = $startDate->format('Y-m-d');
+        $startDateStr = $startDate->format('Y-m-d 00:00:00');
 
         // Use native SQL for DATE() function compatibility
 
@@ -143,10 +143,20 @@ class AnalyticsController extends AbstractController
             ['start' => $startDateStr]
         );
 
+        // Debug: count total records in each table (all time)
+        $debugCounts = [
+            'incidents_all' => $connection->fetchOne("SELECT COUNT(*) FROM incident_report"),
+            'rounds_all' => $connection->fetchOne("SELECT COUNT(*) FROM round_execution"),
+            'controles_all' => $connection->fetchOne("SELECT COUNT(*) FROM controle_vehicule"),
+            'entries_all' => $connection->fetchOne("SELECT COUNT(*) FROM entry_log"),
+            'panic_all' => $connection->fetchOne("SELECT COUNT(*) FROM panic_alert"),
+        ];
+
         return $this->json([
             'period' => $days,
             'startDate' => $startDate->format('Y-m-d'),
             'endDate' => (new \DateTimeImmutable('now'))->format('Y-m-d'),
+            'debug' => $debugCounts,
             'summary' => [
                 'totalIncidents' => (int) $totalIncidents,
                 'totalRounds' => (int) $totalRounds,
