@@ -1,5 +1,6 @@
 /**
  * Admin Chat Live - Système de chat instantané pour administrateurs
+ * Supporte Mercure (WebSocket) avec fallback sur polling AJAX
  */
 
 class AdminChat {
@@ -12,9 +13,12 @@ class AdminChat {
         this.lastMessageId = 0;
         this.pollingInterval = null;
         this.isPolling = false;
-        this.pollingDelay = 1500; // 1.5 secondes pour plus de fluidité
+        this.pollingDelay = 3000; // 3 secondes (fallback only)
         this.messageQueue = [];
         this.isProcessingQueue = false;
+        this.eventSource = null;
+        this.useMercure = false;
+        this.currentUserId = null;
 
         if (!this.chatContainer || !this.chatForm || !this.chatInput) {
             console.warn('Admin chat elements not found');
@@ -24,12 +28,17 @@ class AdminChat {
         this.init();
     }
 
-    init() {
+    async init() {
         // Charger les messages initiaux
-        this.loadMessages();
+        await this.loadMessages();
 
-        // Démarrer le polling
-        this.startPolling();
+        // Tenter la connexion Mercure
+        await this.initMercure();
+
+        // Si Mercure échoue, utiliser le polling
+        if (!this.useMercure) {
+            this.startPolling();
+        }
 
         // Écouter le formulaire
         this.chatForm.addEventListener('submit', (e) => {
@@ -58,7 +67,6 @@ class AdminChat {
                 this.toggleEmojiPicker();
             });
 
-            // Gérer les clics sur les emojis
             document.querySelectorAll('.emoji-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
                     const emoji = e.currentTarget.dataset.emoji;
@@ -67,12 +75,74 @@ class AdminChat {
                 });
             });
 
-            // Fermer le picker en cliquant en dehors
             document.addEventListener('click', (e) => {
                 if (!this.emojiPicker.contains(e.target) && e.target !== this.emojiToggleBtn) {
                     this.closeEmojiPicker();
                 }
             });
+        }
+    }
+
+    async initMercure() {
+        try {
+            const response = await fetch('/admin/chat/mercure-config');
+            const config = await response.json();
+
+            if (!config.enabled || !config.url) {
+                console.log('Mercure not configured, using polling fallback');
+                return;
+            }
+
+            this.currentUserId = config.userId;
+
+            // Construire l'URL EventSource
+            const url = new URL(config.url);
+            url.searchParams.append('topic', config.topic);
+
+            this.eventSource = new EventSource(url, { withCredentials: true });
+
+            this.eventSource.onopen = () => {
+                console.log('Mercure connected - real-time chat enabled');
+                this.useMercure = true;
+                this.stopPolling();
+                this.updateConnectionStatus(true);
+            };
+
+            this.eventSource.onmessage = (event) => {
+                try {
+                    const payload = JSON.parse(event.data);
+                    if (payload.type === 'new_message' && payload.data) {
+                        const msg = payload.data;
+                        // Ajouter isCurrentUser basé sur l'ID de l'auteur
+                        msg.isCurrentUser = msg.authorId === this.currentUserId;
+                        this.lastMessageId = Math.max(this.lastMessageId, msg.id);
+                        this.addMessageToChat(msg, true);
+                        this.scrollToBottom(true);
+                    }
+                } catch (e) {
+                    console.error('Mercure message parse error:', e);
+                }
+            };
+
+            this.eventSource.onerror = (error) => {
+                console.warn('Mercure connection error, falling back to polling');
+                this.useMercure = false;
+                this.updateConnectionStatus(false);
+                this.eventSource.close();
+                this.eventSource = null;
+                this.startPolling();
+            };
+
+        } catch (error) {
+            console.warn('Failed to init Mercure:', error);
+        }
+    }
+
+    updateConnectionStatus(realtime) {
+        const statusDot = document.querySelector('.admin-chat-status .status-dot');
+        if (statusDot) {
+            statusDot.style.background = realtime ? '#10b981' : '#f59e0b';
+            statusDot.title = realtime ? 'Temps réel (WebSocket)' : 'Polling (3s)';
         }
     }
 
@@ -93,12 +163,10 @@ class AdminChat {
 
         this.chatInput.value = text.substring(0, start) + emoji + text.substring(end);
 
-        // Repositionner le curseur après l'emoji
         const newPos = start + emoji.length;
         this.chatInput.setSelectionRange(newPos, newPos);
         this.chatInput.focus();
 
-        // Trigger input event pour l'auto-resize
         this.chatInput.dispatchEvent(new Event('input'));
     }
 
@@ -109,22 +177,18 @@ class AdminChat {
             const data = await response.json();
 
             if (data.success && data.messages.length > 0) {
-                // Masquer l'état vide si présent
                 const emptyState = this.chatContainer.querySelector('.chat-empty-state');
                 if (emptyState) {
                     emptyState.remove();
                 }
 
-                // Ajouter les messages à la queue pour un affichage fluide
                 data.messages.forEach(msg => {
                     this.messageQueue.push(msg);
                     this.lastMessageId = Math.max(this.lastMessageId, msg.id);
                 });
 
-                // Traiter la queue
                 this.processMessageQueue(lastId === 0);
 
-                // Scroll vers le bas si nouveaux messages
                 if (lastId > 0) {
                     this.scrollToBottom(true);
                 }
@@ -145,7 +209,6 @@ class AdminChat {
             const msg = this.messageQueue.shift();
             this.addMessageToChat(msg, !isInitialLoad);
 
-            // Petit délai pour l'animation fluide (seulement pour les nouveaux messages)
             if (!isInitialLoad && this.messageQueue.length > 0) {
                 await new Promise(resolve => setTimeout(resolve, 50));
             }
@@ -155,12 +218,15 @@ class AdminChat {
     }
 
     startPolling() {
-        if (this.pollingInterval) {
+        if (this.pollingInterval || this.useMercure) {
             return;
         }
 
+        console.log('Starting polling fallback');
+        this.updateConnectionStatus(false);
+
         this.pollingInterval = setInterval(() => {
-            if (!this.isPolling) {
+            if (!this.isPolling && !this.useMercure) {
                 this.poll();
             }
         }, this.pollingDelay);
@@ -203,12 +269,17 @@ class AdminChat {
             const data = await response.json();
 
             if (data.success) {
-                // Le message sera ajouté par le polling
                 this.chatInput.value = '';
                 this.chatInput.style.height = 'auto';
 
-                // Poll immédiatement pour récupérer le message
-                this.poll();
+                // Si pas de Mercure, le message sera ajouté par la réponse ou le polling
+                if (!this.useMercure && data.message) {
+                    // Vérifier si le message n'existe pas déjà
+                    if (!document.querySelector(`[data-message-id="${data.message.id}"]`)) {
+                        this.addMessageToChat(data.message, true);
+                        this.scrollToBottom(true);
+                    }
+                }
             } else {
                 alert('Erreur: ' + (data.error || 'Impossible d\'envoyer le message'));
             }
@@ -219,7 +290,6 @@ class AdminChat {
     }
 
     addMessageToChat(msg, animate = true) {
-        // Vérifier si le message existe déjà
         if (document.querySelector(`[data-message-id="${msg.id}"]`)) {
             return;
         }
@@ -265,7 +335,6 @@ class AdminChat {
             messageEl.appendChild(avatarEl);
         }
 
-        // Animation d'apparition fluide
         if (animate) {
             messageEl.classList.add('fade-in');
         }
@@ -305,6 +374,10 @@ class AdminChat {
 
     destroy() {
         this.stopPolling();
+        if (this.eventSource) {
+            this.eventSource.close();
+            this.eventSource = null;
+        }
     }
 }
 

@@ -153,6 +153,7 @@ class DashboardController extends AbstractController
                     ['label' => $t->trans('admin_menu.config.fire_equipment_types'), 'route' => 'admin_fire_types_index', 'icon' => 'fas fa-fire'],
                     ['label' => $t->trans('admin_menu.config.fire_equipment'), 'route' => 'admin_fire_equipments_index', 'icon' => 'fas fa-fire-extinguisher'],
                     ['label' => $t->trans('admin_menu.config.system_logs'), 'route' => 'admin_action_log_index', 'icon' => 'fas fa-server'],
+                    ['label' => 'Analytics', 'route' => 'admin_analytics', 'icon' => 'fas fa-chart-line'],
                     ['label' => 'Types de blocage', 'route' => 'admin_blockage_type_index', 'icon' => 'fas fa-truck'],
                     ['label' => 'Travis Parking', 'route' => 'admin_travis_dashboard', 'icon' => 'fas fa-truck'],
                 ],

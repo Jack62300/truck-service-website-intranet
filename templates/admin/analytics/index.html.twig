@@ -1,0 +1,400 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Analytics - Tableau de bord{% endblock %}
+
+{% block stylesheets %}
+	{{ parent() }}
+	<link rel="stylesheet" href="{{ asset('css/admin-analytics.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="analytics-container">
+	<div class="container-fluid">
+
+		<div class="analytics-header">
+			<div>
+				<h1><i class="fas fa-chart-line"></i> Analytics</h1>
+				<p class="header-subtitle">Statistiques et tendances de l'activité</p>
+			</div>
+			<div class="analytics-controls">
+				<select id="period-select" class="form-select">
+					<option value="7">7 derniers jours</option>
+					<option value="30" selected>30 derniers jours</option>
+					<option value="90">90 derniers jours</option>
+					<option value="180">6 mois</option>
+					<option value="365">1 an</option>
+				</select>
+				<div class="dropdown">
+					<button type="button" class="btn-secondary-twv dropdown-toggle" data-bs-toggle="dropdown">
+						<i class="fas fa-download"></i> Export
+					</button>
+					<ul class="dropdown-menu dropdown-menu-end">
+						<li><h6 class="dropdown-header">Incidents</h6></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('incidents', 'csv')"><i class="fas fa-file-csv"></i> CSV</a></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('incidents', 'excel')"><i class="fas fa-file-excel"></i> Excel</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><h6 class="dropdown-header">Rondes</h6></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('rounds', 'csv')"><i class="fas fa-file-csv"></i> CSV</a></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('rounds', 'excel')"><i class="fas fa-file-excel"></i> Excel</a></li>
+						<li><hr class="dropdown-divider"></li>
+						<li><h6 class="dropdown-header">Contrôles</h6></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('controles', 'csv')"><i class="fas fa-file-csv"></i> CSV</a></li>
+						<li><a class="dropdown-item" href="#" onclick="exportData('controles', 'excel')"><i class="fas fa-file-excel"></i> Excel</a></li>
+					</ul>
+				</div>
+				<button type="button" id="refresh-btn" class="btn-secondary-twv">
+					<i class="fas fa-sync-alt"></i>
+				</button>
+			</div>
+		</div>
+
+		<!-- Summary Cards -->
+		<div class="analytics-summary" id="summary-cards">
+			<div class="summary-card">
+				<div class="summary-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div>
+				<div class="summary-content">
+					<span class="summary-value" id="total-incidents">-</span>
+					<span class="summary-label">Incidents</span>
+				</div>
+			</div>
+			<div class="summary-card">
+				<div class="summary-icon bg-green"><i class="fas fa-route"></i></div>
+				<div class="summary-content">
+					<span class="summary-value" id="total-rounds">-</span>
+					<span class="summary-label">Rondes</span>
+				</div>
+			</div>
+			<div class="summary-card">
+				<div class="summary-icon bg-blue"><i class="fas fa-percentage"></i></div>
+				<div class="summary-content">
+					<span class="summary-value" id="round-rate">-</span>
+					<span class="summary-label">Taux complétion</span>
+				</div>
+			</div>
+			<div class="summary-card">
+				<div class="summary-icon bg-purple"><i class="fas fa-car"></i></div>
+				<div class="summary-content">
+					<span class="summary-value" id="total-controles">-</span>
+					<span class="summary-label">Contrôles</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Charts Grid -->
+		<div class="charts-grid">
+
+			<!-- Incidents par jour -->
+			<div class="chart-card chart-large">
+				<div class="chart-header">
+					<h3><i class="fas fa-file-alt"></i> Incidents par jour</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="incidents-chart"></canvas>
+				</div>
+			</div>
+
+			<!-- Incidents par type -->
+			<div class="chart-card">
+				<div class="chart-header">
+					<h3><i class="fas fa-pie-chart"></i> Types d'incidents</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="incidents-type-chart"></canvas>
+				</div>
+			</div>
+
+			<!-- Rondes par jour -->
+			<div class="chart-card chart-large">
+				<div class="chart-header">
+					<h3><i class="fas fa-route"></i> Rondes par jour</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="rounds-chart"></canvas>
+				</div>
+			</div>
+
+			<!-- Contrôles véhicules -->
+			<div class="chart-card">
+				<div class="chart-header">
+					<h3><i class="fas fa-car"></i> Contrôles véhicules</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="controles-chart"></canvas>
+				</div>
+			</div>
+
+			<!-- Entrées/Sorties -->
+			<div class="chart-card chart-large">
+				<div class="chart-header">
+					<h3><i class="fas fa-exchange-alt"></i> Entrées / Sorties</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="entries-chart"></canvas>
+				</div>
+			</div>
+
+			<!-- Alertes SOS -->
+			<div class="chart-card">
+				<div class="chart-header">
+					<h3><i class="fas fa-bell"></i> Alertes SOS</h3>
+				</div>
+				<div class="chart-body">
+					<canvas id="panic-chart"></canvas>
+				</div>
+			</div>
+
+		</div>
+
+	</div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+	<script>
+	const CHART_COLORS = {
+		yellow: '#f2c300',
+		green: '#10b981',
+		blue: '#3b82f6',
+		red: '#ef4444',
+		purple: '#8b5cf6',
+		orange: '#f97316',
+		teal: '#14b8a6',
+		pink: '#ec4899',
+		gray: '#6b7280',
+	};
+
+	const charts = {};
+
+	async function loadAnalytics() {
+		const period = document.getElementById('period-select').value;
+
+		try {
+			const response = await fetch(`{{ path('admin_analytics_data') }}?period=${period}`);
+			const data = await response.json();
+
+			// Update summary cards
+			document.getElementById('total-incidents').textContent = data.summary.totalIncidents;
+			document.getElementById('total-rounds').textContent = data.summary.totalRounds;
+			document.getElementById('round-rate').textContent = data.summary.roundCompletionRate + '%';
+			document.getElementById('total-controles').textContent = data.summary.totalControles;
+
+			// Render charts
+			renderIncidentsChart(data.charts.incidentsByDay);
+			renderIncidentsTypeChart(data.charts.incidentsByType);
+			renderRoundsChart(data.charts.roundsByDay);
+			renderControlesChart(data.charts.controlesByDay);
+			renderEntriesChart(data.charts.entriesExitsByDay);
+			renderPanicChart(data.charts.panicByDay);
+
+		} catch (error) {
+			console.error('Failed to load analytics:', error);
+		}
+	}
+
+	function formatDateLabels(labels) {
+		return labels.map(d => {
+			const date = new Date(d);
+			return date.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+		});
+	}
+
+	function renderIncidentsChart(data) {
+		const ctx = document.getElementById('incidents-chart').getContext('2d');
+		if (charts.incidents) charts.incidents.destroy();
+
+		const colors = [CHART_COLORS.red, CHART_COLORS.orange, CHART_COLORS.yellow, CHART_COLORS.purple];
+
+		charts.incidents = new Chart(ctx, {
+			type: 'bar',
+			data: {
+				labels: formatDateLabels(data.labels),
+				datasets: data.datasets.map((ds, i) => ({
+					label: ds.label,
+					data: ds.data,
+					backgroundColor: colors[i % colors.length],
+					borderRadius: 4,
+				}))
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { position: 'top' } },
+				scales: {
+					x: { stacked: true, grid: { display: false } },
+					y: { stacked: true, beginAtZero: true }
+				}
+			}
+		});
+	}
+
+	function renderIncidentsTypeChart(data) {
+		const ctx = document.getElementById('incidents-type-chart').getContext('2d');
+		if (charts.incidentsType) charts.incidentsType.destroy();
+
+		charts.incidentsType = new Chart(ctx, {
+			type: 'doughnut',
+			data: {
+				labels: data.labels,
+				datasets: [{
+					data: data.data,
+					backgroundColor: [CHART_COLORS.red, CHART_COLORS.orange, CHART_COLORS.yellow, CHART_COLORS.purple],
+					borderWidth: 0
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { position: 'bottom' } }
+			}
+		});
+	}
+
+	function renderRoundsChart(data) {
+		const ctx = document.getElementById('rounds-chart').getContext('2d');
+		if (charts.rounds) charts.rounds.destroy();
+
+		const statusColors = {
+			'Terminée': CHART_COLORS.green,
+			'En cours': CHART_COLORS.blue,
+			'Abandonnée': CHART_COLORS.red,
+		};
+
+		charts.rounds = new Chart(ctx, {
+			type: 'bar',
+			data: {
+				labels: formatDateLabels(data.labels),
+				datasets: data.datasets.map(ds => ({
+					label: ds.label,
+					data: ds.data,
+					backgroundColor: statusColors[ds.label] || CHART_COLORS.gray,
+					borderRadius: 4,
+				}))
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { position: 'top' } },
+				scales: {
+					x: { stacked: true, grid: { display: false } },
+					y: { stacked: true, beginAtZero: true }
+				}
+			}
+		});
+	}
+
+	function renderControlesChart(data) {
+		const ctx = document.getElementById('controles-chart').getContext('2d');
+		if (charts.controles) charts.controles.destroy();
+
+		charts.controles = new Chart(ctx, {
+			type: 'line',
+			data: {
+				labels: formatDateLabels(data.labels),
+				datasets: [{
+					label: 'Contrôles',
+					data: data.data,
+					borderColor: CHART_COLORS.purple,
+					backgroundColor: 'rgba(139, 92, 246, 0.1)',
+					fill: true,
+					tension: 0.3
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { display: false } },
+				scales: {
+					x: { grid: { display: false } },
+					y: { beginAtZero: true }
+				}
+			}
+		});
+	}
+
+	function renderEntriesChart(data) {
+		const ctx = document.getElementById('entries-chart').getContext('2d');
+		if (charts.entries) charts.entries.destroy();
+
+		charts.entries = new Chart(ctx, {
+			type: 'line',
+			data: {
+				labels: formatDateLabels(data.labels),
+				datasets: [
+					{
+						label: 'Entrées',
+						data: data.entries,
+						borderColor: CHART_COLORS.green,
+						backgroundColor: 'rgba(16, 185, 129, 0.1)',
+						fill: true,
+						tension: 0.3
+					},
+					{
+						label: 'Sorties',
+						data: data.exits,
+						borderColor: CHART_COLORS.red,
+						backgroundColor: 'rgba(239, 68, 68, 0.1)',
+						fill: true,
+						tension: 0.3
+					}
+				]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { position: 'top' } },
+				scales: {
+					x: { grid: { display: false } },
+					y: { beginAtZero: true }
+				}
+			}
+		});
+	}
+
+	function renderPanicChart(data) {
+		const ctx = document.getElementById('panic-chart').getContext('2d');
+		if (charts.panic) charts.panic.destroy();
+
+		charts.panic = new Chart(ctx, {
+			type: 'bar',
+			data: {
+				labels: formatDateLabels(data.labels),
+				datasets: [{
+					label: 'Alertes SOS',
+					data: data.data,
+					backgroundColor: CHART_COLORS.red,
+					borderRadius: 4
+				}]
+			},
+			options: {
+				responsive: true,
+				maintainAspectRatio: false,
+				plugins: { legend: { display: false } },
+				scales: {
+					x: { grid: { display: false } },
+					y: { beginAtZero: true }
+				}
+			}
+		});
+	}
+
+	// Event listeners
+	document.getElementById('period-select').addEventListener('change', loadAnalytics);
+	document.getElementById('refresh-btn').addEventListener('click', loadAnalytics);
+
+	// Export function
+	function exportData(type, format) {
+		const period = document.getElementById('period-select').value;
+		const urls = {
+			incidents: '{{ path('admin_analytics_export_incidents') }}',
+			rounds: '{{ path('admin_analytics_export_rounds') }}',
+			controles: '{{ path('admin_analytics_export_controles') }}'
+		};
+		window.location.href = `${urls[type]}?period=${period}&format=${format}`;
+	}
+
+	// Initial load
+	loadAnalytics();
+	</script>
+{% endblock %}
