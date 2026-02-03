@@ -9,8 +9,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mercure\HubInterface;
-use Symfony\Component\Mercure\Update;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -21,7 +19,6 @@ class AdminChatController extends AbstractController
     public function __construct(
         private readonly AdminChatMessageRepository $chatRepo,
         private readonly EntityManagerInterface $em,
-        private readonly ?HubInterface $mercureHub = null,
     ) {}
 
     /**
@@ -98,34 +95,18 @@ class AdminChatController extends AbstractController
         $this->em->persist($message);
         $this->em->flush();
 
-        $messageData = [
-            'id' => $message->getId(),
-            'message' => $message->getMessage(),
-            'authorId' => $user->getId(),
-            'authorName' => $user->getPrenom() . ' ' . $user->getNom(),
-            'authorAvatar' => $user->getAvatarName()
-                ? '/uploads/avatars/' . $user->getAvatarName()
-                : '/images/avatar-default.png',
-            'createdAt' => $message->getCreatedAt()->format('Y-m-d H:i:s'),
-        ];
-
-        // Publish to Mercure if available
-        if ($this->mercureHub) {
-            try {
-                $update = new Update(
-                    'admin-chat',
-                    json_encode(['type' => 'new_message', 'data' => $messageData]),
-                    private: true
-                );
-                $this->mercureHub->publish($update);
-            } catch (\Throwable $e) {
-                // Mercure not available, fallback to polling
-            }
-        }
-
         return $this->json([
             'success' => true,
-            'message' => array_merge($messageData, ['isCurrentUser' => true]),
+            'message' => [
+                'id' => $message->getId(),
+                'message' => $message->getMessage(),
+                'authorName' => $user->getPrenom() . ' ' . $user->getNom(),
+                'authorAvatar' => $user->getAvatarName()
+                    ? '/uploads/avatars/' . $user->getAvatarName()
+                    : '/images/avatar-default.png',
+                'createdAt' => $message->getCreatedAt()->format('Y-m-d H:i:s'),
+                'isCurrentUser' => true,
+            ],
         ]);
     }
 
@@ -145,16 +126,15 @@ class AdminChatController extends AbstractController
     }
 
     /**
-     * Get Mercure hub URL for WebSocket connection
+     * Get Mercure hub URL for WebSocket connection (disabled for now)
      */
     #[Route('/mercure-config', name: 'admin_chat_mercure_config', methods: ['GET'])]
     public function getMercureConfig(): JsonResponse
     {
-        $mercureUrl = $_ENV['MERCURE_PUBLIC_URL'] ?? null;
-
+        // Mercure disabled - using polling fallback
         return $this->json([
-            'enabled' => $mercureUrl !== null && $this->mercureHub !== null,
-            'url' => $mercureUrl,
+            'enabled' => false,
+            'url' => null,
             'topic' => 'admin-chat',
             'userId' => $this->getUser()?->getId(),
         ]);

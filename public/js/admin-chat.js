@@ -1,6 +1,6 @@
 /**
  * Admin Chat Live - Système de chat instantané pour administrateurs
- * Supporte Mercure (WebSocket) avec fallback sur polling AJAX
+ * Utilise le polling AJAX (Mercure WebSocket disponible en option future)
  */
 
 class AdminChat {
@@ -13,12 +13,9 @@ class AdminChat {
         this.lastMessageId = 0;
         this.pollingInterval = null;
         this.isPolling = false;
-        this.pollingDelay = 3000; // 3 secondes (fallback only)
+        this.pollingDelay = 2000; // 2 secondes
         this.messageQueue = [];
         this.isProcessingQueue = false;
-        this.eventSource = null;
-        this.useMercure = false;
-        this.currentUserId = null;
 
         if (!this.chatContainer || !this.chatForm || !this.chatInput) {
             console.warn('Admin chat elements not found');
@@ -28,17 +25,12 @@ class AdminChat {
         this.init();
     }
 
-    async init() {
+    init() {
         // Charger les messages initiaux
-        await this.loadMessages();
+        this.loadMessages();
 
-        // Tenter la connexion Mercure
-        await this.initMercure();
-
-        // Si Mercure échoue, utiliser le polling
-        if (!this.useMercure) {
-            this.startPolling();
-        }
+        // Démarrer le polling
+        this.startPolling();
 
         // Écouter le formulaire
         this.chatForm.addEventListener('submit', (e) => {
@@ -80,69 +72,6 @@ class AdminChat {
                     this.closeEmojiPicker();
                 }
             });
-        }
-    }
-
-    async initMercure() {
-        try {
-            const response = await fetch('/admin/chat/mercure-config');
-            const config = await response.json();
-
-            if (!config.enabled || !config.url) {
-                console.log('Mercure not configured, using polling fallback');
-                return;
-            }
-
-            this.currentUserId = config.userId;
-
-            // Construire l'URL EventSource
-            const url = new URL(config.url);
-            url.searchParams.append('topic', config.topic);
-
-            this.eventSource = new EventSource(url, { withCredentials: true });
-
-            this.eventSource.onopen = () => {
-                console.log('Mercure connected - real-time chat enabled');
-                this.useMercure = true;
-                this.stopPolling();
-                this.updateConnectionStatus(true);
-            };
-
-            this.eventSource.onmessage = (event) => {
-                try {
-                    const payload = JSON.parse(event.data);
-                    if (payload.type === 'new_message' && payload.data) {
-                        const msg = payload.data;
-                        // Ajouter isCurrentUser basé sur l'ID de l'auteur
-                        msg.isCurrentUser = msg.authorId === this.currentUserId;
-                        this.lastMessageId = Math.max(this.lastMessageId, msg.id);
-                        this.addMessageToChat(msg, true);
-                        this.scrollToBottom(true);
-                    }
-                } catch (e) {
-                    console.error('Mercure message parse error:', e);
-                }
-            };
-
-            this.eventSource.onerror = (error) => {
-                console.warn('Mercure connection error, falling back to polling');
-                this.useMercure = false;
-                this.updateConnectionStatus(false);
-                this.eventSource.close();
-                this.eventSource = null;
-                this.startPolling();
-            };
-
-        } catch (error) {
-            console.warn('Failed to init Mercure:', error);
-        }
-    }
-
-    updateConnectionStatus(realtime) {
-        const statusDot = document.querySelector('.admin-chat-status .status-dot');
-        if (statusDot) {
-            statusDot.style.background = realtime ? '#10b981' : '#f59e0b';
-            statusDot.title = realtime ? 'Temps réel (WebSocket)' : 'Polling (3s)';
         }
     }
 
@@ -218,15 +147,12 @@ class AdminChat {
     }
 
     startPolling() {
-        if (this.pollingInterval || this.useMercure) {
+        if (this.pollingInterval) {
             return;
         }
 
-        console.log('Starting polling fallback');
-        this.updateConnectionStatus(false);
-
         this.pollingInterval = setInterval(() => {
-            if (!this.isPolling && !this.useMercure) {
+            if (!this.isPolling) {
                 this.poll();
             }
         }, this.pollingDelay);
@@ -272,14 +198,8 @@ class AdminChat {
                 this.chatInput.value = '';
                 this.chatInput.style.height = 'auto';
 
-                // Si pas de Mercure, le message sera ajouté par la réponse ou le polling
-                if (!this.useMercure && data.message) {
-                    // Vérifier si le message n'existe pas déjà
-                    if (!document.querySelector(`[data-message-id="${data.message.id}"]`)) {
-                        this.addMessageToChat(data.message, true);
-                        this.scrollToBottom(true);
-                    }
-                }
+                // Poll immédiatement pour récupérer le message
+                this.poll();
             } else {
                 alert('Erreur: ' + (data.error || 'Impossible d\'envoyer le message'));
             }
@@ -374,10 +294,6 @@ class AdminChat {
 
     destroy() {
         this.stopPolling();
-        if (this.eventSource) {
-            this.eventSource.close();
-            this.eventSource = null;
-        }
     }
 }
 
