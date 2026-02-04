@@ -54,6 +54,44 @@ class PassageConsigneRepository extends ServiceEntityRepository
     }
 
     /**
+     * Find unread consignes for a specific user (in their sector)
+     */
+    public function findUnreadByUser(\App\Entity\User $user): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.createdBy', 'u')->addSelect('u')
+            ->leftJoin('p.validations', 'v')->addSelect('v')
+            ->where('p.sector = :sector')
+            ->andWhere('NOT EXISTS (
+                SELECT 1 FROM App\Entity\ConsigneValidation cv
+                WHERE cv.consigne = p AND cv.user = :user
+            )')
+            ->setParameter('sector', $user->getSector())
+            ->setParameter('user', $user)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Count unread consignes for a specific user
+     */
+    public function countUnreadByUser(\App\Entity\User $user): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.sector = :sector')
+            ->andWhere('NOT EXISTS (
+                SELECT 1 FROM App\Entity\ConsigneValidation cv
+                WHERE cv.consigne = p AND cv.user = :user
+            )')
+            ->setParameter('sector', $user->getSector())
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Find consignes by sector with pagination
      */
     public function findBySectorPaginated(string $sector, int $page = 1, int $limit = 20): array

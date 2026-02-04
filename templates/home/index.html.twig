@@ -15,6 +15,51 @@
         <p class="home-date">{{ "now"|format_datetime('full', 'none', locale='fr') }}</p>
     </div>
 
+    {# Unread Consignes Notifications #}
+    {% if unreadConsignes is defined and unreadConsignes|length > 0 %}
+    <div class="consignes-alert-section">
+        <div class="consignes-alert-header">
+            <div class="consignes-alert-icon">
+                <i class="fas fa-bell"></i>
+                <span class="consignes-alert-badge">{{ unreadConsignes|length }}</span>
+            </div>
+            <div class="consignes-alert-title">
+                <h2>Consignes non lues</h2>
+                <p>Vous avez {{ unreadConsignes|length }} consigne{{ unreadConsignes|length > 1 ? 's' : '' }} à valider</p>
+            </div>
+            <a href="{{ path('app_consignes') }}" class="consignes-alert-viewall">
+                Voir toutes <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        <div class="consignes-alert-list">
+            {% for consigne in unreadConsignes|slice(0, 5) %}
+            <div class="consigne-notification">
+                <div class="consigne-notification-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <div class="consigne-notification-content">
+                    <h4 class="consigne-notification-title">{{ consigne.titre }}</h4>
+                    <p class="consigne-notification-meta">
+                        <span><i class="fas fa-user"></i> {{ consigne.createdBy.fullName }}</span>
+                        <span><i class="fas fa-clock"></i> {{ consigne.createdAt|date('d/m/Y à H:i') }}</span>
+                    </p>
+                </div>
+                <a href="{{ path('app_consignes') }}#consigne-{{ consigne.id }}" class="consigne-notification-action">
+                    <i class="fas fa-eye"></i> Voir
+                </a>
+            </div>
+            {% endfor %}
+            {% if unreadConsignes|length > 5 %}
+            <div class="consignes-more">
+                <a href="{{ path('app_consignes') }}">
+                    <i class="fas fa-ellipsis-h"></i> Et {{ unreadConsignes|length - 5 }} autre{{ (unreadConsignes|length - 5) > 1 ? 's' : '' }}...
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
     {# Widgets Row #}
     <div class="home-widgets-row">
         {# VAT Calculator Widget #}

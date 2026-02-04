@@ -21,14 +21,22 @@ final class HomeController extends AbstractController
     #[Route('/', name: 'app_home')]
     public function index(
         QuickAccessButtonRepository $quickAccessRepository,
-        ParkingRateRepository $parkingRateRepository
+        ParkingRateRepository $parkingRateRepository,
+        PassageConsigneRepository $consigneRepository
     ): Response {
         $quickAccessButtons = $quickAccessRepository->findAllActive();
         $parkingRates = $parkingRateRepository->findAllActive();
 
+        // Récupérer les consignes non lues pour l'utilisateur connecté
+        $unreadConsignes = [];
+        if ($this->getUser()) {
+            $unreadConsignes = $consigneRepository->findUnreadByUser($this->getUser());
+        }
+
         return $this->render('home/index.html.twig', [
             'quickAccessButtons' => $quickAccessButtons,
             'parkingRates' => $parkingRates,
+            'unreadConsignes' => $unreadConsignes,
         ]);
     }
 
