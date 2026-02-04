@@ -660,5 +660,6 @@
 {% endblock %}
 
 {% block javascripts %}
+{{ parent() }}
 <script src="{{ asset('js/cash_register.js') }}"></script>
 {% endblock %}

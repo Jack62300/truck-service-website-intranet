@@ -341,6 +341,7 @@
 {% endblock %}
 
 {% block javascripts %}
+{{ parent() }}
 <script>
 const closureId = {{ closure.id }};
 
