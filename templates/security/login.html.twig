@@ -61,31 +61,6 @@ body {
     z-index: -1;
 }
 
-/* Golden accent line along diagonal */
-.diagonal-accent {
-    position: absolute;
-    top: 0;
-    right: -100px;
-    bottom: 0;
-    width: 100px;
-    overflow: hidden;
-    z-index: 3;
-    pointer-events: none;
-}
-
-.diagonal-accent::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 4px;
-    height: 150%;
-    background: linear-gradient(180deg, #f2c300 0%, #d9ae00 50%, #f2c300 100%);
-    transform-origin: top left;
-    transform: rotate(6.5deg);
-    box-shadow: 0 0 20px rgba(242, 195, 0, 0.6),
-                0 0 40px rgba(242, 195, 0, 0.3);
-}
 
 .brand-content {
     text-align: center;
@@ -406,7 +381,6 @@ body {
 
     <!-- Left Panel -->
     <div class="login-left">
-        <div class="diagonal-accent"></div>
         <div class="brand-content">
             <div class="brand-logo">
                 <img src="{{ asset('images/favicon-48.png') }}" alt="TWV">
