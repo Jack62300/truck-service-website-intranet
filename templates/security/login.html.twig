@@ -48,7 +48,7 @@ body {
     z-index: -2;
 }
 
-/* Dark overlay on top of background */
+/* Dark overlay on top of background - animated gradient */
 .login-left::after {
     content: '';
     position: absolute;
@@ -56,9 +56,29 @@ body {
     left: 0;
     bottom: 0;
     right: -100px;
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.6) 100%);
+    background: linear-gradient(135deg,
+        rgba(0, 0, 0, 0.85) 0%,
+        rgba(20, 20, 40, 0.7) 25%,
+        rgba(0, 0, 0, 0.75) 50%,
+        rgba(40, 30, 0, 0.7) 75%,
+        rgba(0, 0, 0, 0.85) 100%
+    );
+    background-size: 400% 400%;
     clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%);
     z-index: -1;
+    animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 
@@ -78,6 +98,20 @@ body {
     align-items: center;
     justify-content: center;
     border: 2px solid rgba(242, 195, 0, 0.2);
+    animation: logoPulse 3s ease-in-out infinite;
+}
+
+@keyframes logoPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(242, 195, 0, 0.4),
+                    0 0 20px rgba(242, 195, 0, 0.1);
+        border-color: rgba(242, 195, 0, 0.2);
+    }
+    50% {
+        box-shadow: 0 0 0 15px rgba(242, 195, 0, 0),
+                    0 0 40px rgba(242, 195, 0, 0.3);
+        border-color: rgba(242, 195, 0, 0.5);
+    }
 }
 
 .brand-logo img {
