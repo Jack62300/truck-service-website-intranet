@@ -45,6 +45,7 @@ class MainLogRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('m')
             ->leftJoin('m.createdBy', 'cb')->addSelect('cb')
             ->leftJoin('m.closedBy', 'clb')->addSelect('clb')
+            ->leftJoin('m.entries', 'e')->addSelect('e')
             ->orderBy('m.shiftStartAt', 'DESC')
             ->setMaxResults($limit)
             ->getQuery()

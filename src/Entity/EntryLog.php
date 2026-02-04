@@ -6,6 +6,11 @@ use App\Repository\EntryLogRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EntryLogRepository::class)]
+#[ORM\Table(name: 'entry_log', indexes: [
+    new ORM\Index(columns: ['date_entree'], name: 'idx_entry_log_date_entree'),
+    new ORM\Index(columns: ['date_sortie'], name: 'idx_entry_log_date_sortie'),
+    new ORM\Index(columns: ['present'], name: 'idx_entry_log_present'),
+])]
 class EntryLog
 {
     #[ORM\Id]

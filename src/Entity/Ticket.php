@@ -8,6 +8,11 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TicketRepository::class)]
+#[ORM\Table(name: 'ticket', indexes: [
+    new ORM\Index(columns: ['status'], name: 'idx_ticket_status'),
+    new ORM\Index(columns: ['created_at'], name: 'idx_ticket_created_at'),
+    new ORM\Index(columns: ['created_by_id'], name: 'idx_ticket_created_by'),
+])]
 class Ticket
 {
     public const STATUS_NOUVELLE_DEMANDE = 'nouvelle_demande';

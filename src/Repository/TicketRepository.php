@@ -17,6 +17,9 @@ class TicketRepository extends ServiceEntityRepository
     public function findByUser(User $user): array
     {
         return $this->createQueryBuilder('t')
+            ->leftJoin('t.category', 'c')
+            ->leftJoin('t.messages', 'm')
+            ->addSelect('c', 'm')
             ->andWhere('t.createdBy = :user')
             ->setParameter('user', $user)
             ->orderBy('t.createdAt', 'DESC')

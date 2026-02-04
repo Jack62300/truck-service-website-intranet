@@ -8,7 +8,10 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ControleVehiculeRepository::class)]
-#[ORM\Table(name: 'controle_vehicule')]
+#[ORM\Table(name: 'controle_vehicule', indexes: [
+    new ORM\Index(columns: ['date_controle'], name: 'idx_controle_date'),
+    new ORM\Index(columns: ['valide'], name: 'idx_controle_valide'),
+])]
 class ControleVehicule
 {
     #[ORM\Id]

@@ -6,6 +6,10 @@ use App\Repository\TicketMessageRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: TicketMessageRepository::class)]
+#[ORM\Table(name: 'ticket_message', indexes: [
+    new ORM\Index(columns: ['ticket_id'], name: 'idx_ticket_message_ticket'),
+    new ORM\Index(columns: ['created_at'], name: 'idx_ticket_message_created_at'),
+])]
 class TicketMessage
 {
     #[ORM\Id]

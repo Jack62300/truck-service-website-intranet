@@ -17,6 +17,10 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 use Scheb\TwoFactorBundle\Model\Google\TwoFactorInterface as GoogleTwoFactorInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
+#[ORM\Table(name: 'user', indexes: [
+    new ORM\Index(columns: ['is_active'], name: 'idx_user_is_active'),
+    new ORM\Index(columns: ['email'], name: 'idx_user_email'),
+])]
 #[UniqueEntity(fields: ['email'], message: 'Cet email est déjà utilisé.')]
 #[Vich\Uploadable]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, GoogleTwoFactorInterface

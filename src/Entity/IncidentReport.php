@@ -9,7 +9,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: IncidentReportRepository::class)]
-#[ORM\Table(name: 'incident_report')]
+#[ORM\Table(name: 'incident_report', indexes: [
+    new ORM\Index(columns: ['type'], name: 'idx_incident_type'),
+    new ORM\Index(columns: ['occurred_at'], name: 'idx_incident_occurred_at'),
+    new ORM\Index(columns: ['created_at'], name: 'idx_incident_created_at'),
+    new ORM\Index(columns: ['is_finalized'], name: 'idx_incident_is_finalized'),
+])]
 class IncidentReport
 {
     // =======================
