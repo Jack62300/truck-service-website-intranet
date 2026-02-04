@@ -22,40 +22,69 @@ body {
     min-height: 100vh;
 }
 
-/* ========== LEFT PANEL ========== */
+/* ========== LEFT PANEL WITH DIAGONAL ========== */
 .login-left {
     flex: 1;
-    background: url('{{ asset('images/twv-parking-bg.jpg') }}') center center / cover no-repeat;
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 40px;
-    position: relative;
-    overflow: hidden;
+    padding-right: 80px;
+    overflow: visible;
+    z-index: 2;
 }
 
-/* Overlay sombre pour lisibilité */
+/* Background image layer with diagonal cut */
 .login-left::before {
     content: '';
     position: absolute;
     top: 0;
     left: 0;
-    right: 0;
     bottom: 0;
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.7) 100%);
-    z-index: 1;
+    right: -100px;
+    background: url('{{ asset('images/twv-parking-bg.jpg') }}') center center / cover no-repeat;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%);
+    z-index: -2;
 }
 
-/* Accent doré en bas */
+/* Dark overlay on top of background */
 .login-left::after {
     content: '';
     position: absolute;
-    bottom: 0;
+    top: 0;
     left: 0;
-    right: 0;
-    height: 4px;
-    background: linear-gradient(90deg, transparent, #f2c300, transparent);
-    z-index: 2;
+    bottom: 0;
+    right: -100px;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0.6) 100%);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 100px) 100%, 0 100%);
+    z-index: -1;
+}
+
+/* Golden accent line along diagonal */
+.diagonal-accent {
+    position: absolute;
+    top: 0;
+    right: -100px;
+    bottom: 0;
+    width: 100px;
+    overflow: hidden;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.diagonal-accent::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 150%;
+    background: linear-gradient(180deg, #f2c300 0%, #d9ae00 50%, #f2c300 100%);
+    transform-origin: top left;
+    transform: rotate(6.5deg);
+    box-shadow: 0 0 20px rgba(242, 195, 0, 0.6),
+                0 0 40px rgba(242, 195, 0, 0.3);
 }
 
 .brand-content {
@@ -127,83 +156,6 @@ body {
     font-size: 14px;
 }
 
-/* ========== DIAGONAL DIVIDER ========== */
-.login-divider {
-    position: relative;
-    width: 80px;
-    background: transparent;
-    margin-left: -40px;
-    margin-right: -40px;
-    z-index: 20;
-}
-
-/* Partie gauche de la découpe (image) */
-.login-divider::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 50%;
-    height: 100%;
-    background: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.6) 100%);
-    clip-path: polygon(0 0, 100% 5%, 100% 95%, 0 100%);
-}
-
-/* Partie droite de la découpe (formulaire) */
-.login-divider::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 50%;
-    height: 100%;
-    background: #111;
-    clip-path: polygon(0 5%, 100% 0, 100% 100%, 0 95%);
-}
-
-/* Ligne dorée centrale */
-.login-divider-line {
-    position: absolute;
-    top: 5%;
-    bottom: 5%;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 3px;
-    background: linear-gradient(180deg,
-        transparent 0%,
-        #f2c300 10%,
-        #f2c300 90%,
-        transparent 100%
-    );
-    z-index: 25;
-    box-shadow: 0 0 15px rgba(242, 195, 0, 0.5),
-                0 0 30px rgba(242, 195, 0, 0.3);
-}
-
-/* Effet de "couture" avec des points */
-.login-divider-dots {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 20px;
-    z-index: 26;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-    padding: 8% 0;
-}
-
-.login-divider-dots span {
-    width: 6px;
-    height: 6px;
-    background: #f2c300;
-    border-radius: 50%;
-    box-shadow: 0 0 8px rgba(242, 195, 0, 0.6);
-}
-
 /* ========== RIGHT PANEL ========== */
 .login-right {
     flex: 1;
@@ -213,6 +165,7 @@ body {
     justify-content: center;
     padding: 40px;
     position: relative;
+    z-index: 1;
 }
 
 .login-box {
@@ -423,10 +376,6 @@ body {
         display: none;
     }
 
-    .login-divider {
-        display: none;
-    }
-
     .login-right {
         flex: 1;
     }
@@ -457,6 +406,7 @@ body {
 
     <!-- Left Panel -->
     <div class="login-left">
+        <div class="diagonal-accent"></div>
         <div class="brand-content">
             <div class="brand-logo">
                 <img src="{{ asset('images/favicon-48.png') }}" alt="TWV">
@@ -478,21 +428,6 @@ body {
                     <span>Gestion des équipes</span>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Diagonal Divider -->
-    <div class="login-divider">
-        <div class="login-divider-line"></div>
-        <div class="login-divider-dots">
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
-            <span></span>
         </div>
     </div>
 
