@@ -195,9 +195,27 @@
                         </div>
                     </div>
                     <div class="parking-extras">
-                        <span><i class="fas fa-cubes"></i> {{ stats.parkingCales }}</span>
-                        <span><i class="fas fa-trailer"></i> {{ stats.parkingRemorques }}</span>
-                        <span><i class="fas fa-broom"></i> {{ stats.parkingSales }}</span>
+                        <div class="extra-card extra-cales">
+                            <div class="extra-icon"><i class="fas fa-cubes"></i></div>
+                            <div class="extra-data">
+                                <span class="extra-value">{{ stats.parkingCales }}</span>
+                                <span class="extra-label">Cales</span>
+                            </div>
+                        </div>
+                        <div class="extra-card extra-remorques">
+                            <div class="extra-icon"><i class="fas fa-trailer"></i></div>
+                            <div class="extra-data">
+                                <span class="extra-value">{{ stats.parkingRemorques }}</span>
+                                <span class="extra-label">Remorques</span>
+                            </div>
+                        </div>
+                        <div class="extra-card extra-sales {% if stats.parkingSales > 0 %}has-dirty{% endif %}">
+                            <div class="extra-icon"><i class="fas fa-broom"></i></div>
+                            <div class="extra-data">
+                                <span class="extra-value">{{ stats.parkingSales }}</span>
+                                <span class="extra-label">Places sales</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
