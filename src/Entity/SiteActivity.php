@@ -6,6 +6,10 @@ use App\Repository\SiteActivityRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SiteActivityRepository::class)]
+#[ORM\Table(name: 'site_activity', indexes: [
+    new ORM\Index(columns: ['last_activity_at'], name: 'idx_site_activity_last'),
+    new ORM\Index(columns: ['alert_sent_at'], name: 'idx_site_activity_alert'),
+])]
 class SiteActivity
 {
     #[ORM\Id]

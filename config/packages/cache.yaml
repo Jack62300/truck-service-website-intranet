@@ -6,6 +6,27 @@ framework:
         default_redis_provider: '%env(REDIS_URL)%/2'
 
         pools:
+            # Cache pour activité du site (check inactivity)
             cache.activity:
                 adapter: cache.adapter.redis
                 default_lifetime: 120
+
+            # Cache pour les données statiques (catégories, fonctions, etc.)
+            cache.static_data:
+                adapter: cache.adapter.redis
+                default_lifetime: 3600  # 1 heure
+
+            # Cache pour les statistiques du dashboard
+            cache.dashboard_stats:
+                adapter: cache.adapter.redis
+                default_lifetime: 60  # 1 minute
+
+            # Cache pour les numéros de téléphone (navbar)
+            cache.phone_menu:
+                adapter: cache.adapter.redis
+                default_lifetime: 300  # 5 minutes
+
+            # Cache pour les permissions utilisateur
+            cache.user_permissions:
+                adapter: cache.adapter.redis
+                default_lifetime: 300  # 5 minutes

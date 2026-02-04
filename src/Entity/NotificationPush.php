@@ -8,9 +8,14 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: NotificationPushRepository::class)]
-#[ORM\Table(name: 'notification_push')]
-#[ORM\Index(columns: ['created_at'], name: 'idx_notification_created_at')]
-#[ORM\Index(columns: ['type'], name: 'idx_notification_type')]
+#[ORM\Table(name: 'notification_push', indexes: [
+    new ORM\Index(columns: ['created_at'], name: 'idx_notification_created_at'),
+    new ORM\Index(columns: ['type'], name: 'idx_notification_type'),
+    new ORM\Index(columns: ['target_user_id'], name: 'idx_notification_target_user'),
+    new ORM\Index(columns: ['created_by_id'], name: 'idx_notification_created_by'),
+    new ORM\Index(columns: ['is_active'], name: 'idx_notification_active'),
+    new ORM\Index(columns: ['expires_at'], name: 'idx_notification_expires'),
+])]
 class NotificationPush
 {
     public const TYPE_GENERAL = 'GENERAL';

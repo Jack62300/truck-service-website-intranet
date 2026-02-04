@@ -8,7 +8,12 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: FireControlRepository::class)]
-#[ORM\Table(name: 'fire_control')]
+#[ORM\Table(name: 'fire_control', indexes: [
+    new ORM\Index(columns: ['equipment_id'], name: 'idx_fire_control_equipment'),
+    new ORM\Index(columns: ['agent_id'], name: 'idx_fire_control_agent'),
+    new ORM\Index(columns: ['controlled_at'], name: 'idx_fire_control_date'),
+    new ORM\Index(columns: ['status'], name: 'idx_fire_control_status'),
+])]
 class FireControl
 {
     public const STATUS_OK = 'ok';

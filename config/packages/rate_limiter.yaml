@@ -1,0 +1,28 @@
+# Rate Limiting Configuration for 24/7 High-Availability
+# Protects against DDoS and abuse
+
+framework:
+    rate_limiter:
+        # Emergency API - limite très stricte car endpoint public critique
+        emergency_api:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '1 minute'
+
+        # API générales authentifiées
+        authenticated_api:
+            policy: 'sliding_window'
+            limit: 60
+            interval: '1 minute'
+
+        # Login attempts - déjà géré par security.yaml mais backup
+        login:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
+
+        # Upload de fichiers
+        upload:
+            policy: 'fixed_window'
+            limit: 10
+            interval: '1 minute'

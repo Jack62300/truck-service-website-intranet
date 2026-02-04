@@ -10,6 +10,10 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: ControleRepository::class)]
+#[ORM\Table(name: 'controle', indexes: [
+    new ORM\Index(columns: ['date_heure'], name: 'idx_controle_date_heure'),
+    new ORM\Index(columns: ['agent'], name: 'idx_controle_agent'),
+])]
 class Controle
 {
     #[ORM\Id]

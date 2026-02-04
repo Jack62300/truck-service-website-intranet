@@ -62,13 +62,29 @@ class MainLogRetentionPurgeCommand extends Command
             return Command::SUCCESS;
         }
 
-        // Suppression via remove en batch (ici on assume purge contrôlée)
+        // Suppression via remove en batch avec clear pour éviter memory leak
+        $deleted = 0;
+        $batchSize = 50; // Traiter par petits lots pour économiser la mémoire
+        $i = 0;
+
         foreach ($logs as $log) {
             $this->em->remove($log);
-        }
-        $this->em->flush();
+            $i++;
+            $deleted++;
 
-        $output->writeln(sprintf('Supprimées: %d', count($logs)));
+            // Flush et clear tous les 50 éléments pour libérer la mémoire
+            if ($i % $batchSize === 0) {
+                $this->em->flush();
+                $this->em->clear();
+                gc_collect_cycles(); // Force garbage collection
+            }
+        }
+
+        // Flush final pour les éléments restants
+        $this->em->flush();
+        $this->em->clear();
+
+        $output->writeln(sprintf('Supprimées: %d', $deleted));
 
         $this->release();
         return Command::SUCCESS;

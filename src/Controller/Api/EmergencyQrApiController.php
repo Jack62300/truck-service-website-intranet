@@ -10,6 +10,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/emergency')]
@@ -22,8 +23,21 @@ class EmergencyQrApiController extends AbstractController
         EmergencyQrCodeService $qrService,
         EmergencyQrCodeRepository $qrCodeRepo,
         EmergencyQrAlertManager $alertManager,
-        TranslationService $translationService
+        TranslationService $translationService,
+        RateLimiterFactory $emergencyApiLimiter
     ): Response {
+        // Rate limiting - protection contre les abus (basé sur IP + token)
+        $limiter = $emergencyApiLimiter->create($request->getClientIp() . '_' . $token);
+        if (false === $limiter->consume(1)->isAccepted()) {
+            if ($request->isMethod('GET')) {
+                return $this->render('emergency_qr/public/rate_limited.html.twig', [], new Response('', Response::HTTP_TOO_MANY_REQUESTS));
+            }
+            return new JsonResponse([
+                'success' => false,
+                'error' => 'Trop de requêtes. Veuillez patienter.',
+            ], Response::HTTP_TOO_MANY_REQUESTS);
+        }
+
         // 1) Validate token
         $payload = $qrService->validateToken($token);
 

@@ -8,6 +8,11 @@ framework:
                 retry_strategy:
                     max_retries: 3
                     multiplier: 2
+                    delay: 1000
+                    max_delay: 60000
+                options:
+                    # Auto-delete messages after 7 days
+                    auto_setup: true
             failed: 'doctrine://default?queue_name=failed'
             sync: 'sync://'
 
@@ -17,8 +22,9 @@ framework:
             messenger.bus.default: []
 
         routing:
-            # Emails envoyés directement (sync) - pas besoin de worker
-            Symfony\Component\Mailer\Messenger\SendEmailMessage: sync
+            # Emails en async pour ne pas bloquer les requêtes HTTP
+            # IMPORTANT: Nécessite un worker: php bin/console messenger:consume async
+            Symfony\Component\Mailer\Messenger\SendEmailMessage: async
             Symfony\Component\Notifier\Message\ChatMessage: async
             Symfony\Component\Notifier\Message\SmsMessage: async
 

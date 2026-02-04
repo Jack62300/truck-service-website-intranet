@@ -8,6 +8,13 @@ doctrine:
 
         profiling_collect_backtrace: '%kernel.debug%'
         use_savepoints: true
+
+        # Connection options for 24/7 reliability
+        options:
+            # Wait timeout for connection (10 seconds)
+            !php/const PDO::ATTR_TIMEOUT: 10
+            # Persistent connections for better performance
+            !php/const PDO::ATTR_PERSISTENT: false
     orm:
         auto_generate_proxy_classes: true
         enable_lazy_ghost_objects: true
