@@ -25,7 +25,7 @@ body {
 /* ========== LEFT PANEL ========== */
 .login-left {
     flex: 1;
-    background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+    background: url('https://truckfly-cybehwgxdra6ckdh.a03.azurefd.net/media/pois/photo_82327_72c45f04-ed1e-4589-8552-dabf0a730c60') center center / cover no-repeat;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -34,30 +34,34 @@ body {
     overflow: hidden;
 }
 
+/* Overlay sombre pour lisibilité */
 .login-left::before {
     content: '';
     position: absolute;
-    width: 600px;
-    height: 600px;
-    background: radial-gradient(circle, rgba(242, 195, 0, 0.08) 0%, transparent 70%);
-    top: -200px;
-    left: -200px;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.7) 100%);
+    z-index: 1;
 }
 
+/* Accent doré en bas */
 .login-left::after {
     content: '';
     position: absolute;
-    width: 500px;
-    height: 500px;
-    background: radial-gradient(circle, rgba(242, 195, 0, 0.05) 0%, transparent 70%);
-    bottom: -150px;
-    right: -150px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #f2c300, transparent);
+    z-index: 2;
 }
 
 .brand-content {
     text-align: center;
     position: relative;
-    z-index: 1;
+    z-index: 10;
 }
 
 .brand-logo {
