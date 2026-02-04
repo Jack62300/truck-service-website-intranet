@@ -28,10 +28,17 @@
     }
 
     function resetTimer() {
-        setLastActivity();
+        // Si le modal d'avertissement est affiché, ignorer l'activité
+        // L'utilisateur DOIT cliquer sur le bouton pour rester connecté
         if (warningShown) {
-            hideWarning();
+            return;
         }
+        setLastActivity();
+    }
+
+    function stayConnected() {
+        setLastActivity();
+        hideWarning();
     }
 
     function createWarningModal() {
@@ -304,7 +311,7 @@
         document.body.appendChild(modal);
 
         document.getElementById('idle-stay-connected').addEventListener('click', function() {
-            resetTimer();
+            stayConnected();
             // Faire une requête pour rafraîchir lastActivityAt côté serveur
             fetch(window.location.href, { method: 'HEAD' }).catch(() => {});
         });
