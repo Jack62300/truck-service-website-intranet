@@ -108,6 +108,63 @@
             opacity: 0.5;
             cursor: not-allowed;
         }
+        .btn-change-plate {
+            padding: 0.4rem 0.8rem;
+            background: var(--warning-color, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            margin-right: 0.5rem;
+        }
+        .btn-change-plate:hover {
+            background: #d97706;
+            transform: translateY(-1px);
+        }
+        .plate-edit-form {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .plate-edit-form.active {
+            display: flex;
+        }
+        .plate-edit-form input {
+            padding: 0.4rem 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-family: monospace;
+            font-weight: 600;
+            text-transform: uppercase;
+            width: 120px;
+        }
+        .btn-save-plate {
+            padding: 0.4rem 0.6rem;
+            background: var(--success-color, #22c55e);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-cancel-plate {
+            padding: 0.4rem 0.6rem;
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .loan-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-style: italic;
+            white-space: pre-line;
+        }
         .pagination {
             display: flex;
             justify-content: center;
@@ -261,7 +318,16 @@
         <div class="active-loans-grid">
             {% for loan in activeLoans %}
             <div class="active-loan-card" id="loan-card-{{ loan.id }}">
-                <div class="loan-plate">{{ loan.plate }}</div>
+                <div class="loan-plate" id="plate-display-{{ loan.id }}">{{ loan.plate }}</div>
+                <div class="plate-edit-form" id="plate-form-{{ loan.id }}">
+                    <input type="text" id="plate-input-{{ loan.id }}" value="{{ loan.plate }}" maxlength="20" placeholder="Nouvelle plaque">
+                    <button type="button" class="btn-save-plate" onclick="savePlate({{ loan.id }}, '{{ csrf_token('change_plate_' ~ loan.id) }}')">
+                        <i class="fas fa-check"></i>
+                    </button>
+                    <button type="button" class="btn-cancel-plate" onclick="cancelPlateEdit({{ loan.id }})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
                 <div class="loan-spot">
                     <i class="fas fa-map-marker-alt"></i>
                     {{ loan.spotLabel }}
@@ -271,7 +337,14 @@
                     Depuis {{ loan.loanedAt|date('d/m/Y H:i') }}
                     ({{ loan.loanDurationHours }}h)
                 </div>
+                {% if loan.note %}
+                <div class="loan-note">{{ loan.note }}</div>
+                {% endif %}
                 <div class="loan-actions">
+                    <button type="button" class="btn-change-plate" onclick="showPlateEdit({{ loan.id }})" id="btn-edit-{{ loan.id }}">
+                        <i class="fas fa-exchange-alt"></i>
+                        Changer plaque
+                    </button>
                     <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
                         <i class="fas fa-undo"></i>
                         Retourner
@@ -324,7 +397,12 @@
             <tbody>
                 {% for loan in history.items %}
                 <tr id="loan-row-{{ loan.id }}">
-                    <td><span class="plate-badge">{{ loan.plate }}</span></td>
+                    <td>
+                        <span class="plate-badge" id="table-plate-{{ loan.id }}">{{ loan.plate }}</span>
+                        {% if loan.note %}
+                        <div class="loan-note">{{ loan.note }}</div>
+                        {% endif %}
+                    </td>
                     <td>{{ loan.spotLabel }}</td>
                     <td>{{ loan.quantity }}</td>
                     <td>{{ loan.loanedAt|date('d/m/Y H:i') }}</td>
@@ -347,6 +425,9 @@
                     </td>
                     <td>
                         {% if loan.isLoaned %}
+                            <button type="button" class="btn-change-plate" onclick="promptPlateChange({{ loan.id }}, '{{ loan.plate }}', '{{ csrf_token('change_plate_' ~ loan.id) }}')" title="Changer la plaque">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
                             <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
                                 <i class="fas fa-undo"></i>
                             </button>
@@ -440,6 +521,99 @@ async function returnChock(loanId, csrfToken) {
         alert('Erreur de connexion');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-undo"></i>';
+    }
+}
+
+// Afficher le formulaire d'édition de plaque (cartes actives)
+function showPlateEdit(loanId) {
+    document.getElementById(`plate-display-${loanId}`).style.display = 'none';
+    document.getElementById(`plate-form-${loanId}`).classList.add('active');
+    document.getElementById(`btn-edit-${loanId}`).style.display = 'none';
+    document.getElementById(`plate-input-${loanId}`).focus();
+}
+
+// Annuler l'édition de plaque
+function cancelPlateEdit(loanId) {
+    document.getElementById(`plate-display-${loanId}`).style.display = 'block';
+    document.getElementById(`plate-form-${loanId}`).classList.remove('active');
+    document.getElementById(`btn-edit-${loanId}`).style.display = 'inline-flex';
+}
+
+// Sauvegarder la nouvelle plaque (cartes actives)
+async function savePlate(loanId, csrfToken) {
+    const input = document.getElementById(`plate-input-${loanId}`);
+    const newPlate = input.value.trim().toUpperCase();
+
+    if (!newPlate) {
+        alert('La plaque est requise');
+        return;
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+        formData.append('plate', newPlate);
+
+        const response = await fetch(`/chock-loans/${loanId}/change-plate`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById(`plate-display-${loanId}`).textContent = data.loan.plate;
+            cancelPlateEdit(loanId);
+            // Recharger pour voir les notes mises à jour
+            location.reload();
+        } else {
+            alert(data.message || 'Erreur lors du changement');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
+    }
+}
+
+// Changer la plaque via prompt (tableau)
+async function promptPlateChange(loanId, currentPlate, csrfToken) {
+    const newPlate = prompt('Nouvelle plaque d\'immatriculation:', currentPlate);
+
+    if (newPlate === null) {
+        return; // Annulé
+    }
+
+    const trimmedPlate = newPlate.trim().toUpperCase();
+    if (!trimmedPlate) {
+        alert('La plaque est requise');
+        return;
+    }
+
+    if (trimmedPlate === currentPlate) {
+        return; // Pas de changement
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+        formData.append('plate', trimmedPlate);
+
+        const response = await fetch(`/chock-loans/${loanId}/change-plate`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Recharger pour voir les changements
+            location.reload();
+        } else {
+            alert(data.message || 'Erreur lors du changement');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
     }
 }
 </script>

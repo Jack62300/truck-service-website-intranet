@@ -184,4 +184,45 @@ class ChockService
     {
         return $this->chockLoanRepository->findByPlate($plate);
     }
+
+    /**
+     * Change la plaque d'immatriculation d'un prêt actif
+     */
+    public function changePlate(int $loanId, string $newPlate, User $user): ?ChockLoan
+    {
+        $loan = $this->chockLoanRepository->find($loanId);
+        if (!$loan || !$loan->isLoaned()) {
+            return null;
+        }
+
+        $oldPlate = $loan->getPlate();
+        $newPlate = strtoupper(trim($newPlate));
+
+        if (empty($newPlate) || $oldPlate === $newPlate) {
+            return $loan;
+        }
+
+        // Ajouter une note sur le changement
+        $changeNote = sprintf(
+            "Changement de plaque: %s → %s (par %s %s le %s)",
+            $oldPlate,
+            $newPlate,
+            $user->getPrenom(),
+            $user->getNom(),
+            (new \DateTimeImmutable())->format('d/m/Y H:i')
+        );
+
+        $existingNote = $loan->getNote();
+        if ($existingNote) {
+            $loan->setNote($existingNote . "\n" . $changeNote);
+        } else {
+            $loan->setNote($changeNote);
+        }
+
+        $loan->setPlate($newPlate);
+
+        $this->em->flush();
+
+        return $loan;
+    }
 }

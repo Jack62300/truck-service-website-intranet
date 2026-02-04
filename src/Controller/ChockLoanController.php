@@ -120,4 +120,47 @@ class ChockLoanController extends AbstractController
             'consumableStock' => $consumable ? (float) $consumable->getCurrentStock() : 0,
         ]);
     }
+
+    /**
+     * API: Changer la plaque d'un prêt actif
+     */
+    #[Route('/{id}/change-plate', name: 'chock_loan_change_plate', methods: ['POST'])]
+    public function changePlate(int $id, Request $request): JsonResponse
+    {
+        // Vérifier le token CSRF
+        $token = $request->request->get('_token');
+        if (!$this->isCsrfTokenValid('change_plate_' . $id, $token)) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Token CSRF invalide',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
+        $newPlate = $request->request->get('plate', '');
+        if (empty(trim($newPlate))) {
+            return $this->json([
+                'success' => false,
+                'message' => 'La plaque est requise',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $loan = $this->chockService->changePlate($id, $newPlate, $this->getUser());
+
+        if (!$loan) {
+            return $this->json([
+                'success' => false,
+                'message' => 'Prêt non trouvé ou déjà retourné',
+            ], Response::HTTP_NOT_FOUND);
+        }
+
+        return $this->json([
+            'success' => true,
+            'message' => 'Plaque modifiée avec succès',
+            'loan' => [
+                'id' => $loan->getId(),
+                'plate' => $loan->getPlate(),
+                'spotLabel' => $loan->getSpotLabel(),
+            ],
+        ]);
+    }
 }

@@ -71,6 +71,26 @@
         .btn-return:hover {
             background: #16a34a;
         }
+        .btn-change-plate {
+            padding: 0.4rem 0.8rem;
+            background: var(--warning-color, #f59e0b);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+        .btn-change-plate:hover {
+            background: #d97706;
+        }
+        .loan-note {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-style: italic;
+            white-space: pre-line;
+        }
     </style>
 {% endblock %}
 
@@ -117,7 +137,12 @@
             <tbody>
                 {% for loan in loans %}
                 <tr>
-                    <td>{{ loan.spotLabel }}</td>
+                    <td>
+                        {{ loan.spotLabel }}
+                        {% if loan.note %}
+                        <div class="loan-note">{{ loan.note }}</div>
+                        {% endif %}
+                    </td>
                     <td>{{ loan.quantity }}</td>
                     <td>{{ loan.loanedAt|date('d/m/Y H:i') }}</td>
                     <td>{{ loan.loanedBy.prenom }} {{ loan.loanedBy.nom }}</td>
@@ -139,6 +164,9 @@
                     </td>
                     <td>
                         {% if loan.isLoaned %}
+                            <button type="button" class="btn-change-plate" onclick="promptPlateChange({{ loan.id }}, '{{ loan.plate }}', '{{ csrf_token('change_plate_' ~ loan.id) }}')" title="Changer la plaque">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
                             <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
                                 <i class="fas fa-undo"></i>
                                 Retourner
@@ -196,6 +224,47 @@ async function returnChock(loanId, csrfToken) {
         alert('Erreur de connexion');
         btn.disabled = false;
         btn.innerHTML = '<i class="fas fa-undo"></i> Retourner';
+    }
+}
+
+// Changer la plaque via prompt
+async function promptPlateChange(loanId, currentPlate, csrfToken) {
+    const newPlate = prompt('Nouvelle plaque d\'immatriculation:', currentPlate);
+
+    if (newPlate === null) {
+        return; // Annulé
+    }
+
+    const trimmedPlate = newPlate.trim().toUpperCase();
+    if (!trimmedPlate) {
+        alert('La plaque est requise');
+        return;
+    }
+
+    if (trimmedPlate === currentPlate) {
+        return; // Pas de changement
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+        formData.append('plate', trimmedPlate);
+
+        const response = await fetch(`/chock-loans/${loanId}/change-plate`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Erreur lors du changement');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
     }
 }
 </script>
