@@ -5,9 +5,11 @@ namespace App\Service;
 use App\Entity\ChockLoan;
 use App\Entity\Consumable;
 use App\Entity\ConsumableLog;
+use App\Entity\ParkingData;
 use App\Entity\User;
 use App\Repository\ChockLoanRepository;
 use App\Repository\ConsumableRepository;
+use App\Repository\ParkingDataRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -20,7 +22,8 @@ class ChockService
     public function __construct(
         private EntityManagerInterface $em,
         private ChockLoanRepository $chockLoanRepository,
-        private ConsumableRepository $consumableRepository
+        private ConsumableRepository $consumableRepository,
+        private ParkingDataRepository $parkingDataRepository
     ) {
     }
 
@@ -80,6 +83,7 @@ class ChockService
 
     /**
      * Restitue les calles d'un emplacement de parking
+     * Appelé depuis ParkingStorageService quand cales passe à false
      */
     public function returnChocks(
         string $parkingArea,
@@ -91,11 +95,13 @@ class ChockService
             return null;
         }
 
-        return $this->returnLoan($loan, $user);
+        // Ne pas mettre à jour le parking car c'est ParkingStorageService qui gère
+        return $this->returnLoan($loan, $user, false);
     }
 
     /**
-     * Restitue un prêt spécifique par son ID
+     * Restitue un prêt spécifique par son ID (depuis l'historique)
+     * Met aussi à jour les données du parking pour retirer les calles
      */
     public function returnLoanById(int $loanId, User $user): ?ChockLoan
     {
@@ -104,13 +110,15 @@ class ChockService
             return null;
         }
 
-        return $this->returnLoan($loan, $user);
+        // Mettre à jour le parking car c'est un retour manuel depuis l'historique
+        return $this->returnLoan($loan, $user, true);
     }
 
     /**
      * Logique commune de restitution
+     * @param bool $updateParkingData Si true, met à jour les données du parking pour retirer les calles
      */
-    private function returnLoan(ChockLoan $loan, User $user): ChockLoan
+    private function returnLoan(ChockLoan $loan, User $user, bool $updateParkingData = false): ChockLoan
     {
         $consumable = $loan->getConsumable();
         $quantity = $loan->getQuantity();
@@ -135,9 +143,37 @@ class ChockService
             ->setAuthor($user);
 
         $this->em->persist($log);
+
+        // Mettre à jour les données du parking si demandé
+        if ($updateParkingData) {
+            $this->updateParkingSpotCales($loan->getParkingArea(), $loan->getSpotId(), false);
+        }
+
         $this->em->flush();
 
         return $loan;
+    }
+
+    /**
+     * Met à jour le flag "cales" d'un emplacement de parking
+     */
+    private function updateParkingSpotCales(string $parkingArea, string $spotId, bool $hasCales): void
+    {
+        $parkingData = $this->parkingDataRepository->findMain();
+        if (!$parkingData) {
+            return;
+        }
+
+        $data = $parkingData->getData();
+        if (!$data || !isset($data[$parkingArea][$spotId])) {
+            return;
+        }
+
+        $data[$parkingArea][$spotId]['cales'] = $hasCales;
+        $data[$parkingArea][$spotId]['updatedAt'] = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
+
+        $parkingData->setData($data);
+        $this->parkingDataRepository->save($parkingData, false);
     }
 
     /**
