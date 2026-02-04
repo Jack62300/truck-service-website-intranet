@@ -38,16 +38,34 @@
         const modal = document.createElement('div');
         modal.id = 'idle-warning-modal';
         modal.innerHTML = `
-            <div class="idle-modal-overlay"></div>
-            <div class="idle-modal-content">
-                <div class="idle-modal-icon">
-                    <i class="fas fa-clock"></i>
+            <div class="idle-overlay"></div>
+            <div class="idle-dialog">
+                <div class="idle-header">
+                    <div class="idle-icon-wrapper">
+                        <svg class="idle-progress-ring" viewBox="0 0 100 100">
+                            <circle class="idle-progress-bg" cx="50" cy="50" r="45"/>
+                            <circle class="idle-progress-bar" cx="50" cy="50" r="45" id="idle-progress"/>
+                        </svg>
+                        <div class="idle-icon">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                    </div>
                 </div>
-                <h3>Session sur le point d'expirer</h3>
-                <p>Vous serez déconnecté dans <span id="idle-countdown">60</span> secondes pour inactivité.</p>
-                <button id="idle-stay-connected" class="btn btn-primary">
-                    <i class="fas fa-check"></i> Rester connecté
-                </button>
+                <div class="idle-body">
+                    <h2 class="idle-title">Session inactive</h2>
+                    <p class="idle-message">Votre session expire dans</p>
+                    <div class="idle-countdown-display">
+                        <span class="idle-countdown-number" id="idle-countdown">60</span>
+                        <span class="idle-countdown-unit">secondes</span>
+                    </div>
+                    <p class="idle-submessage">Cliquez ci-dessous pour rester connecté</p>
+                </div>
+                <div class="idle-footer">
+                    <button id="idle-stay-connected" class="idle-btn">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Continuer ma session</span>
+                    </button>
+                </div>
             </div>
         `;
 
@@ -56,88 +74,229 @@
             #idle-warning-modal {
                 display: none;
                 position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 99999;
+                inset: 0;
+                z-index: 999999;
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             }
+
             #idle-warning-modal.show {
-                display: block;
+                display: flex;
+                align-items: center;
+                justify-content: center;
             }
-            .idle-modal-overlay {
+
+            .idle-overlay {
                 position: absolute;
-                top: 0;
-                left: 0;
+                inset: 0;
+                background: rgba(0, 0, 0, 0.85);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+            }
+
+            .idle-dialog {
+                position: relative;
                 width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.8);
-                backdrop-filter: blur(4px);
+                max-width: 380px;
+                margin: 20px;
+                background: #111;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.1);
+                animation: idleSlideIn 0.3s ease-out;
             }
-            .idle-modal-content {
+
+            @keyframes idleSlideIn {
+                from {
+                    opacity: 0;
+                    transform: scale(0.9) translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: scale(1) translateY(0);
+                }
+            }
+
+            .idle-header {
+                padding: 40px 40px 20px;
+                display: flex;
+                justify-content: center;
+            }
+
+            .idle-icon-wrapper {
+                position: relative;
+                width: 100px;
+                height: 100px;
+            }
+
+            .idle-progress-ring {
                 position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: linear-gradient(145deg, #1a1d23, #2d3139);
-                border: 1px solid rgba(255, 193, 7, 0.3);
-                border-radius: 16px;
-                padding: 40px;
-                text-align: center;
-                max-width: 400px;
-                width: 90%;
-                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+                inset: 0;
+                transform: rotate(-90deg);
             }
-            .idle-modal-icon {
-                width: 80px;
-                height: 80px;
-                margin: 0 auto 20px;
-                background: linear-gradient(135deg, #ffc107, #ff9800);
+
+            .idle-progress-bg {
+                fill: none;
+                stroke: #222;
+                stroke-width: 6;
+            }
+
+            .idle-progress-bar {
+                fill: none;
+                stroke: #f2c300;
+                stroke-width: 6;
+                stroke-linecap: round;
+                stroke-dasharray: 283;
+                stroke-dashoffset: 0;
+                transition: stroke-dashoffset 1s linear, stroke 0.3s ease;
+            }
+
+            .idle-progress-bar.warning {
+                stroke: #ef4444;
+            }
+
+            .idle-icon {
+                position: absolute;
+                inset: 15px;
+                background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
                 border-radius: 50%;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                animation: pulse 2s infinite;
+                box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
             }
-            .idle-modal-icon i {
-                font-size: 36px;
-                color: #1a1d23;
+
+            .idle-icon i {
+                font-size: 28px;
+                color: #f2c300;
+                animation: idleIconPulse 2s ease-in-out infinite;
             }
-            @keyframes pulse {
-                0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4); }
-                50% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(255, 193, 7, 0); }
+
+            @keyframes idleIconPulse {
+                0%, 100% { transform: scale(1); }
+                50% { transform: scale(1.1); }
             }
-            .idle-modal-content h3 {
-                color: #ffc107;
-                margin: 0 0 15px;
+
+            .idle-body {
+                padding: 10px 40px 30px;
+                text-align: center;
+            }
+
+            .idle-title {
+                margin: 0 0 8px;
                 font-size: 1.5rem;
+                font-weight: 700;
+                color: #fff;
+                letter-spacing: -0.02em;
             }
-            .idle-modal-content p {
-                color: #a0a4ad;
-                margin: 0 0 25px;
+
+            .idle-message {
+                margin: 0;
+                font-size: 0.9rem;
+                color: #888;
+            }
+
+            .idle-countdown-display {
+                margin: 20px 0;
+                display: flex;
+                align-items: baseline;
+                justify-content: center;
+                gap: 8px;
+            }
+
+            .idle-countdown-number {
+                font-size: 4rem;
+                font-weight: 800;
+                color: #f2c300;
+                line-height: 1;
+                font-variant-numeric: tabular-nums;
+                transition: color 0.3s ease;
+            }
+
+            .idle-countdown-number.warning {
+                color: #ef4444;
+            }
+
+            .idle-countdown-unit {
                 font-size: 1rem;
+                color: #666;
+                font-weight: 500;
             }
-            #idle-countdown {
-                color: #ff5252;
-                font-weight: bold;
-                font-size: 1.3em;
+
+            .idle-submessage {
+                margin: 0;
+                font-size: 0.8rem;
+                color: #555;
             }
-            #idle-stay-connected {
-                background: linear-gradient(135deg, #4caf50, #2e7d32);
+
+            .idle-footer {
+                padding: 0 30px 30px;
+            }
+
+            .idle-btn {
+                width: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                padding: 16px 24px;
+                background: linear-gradient(145deg, #f2c300, #d4a000);
                 border: none;
-                padding: 12px 30px;
+                border-radius: 12px;
+                color: #000;
                 font-size: 1rem;
-                border-radius: 8px;
-                color: white;
+                font-weight: 600;
                 cursor: pointer;
-                transition: transform 0.2s, box-shadow 0.2s;
+                transition: all 0.2s ease;
+                box-shadow: 0 4px 20px rgba(242, 195, 0, 0.3);
             }
-            #idle-stay-connected:hover {
+
+            .idle-btn:hover {
                 transform: translateY(-2px);
-                box-shadow: 0 8px 20px rgba(76, 175, 80, 0.3);
+                box-shadow: 0 8px 30px rgba(242, 195, 0, 0.4);
             }
-            #idle-stay-connected i {
-                margin-right: 8px;
+
+            .idle-btn:active {
+                transform: translateY(0);
+            }
+
+            .idle-btn i {
+                font-size: 1.1rem;
+            }
+
+            @media (max-width: 480px) {
+                .idle-dialog {
+                    margin: 16px;
+                    border-radius: 16px;
+                }
+
+                .idle-header {
+                    padding: 30px 30px 15px;
+                }
+
+                .idle-icon-wrapper {
+                    width: 80px;
+                    height: 80px;
+                }
+
+                .idle-icon i {
+                    font-size: 24px;
+                }
+
+                .idle-body {
+                    padding: 10px 30px 25px;
+                }
+
+                .idle-title {
+                    font-size: 1.3rem;
+                }
+
+                .idle-countdown-number {
+                    font-size: 3rem;
+                }
+
+                .idle-footer {
+                    padding: 0 20px 20px;
+                }
             }
         `;
 
@@ -163,6 +322,8 @@
 
         let remainingSeconds = Math.ceil(WARNING_BEFORE_MS / 1000);
         const countdownEl = document.getElementById('idle-countdown');
+        const progressEl = document.getElementById('idle-progress');
+        const circumference = 2 * Math.PI * 45; // 283
 
         countdownInterval = setInterval(function() {
             // Revérifier localStorage : un autre onglet a peut-être reset le timer
@@ -174,8 +335,22 @@
             }
 
             remainingSeconds--;
+
             if (countdownEl) {
                 countdownEl.textContent = Math.max(0, remainingSeconds);
+
+                // Changer la couleur si moins de 15 secondes
+                if (remainingSeconds <= 15) {
+                    countdownEl.classList.add('warning');
+                    if (progressEl) progressEl.classList.add('warning');
+                }
+            }
+
+            // Mettre à jour l'anneau de progression
+            if (progressEl) {
+                const progress = remainingSeconds / 60;
+                const offset = circumference * (1 - progress);
+                progressEl.style.strokeDashoffset = offset;
             }
 
             if (remainingSeconds <= 0) {
@@ -193,6 +368,15 @@
         if (countdownInterval) {
             clearInterval(countdownInterval);
             countdownInterval = null;
+        }
+
+        // Reset les classes warning
+        const countdownEl = document.getElementById('idle-countdown');
+        const progressEl = document.getElementById('idle-progress');
+        if (countdownEl) countdownEl.classList.remove('warning');
+        if (progressEl) {
+            progressEl.classList.remove('warning');
+            progressEl.style.strokeDashoffset = 0;
         }
     }
 
