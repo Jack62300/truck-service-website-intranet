@@ -11,502 +11,284 @@
 {% block body %}
 <div class="admin-dash">
 
-    {# === HEADER === #}
-    <header class="dash-header">
-        <div class="dash-header-left">
-            <div class="dash-logo">
+    {# === SIDEBAR MENU === #}
+    <aside class="dash-menu">
+        <div class="menu-header">
+            <div class="menu-logo">
                 <i class="fas fa-shield-alt"></i>
             </div>
-            <div class="dash-title-group">
-                <h1>Administration</h1>
-                <span class="dash-subtitle">TWV Security</span>
+            <div class="menu-title">
+                <span class="menu-brand">TWV Admin</span>
+                <span class="menu-version">v2.0</span>
             </div>
         </div>
-        <div class="dash-header-right">
-            <div class="dash-meta">
-                <span class="dash-date">{{ "now"|date_fr('l d F Y') }}</span>
-                <span class="dash-time">{{ "now"|date('H:i') }}</span>
-            </div>
-            <div class="dash-online">
-                <span class="online-dot"></span>
-                <span>{{ connectedUsers|length }} en ligne</span>
-            </div>
-        </div>
-    </header>
 
-    {# === ALERTES === #}
-    {% if stats.activePanicAlerts > 0 or stats.lowStockConsumables > 0 %}
-    <div class="dash-alerts">
-        {% if stats.activePanicAlerts > 0 %}
-        <a href="{{ path('admin_panic_dashboard') }}" class="dash-alert dash-alert-danger">
-            <i class="fas fa-exclamation-triangle"></i>
-            <div class="alert-text">
-                <strong>Alerte SOS active</strong>
-                <span>{{ stats.activePanicAlerts }} alerte{{ stats.activePanicAlerts > 1 ? 's' : '' }}</span>
-            </div>
-            <i class="fas fa-arrow-right"></i>
-        </a>
-        {% endif %}
-        {% if stats.lowStockConsumables > 0 %}
-        <a href="{{ path('consumable_index') }}" class="dash-alert dash-alert-warning">
-            <i class="fas fa-box-open"></i>
-            <div class="alert-text">
-                <strong>Stock faible</strong>
-                <span>{{ stats.lowStockConsumables }} article{{ stats.lowStockConsumables > 1 ? 's' : '' }}</span>
-            </div>
-            <i class="fas fa-arrow-right"></i>
-        </a>
-        {% endif %}
-    </div>
-    {% endif %}
+        {# === SEARCH === #}
+        <div class="menu-search">
+            <i class="fas fa-search"></i>
+            <input type="text" id="menuSearch" placeholder="Rechercher..." autocomplete="off">
+        </div>
 
-    {# === STATS CARDS === #}
-    <div class="dash-stats">
-        <div class="stat-card">
-            <div class="stat-icon stat-icon-green"><i class="fas fa-route"></i></div>
-            <div class="stat-data">
-                <span class="stat-number">{{ stats.roundsToday }}</span>
-                <span class="stat-label">{{ 'admin.rounds_today'|trans }}</span>
+        {# === ACCORDION MENU === #}
+        <nav class="menu-nav">
+            {% for key, category in menuCategories %}
+            <div class="menu-group" data-group="{{ key }}">
+                <button class="menu-group-toggle" data-expanded="false">
+                    <div class="menu-group-left">
+                        <span class="menu-group-icon menu-icon-{{ category.color }}">
+                            <i class="{{ category.icon }}"></i>
+                        </span>
+                        <span class="menu-group-title">{{ category.title }}</span>
+                    </div>
+                    {% set groupBadge = 0 %}
+                    {% for item in category.items %}
+                        {% if item.badge is defined and item.badge %}
+                            {% set groupBadge = groupBadge + item.badge %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if groupBadge > 0 %}
+                    <span class="menu-group-badge">{{ groupBadge }}</span>
+                    {% endif %}
+                    <i class="fas fa-chevron-right menu-arrow"></i>
+                </button>
+                <div class="menu-group-items">
+                    {% for item in category.items %}
+                    <a href="{{ path(item.route) }}" class="menu-item" data-search="{{ item.label|lower }}">
+                        <i class="{{ item.icon }}"></i>
+                        <span>{{ item.label }}</span>
+                        {% if item.badge is defined and item.badge %}
+                        <span class="menu-item-badge">{{ item.badge }}</span>
+                        {% endif %}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </nav>
+
+        {# === SEARCH RESULTS === #}
+        <div class="menu-search-results" id="searchResults">
+            <div class="search-results-header">Résultats</div>
+            <div class="search-results-list" id="searchResultsList"></div>
+        </div>
+
+        {# === MENU FOOTER === #}
+        <div class="menu-footer">
+            <div class="menu-user">
+                <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="Avatar" class="menu-user-avatar">
+                <div class="menu-user-info">
+                    <span class="menu-user-name">{{ app.user.prenom }}</span>
+                    <span class="menu-user-role">{{ app.user.fonction ? app.user.fonction.label : 'Admin' }}</span>
+                </div>
             </div>
         </div>
-        <div class="stat-card">
-            <div class="stat-icon stat-icon-yellow"><i class="fas fa-key"></i></div>
-            <div class="stat-data">
-                <span class="stat-number">{{ stats.keysBorrowed }}</span>
-                <span class="stat-label">{{ 'admin.keys_borrowed'|trans }}</span>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon stat-icon-purple"><i class="fas fa-tasks"></i></div>
-            <div class="stat-data">
-                <span class="stat-number">{{ stats.activeTasks }}</span>
-                <span class="stat-label">{{ 'admin.active_tasks'|trans }}</span>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-icon stat-icon-blue"><i class="fas fa-file-alt"></i></div>
-            <div class="stat-data">
-                <span class="stat-number">{{ stats.totalReports }}</span>
-                <span class="stat-label">{{ 'admin.incident_reports'|trans }}</span>
-            </div>
-        </div>
-    </div>
+    </aside>
 
     {# === MAIN CONTENT === #}
-    <div class="dash-content">
+    <main class="dash-main">
 
-        {# === MODULES NAVIGATION === #}
-        <section class="dash-section dash-modules">
-
-            {# === SEARCH BAR === #}
-            <div class="modules-search">
-                <i class="fas fa-search"></i>
-                <input type="text" id="menuSearch" placeholder="Rechercher un menu..." autocomplete="off">
-                <kbd>Ctrl+K</kbd>
+        {# === TOP BAR === #}
+        <header class="dash-topbar">
+            <div class="topbar-left">
+                <h1>Tableau de bord</h1>
             </div>
-
-            {# === TABS NAVIGATION === #}
-            <div class="modules-tabs">
-                <button class="tab-btn active" data-tab="operations">
-                    <i class="fas fa-clipboard-check"></i>
-                    <span>Opérations</span>
-                </button>
-                <button class="tab-btn" data-tab="securite">
-                    <i class="fas fa-shield-alt"></i>
-                    <span>Sécurité</span>
-                </button>
-                <button class="tab-btn" data-tab="gestion">
-                    <i class="fas fa-building"></i>
-                    <span>Gestion</span>
-                </button>
-                <button class="tab-btn" data-tab="config">
-                    <i class="fas fa-cogs"></i>
-                    <span>Configuration</span>
-                </button>
+            <div class="topbar-right">
+                <div class="topbar-date">
+                    <i class="far fa-calendar"></i>
+                    <span>{{ "now"|date_fr('l d F Y') }}</span>
+                </div>
+                <div class="topbar-online">
+                    <span class="online-dot"></span>
+                    <span>{{ connectedUsers|length }} en ligne</span>
+                </div>
             </div>
+        </header>
 
-            {# === TAB CONTENT: OPERATIONS === #}
-            <div class="tab-content active" data-tab="operations">
-                <div class="modules-grid-compact">
-                    {# Planning #}
-                    {% set cat = menuCategories['planning'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
+        {# === ALERTES === #}
+        {% if stats.activePanicAlerts > 0 or stats.lowStockConsumables > 0 %}
+        <div class="dash-alerts">
+            {% if stats.activePanicAlerts > 0 %}
+            <a href="{{ path('admin_panic_dashboard') }}" class="dash-alert dash-alert-danger">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div class="alert-text">
+                    <strong>Alerte SOS</strong>
+                    <span>{{ stats.activePanicAlerts }} active{{ stats.activePanicAlerts > 1 ? 's' : '' }}</span>
+                </div>
+            </a>
+            {% endif %}
+            {% if stats.lowStockConsumables > 0 %}
+            <a href="{{ path('consumable_index') }}" class="dash-alert dash-alert-warning">
+                <i class="fas fa-box-open"></i>
+                <div class="alert-text">
+                    <strong>Stock faible</strong>
+                    <span>{{ stats.lowStockConsumables }} article{{ stats.lowStockConsumables > 1 ? 's' : '' }}</span>
+                </div>
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {# === STATS === #}
+        <div class="dash-stats">
+            <div class="stat-card">
+                <div class="stat-icon stat-green"><i class="fas fa-route"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.roundsToday }}</span>
+                    <span class="stat-label">Rondes aujourd'hui</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-yellow"><i class="fas fa-key"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.keysBorrowed }}</span>
+                    <span class="stat-label">Clés empruntées</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-purple"><i class="fas fa-tasks"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.activeTasks }}</span>
+                    <span class="stat-label">Tâches actives</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon stat-blue"><i class="fas fa-file-alt"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value">{{ stats.totalReports }}</span>
+                    <span class="stat-label">Rapports</span>
+                </div>
+            </div>
+        </div>
+
+        {# === WIDGETS GRID === #}
+        <div class="dash-widgets">
+
+            {# === PARKING === #}
+            <div class="widget-card">
+                <div class="widget-header">
+                    <h3><i class="fas fa-parking"></i> Parking</h3>
+                    <a href="{{ path('parking_plan') }}" class="widget-link">Voir plan <i class="fas fa-arrow-right"></i></a>
+                </div>
+                <div class="widget-body">
+                    <div class="parking-overview">
+                        <div class="parking-number">
+                            <span class="parking-current">{{ stats.parkingTotal }}</span>
+                            <span class="parking-max">/ {{ stats.parkingCapacity }}</span>
+                        </div>
+                        <span class="parking-label">Places occupées</span>
+                    </div>
+                    <div class="parking-zones">
+                        <div class="zone-row">
+                            <span class="zone-name">P1</span>
+                            <div class="zone-bar"><div class="zone-fill zone-yellow" style="width:{{ stats.parkingP1.total > 0 ? (stats.parkingP1.filled / stats.parkingP1.total * 100) : 0 }}%"></div></div>
+                            <span class="zone-count">{{ stats.parkingP1.filled }}/{{ stats.parkingP1.total }}</span>
+                        </div>
+                        <div class="zone-row">
+                            <span class="zone-name">P2</span>
+                            <div class="zone-bar"><div class="zone-fill zone-blue" style="width:{{ stats.parkingP2.total > 0 ? (stats.parkingP2.filled / stats.parkingP2.total * 100) : 0 }}%"></div></div>
+                            <span class="zone-count">{{ stats.parkingP2.filled }}/{{ stats.parkingP2.total }}</span>
+                        </div>
+                        <div class="zone-row">
+                            <span class="zone-name">Frigo</span>
+                            <div class="zone-bar"><div class="zone-fill zone-cyan" style="width:{{ stats.parkingFrigo.total > 0 ? (stats.parkingFrigo.filled / stats.parkingFrigo.total * 100) : 0 }}%"></div></div>
+                            <span class="zone-count">{{ stats.parkingFrigo.filled }}/{{ stats.parkingFrigo.total }}</span>
                         </div>
                     </div>
-
-                    {# Operations #}
-                    {% set cat = menuCategories['operations'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    {# Rondes #}
-                    {% set cat = menuCategories['rondes'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    {# Logistique #}
-                    {% set cat = menuCategories['logistique'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
+                    <div class="parking-extras">
+                        <span><i class="fas fa-cubes"></i> {{ stats.parkingCales }}</span>
+                        <span><i class="fas fa-trailer"></i> {{ stats.parkingRemorques }}</span>
+                        <span><i class="fas fa-broom"></i> {{ stats.parkingSales }}</span>
                     </div>
                 </div>
             </div>
 
-            {# === TAB CONTENT: SECURITE === #}
-            <div class="tab-content" data-tab="securite">
-                <div class="modules-grid-compact">
-                    {# Sécurité #}
-                    {% set cat = menuCategories['securite'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    {# Surveillance #}
-                    {% set cat = menuCategories['surveillance'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
+            {# === EQUIPE === #}
+            <div class="widget-card">
+                <div class="widget-header">
+                    <h3><i class="fas fa-users"></i> Équipe en ligne</h3>
+                    <span class="widget-badge">{{ connectedUsers|length }}</span>
                 </div>
-            </div>
-
-            {# === TAB CONTENT: GESTION === #}
-            <div class="tab-content" data-tab="gestion">
-                <div class="modules-grid-compact">
-                    {# Utilisateurs #}
-                    {% set cat = menuCategories['utilisateurs'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
+                <div class="widget-body">
+                    <div class="team-list">
+                        {% for user in connectedUsers %}
+                        <div class="team-member">
+                            <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
+                            <div class="team-info">
+                                <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
+                                <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
                             </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
+                            <span class="team-status online"></span>
                         </div>
+                        {% else %}
+                        <div class="team-empty">Aucun utilisateur en ligne</div>
+                        {% endfor %}
                     </div>
-
-                    {# Communication #}
-                    {% set cat = menuCategories['communication'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
+                    {% if disconnectedUsers|length > 0 %}
+                    <button class="team-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#offlineUsers">
+                        Hors ligne ({{ disconnectedUsers|length }}) <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div id="offlineUsers" class="collapse team-list team-offline">
+                        {% for user in disconnectedUsers|slice(0, 5) %}
+                        <div class="team-member offline">
+                            <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
+                            <div class="team-info">
+                                <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
+                                <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
                             </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
                         </div>
-                    </div>
-
-                    {# Boutique #}
-                    {% set cat = menuCategories['boutique'] %}
-                    <div class="module-compact module-{{ cat.color }}">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            {# === TAB CONTENT: CONFIG === #}
-            <div class="tab-content" data-tab="config">
-                <div class="modules-grid-compact">
-                    {# Configuration #}
-                    {% set cat = menuCategories['configuration'] %}
-                    <div class="module-compact module-{{ cat.color }}" style="grid-column: 1 / -1;">
-                        <button class="module-toggle" data-expanded="true">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow rotated"></i>
-                        </button>
-                        <div class="module-dropdown show">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                                {% if item.badge is defined and item.badge %}<span class="item-badge">{{ item.badge }}</span>{% endif %}
-                            </a>
-                            {% endfor %}
-                        </div>
-                    </div>
-
-                    {# Développeur (si ROLE_DEV) #}
-                    {% if menuCategories['developpeur'] is defined %}
-                    {% set cat = menuCategories['developpeur'] %}
-                    <div class="module-compact module-cyan" style="grid-column: 1 / -1;">
-                        <button class="module-toggle" data-expanded="false">
-                            <div class="module-toggle-left">
-                                <i class="{{ cat.icon }}"></i>
-                                <span>{{ cat.title }}</span>
-                            </div>
-                            <i class="fas fa-chevron-down toggle-arrow"></i>
-                        </button>
-                        <div class="module-dropdown">
-                            {% for item in cat.items %}
-                            <a href="{{ path(item.route) }}" class="module-item" data-search="{{ item.label|lower }}">
-                                <i class="{{ item.icon }}"></i>
-                                <span>{{ item.label }}</span>
-                            </a>
-                            {% endfor %}
-                        </div>
+                        {% endfor %}
                     </div>
                     {% endif %}
                 </div>
             </div>
 
-            {# === SEARCH RESULTS (hidden by default) === #}
-            <div class="search-results" id="searchResults" style="display: none;">
-                <div class="search-results-title">Résultats de recherche</div>
-                <div class="search-results-list" id="searchResultsList"></div>
-            </div>
-
-        </section>
-
-        {# === SIDEBAR === #}
-        <aside class="dash-sidebar">
-
-            {# === PARKING === #}
-            <div class="sidebar-card">
-                <div class="sidebar-card-header">
-                    <h3><i class="fas fa-parking"></i> Parking</h3>
-                    <a href="{{ path('parking_plan') }}" class="sidebar-link"><i class="fas fa-external-link-alt"></i></a>
+            {# === STATISTIQUES === #}
+            <div class="widget-card">
+                <div class="widget-header">
+                    <h3><i class="fas fa-chart-bar"></i> Statistiques</h3>
                 </div>
-                <div class="parking-stats">
-                    <div class="parking-main">
-                        <span class="parking-current">{{ stats.parkingTotal }}</span>
-                        <span class="parking-sep">/</span>
-                        <span class="parking-max">{{ stats.parkingCapacity }}</span>
-                    </div>
-                    <span class="parking-text">Places occupées</span>
-                </div>
-                <div class="parking-bars">
-                    <div class="parking-bar-row">
-                        <span class="bar-label"><i class="fas fa-parking" style="color:#f2c300"></i> P1</span>
-                        <div class="bar-track"><div class="bar-fill bar-yellow" style="width:{{ stats.parkingP1.total > 0 ? (stats.parkingP1.filled / stats.parkingP1.total * 100) : 0 }}%"></div></div>
-                        <span class="bar-count">{{ stats.parkingP1.filled }}/{{ stats.parkingP1.total }}</span>
-                    </div>
-                    <div class="parking-bar-row">
-                        <span class="bar-label"><i class="fas fa-parking" style="color:#60a5fa"></i> P2</span>
-                        <div class="bar-track"><div class="bar-fill bar-blue" style="width:{{ stats.parkingP2.total > 0 ? (stats.parkingP2.filled / stats.parkingP2.total * 100) : 0 }}%"></div></div>
-                        <span class="bar-count">{{ stats.parkingP2.filled }}/{{ stats.parkingP2.total }}</span>
-                    </div>
-                    <div class="parking-bar-row">
-                        <span class="bar-label"><i class="fas fa-snowflake" style="color:#38bdf8"></i> Frigo</span>
-                        <div class="bar-track"><div class="bar-fill bar-cyan" style="width:{{ stats.parkingFrigo.total > 0 ? (stats.parkingFrigo.filled / stats.parkingFrigo.total * 100) : 0 }}%"></div></div>
-                        <span class="bar-count">{{ stats.parkingFrigo.filled }}/{{ stats.parkingFrigo.total }}</span>
-                    </div>
-                    <div class="parking-bar-row">
-                        <span class="bar-label"><i class="fas fa-plus-circle" style="color:#a78bfa"></i> Extra</span>
-                        <div class="bar-track"><div class="bar-fill bar-purple" style="width:{{ stats.parkingExtra.total > 0 ? (stats.parkingExtra.filled / stats.parkingExtra.total * 100) : 0 }}%"></div></div>
-                        <span class="bar-count">{{ stats.parkingExtra.filled }}/{{ stats.parkingExtra.total }}</span>
-                    </div>
-                </div>
-                <div class="parking-footer">
-                    <span><i class="fas fa-cubes"></i> {{ stats.parkingCales }} cales</span>
-                    <span><i class="fas fa-trailer"></i> {{ stats.parkingRemorques }} rem.</span>
-                    <span><i class="fas fa-broom"></i> {{ stats.parkingSales }} sales</span>
-                </div>
-            </div>
-
-            {# === EQUIPE === #}
-            <div class="sidebar-card">
-                <div class="sidebar-card-header">
-                    <h3><i class="fas fa-users"></i> Équipe</h3>
-                    <span class="header-badge">{{ connectedUsers|length }}</span>
-                </div>
-                <div class="team-list">
-                    {% for user in connectedUsers %}
-                    <div class="team-item">
-                        <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
-                        <div class="team-info">
-                            <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
-                            <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
+                <div class="widget-body">
+                    <div class="quick-stats">
+                        <div class="qstat">
+                            <div class="qstat-icon"><i class="fas fa-car"></i></div>
+                            <div class="qstat-data">
+                                <span class="qstat-value">{{ stats.controleThisMonth }}</span>
+                                <span class="qstat-label">Contrôles ce mois</span>
+                            </div>
                         </div>
-                        <span class="team-dot online"></span>
-                    </div>
-                    {% else %}
-                    <div class="team-empty">Aucun utilisateur en ligne</div>
-                    {% endfor %}
-                </div>
-                {% if disconnectedUsers|length > 0 %}
-                <button class="team-expand" type="button" data-bs-toggle="collapse" data-bs-target="#offlineUsers">
-                    <span>Hors ligne ({{ disconnectedUsers|length }})</span>
-                    <i class="fas fa-chevron-down"></i>
-                </button>
-                <div id="offlineUsers" class="collapse team-list team-offline">
-                    {% for user in disconnectedUsers %}
-                    <div class="team-item offline">
-                        <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
-                        <div class="team-info">
-                            <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
-                            <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
+                        <div class="qstat">
+                            <div class="qstat-icon"><i class="fas fa-book"></i></div>
+                            <div class="qstat-data">
+                                <span class="qstat-value">{{ stats.openLogs }}</span>
+                                <span class="qstat-label">MdC ouverts</span>
+                            </div>
                         </div>
-                        {% if user.lastLoginAt %}<span class="team-time">{{ user.lastLoginAt|date('d/m H:i') }}</span>{% endif %}
+                        <div class="qstat">
+                            <div class="qstat-icon"><i class="fas fa-user-check"></i></div>
+                            <div class="qstat-data">
+                                <span class="qstat-value">{{ stats.activeUsers }}</span>
+                                <span class="qstat-label">Utilisateurs actifs</span>
+                            </div>
+                        </div>
                     </div>
-                    {% endfor %}
                 </div>
-                {% endif %}
             </div>
 
             {# === TRAVIS === #}
             {% if travisConfigured %}
-            <div class="sidebar-card">
-                <div class="sidebar-card-header">
-                    <h3><i class="fas fa-truck"></i> Travis</h3>
-                    <a href="{{ path('admin_travis_settings') }}" class="sidebar-link"><i class="fas fa-cog"></i></a>
+            <div class="widget-card">
+                <div class="widget-header">
+                    <h3><i class="fas fa-truck"></i> Travis Parking</h3>
+                    <a href="{{ path('admin_travis_settings') }}" class="widget-link"><i class="fas fa-cog"></i></a>
                 </div>
-                <div id="travis-widget-content">
+                <div class="widget-body" id="travis-widget-content">
                     <div class="travis-loading"><i class="fas fa-spinner fa-spin"></i> Chargement...</div>
                 </div>
             </div>
             {% endif %}
 
-            {# === STATISTIQUES === #}
-            <div class="sidebar-card">
-                <div class="sidebar-card-header">
-                    <h3><i class="fas fa-chart-bar"></i> Statistiques</h3>
-                </div>
-                <div class="quick-stats">
-                    <div class="quick-stat">
-                        <i class="fas fa-car"></i>
-                        <div><strong>{{ stats.controleThisMonth }}</strong><span>Contrôles ce mois</span></div>
-                    </div>
-                    <div class="quick-stat">
-                        <i class="fas fa-book"></i>
-                        <div><strong>{{ stats.openLogs }}</strong><span>MdC ouverts</span></div>
-                    </div>
-                    <div class="quick-stat">
-                        <i class="fas fa-user-check"></i>
-                        <div><strong>{{ stats.activeUsers }}</strong><span>Utilisateurs actifs</span></div>
-                    </div>
-                </div>
-            </div>
-
             {# === CHAT === #}
-            <div class="sidebar-card sidebar-card-chat">
+            <div class="widget-card widget-chat">
                 <div class="admin-chat-container">
                     <div class="admin-chat-header">
                         <i class="fas fa-comments"></i>
@@ -516,12 +298,12 @@
                     <div id="admin-chat-messages" class="admin-chat-messages">
                         <div class="chat-empty-state">
                             <i class="fas fa-comments"></i>
-                            <p>{{ 'admin.no_messages'|trans }}</p>
+                            <p>Aucun message</p>
                         </div>
                     </div>
                     <form id="admin-chat-form" class="admin-chat-form">
                         <div class="chat-input-wrapper">
-                            <textarea id="admin-chat-input" class="chat-input" placeholder="Écrire un message..." rows="2" maxlength="500"></textarea>
+                            <textarea id="admin-chat-input" class="chat-input" placeholder="Message..." rows="2" maxlength="500"></textarea>
                             <div class="emoji-picker-wrapper">
                                 <button type="button" class="emoji-toggle-btn" id="emoji-toggle-btn">😊</button>
                                 <div class="emoji-picker" id="emoji-picker">
@@ -536,9 +318,9 @@
                 </div>
             </div>
 
-        </aside>
+        </div>
 
-    </div>
+    </main>
 
 </div>
 {% endblock %}
@@ -548,38 +330,27 @@
     <script src="{{ asset('js/admin-chat.js') }}"></script>
     <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // === TABS ===
-        const tabBtns = document.querySelectorAll('.tab-btn');
-        const tabContents = document.querySelectorAll('.tab-content');
+        // === ACCORDION MENU ===
+        document.querySelectorAll('.menu-group-toggle').forEach(toggle => {
+            toggle.addEventListener('click', function() {
+                const group = this.closest('.menu-group');
+                const isExpanded = this.dataset.expanded === 'true';
 
-        tabBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.dataset.tab;
-                tabBtns.forEach(b => b.classList.remove('active'));
-                tabContents.forEach(c => c.classList.remove('active'));
-                btn.classList.add('active');
-                document.querySelector(`.tab-content[data-tab="${tab}"]`).classList.add('active');
-                // Hide search results when changing tabs
-                document.getElementById('searchResults').style.display = 'none';
-                document.getElementById('menuSearch').value = '';
-            });
-        });
+                // Close all other groups
+                document.querySelectorAll('.menu-group').forEach(g => {
+                    if (g !== group) {
+                        g.classList.remove('expanded');
+                        g.querySelector('.menu-group-toggle').dataset.expanded = 'false';
+                    }
+                });
 
-        // === MODULE TOGGLES ===
-        document.querySelectorAll('.module-toggle').forEach(toggle => {
-            toggle.addEventListener('click', () => {
-                const expanded = toggle.dataset.expanded === 'true';
-                const dropdown = toggle.nextElementSibling;
-                const arrow = toggle.querySelector('.toggle-arrow');
-
-                if (expanded) {
-                    toggle.dataset.expanded = 'false';
-                    dropdown.classList.remove('show');
-                    arrow.classList.remove('rotated');
+                // Toggle current
+                if (isExpanded) {
+                    group.classList.remove('expanded');
+                    this.dataset.expanded = 'false';
                 } else {
-                    toggle.dataset.expanded = 'true';
-                    dropdown.classList.add('show');
-                    arrow.classList.add('rotated');
+                    group.classList.add('expanded');
+                    this.dataset.expanded = 'true';
                 }
             });
         });
@@ -588,63 +359,55 @@
         const searchInput = document.getElementById('menuSearch');
         const searchResults = document.getElementById('searchResults');
         const searchResultsList = document.getElementById('searchResultsList');
-        const allItems = document.querySelectorAll('.module-item');
+        const menuNav = document.querySelector('.menu-nav');
+        const allItems = document.querySelectorAll('.menu-item');
 
-        // Ctrl+K shortcut
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
-                e.preventDefault();
-                searchInput.focus();
-            }
-            if (e.key === 'Escape') {
-                searchInput.blur();
-                searchResults.style.display = 'none';
-                searchInput.value = '';
-            }
-        });
-
-        searchInput.addEventListener('input', () => {
-            const query = searchInput.value.toLowerCase().trim();
+        searchInput.addEventListener('input', function() {
+            const query = this.value.toLowerCase().trim();
 
             if (query.length < 2) {
-                searchResults.style.display = 'none';
-                document.querySelectorAll('.tab-content').forEach(tc => {
-                    if (tc.dataset.tab === document.querySelector('.tab-btn.active').dataset.tab) {
-                        tc.classList.add('active');
-                    }
-                });
+                searchResults.classList.remove('show');
+                menuNav.style.display = '';
                 return;
             }
 
-            // Hide tab contents, show search results
-            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-            searchResults.style.display = 'block';
+            menuNav.style.display = 'none';
+            searchResults.classList.add('show');
 
-            // Filter items
             const matches = [];
             allItems.forEach(item => {
                 const text = item.dataset.search || item.textContent.toLowerCase();
                 if (text.includes(query)) {
                     matches.push({
                         href: item.href,
-                        html: item.innerHTML,
-                        text: item.textContent.trim()
+                        icon: item.querySelector('i').className,
+                        label: item.querySelector('span').textContent
                     });
                 }
             });
 
             if (matches.length > 0) {
                 searchResultsList.innerHTML = matches.map(m =>
-                    `<a href="${m.href}" class="search-result-item">${m.html}</a>`
+                    `<a href="${m.href}" class="search-result"><i class="${m.icon}"></i><span>${m.label}</span></a>`
                 ).join('');
             } else {
-                searchResultsList.innerHTML = '<div class="search-no-results">Aucun résultat trouvé</div>';
+                searchResultsList.innerHTML = '<div class="search-empty">Aucun résultat</div>';
             }
         });
 
-        searchInput.addEventListener('focus', () => {
-            if (searchInput.value.length >= 2) {
-                searchResults.style.display = 'block';
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                this.value = '';
+                searchResults.classList.remove('show');
+                menuNav.style.display = '';
+            }
+        });
+
+        // Ctrl+K shortcut
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchInput.focus();
             }
         });
     });
@@ -660,24 +423,14 @@
                     container.innerHTML = '<div class="travis-error"><i class="fas fa-exclamation-triangle"></i> ' + data.error + '</div>';
                     return;
                 }
-                let html = '';
+                let html = '<div class="travis-stats">';
                 const s = data.stats || {};
-                html += '<div class="travis-stats-row">';
-                html += '<div class="travis-stat-box"><span class="tstat-val">' + (s.transactionCount || 0) + '</span><span class="tstat-lbl">Transactions</span></div>';
-                html += '<div class="travis-stat-box"><span class="tstat-val">' + (s.totalRevenue ? s.totalRevenue.toFixed(2) + '€' : '0€') + '</span><span class="tstat-lbl">CA mois</span></div>';
+                html += '<div class="travis-stat"><span class="tval">' + (s.transactionCount || 0) + '</span><span class="tlbl">Transactions</span></div>';
+                html += '<div class="travis-stat"><span class="tval">' + (s.totalRevenue ? s.totalRevenue.toFixed(0) + '€' : '0€') + '</span><span class="tlbl">CA mois</span></div>';
                 html += '</div>';
-                const pm = s.paymentMethods || {};
-                if (Object.keys(pm).length > 0) {
-                    html += '<div class="travis-section-title">Paiements</div>';
-                    html += '<div class="travis-payments">';
-                    for (const [method, count] of Object.entries(pm)) {
-                        html += '<div class="travis-pay-row"><span>' + method + '</span><span class="pay-count">' + count + '</span></div>';
-                    }
-                    html += '</div>';
-                }
                 container.innerHTML = html || '<div class="travis-empty">Aucune donnée</div>';
             })
-            .catch(err => {
+            .catch(() => {
                 document.getElementById('travis-widget-content').innerHTML = '<div class="travis-error"><i class="fas fa-exclamation-triangle"></i> Erreur</div>';
             });
     })();
