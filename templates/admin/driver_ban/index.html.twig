@@ -152,6 +152,7 @@
 {% endblock %}
 
 {% block javascripts %}
+{{ parent() }}
 <script>
 function approveBan(id) {
 	if (confirm('{{ 'confirm.approve_ban'|trans|e('js') }}')) {

@@ -191,6 +191,7 @@
 {% endblock %}
 
 {% block javascripts %}
+{{ parent() }}
 <script>
 async function returnChock(loanId, csrfToken) {
     if (!confirm('Confirmer le retour des calles ?')) {
