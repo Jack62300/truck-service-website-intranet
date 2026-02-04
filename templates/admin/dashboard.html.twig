@@ -221,40 +221,83 @@
             </div>
 
             {# === EQUIPE === #}
-            <div class="widget-card">
+            <div class="widget-card widget-team">
                 <div class="widget-header">
-                    <h3><i class="fas fa-users"></i> Équipe en ligne</h3>
-                    <span class="widget-badge">{{ connectedUsers|length }}</span>
+                    <h3><i class="fas fa-users"></i> Équipe</h3>
                 </div>
                 <div class="widget-body">
-                    <div class="team-list">
-                        {% for user in connectedUsers %}
-                        <div class="team-member">
-                            <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
-                            <div class="team-info">
-                                <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
-                                <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
+                    {# Stats rapides #}
+                    <div class="team-stats">
+                        <div class="team-stat team-stat-online">
+                            <div class="team-stat-icon">
+                                <i class="fas fa-circle"></i>
                             </div>
-                            <span class="team-status online"></span>
+                            <div class="team-stat-data">
+                                <span class="team-stat-value">{{ connectedUsers|length }}</span>
+                                <span class="team-stat-label">En ligne</span>
+                            </div>
                         </div>
-                        {% else %}
-                        <div class="team-empty">Aucun utilisateur en ligne</div>
-                        {% endfor %}
+                        <div class="team-stat team-stat-offline">
+                            <div class="team-stat-icon">
+                                <i class="far fa-circle"></i>
+                            </div>
+                            <div class="team-stat-data">
+                                <span class="team-stat-value">{{ disconnectedUsers|length }}</span>
+                                <span class="team-stat-label">Hors ligne</span>
+                            </div>
+                        </div>
                     </div>
-                    {% if disconnectedUsers|length > 0 %}
-                    <button class="team-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#offlineUsers">
-                        Hors ligne ({{ disconnectedUsers|length }}) <i class="fas fa-chevron-down"></i>
-                    </button>
-                    <div id="offlineUsers" class="collapse team-list team-offline">
-                        {% for user in disconnectedUsers|slice(0, 5) %}
-                        <div class="team-member offline">
-                            <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}" class="team-avatar">
-                            <div class="team-info">
-                                <span class="team-name">{{ user.prenom }} {{ user.nom }}</span>
-                                <span class="team-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
-                            </div>
+
+                    {# Liste des connectés #}
+                    {% if connectedUsers|length > 0 %}
+                    <div class="team-section">
+                        <div class="team-section-title">
+                            <span class="pulse-dot"></span> Actuellement connectés
                         </div>
-                        {% endfor %}
+                        <div class="team-grid">
+                            {% for user in connectedUsers %}
+                            <div class="team-card">
+                                <div class="team-card-avatar">
+                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}">
+                                    <span class="avatar-status online"></span>
+                                </div>
+                                <div class="team-card-info">
+                                    <span class="team-card-name">{{ user.prenom }} {{ user.nom|first }}.</span>
+                                    <span class="team-card-role">{{ user.fonction ? user.fonction.label : '—' }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="team-empty">
+                        <i class="fas fa-user-slash"></i>
+                        <p>Aucun utilisateur connecté</p>
+                    </div>
+                    {% endif %}
+
+                    {# Hors ligne (collapsible) #}
+                    {% if disconnectedUsers|length > 0 %}
+                    <button class="team-offline-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#offlineUsers">
+                        <span><i class="fas fa-user-clock"></i> Voir hors ligne ({{ disconnectedUsers|length }})</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <div id="offlineUsers" class="collapse">
+                        <div class="team-grid team-grid-offline">
+                            {% for user in disconnectedUsers|slice(0, 6) %}
+                            <div class="team-card team-card-offline">
+                                <div class="team-card-avatar">
+                                    <img src="{% if user.avatarName %}{{ asset('uploads/avatars/' ~ user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}" alt="{{ user.prenom }}">
+                                </div>
+                                <div class="team-card-info">
+                                    <span class="team-card-name">{{ user.prenom }} {{ user.nom|first }}.</span>
+                                    {% if user.lastLoginAt %}
+                                    <span class="team-card-time">{{ user.lastLoginAt|date('d/m H:i') }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
                     </div>
                     {% endif %}
                 </div>
