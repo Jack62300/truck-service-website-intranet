@@ -64,9 +64,9 @@
     display: flex;
     flex-direction: column;
     position: fixed;
-    top: 0;
+    top: 60px; /* Décalage pour la navbar principale */
     left: 0;
-    height: 100vh;
+    height: calc(100vh - 60px);
     z-index: 100;
 }
 
@@ -395,6 +395,7 @@
     flex: 1;
     margin-left: var(--menu-width);
     padding: 24px;
+    padding-top: 84px; /* 60px navbar + 24px padding */
 }
 
 /* ============================================
