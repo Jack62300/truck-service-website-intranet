@@ -1,0 +1,446 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Historique des Calles{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consumables.css') }}">
+    <style>
+        .chock-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .chock-filters .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s;
+            border: 1px solid var(--border-color);
+        }
+        .chock-filters .filter-btn:hover,
+        .chock-filters .filter-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .chock-filters .search-form {
+            display: flex;
+            gap: 0.5rem;
+            margin-left: auto;
+        }
+        .chock-filters .search-form input {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+        .loan-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .loan-table th,
+        .loan-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .loan-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .loan-table tr:last-child td {
+            border-bottom: none;
+        }
+        .loan-table tr:hover td {
+            background: var(--bg-tertiary);
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-loaned {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+        .status-returned {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        .plate-badge {
+            font-family: monospace;
+            font-weight: 600;
+            background: var(--bg-tertiary);
+            padding: 0.35rem 0.6rem;
+            border-radius: 6px;
+        }
+        .btn-return {
+            padding: 0.4rem 0.8rem;
+            background: var(--success-color, #22c55e);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .btn-return:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+        }
+        .btn-return:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .pagination a, .pagination span {
+            padding: 0.5rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            text-decoration: none;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+        .pagination a:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .pagination .current {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        .active-loans-section {
+            margin-bottom: 2rem;
+        }
+        .active-loans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .active-loan-card {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #ef4444;
+        }
+        .active-loan-card .loan-plate {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        .active-loan-card .loan-spot {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+        .active-loan-card .loan-duration {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .active-loan-card .loan-actions {
+            margin-top: 0.75rem;
+        }
+        .no-consumable-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="consumables-container">
+
+    {# Page Header #}
+    <div class="consumables-header">
+        <div class="header-left">
+            <h1 class="consumables-title">
+                <i class="fas fa-cubes"></i>
+                Historique des Calles de Bois
+            </h1>
+            <p class="consumables-subtitle">Suivi des prêts et retours de calles sur le parking</p>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('parking_plan') }}" class="btn-secondary">
+                <i class="fas fa-parking"></i>
+                Plan Parking
+            </a>
+            <a href="{{ path('consumable_index') }}" class="btn-secondary">
+                <i class="fas fa-boxes"></i>
+                Consommables
+            </a>
+        </div>
+    </div>
+
+    {% if not consumable %}
+        <div class="no-consumable-alert">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Attention :</strong> Le consommable "Calles de bois" n'existe pas encore.
+            <a href="{{ path('consumable_new') }}">Cliquez ici pour le créer</a>.
+        </div>
+    {% endif %}
+
+    {# Stats Cards #}
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-primary">
+                <i class="fas fa-hand-holding"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.activeLoans }}</div>
+                <div class="stat-label">Prêts en cours</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-warning">
+                <i class="fas fa-cubes"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.totalChocksLoaned }}</div>
+                <div class="stat-label">Calles prêtées</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-success">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ stats.totalReturned }}</div>
+                <div class="stat-label">Retours effectués</div>
+            </div>
+        </div>
+        {% if consumable %}
+        <div class="stat-card {% if consumable.isLowStock %}stat-card-danger{% endif %}">
+            <div class="stat-icon {% if consumable.isLowStock %}stat-icon-danger{% else %}stat-icon-primary{% endif %}">
+                <i class="fas fa-warehouse"></i>
+            </div>
+            <div class="stat-content">
+                <div class="stat-value">{{ consumable.currentStock }}</div>
+                <div class="stat-label">Stock disponible</div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {# Prêts actifs #}
+    {% if activeLoans|length > 0 %}
+    <div class="active-loans-section">
+        <h3 class="activity-title">
+            <i class="fas fa-clock"></i>
+            Prêts actifs ({{ activeLoans|length }})
+        </h3>
+        <div class="active-loans-grid">
+            {% for loan in activeLoans %}
+            <div class="active-loan-card" id="loan-card-{{ loan.id }}">
+                <div class="loan-plate">{{ loan.plate }}</div>
+                <div class="loan-spot">
+                    <i class="fas fa-map-marker-alt"></i>
+                    {{ loan.spotLabel }}
+                </div>
+                <div class="loan-duration">
+                    <i class="fas fa-clock"></i>
+                    Depuis {{ loan.loanedAt|date('d/m/Y H:i') }}
+                    ({{ loan.loanDurationHours }}h)
+                </div>
+                <div class="loan-actions">
+                    <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
+                        <i class="fas fa-undo"></i>
+                        Retourner
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {# Filtres #}
+    <div class="chock-filters">
+        <a href="{{ path('chock_loan_index') }}" class="filter-btn {{ currentFilter is null ? 'active' : '' }}">
+            Tous
+        </a>
+        <a href="{{ path('chock_loan_index', {status: 'loaned'}) }}" class="filter-btn {{ currentFilter == 'loaned' ? 'active' : '' }}">
+            <i class="fas fa-hand-holding"></i>
+            En prêt
+        </a>
+        <a href="{{ path('chock_loan_index', {status: 'returned'}) }}" class="filter-btn {{ currentFilter == 'returned' ? 'active' : '' }}">
+            <i class="fas fa-check"></i>
+            Retournés
+        </a>
+        <form action="{{ path('chock_loan_search') }}" method="GET" class="search-form">
+            <input type="text" name="plate" placeholder="Rechercher plaque..." required>
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-search"></i>
+            </button>
+        </form>
+    </div>
+
+    {# Tableau historique #}
+    <div class="table-responsive">
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>Plaque</th>
+                    <th>Emplacement</th>
+                    <th>Qté</th>
+                    <th>Prêté le</th>
+                    <th>Prêté par</th>
+                    <th>Retourné le</th>
+                    <th>Retourné par</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in history.items %}
+                <tr id="loan-row-{{ loan.id }}">
+                    <td><span class="plate-badge">{{ loan.plate }}</span></td>
+                    <td>{{ loan.spotLabel }}</td>
+                    <td>{{ loan.quantity }}</td>
+                    <td>{{ loan.loanedAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ loan.loanedBy.prenom }} {{ loan.loanedBy.nom }}</td>
+                    <td>{{ loan.returnedAt ? loan.returnedAt|date('d/m/Y H:i') : '-' }}</td>
+                    <td>{{ loan.returnedBy ? loan.returnedBy.prenom ~ ' ' ~ loan.returnedBy.nom : '-' }}</td>
+                    <td>{{ loan.loanDurationHours }}h</td>
+                    <td>
+                        {% if loan.isLoaned %}
+                            <span class="status-badge status-loaned">
+                                <i class="fas fa-clock"></i>
+                                En prêt
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-returned">
+                                <i class="fas fa-check"></i>
+                                Retourné
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if loan.isLoaned %}
+                            <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="10" style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-inbox" style="font-size: 2rem; color: var(--text-muted); margin-bottom: 0.5rem;"></i>
+                        <p style="color: var(--text-muted);">Aucun prêt de calles enregistré</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {# Pagination #}
+    {% if history.pages > 1 %}
+    <div class="pagination">
+        {% if history.page > 1 %}
+            <a href="{{ path('chock_loan_index', {page: history.page - 1, status: currentFilter}) }}">
+                <i class="fas fa-chevron-left"></i>
+            </a>
+        {% endif %}
+
+        {% for p in 1..history.pages %}
+            {% if p == history.page %}
+                <span class="current">{{ p }}</span>
+            {% elseif p <= 3 or p > history.pages - 2 or (p >= history.page - 1 and p <= history.page + 1) %}
+                <a href="{{ path('chock_loan_index', {page: p, status: currentFilter}) }}">{{ p }}</a>
+            {% elseif p == 4 or p == history.pages - 2 %}
+                <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if history.page < history.pages %}
+            <a href="{{ path('chock_loan_index', {page: history.page + 1, status: currentFilter}) }}">
+                <i class="fas fa-chevron-right"></i>
+            </a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+async function returnChock(loanId, csrfToken) {
+    if (!confirm('Confirmer le retour des calles ?')) {
+        return;
+    }
+
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+    try {
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+
+        const response = await fetch(`/chock-loans/${loanId}/return`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            // Supprimer la carte active si elle existe
+            const card = document.getElementById(`loan-card-${loanId}`);
+            if (card) {
+                card.remove();
+            }
+
+            // Mettre à jour la ligne du tableau
+            const row = document.getElementById(`loan-row-${loanId}`);
+            if (row) {
+                location.reload();
+            }
+        } else {
+            alert(data.message || 'Erreur lors du retour');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-undo"></i>';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-undo"></i>';
+    }
+}
+</script>
+{% endblock %}

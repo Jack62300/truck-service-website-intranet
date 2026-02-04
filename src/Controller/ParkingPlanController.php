@@ -71,7 +71,7 @@ class ParkingPlanController extends AbstractController
             ], Response::HTTP_BAD_REQUEST);
         }
 
-        $data = $this->parkingStorage->updateSpot($parking, $spotId, $spotData);
+        $data = $this->parkingStorage->updateSpot($parking, $spotId, $spotData, $this->getUser());
 
         return $this->json([
             'success' => true,

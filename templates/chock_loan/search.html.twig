@@ -1,0 +1,202 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Recherche Calles - {{ searchPlate }}{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('css/consumables.css') }}">
+    <style>
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .search-badge {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 1.2rem;
+            background: var(--bg-tertiary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+        .loan-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .loan-table th,
+        .loan-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .loan-table th {
+            background: var(--bg-tertiary);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+        .loan-table tr:last-child td {
+            border-bottom: none;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .status-loaned {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+        }
+        .status-returned {
+            background: rgba(34, 197, 94, 0.15);
+            color: #22c55e;
+        }
+        .btn-return {
+            padding: 0.4rem 0.8rem;
+            background: var(--success-color, #22c55e);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .btn-return:hover {
+            background: #16a34a;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+
+<div class="consumables-container">
+
+    {# Page Header #}
+    <div class="consumables-header">
+        <div class="header-left">
+            <h1 class="consumables-title">
+                <i class="fas fa-search"></i>
+                Recherche par Plaque
+            </h1>
+            <div class="search-header">
+                <span>Résultats pour :</span>
+                <span class="search-badge">{{ searchPlate }}</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{{ path('chock_loan_index') }}" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i>
+                Retour à l'historique
+            </a>
+        </div>
+    </div>
+
+    {# Résultats #}
+    <div class="table-responsive">
+        <table class="loan-table">
+            <thead>
+                <tr>
+                    <th>Emplacement</th>
+                    <th>Qté</th>
+                    <th>Prêté le</th>
+                    <th>Prêté par</th>
+                    <th>Retourné le</th>
+                    <th>Retourné par</th>
+                    <th>Durée</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in loans %}
+                <tr>
+                    <td>{{ loan.spotLabel }}</td>
+                    <td>{{ loan.quantity }}</td>
+                    <td>{{ loan.loanedAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ loan.loanedBy.prenom }} {{ loan.loanedBy.nom }}</td>
+                    <td>{{ loan.returnedAt ? loan.returnedAt|date('d/m/Y H:i') : '-' }}</td>
+                    <td>{{ loan.returnedBy ? loan.returnedBy.prenom ~ ' ' ~ loan.returnedBy.nom : '-' }}</td>
+                    <td>{{ loan.loanDurationHours }}h</td>
+                    <td>
+                        {% if loan.isLoaned %}
+                            <span class="status-badge status-loaned">
+                                <i class="fas fa-clock"></i>
+                                En prêt
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-returned">
+                                <i class="fas fa-check"></i>
+                                Retourné
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if loan.isLoaned %}
+                            <button type="button" class="btn-return" onclick="returnChock({{ loan.id }}, '{{ csrf_token('return_chock_' ~ loan.id) }}')">
+                                <i class="fas fa-undo"></i>
+                                Retourner
+                            </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-inbox" style="font-size: 2rem; color: var(--text-muted); margin-bottom: 0.5rem;"></i>
+                        <p style="color: var(--text-muted);">Aucun prêt trouvé pour cette plaque</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block javascripts %}
+<script>
+async function returnChock(loanId, csrfToken) {
+    if (!confirm('Confirmer le retour des calles ?')) {
+        return;
+    }
+
+    const btn = event.target.closest('button');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+    try {
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+
+        const response = await fetch(`/chock-loans/${loanId}/return`, {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Erreur lors du retour');
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-undo"></i> Retourner';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Erreur de connexion');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-undo"></i> Retourner';
+    }
+}
+</script>
+{% endblock %}

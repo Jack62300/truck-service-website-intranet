@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\ParkingData;
+use App\Entity\User;
 use App\Repository\ParkingDataRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -13,7 +14,8 @@ class ParkingStorageService
 {
     public function __construct(
         private ParkingDataRepository $repository,
-        private EntityManagerInterface $em
+        private EntityManagerInterface $em,
+        private ChockService $chockService
     ) {
     }
 
@@ -56,14 +58,35 @@ class ParkingStorageService
     /**
      * Met à jour une place spécifique
      */
-    public function updateSpot(string $parking, string $spotId, ?array $spotData): array
+    public function updateSpot(string $parking, string $spotId, ?array $spotData, ?User $user = null): array
     {
         $data = $this->getData();
 
+        // Récupérer l'état précédent pour détecter les changements de calles
+        $previousData = $data[$parking][$spotId] ?? null;
+        $previousCales = $previousData['cales'] ?? false;
+        $newCales = $spotData['cales'] ?? false;
+        $plate = $spotData['plate'] ?? ($previousData['plate'] ?? '');
+
         if ($spotData === null || (empty($spotData['plate']) && empty($spotData['sale']))) {
             // Supprimer la place si pas de données
+            // Si des calles étaient prêtées, les retourner
+            if ($previousCales && $user) {
+                $this->chockService->returnChocks($parking, $spotId, $user);
+            }
             unset($data[$parking][$spotId]);
         } else {
+            // Gérer le changement de calles
+            if ($user && $previousCales !== $newCales) {
+                if ($newCales && !$previousCales) {
+                    // Prêt de calles
+                    $this->chockService->loanChocks($parking, $spotId, $plate, $user);
+                } elseif (!$newCales && $previousCales) {
+                    // Retour de calles
+                    $this->chockService->returnChocks($parking, $spotId, $user);
+                }
+            }
+
             $data[$parking][$spotId] = [
                 'plate' => $spotData['plate'] ?? '',
                 'cales' => $spotData['cales'] ?? false,
