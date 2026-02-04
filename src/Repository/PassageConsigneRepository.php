@@ -54,19 +54,24 @@ class PassageConsigneRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find unread consignes for a specific user (in their sector)
+     * Find unread consignes for a specific user (in their allowed sectors)
      */
     public function findUnreadByUser(\App\Entity\User $user): array
     {
+        $sectors = $user->getAllowedSectors();
+        if (empty($sectors)) {
+            return [];
+        }
+
         return $this->createQueryBuilder('p')
             ->leftJoin('p.createdBy', 'u')->addSelect('u')
             ->leftJoin('p.validations', 'v')->addSelect('v')
-            ->where('p.sector = :sector')
+            ->where('p.sector IN (:sectors)')
             ->andWhere('NOT EXISTS (
                 SELECT 1 FROM App\Entity\ConsigneValidation cv
                 WHERE cv.consigne = p AND cv.user = :user
             )')
-            ->setParameter('sector', $user->getSector())
+            ->setParameter('sectors', $sectors)
             ->setParameter('user', $user)
             ->orderBy('p.createdAt', 'DESC')
             ->getQuery()
@@ -78,14 +83,19 @@ class PassageConsigneRepository extends ServiceEntityRepository
      */
     public function countUnreadByUser(\App\Entity\User $user): int
     {
+        $sectors = $user->getAllowedSectors();
+        if (empty($sectors)) {
+            return 0;
+        }
+
         return (int) $this->createQueryBuilder('p')
             ->select('COUNT(p.id)')
-            ->where('p.sector = :sector')
+            ->where('p.sector IN (:sectors)')
             ->andWhere('NOT EXISTS (
                 SELECT 1 FROM App\Entity\ConsigneValidation cv
                 WHERE cv.consigne = p AND cv.user = :user
             )')
-            ->setParameter('sector', $user->getSector())
+            ->setParameter('sectors', $sectors)
             ->setParameter('user', $user)
             ->getQuery()
             ->getSingleScalarResult();
