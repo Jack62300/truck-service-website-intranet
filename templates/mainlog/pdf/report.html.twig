@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Main Courante - {{ mainLog.shiftName }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.4;
+            color: #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #1a1a2e;
+        }
+
+        .header h1 {
+            font-size: 20pt;
+            color: #1a1a2e;
+            margin-bottom: 5px;
+        }
+
+        .header .subtitle {
+            font-size: 12pt;
+            color: #666;
+        }
+
+        .info-box {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-left: 4px solid #ffc107;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .info-box table {
+            width: 100%;
+        }
+
+        .info-box td {
+            padding: 5px 10px;
+            vertical-align: top;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .info-value {
+            color: #212529;
+        }
+
+        .stats-grid {
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
+        }
+
+        .stat-box {
+            display: table-cell;
+            width: 50%;
+            text-align: center;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+        }
+
+        .stat-box.entries {
+            background: #e7f1ff;
+            border-color: #0d6efd;
+        }
+
+        .stat-box.duration {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+
+        .stat-value {
+            font-size: 28pt;
+            font-weight: bold;
+        }
+
+        .stat-box.entries .stat-value { color: #0d6efd; }
+        .stat-box.duration .stat-value { color: #856404; }
+
+        .stat-label {
+            font-size: 9pt;
+            color: #666;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .section-title {
+            font-size: 14pt;
+            color: #1a1a2e;
+            margin: 25px 0 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #ffc107;
+        }
+
+        .entries-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .entries-table th,
+        .entries-table td {
+            border: 1px solid #dee2e6;
+            padding: 10px 12px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        .entries-table th {
+            background: #1a1a2e;
+            color: white;
+            font-weight: 600;
+            font-size: 9pt;
+            text-transform: uppercase;
+        }
+
+        .entries-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .entry-time {
+            font-weight: bold;
+            color: #1a1a2e;
+            white-space: nowrap;
+        }
+
+        .entry-author {
+            color: #6c757d;
+            font-size: 9pt;
+        }
+
+        .entry-description {
+            color: #212529;
+            line-height: 1.5;
+        }
+
+        .entry-auto {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 8pt;
+            margin-left: 5px;
+        }
+
+        .entry-incident {
+            display: inline-block;
+            background: #dc3545;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 8pt;
+            margin-top: 5px;
+        }
+
+        .no-entries {
+            text-align: center;
+            padding: 30px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            color: #6c757d;
+            font-style: italic;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 8pt;
+            color: #adb5bd;
+            border-top: 1px solid #dee2e6;
+            padding-top: 15px;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            display: table;
+            width: 100%;
+        }
+
+        .signature-box {
+            display: table-cell;
+            width: 50%;
+            padding: 10px;
+        }
+
+        .signature-box .label {
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 5px;
+        }
+
+        .signature-box .value {
+            color: #212529;
+        }
+
+        .signature-line {
+            border-bottom: 1px solid #333;
+            margin-top: 40px;
+            width: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Main Courante</h1>
+        <div class="subtitle">TWV - Transport et Valorisation</div>
+    </div>
+
+    <div class="info-box">
+        <table>
+            <tr>
+                <td style="width: 50%;">
+                    <span class="info-label">Poste :</span>
+                    <span class="info-value">{{ mainLog.shiftName }}</span>
+                </td>
+                <td style="width: 50%;">
+                    <span class="info-label">Date :</span>
+                    <span class="info-value">{{ mainLog.shiftStartAt|date('d/m/Y') }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span class="info-label">Début :</span>
+                    <span class="info-value">{{ mainLog.shiftStartAt|date('H:i') }}</span>
+                </td>
+                <td>
+                    <span class="info-label">Fin :</span>
+                    <span class="info-value">{{ mainLog.shiftEndAt|date('H:i') }}</span>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <span class="info-label">Ouverte par :</span>
+                    <span class="info-value">{{ mainLog.createdBy ? mainLog.createdBy.prenom ~ ' ' ~ mainLog.createdBy.nom : 'N/A' }}</span>
+                </td>
+                <td>
+                    <span class="info-label">Clôturée par :</span>
+                    <span class="info-value">{{ mainLog.closedBy ? mainLog.closedBy.prenom ~ ' ' ~ mainLog.closedBy.nom : 'N/A' }}</span>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-box entries">
+            <div class="stat-value">{{ entries|length }}</div>
+            <div class="stat-label">Entrées enregistrées</div>
+        </div>
+        <div class="stat-box duration">
+            <div class="stat-value">{{ ((mainLog.shiftEndAt.timestamp - mainLog.shiftStartAt.timestamp) / 3600)|round }}h</div>
+            <div class="stat-label">Durée du poste</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Registre des événements</h2>
+
+    {% if entries|length > 0 %}
+    <table class="entries-table">
+        <thead>
+            <tr>
+                <th style="width: 80px;">Heure</th>
+                <th style="width: 120px;">Agent</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in entries %}
+            <tr>
+                <td class="entry-time">
+                    {{ entry.createdAt|date('H:i') }}
+                    {% if entry.isAutomatic %}
+                        <span class="entry-auto">AUTO</span>
+                    {% endif %}
+                </td>
+                <td class="entry-author">
+                    {% if entry.author %}
+                        {{ entry.author.prenom }} {{ entry.author.nom|slice(0,1) }}.
+                    {% else %}
+                        Système
+                    {% endif %}
+                </td>
+                <td class="entry-description">
+                    {{ entry.description }}
+                    {% if entry.sourceReport %}
+                        <br><span class="entry-incident">Lié au rapport #{{ entry.sourceReport.id }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="no-entries">
+        Aucune entrée enregistrée durant ce poste
+    </div>
+    {% endif %}
+
+    <div class="signature-section">
+        <div class="signature-box">
+            <div class="label">Ouverture</div>
+            <div class="value">
+                {{ mainLog.createdBy ? mainLog.createdBy.prenom ~ ' ' ~ mainLog.createdBy.nom : 'N/A' }}<br>
+                {{ mainLog.createdAt|date('d/m/Y à H:i') }}
+            </div>
+        </div>
+        <div class="signature-box">
+            <div class="label">Clôture</div>
+            <div class="value">
+                {{ mainLog.closedBy ? mainLog.closedBy.prenom ~ ' ' ~ mainLog.closedBy.nom : 'N/A' }}<br>
+                {{ mainLog.closedAt|date('d/m/Y à H:i') }}
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Document généré le {{ "now"|date('d/m/Y à H:i') }} - TWV Intranet<br>
+        Main Courante #{{ mainLog.id }} - {{ mainLog.shiftName }} du {{ mainLog.shiftStartAt|date('d/m/Y') }}
+    </div>
+
+</body>
+</html>

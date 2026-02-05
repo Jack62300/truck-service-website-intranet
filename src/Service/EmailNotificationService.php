@@ -717,6 +717,74 @@ HTML;
     }
 
     /**
+     * Envoie un email pour une main courante clôturée
+     */
+    public function sendMainCouranteEmail(
+        int $mainLogId,
+        string $shiftName,
+        \DateTimeInterface $shiftDate,
+        string $closedByName,
+        int $entriesCount,
+        string $pdfContent
+    ): bool {
+        $dateFormatted = $shiftDate->format('d/m/Y');
+        $subject = "Main courante clôturée - {$shiftName} du {$dateFormatted}";
+
+        $adminUrl = $this->baseUrl . '/admin/main-courantes/' . $mainLogId;
+
+        $content = <<<HTML
+        <div style="margin-bottom: 20px;">
+            <h2 style="margin: 0 0 15px; color: #212529; font-size: 20px;">Main courante clôturée</h2>
+            <p style="margin: 0 0 20px; color: #495057; line-height: 1.6;">
+                La main courante a été clôturée. Le rapport complet est en pièce jointe.
+            </p>
+        </div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 6px; border: 1px solid #e9ecef;">
+            {$this->generateInfoRow('Poste', $shiftName)}
+            {$this->generateInfoRow('Date', $dateFormatted)}
+            {$this->generateInfoRow('Clôturée par', htmlspecialchars($closedByName))}
+            {$this->generateInfoRow('Entrées', (string)$entriesCount)}
+        </table>
+        <p style="margin: 20px 0 0; color: #6c757d; font-size: 13px; font-style: italic;">
+            Le rapport PDF détaillé est en pièce jointe de cet email.
+        </p>
+HTML;
+
+        $body = $this->generateHtmlTemplate(
+            'Main courante clôturée',
+            $content,
+            'Voir le détail',
+            $adminUrl,
+            'normal'
+        );
+
+        $filename = sprintf('main-courante-%s-%s.pdf',
+            $shiftDate->format('Y-m-d'),
+            preg_replace('/[^a-z0-9]/i', '-', strtolower($shiftName))
+        );
+
+        return $this->sendNotification(
+            'main_courante',
+            $subject,
+            $body,
+            [
+                [
+                    'content' => $pdfContent,
+                    'filename' => $filename,
+                    'contentType' => 'application/pdf'
+                ]
+            ],
+            [
+                'mainlog_id' => $mainLogId,
+                'shift_name' => $shiftName,
+                'shift_date' => $shiftDate->format('Y-m-d'),
+                'closed_by' => $closedByName,
+                'entries_count' => $entriesCount
+            ]
+        );
+    }
+
+    /**
      * Enregistre un log d'email
      */
     private function logEmail(

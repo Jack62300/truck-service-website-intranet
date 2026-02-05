@@ -6,14 +6,17 @@ use App\Entity\ShiftConfiguration;
 use App\Form\MainLogEntryType;
 use App\Security\Permission;
 use App\Service\ActionLoggerService;
+use App\Service\EmailNotificationService;
 use App\Service\MainLogManager;
 use App\Service\ShiftResolver;
+use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use Twig\Environment;
 
 class MainLogController extends AbstractController
 {
@@ -130,8 +133,13 @@ class MainLogController extends AbstractController
 
     #[Route('/main-courante/cloturer', name: 'mainlog_close', methods: ['POST'])]
     #[IsGranted(Permission::MAINLOG_CLOSE)]
-    public function close(MainLogManager $manager, ActionLoggerService $actionLogger): Response
-    {
+    public function close(
+        MainLogManager $manager,
+        ActionLoggerService $actionLogger,
+        Environment $twig,
+        Pdf $pdf,
+        EmailNotificationService $emailService
+    ): Response {
         /** @var \App\Entity\User $user */
         $user = $this->getUser();
 
@@ -146,6 +154,12 @@ class MainLogController extends AbstractController
             return $this->redirectToRoute('mainlog_current');
         }
 
+        // Récupérer les entrées avant la clôture
+        $entries = $mainLog->getEntries()->toArray();
+        // Trier par date croissante
+        usort($entries, fn($a, $b) => $a->getCreatedAt() <=> $b->getCreatedAt());
+
+        // Clôturer la main courante
         $manager->close($mainLog, $user);
 
         // Logger l'action
@@ -156,7 +170,43 @@ class MainLogController extends AbstractController
             $mainLog->getId()
         );
 
-        $this->addFlash('success', $this->translator->trans('flash.mainlog_closed'));
+        // Générer le PDF
+        try {
+            $html = $twig->render('mainlog/pdf/report.html.twig', [
+                'mainLog' => $mainLog,
+                'entries' => $entries,
+            ]);
+
+            $pdfContent = $pdf->getOutputFromHtml($html, [
+                'encoding' => 'utf-8',
+                'page-size' => 'A4',
+                'margin-top' => 15,
+                'margin-bottom' => 15,
+                'margin-left' => 15,
+                'margin-right' => 15,
+            ]);
+
+            // Envoyer l'email
+            $closedByName = $user->getPrenom() . ' ' . $user->getNom();
+
+            $emailSent = $emailService->sendMainCouranteEmail(
+                $mainLog->getId(),
+                $mainLog->getShiftName(),
+                $mainLog->getShiftStartAt(),
+                $closedByName,
+                count($entries),
+                $pdfContent
+            );
+
+            if ($emailSent) {
+                $this->addFlash('success', $this->translator->trans('flash.mainlog_closed') . ' Email envoyé avec succès.');
+            } else {
+                $this->addFlash('warning', $this->translator->trans('flash.mainlog_closed') . ' Aucun email envoyé (vérifiez la config des contacts email).');
+            }
+        } catch (\Exception $e) {
+            error_log("[MainLog] Erreur lors de l'envoi de l'email: " . $e->getMessage());
+            $this->addFlash('warning', $this->translator->trans('flash.mainlog_closed') . ' Erreur lors de l\'envoi de l\'email.');
+        }
 
         return $this->redirectToRoute('mainlog_current');
     }

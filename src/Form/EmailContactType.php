@@ -27,6 +27,7 @@ class EmailContactType extends AbstractType
                     'Incidents' => 'incidents',
                     'Déconnexion inactivité' => 'deconnexion_inactivite',
                     'Contrôle vélos' => 'controle_velo',
+                    'Main courante' => 'main_courante',
                 ],
                 'attr' => ['class' => 'form-control'],
             ])
