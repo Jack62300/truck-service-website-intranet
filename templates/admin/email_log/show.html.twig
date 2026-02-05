@@ -1,0 +1,293 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail du log email{% endblock %}
+
+{% block stylesheets %}
+<style>
+.email-log-detail {
+    padding: 2rem 0;
+    min-height: 100vh;
+}
+
+.admin-header {
+    margin-bottom: 2rem;
+}
+
+.admin-header h1 {
+    color: #fff;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.admin-header h1 i {
+    color: #ffc107;
+}
+
+.detail-card {
+    background: linear-gradient(145deg, #1e222a, #252931);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.detail-card-header {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 152, 0, 0.1));
+    border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+    padding: 1rem 1.25rem;
+}
+
+.detail-card-header h5 {
+    color: #ffc107;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.detail-card-body {
+    padding: 1.5rem;
+}
+
+.info-row {
+    display: flex;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.info-label {
+    flex: 0 0 150px;
+    color: #a0a4ad;
+    font-weight: 500;
+}
+
+.info-value {
+    flex: 1;
+    color: #fff;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.status-badge.sent {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4caf50;
+}
+
+.status-badge.failed {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+}
+
+.status-badge.pending {
+    background: rgba(255, 193, 7, 0.2);
+    color: #ffc107;
+}
+
+.type-badge {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196f3;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.error-box {
+    background: rgba(244, 67, 54, 0.1);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+    border-radius: 8px;
+    padding: 1rem;
+    color: #f44336;
+    font-family: monospace;
+    font-size: 0.9rem;
+    word-break: break-all;
+}
+
+.metadata-box {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #e0e0e0;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.body-preview {
+    background: #fff;
+    border-radius: 8px;
+    padding: 1rem;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.body-preview iframe {
+    width: 100%;
+    height: 400px;
+    border: none;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin-bottom: 1.5rem;
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .info-row {
+        flex-direction: column;
+    }
+
+    .info-label {
+        margin-bottom: 0.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="email-log-detail">
+    <div class="container-lg">
+
+        <a href="{{ path('admin_email_log_index') }}" class="btn-back">
+            <i class="fas fa-arrow-left"></i>
+            Retour aux logs
+        </a>
+
+        <!-- Header -->
+        <div class="admin-header">
+            <h1>
+                <i class="fas fa-envelope"></i>
+                Détail du log email #{{ log.id }}
+            </h1>
+        </div>
+
+        <!-- Info Card -->
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <h5>
+                    <i class="fas fa-info-circle"></i>
+                    Informations
+                </h5>
+            </div>
+            <div class="detail-card-body">
+                <div class="info-row">
+                    <div class="info-label">Date d'envoi</div>
+                    <div class="info-value">{{ log.sentAt|date('d/m/Y à H:i:s') }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Type</div>
+                    <div class="info-value">
+                        <span class="type-badge">{{ log.type }}</span>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Statut</div>
+                    <div class="info-value">
+                        <span class="status-badge {{ log.status }}">
+                            <i class="fas fa-{% if log.status == 'sent' %}check{% elseif log.status == 'failed' %}times{% else %}clock{% endif %}"></i>
+                            {{ log.status == 'sent' ? 'Envoyé' : (log.status == 'failed' ? 'Échoué' : 'En attente') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Destinataire</div>
+                    <div class="info-value">{{ log.recipient }}</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Sujet</div>
+                    <div class="info-value">{{ log.subject }}</div>
+                </div>
+                {% if log.sentBy %}
+                <div class="info-row">
+                    <div class="info-label">Envoyé par</div>
+                    <div class="info-value">{{ log.sentBy.prenom }} {{ log.sentBy.nom }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if log.errorMessage %}
+        <!-- Error Card -->
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <h5>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Erreur
+                </h5>
+            </div>
+            <div class="detail-card-body">
+                <div class="error-box">{{ log.errorMessage }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if log.metadata %}
+        <!-- Metadata Card -->
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <h5>
+                    <i class="fas fa-code"></i>
+                    Métadonnées
+                </h5>
+            </div>
+            <div class="detail-card-body">
+                <div class="metadata-box">{{ log.metadata|json_encode(constant('JSON_PRETTY_PRINT'))|raw }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if log.body %}
+        <!-- Body Preview Card -->
+        <div class="detail-card">
+            <div class="detail-card-header">
+                <h5>
+                    <i class="fas fa-file-alt"></i>
+                    Contenu de l'email
+                </h5>
+            </div>
+            <div class="detail-card-body">
+                <div class="body-preview">
+                    <iframe srcdoc="{{ log.body|e('html_attr') }}"></iframe>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

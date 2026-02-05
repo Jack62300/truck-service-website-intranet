@@ -330,6 +330,9 @@ class BikeControlController extends AbstractController
         $controllerName = $firstControl->getControlledBy()->getPrenom() . ' ' . $firstControl->getControlledBy()->getNom();
 
         try {
+            // Log pour debug
+            error_log("[BikeControl] Tentative d'envoi email - Session: $sessionId, Controller: $controllerName, PDF size: " . strlen($pdfContent) . " bytes");
+
             $emailSent = $emailService->sendBikeControlEmail(
                 $sessionId,
                 $controllerName,
@@ -341,13 +344,15 @@ class BikeControlController extends AbstractController
                 $pdfContent
             );
 
+            error_log("[BikeControl] Résultat envoi email: " . ($emailSent ? 'SUCCESS' : 'FAILED'));
+
             if ($emailSent) {
                 $this->addFlash('success', 'Contrôle clôturé et email envoyé avec succès.');
             } else {
-                $this->addFlash('warning', 'Contrôle clôturé mais aucun email envoyé (vérifiez qu\'un contact "Contrôle vélos" est configuré dans Admin > Contacts Email).');
+                $this->addFlash('warning', 'Contrôle clôturé mais aucun email envoyé. Vérifiez les logs email dans Admin > Contacts Email > Voir les logs.');
             }
         } catch (\Exception $e) {
-            error_log("Erreur lors de l'envoi de l'email contrôle vélo: " . $e->getMessage());
+            error_log("[BikeControl] Exception lors de l'envoi email: " . $e->getMessage() . "\n" . $e->getTraceAsString());
             $this->addFlash('warning', 'Contrôle clôturé mais erreur lors de l\'envoi de l\'email: ' . $e->getMessage());
         }
 

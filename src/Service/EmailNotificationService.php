@@ -155,8 +155,11 @@ HTML;
         // Récupérer tous les contacts actifs pour ce type
         $contacts = $this->contactRepository->findActiveByType($type);
 
+        error_log("[EmailNotificationService] sendNotification type='$type' - Found " . count($contacts) . " active contacts");
+
         if (empty($contacts)) {
             // Logger l'échec si aucun contact n'est configuré
+            error_log("[EmailNotificationService] No active contacts found for type: $type");
             $this->logEmail(
                 $type,
                 'N/A',
@@ -174,6 +177,8 @@ HTML;
 
         foreach ($contacts as $contact) {
             try {
+                error_log("[EmailNotificationService] Sending to: " . $contact->getEmail() . " (contact ID: " . $contact->getId() . ")");
+
                 $email = (new Email())
                     ->from($from)
                     ->to($contact->getEmail())
@@ -197,6 +202,8 @@ HTML;
 
                 $this->mailer->send($email);
 
+                error_log("[EmailNotificationService] Email sent successfully to: " . $contact->getEmail());
+
                 // Logger le succès
                 $this->logEmail(
                     $type,
@@ -210,19 +217,33 @@ HTML;
 
                 $successCount++;
             } catch (TransportExceptionInterface $e) {
-                // Logger l'échec
+                error_log("[EmailNotificationService] Transport error for " . $contact->getEmail() . ": " . $e->getMessage());
+                // Logger l'échec (erreur de transport)
                 $this->logEmail(
                     $type,
                     $contact->getEmail(),
                     $subject,
                     $body,
                     'failed',
-                    $e->getMessage(),
+                    'Transport error: ' . $e->getMessage(),
+                    array_merge($metadata, ['contact_id' => $contact->getId()])
+                );
+            } catch (\Exception $e) {
+                error_log("[EmailNotificationService] Error for " . $contact->getEmail() . ": " . $e->getMessage());
+                // Logger l'échec (autre erreur)
+                $this->logEmail(
+                    $type,
+                    $contact->getEmail(),
+                    $subject,
+                    $body,
+                    'failed',
+                    'Error: ' . $e->getMessage(),
                     array_merge($metadata, ['contact_id' => $contact->getId()])
                 );
             }
         }
 
+        error_log("[EmailNotificationService] sendNotification complete - successCount: $successCount, total contacts: " . count($contacts));
         return $successCount > 0;
     }
 
