@@ -18,6 +18,10 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(Permission::PLANNING_EXPORT)]
 class PlanningMailController extends AbstractController
 {
+    public function __construct(
+        private string $mailerFrom
+    ) {}
+
     #[Route('/agent/{id}/send-email', name: 'planning_agent_send_email', methods: ['POST'])]
     public function sendAgentPlanningEmail(
         User $agent,
@@ -65,7 +69,7 @@ class PlanningMailController extends AbstractController
         // =========================
         // EMAIL
         // =========================
-        $from = $_ENV['MAILER_FROM'] ?? 'planning@localhost';
+        $from = $this->mailerFrom;
 
         $baseFilename = sprintf('planning_%d', $agent->getId());
 

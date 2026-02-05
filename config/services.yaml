@@ -135,6 +135,22 @@ services:
             $fromName: '%mailer_from_name%'
             $recipients: '%key_alert_recipients%'
 
+    App\Service\EmailNotificationService:
+        arguments:
+            $mailerFrom: '%mailer_from%'
+
+    App\Service\BonInterventionEmailService:
+        arguments:
+            $mailerFrom: '%mailer_from%'
+
+    App\Controller\PlanningMailController:
+        arguments:
+            $mailerFrom: '%mailer_from%'
+
+    App\Controller\Admin\AdminEmailController:
+        arguments:
+            $mailerFrom: '%mailer_from%'
+
     App\MessageHandler\CheckKeyOverdueHandler:
         arguments:
             $overdueMinutes: '%key_overdue_minutes%'

@@ -14,13 +14,18 @@ use Twig\Environment;
 
 class BonInterventionEmailService
 {
+    private string $mailerFrom;
+
     public function __construct(
         private MailerInterface $mailer,
         private EntityManagerInterface $em,
         private BonInterventionPdfService $pdfService,
         private Environment $twig,
-        private ?Security $security = null
-    ) {}
+        private ?Security $security = null,
+        ?string $mailerFrom = null
+    ) {
+        $this->mailerFrom = $mailerFrom ?? 'noreply@securitydashboard.fr';
+    }
 
     /**
      * Send a bon d'intervention by email
@@ -30,7 +35,7 @@ class BonInterventionEmailService
         string $recipientEmail,
         array $ccEmails = []
     ): bool {
-        $from = $_ENV['MAILER_FROM'] ?? 'noreply@twvwebsite.osc-fr1.scalingo.io';
+        $from = $this->mailerFrom;
 
         try {
             // Generate PDF content

@@ -26,7 +26,8 @@ class AdminEmailController extends AbstractController
         private SentEmailRepository $sentEmailRepository,
         private UserRepository $userRepository,
         private MailerInterface $mailer,
-        private Environment $twig
+        private Environment $twig,
+        private string $mailerFrom
     ) {}
 
     #[Route('', name: 'admin_email_index')]
@@ -137,7 +138,7 @@ class AdminEmailController extends AbstractController
                     );
 
                     $email = (new Email())
-                        ->from($_ENV['MAILER_FROM'] ?? 'noreply@twv.fr')
+                        ->from($this->mailerFrom)
                         ->to($recipient)
                         ->subject($sentEmail->getSubject())
                         ->html($htmlContent);

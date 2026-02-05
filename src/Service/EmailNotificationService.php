@@ -16,6 +16,7 @@ use Symfony\Component\Security\Core\Security;
 class EmailNotificationService
 {
     private string $baseUrl;
+    private string $mailerFrom;
 
     public function __construct(
         private EmailContactRepository $contactRepository,
@@ -23,9 +24,11 @@ class EmailNotificationService
         private MailerInterface $mailer,
         private EntityManagerInterface $em,
         private UrlGeneratorInterface $urlGenerator,
-        private ?Security $security = null
+        private ?Security $security = null,
+        ?string $mailerFrom = null
     ) {
         $this->baseUrl = $_ENV['APP_URL'] ?? 'https://twv.securitydashboard.fr';
+        $this->mailerFrom = $mailerFrom ?? 'noreply@securitydashboard.fr';
     }
 
     /**
@@ -173,7 +176,7 @@ HTML;
         }
 
         $successCount = 0;
-        $from = $_ENV['MAILER_FROM'] ?? 'noreply@twvwebsite.osc-fr1.scalingo.io';
+        $from = $this->mailerFrom;
 
         foreach ($contacts as $contact) {
             try {
