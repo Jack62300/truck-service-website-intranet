@@ -682,10 +682,10 @@ textarea.form-control {
 
 /* ===================================
    MODALES - Design condensé
-   (Scoped to cash register page only)
+   (Only affects modals within cash-register-container)
    =================================== */
 
-.cash-register-container .cr-modal {
+.cash-register-container .modal {
 	display: none;
 	position: fixed;
 	z-index: 9999;
@@ -697,14 +697,14 @@ textarea.form-control {
 	backdrop-filter: blur(4px);
 }
 
-.cash-register-container .cr-modal.active {
+.cash-register-container .modal.active {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	padding: 1rem;
 }
 
-.cash-register-container .cr-modal-content {
+.cash-register-container .modal-content {
 	background: var(--twv-dark-gray);
 	border: 1px solid rgba(242, 195, 0, 0.3);
 	border-radius: var(--radius-lg);
@@ -715,7 +715,7 @@ textarea.form-control {
 	box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
 }
 
-.modal-header {
+.cash-register-container .modal-header {
 	background: rgba(0, 0, 0, 0.3);
 	padding: 0.85rem 1.25rem;
 	border-bottom: 1px solid rgba(242, 195, 0, 0.2);
@@ -727,7 +727,7 @@ textarea.form-control {
 	z-index: 1;
 }
 
-.modal-header h3 {
+.cash-register-container .modal-header h3 {
 	color: var(--twv-yellow);
 	margin: 0;
 	font-size: 1rem;
@@ -736,7 +736,7 @@ textarea.form-control {
 	gap: 0.5rem;
 }
 
-.modal-close {
+.cash-register-container .modal-close {
 	background: none;
 	border: none;
 	color: rgba(255,255,255,0.5);
@@ -746,21 +746,21 @@ textarea.form-control {
 	padding: 0.25rem;
 	transition: color 0.2s ease;
 }
-.modal-close:hover {
+.cash-register-container .modal-close:hover {
 	color: var(--twv-white);
 }
 
-.modal-body {
+.cash-register-container .modal-body {
 	padding: 1.25rem;
 }
 
-.modal-body p {
+.cash-register-container .modal-body p {
 	color: var(--twv-white);
 	margin-bottom: 0.75rem;
 	font-size: 0.9rem;
 }
 
-.modal-actions {
+.cash-register-container .modal-actions {
 	display: flex;
 	gap: 0.6rem;
 	justify-content: flex-end;
