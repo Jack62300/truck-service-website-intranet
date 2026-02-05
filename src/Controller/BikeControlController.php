@@ -328,21 +328,27 @@ class BikeControlController extends AbstractController
 
         // Envoyer l'email
         $controllerName = $firstControl->getControlledBy()->getPrenom() . ' ' . $firstControl->getControlledBy()->getNom();
-        $emailSent = $emailService->sendBikeControlEmail(
-            $sessionId,
-            $controllerName,
-            $firstControl->getControlDate(),
-            $firstControl->getShift(),
-            $okCount,
-            $issuesCount,
-            $pendingCount,
-            $pdfContent
-        );
 
-        if ($emailSent) {
-            $this->addFlash('success', 'Contrôle clôturé et email envoyé avec succès.');
-        } else {
-            $this->addFlash('warning', 'Contrôle clôturé mais aucun email envoyé (aucun contact configuré pour ce type).');
+        try {
+            $emailSent = $emailService->sendBikeControlEmail(
+                $sessionId,
+                $controllerName,
+                $firstControl->getControlDate(),
+                $firstControl->getShift(),
+                $okCount,
+                $issuesCount,
+                $pendingCount,
+                $pdfContent
+            );
+
+            if ($emailSent) {
+                $this->addFlash('success', 'Contrôle clôturé et email envoyé avec succès.');
+            } else {
+                $this->addFlash('warning', 'Contrôle clôturé mais aucun email envoyé (vérifiez qu\'un contact "Contrôle vélos" est configuré dans Admin > Contacts Email).');
+            }
+        } catch (\Exception $e) {
+            error_log("Erreur lors de l'envoi de l'email contrôle vélo: " . $e->getMessage());
+            $this->addFlash('warning', 'Contrôle clôturé mais erreur lors de l\'envoi de l\'email: ' . $e->getMessage());
         }
 
         return $this->redirectToRoute('bike_control_session_detail', ['sessionId' => $sessionId]);
