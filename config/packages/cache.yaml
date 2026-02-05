@@ -2,6 +2,7 @@ framework:
     cache:
         prefix_seed: twv_park
 
+        # Par défaut: utiliser Redis (production)
         app: cache.adapter.redis
         default_redis_provider: '%env(REDIS_URL)%/2'
 
@@ -30,3 +31,25 @@ framework:
             cache.user_permissions:
                 adapter: cache.adapter.redis
                 default_lifetime: 300  # 5 minutes
+
+# Configuration locale (dev) - utilise le cache fichier si Redis n'est pas disponible
+when@dev:
+    framework:
+        cache:
+            app: cache.adapter.filesystem
+            pools:
+                cache.activity:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 120
+                cache.static_data:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 3600
+                cache.dashboard_stats:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 60
+                cache.phone_menu:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 300
+                cache.user_permissions:
+                    adapter: cache.adapter.filesystem
+                    default_lifetime: 300

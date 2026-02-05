@@ -11,8 +11,16 @@ framework:
 
     lock: '%env(REDIS_URL)%/3'
 
+# Configuration pour les tests
 when@test:
     framework:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+# Configuration locale (dev) - utilise fichier si Redis n'est pas disponible
+when@dev:
+    framework:
+        session:
+            handler_id: null  # Utilise le handler PHP par défaut (fichiers)
+        lock: 'flock'  # Utilise les verrous fichiers
