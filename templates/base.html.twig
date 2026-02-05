@@ -1050,6 +1050,29 @@ document.addEventListener('DOMContentLoaded', function() {
     setInterval(updateAlertBadge, 30000);
     {% endif %}
 
+    // ===== ORPHAN BACKDROP CLEANUP =====
+    // Fix for Bootstrap modal backdrop getting stuck
+    function cleanupOrphanBackdrops() {
+        const backdrops = document.querySelectorAll('.modal-backdrop');
+        const openModals = document.querySelectorAll('.modal.show');
+
+        // If there are backdrops but no visible modals, clean up
+        if (backdrops.length > 0 && openModals.length === 0) {
+            backdrops.forEach(backdrop => backdrop.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.removeProperty('overflow');
+            document.body.style.removeProperty('padding-right');
+        }
+    }
+
+    // Run cleanup on page load
+    cleanupOrphanBackdrops();
+
+    // Also run when any modal is hidden
+    document.addEventListener('hidden.bs.modal', function() {
+        setTimeout(cleanupOrphanBackdrops, 100);
+    });
+
 });
 </script>
 {% endblock %}
