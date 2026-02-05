@@ -84,12 +84,16 @@
                 inset: 0;
                 z-index: 999999;
                 font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                pointer-events: none;
+                visibility: hidden;
             }
 
             #idle-warning-modal.show {
                 display: flex;
                 align-items: center;
                 justify-content: center;
+                pointer-events: auto;
+                visibility: visible;
             }
 
             .idle-overlay {
