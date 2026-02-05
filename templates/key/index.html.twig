@@ -125,6 +125,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const modalContent = document.getElementById('modalContent');
     const modal = new bootstrap.Modal(modalElement);
 
+    // ================= CLEANUP FUNCTION =================
+    function cleanupAllModals() {
+        // Close all Bootstrap modals
+        document.querySelectorAll('.modal').forEach(m => {
+            const instance = bootstrap.Modal.getInstance(m);
+            if (instance) {
+                instance.hide();
+            }
+            m.classList.remove('show');
+            m.style.display = 'none';
+            m.removeAttribute('aria-modal');
+            m.removeAttribute('role');
+            m.setAttribute('aria-hidden', 'true');
+        });
+
+        // Remove ALL backdrops
+        document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
+
+        // Clean body
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('overflow');
+        document.body.style.removeProperty('padding-right');
+    }
+
+    // ================= FIX Z-INDEX AFTER MODAL OPENS =================
+    function fixModalZIndex() {
+        setTimeout(() => {
+            const backdrop = document.querySelector('.modal-backdrop');
+            if (backdrop) {
+                backdrop.style.zIndex = '10000';
+            }
+            modalElement.style.zIndex = '10001';
+        }, 10);
+    }
+
     // ================= PRÊT =================
     document.body.addEventListener('click', async (e) => {
         const btn = e.target.closest('.js-loan');
@@ -132,8 +167,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         e.preventDefault();
 
+        // Clean everything first
+        cleanupAllModals();
+
+        // Small delay to ensure cleanup is complete
+        await new Promise(resolve => setTimeout(resolve, 50));
+
         modalContent.innerHTML = '<div class="key-modal-loading"><div class="key-modal-spinner"></div><div>Chargement…</div></div>';
         modal.show();
+        fixModalZIndex();
 
         try {
             const response = await fetch(`/cles/modal/${btn.dataset.id}`, {

@@ -277,15 +277,30 @@
    Ensures the key loan modal is above all other elements
    =============================== */
 #loanModal {
-    z-index: 10500 !important;
-}
-
-#loanModal + .modal-backdrop {
-    z-index: 10499 !important;
+    z-index: 10001 !important;
 }
 
 #loanModal .modal-dialog {
     pointer-events: auto;
+    position: relative;
+    z-index: 10002;
+}
+
+#loanModal .modal-content {
+    pointer-events: auto;
+    position: relative;
+    z-index: 10003;
+}
+
+/* Force all inputs and buttons to be clickable */
+#loanModal input,
+#loanModal button,
+#loanModal select,
+#loanModal textarea,
+#loanModal a {
+    pointer-events: auto !important;
+    position: relative;
+    z-index: 10004;
 }
 
 /* ===============================
