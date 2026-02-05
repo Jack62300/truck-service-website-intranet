@@ -966,8 +966,8 @@
     text-decoration: none;
 }
 
-/* CONTROL MODAL */
-.control-modal {
+/* CONTROL MODAL (scoped to bike-control-page) */
+.bike-control-page .control-modal {
     position: fixed;
     top: 0;
     left: 0;
@@ -980,11 +980,11 @@
     padding: 20px;
 }
 
-.control-modal.active {
+.bike-control-page .control-modal.active {
     display: flex;
 }
 
-.modal-backdrop {
+.bike-control-page .control-modal .modal-backdrop {
     position: absolute;
     top: 0;
     left: 0;
@@ -994,7 +994,7 @@
     z-index: 1;
 }
 
-.modal-content {
+.bike-control-page .control-modal .modal-content {
     position: relative;
     background: var(--twv-gray);
     border-radius: 20px;
