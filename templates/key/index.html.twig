@@ -108,10 +108,11 @@
 
 </div>
 
-{# Modal AJAX – Prêt de clé #}
-<div class="modal fade" id="loanModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content key-modal-content" id="modalContent">
+{# Modal Custom – Prêt de clé (sans Bootstrap pour éviter les conflits de backdrop) #}
+<div class="key-loan-overlay" id="keyLoanOverlay">
+    <div class="key-loan-backdrop" id="keyLoanBackdrop"></div>
+    <div class="key-loan-dialog">
+        <div class="key-modal-content" id="modalContent">
             {# contenu chargé en AJAX #}
         </div>
     </div>
@@ -121,44 +122,41 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
-    const modalElement = document.getElementById('loanModal');
+    const overlay = document.getElementById('keyLoanOverlay');
+    const backdrop = document.getElementById('keyLoanBackdrop');
     const modalContent = document.getElementById('modalContent');
-    const modal = new bootstrap.Modal(modalElement);
 
-    // ================= CLEANUP FUNCTION =================
-    function cleanupAllModals() {
-        // Close all Bootstrap modals
+    // ================= CUSTOM MODAL FUNCTIONS =================
+    function showModal() {
+        // First, clean up any Bootstrap modals/backdrops
         document.querySelectorAll('.modal').forEach(m => {
             const instance = bootstrap.Modal.getInstance(m);
-            if (instance) {
-                instance.hide();
-            }
+            if (instance) instance.hide();
             m.classList.remove('show');
             m.style.display = 'none';
-            m.removeAttribute('aria-modal');
-            m.removeAttribute('role');
-            m.setAttribute('aria-hidden', 'true');
         });
-
-        // Remove ALL backdrops
         document.querySelectorAll('.modal-backdrop').forEach(b => b.remove());
-
-        // Clean body
         document.body.classList.remove('modal-open');
-        document.body.style.removeProperty('overflow');
-        document.body.style.removeProperty('padding-right');
+
+        // Show our custom modal
+        overlay.classList.add('active');
+        document.body.style.overflow = 'hidden';
     }
 
-    // ================= FIX Z-INDEX AFTER MODAL OPENS =================
-    function fixModalZIndex() {
-        setTimeout(() => {
-            const backdrop = document.querySelector('.modal-backdrop');
-            if (backdrop) {
-                backdrop.style.zIndex = '10000';
-            }
-            modalElement.style.zIndex = '10001';
-        }, 10);
+    function hideModal() {
+        overlay.classList.remove('active');
+        document.body.style.overflow = '';
     }
+
+    // Close on backdrop click
+    backdrop.addEventListener('click', hideModal);
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('active')) {
+            hideModal();
+        }
+    });
 
     // ================= PRÊT =================
     document.body.addEventListener('click', async (e) => {
@@ -167,15 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         e.preventDefault();
 
-        // Clean everything first
-        cleanupAllModals();
-
-        // Small delay to ensure cleanup is complete
-        await new Promise(resolve => setTimeout(resolve, 50));
-
         modalContent.innerHTML = '<div class="key-modal-loading"><div class="key-modal-spinner"></div><div>Chargement…</div></div>';
-        modal.show();
-        fixModalZIndex();
+        showModal();
 
         try {
             const response = await fetch(`/cles/modal/${btn.dataset.id}`, {
@@ -218,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         return;
                     }
 
-                    modal.hide();
+                    hideModal();
                     window.location.reload();
                 } catch (error) {
                     console.error('Erreur lors du prêt:', error);

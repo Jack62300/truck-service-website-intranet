@@ -273,34 +273,43 @@
 }
 
 /* ===============================
-   MODAL - FIX Z-INDEX BOOTSTRAP
-   Ensures the key loan modal is above all other elements
+   CUSTOM MODAL - KEY LOAN
+   Custom implementation to avoid Bootstrap backdrop conflicts
    =============================== */
-#loanModal {
-    z-index: 10001 !important;
+.key-loan-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
 }
 
-#loanModal .modal-dialog {
-    pointer-events: auto;
-    position: relative;
-    z-index: 10002;
+.key-loan-overlay.active {
+    display: flex;
 }
 
-#loanModal .modal-content {
-    pointer-events: auto;
-    position: relative;
-    z-index: 10003;
+.key-loan-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 1;
 }
 
-/* Force all inputs and buttons to be clickable */
-#loanModal input,
-#loanModal button,
-#loanModal select,
-#loanModal textarea,
-#loanModal a {
-    pointer-events: auto !important;
+.key-loan-dialog {
     position: relative;
-    z-index: 10004;
+    z-index: 2;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
 }
 
 /* ===============================
