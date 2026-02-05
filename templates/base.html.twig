@@ -970,6 +970,30 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    // ===== CLOSE ALL MODALS BEFORE OPENING A NEW ONE =====
+    // This prevents modal conflicts where one modal stays "active" invisibly
+    document.addEventListener('show.bs.modal', function(event) {
+        const openModals = document.querySelectorAll('.modal.show');
+        openModals.forEach(modal => {
+            if (modal !== event.target) {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) {
+                    bsModal.hide();
+                }
+            }
+        });
+        // Also cleanup any orphan backdrops
+        setTimeout(() => {
+            const backdrops = document.querySelectorAll('.modal-backdrop');
+            if (backdrops.length > 1) {
+                // Keep only the last one
+                for (let i = 0; i < backdrops.length - 1; i++) {
+                    backdrops[i].remove();
+                }
+            }
+        }, 50);
+    });
+
     // ===== MODAL CONTACT TÉLÉPHONE =====
     const phoneContactModal = document.getElementById('phoneContactModal');
     if (phoneContactModal) {
