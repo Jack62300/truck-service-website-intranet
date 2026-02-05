@@ -1017,7 +1017,7 @@
     }
 }
 
-.modal-header {
+.bike-control-page .control-modal .modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1025,7 +1025,7 @@
     border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
-.modal-required-badge {
+.bike-control-page .control-modal .modal-required-badge {
     background: rgba(239, 68, 68, 0.2);
     color: #ef4444;
     padding: 6px 12px;
@@ -1037,7 +1037,7 @@
     gap: 6px;
 }
 
-.modal-header h2 {
+.bike-control-page .control-modal .modal-header h2 {
     color: var(--twv-white);
     font-size: 1.3rem;
     margin: 0;
@@ -1046,7 +1046,7 @@
     gap: 10px;
 }
 
-.modal-header h2 i {
+.bike-control-page .control-modal .modal-header h2 i {
     color: var(--twv-yellow);
 }
 
@@ -1069,7 +1069,7 @@
     color: white;
 }
 
-.modal-body {
+.bike-control-page .control-modal .modal-body {
     padding: 25px;
 }
 
@@ -1207,7 +1207,7 @@
     border-color: var(--twv-yellow);
 }
 
-.modal-footer {
+.bike-control-page .control-modal .modal-footer {
     display: flex;
     gap: 12px;
     padding: 20px 25px;

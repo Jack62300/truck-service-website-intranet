@@ -1685,7 +1685,7 @@ textarea.form-control {
 		padding: 0.75rem 0;
 	}
 
-	.modal-content {
+	.cash-register-container .modal-content {
 		max-height: 95vh;
 	}
 }
@@ -1695,23 +1695,23 @@ textarea.form-control {
    =================================== */
 
 .entries-list::-webkit-scrollbar,
-.modal-content::-webkit-scrollbar {
+.cash-register-container .modal-content::-webkit-scrollbar {
 	width: 4px;
 }
 
 .entries-list::-webkit-scrollbar-track,
-.modal-content::-webkit-scrollbar-track {
+.cash-register-container .modal-content::-webkit-scrollbar-track {
 	background: transparent;
 }
 
 .entries-list::-webkit-scrollbar-thumb,
-.modal-content::-webkit-scrollbar-thumb {
+.cash-register-container .modal-content::-webkit-scrollbar-thumb {
 	background: rgba(242, 195, 0, 0.25);
 	border-radius: 2px;
 }
 
 .entries-list::-webkit-scrollbar-thumb:hover,
-.modal-content::-webkit-scrollbar-thumb:hover {
+.cash-register-container .modal-content::-webkit-scrollbar-thumb:hover {
 	background: rgba(242, 195, 0, 0.4);
 }
 
