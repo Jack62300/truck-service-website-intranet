@@ -70,6 +70,13 @@ class BikeControl
     #[ORM\Column(length: 36)]
     private ?string $sessionId = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $closedAt = null;
+
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(nullable: true)]
+    private ?User $closedBy = null;
+
     #[ORM\PrePersist]
     public function prePersist(): void
     {
@@ -258,5 +265,32 @@ class BikeControl
         $this->issues = $issues;
         $this->controlledAt = new \DateTimeImmutable();
         return $this;
+    }
+
+    public function getClosedAt(): ?\DateTimeImmutable
+    {
+        return $this->closedAt;
+    }
+
+    public function setClosedAt(?\DateTimeImmutable $closedAt): static
+    {
+        $this->closedAt = $closedAt;
+        return $this;
+    }
+
+    public function getClosedBy(): ?User
+    {
+        return $this->closedBy;
+    }
+
+    public function setClosedBy(?User $closedBy): static
+    {
+        $this->closedBy = $closedBy;
+        return $this;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closedAt !== null;
     }
 }

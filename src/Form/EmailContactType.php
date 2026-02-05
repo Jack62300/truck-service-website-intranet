@@ -26,6 +26,7 @@ class EmailContactType extends AbstractType
                     'Clefs non restituées' => 'clefs',
                     'Incidents' => 'incidents',
                     'Déconnexion inactivité' => 'deconnexion_inactivite',
+                    'Contrôle vélos' => 'controle_velo',
                 ],
                 'attr' => ['class' => 'form-control'],
             ])

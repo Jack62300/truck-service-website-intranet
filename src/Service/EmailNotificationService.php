@@ -609,6 +609,90 @@ HTML;
     }
 
     /**
+     * Envoie un email pour un contrôle vélo clôturé
+     */
+    public function sendBikeControlEmail(
+        string $sessionId,
+        string $controllerName,
+        \DateTimeInterface $controlDate,
+        string $shift,
+        int $okCount,
+        int $issuesCount,
+        int $pendingCount,
+        string $pdfContent
+    ): bool {
+        $shiftLabel = $shift === 'jour' ? 'Jour' : 'Nuit';
+        $dateFormatted = $controlDate->format('d/m/Y');
+        $subject = "Contrôle vélos clôturé - {$dateFormatted} ({$shiftLabel})";
+
+        $adminUrl = $this->baseUrl . '/bike-control/session/' . $sessionId . '/detail';
+
+        $totalBikes = $okCount + $issuesCount + $pendingCount;
+
+        // Couleur basée sur le nombre de problèmes
+        $priority = $issuesCount > 5 ? 'urgent' : ($issuesCount > 0 ? 'warning' : 'success');
+
+        $issuesBadge = $issuesCount > 0
+            ? '<span style="color: #dc3545; font-weight: bold;">' . $issuesCount . '</span>'
+            : '<span style="color: #28a745; font-weight: bold;">0</span>';
+
+        $content = <<<HTML
+        <div style="margin-bottom: 20px;">
+            <h2 style="margin: 0 0 15px; color: #212529; font-size: 20px;">Contrôle vélos terminé</h2>
+            <p style="margin: 0 0 20px; color: #495057; line-height: 1.6;">
+                Le contrôle des vélos a été clôturé. Le rapport complet est en pièce jointe.
+            </p>
+        </div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #ffffff; border-radius: 6px; border: 1px solid #e9ecef;">
+            {$this->generateInfoRow('Date', $dateFormatted)}
+            {$this->generateInfoRow('Équipe', $shiftLabel)}
+            {$this->generateInfoRow('Contrôlé par', htmlspecialchars($controllerName))}
+            {$this->generateInfoRow('Total vélos', (string)$totalBikes)}
+            {$this->generateInfoRow('Vélos OK', '<span style="color: #28a745; font-weight: bold;">' . $okCount . '</span>')}
+            {$this->generateInfoRow('Vélos avec problèmes', $issuesBadge)}
+            {$this->generateInfoRow('Non contrôlés', (string)$pendingCount)}
+        </table>
+        <p style="margin: 20px 0 0; color: #6c757d; font-size: 13px; font-style: italic;">
+            Le rapport PDF détaillé est en pièce jointe de cet email.
+        </p>
+HTML;
+
+        $body = $this->generateHtmlTemplate(
+            'Contrôle vélos clôturé',
+            $content,
+            'Voir le détail',
+            $adminUrl,
+            $priority
+        );
+
+        $filename = sprintf('controle-velos-%s-%s.pdf',
+            $controlDate->format('Y-m-d'),
+            $shift
+        );
+
+        return $this->sendNotification(
+            'controle_velo',
+            $subject,
+            $body,
+            [
+                [
+                    'content' => $pdfContent,
+                    'filename' => $filename,
+                    'contentType' => 'application/pdf'
+                ]
+            ],
+            [
+                'session_id' => $sessionId,
+                'controller' => $controllerName,
+                'control_date' => $controlDate->format('Y-m-d'),
+                'shift' => $shift,
+                'ok_count' => $okCount,
+                'issues_count' => $issuesCount
+            ]
+        );
+    }
+
+    /**
      * Enregistre un log d'email
      */
     private function logEmail(

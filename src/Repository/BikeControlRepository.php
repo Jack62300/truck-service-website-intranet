@@ -39,6 +39,7 @@ class BikeControlRepository extends ServiceEntityRepository
             ->addSelect('COUNT(bc.id) as totalBikes')
             ->addSelect('SUM(CASE WHEN bc.status = :ok THEN 1 ELSE 0 END) as okCount')
             ->addSelect('SUM(CASE WHEN bc.status = :issues THEN 1 ELSE 0 END) as issuesCount')
+            ->addSelect('MAX(bc.closedAt) as closedAt')
             ->leftJoin('bc.controlledBy', 'u')
             ->addSelect('u.prenom, u.nom')
             ->setParameter('ok', BikeControl::STATUS_OK)

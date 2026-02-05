@@ -624,6 +624,13 @@
 .session-stats .stat-ok { color: #22c55e; }
 .session-stats .stat-issues { color: #ef4444; }
 .session-stats .stat-total { color: var(--twv-light-gray); }
+.session-stats .stat-closed {
+    color: var(--twv-yellow);
+    background: rgba(242, 195, 0, 0.15);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
 
 .session-arrow {
     color: var(--twv-light-gray);

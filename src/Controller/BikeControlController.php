@@ -6,6 +6,7 @@ use App\Entity\BikeControl;
 use App\Repository\BikeControlRepository;
 use App\Repository\ShiftConfigurationRepository;
 use App\Security\Permission;
+use App\Service\EmailNotificationService;
 use Doctrine\ORM\EntityManagerInterface;
 use Knp\Snappy\Pdf;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -114,6 +115,12 @@ class BikeControlController extends AbstractController
             return $this->redirectToRoute('bike_control_index');
         }
 
+        // Vérifier si la session est clôturée
+        if ($firstControl->isClosed()) {
+            $this->addFlash('warning', 'Cette session est clôturée et ne peut plus être modifiée.');
+            return $this->redirectToRoute('bike_control_session_detail', ['sessionId' => $sessionId]);
+        }
+
         return $this->render('bike_control/session.html.twig', [
             'controls' => $controls,
             'sessionId' => $sessionId,
@@ -131,6 +138,11 @@ class BikeControlController extends AbstractController
         // Vérifie que l'utilisateur est le propriétaire
         if ($control->getControlledBy() !== $this->getUser() && !$this->isGranted(Permission::CONTROLE_ADMIN)) {
             return $this->json(['success' => false, 'error' => 'Non autorisé'], 403);
+        }
+
+        // Vérifier si la session est clôturée
+        if ($control->isClosed()) {
+            return $this->json(['success' => false, 'error' => 'Session clôturée'], 403);
         }
 
         $data = json_decode($request->getContent(), true);
@@ -238,5 +250,101 @@ class BikeControlController extends AbstractController
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="' . $filename . '"',
         ]);
+    }
+
+    /**
+     * Clôturer une session et envoyer l'email avec PDF
+     */
+    #[Route('/session/{sessionId}/close', name: 'bike_control_session_close', methods: ['POST'])]
+    public function closeSession(
+        string $sessionId,
+        Request $request,
+        Environment $twig,
+        Pdf $pdf,
+        EmailNotificationService $emailService
+    ): Response {
+        // Vérification du token CSRF
+        if (!$this->isCsrfTokenValid('close_bike_control_' . $sessionId, $request->request->get('_token'))) {
+            $this->addFlash('danger', $this->translator->trans('flash.invalid_csrf'));
+            return $this->redirectToRoute('bike_control_session_detail', ['sessionId' => $sessionId]);
+        }
+
+        $controls = $this->bikeControlRepo->findBySession($sessionId);
+
+        if (empty($controls)) {
+            $this->addFlash('danger', $this->translator->trans('flash.session_not_found'));
+            return $this->redirectToRoute('bike_control_index');
+        }
+
+        $firstControl = $controls[0];
+
+        // Vérifier si déjà clôturé
+        if ($firstControl->isClosed()) {
+            $this->addFlash('warning', 'Cette session est déjà clôturée.');
+            return $this->redirectToRoute('bike_control_session_detail', ['sessionId' => $sessionId]);
+        }
+
+        // Vérifier les permissions
+        if ($firstControl->getControlledBy() !== $this->getUser() && !$this->isGranted(Permission::CONTROLE_ADMIN)) {
+            $this->addFlash('danger', $this->translator->trans('flash.access_denied'));
+            return $this->redirectToRoute('bike_control_index');
+        }
+
+        // Stats
+        $okCount = count(array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_OK));
+        $issuesCount = count(array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_ISSUES));
+        $pendingCount = count(array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_PENDING));
+        $bikesWithIssues = array_filter($controls, fn($c) => $c->getStatus() === BikeControl::STATUS_ISSUES);
+
+        // Générer le PDF
+        $html = $twig->render('bike_control/pdf/issues_report.html.twig', [
+            'controls' => $controls,
+            'bikesWithIssues' => $bikesWithIssues,
+            'firstControl' => $firstControl,
+            'okCount' => $okCount,
+            'issuesCount' => $issuesCount,
+            'pendingCount' => $pendingCount,
+            'bikeParts' => BikeControl::PARTS,
+        ]);
+
+        $pdfContent = $pdf->getOutputFromHtml($html, [
+            'encoding' => 'utf-8',
+            'page-size' => 'A4',
+            'margin-top' => 15,
+            'margin-bottom' => 15,
+            'margin-left' => 15,
+            'margin-right' => 15,
+        ]);
+
+        // Marquer tous les contrôles comme clôturés
+        $closedAt = new \DateTimeImmutable();
+        $closedBy = $this->getUser();
+
+        foreach ($controls as $control) {
+            $control->setClosedAt($closedAt);
+            $control->setClosedBy($closedBy);
+        }
+        $this->em->flush();
+
+        // Envoyer l'email
+        $controllerName = $firstControl->getControlledBy()->getPrenom() . ' ' . $firstControl->getControlledBy()->getNom();
+        $emailSent = $emailService->sendBikeControlEmail(
+            $sessionId,
+            $controllerName,
+            $firstControl->getControlDate(),
+            $firstControl->getShift(),
+            $okCount,
+            $issuesCount,
+            $pendingCount,
+            $pdfContent
+        );
+
+        if ($emailSent) {
+            $this->addFlash('success', 'Contrôle clôturé et email envoyé avec succès.');
+        } else {
+            $this->addFlash('warning', 'Contrôle clôturé mais aucun email envoyé (aucun contact configuré pour ce type).');
+        }
+
+        return $this->redirectToRoute('bike_control_session_detail', ['sessionId' => $sessionId]);
     }
 }
