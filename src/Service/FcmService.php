@@ -7,6 +7,7 @@ use Kreait\Firebase\Factory;
 use Kreait\Firebase\Messaging\AndroidConfig;
 use Kreait\Firebase\Messaging\ApnsConfig;
 use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Messaging\Notification;
 
 class FcmService
 {
@@ -58,11 +59,19 @@ class FcmService
         foreach ($tokens as $token) {
             try {
                 $tokenMessage = CloudMessage::withTarget('token', $token)
+                    ->withNotification(Notification::create('🚨 ' . $title, $body))
                     ->withData($alertData)
                     ->withAndroidConfig(
                         AndroidConfig::fromArray([
                             'priority' => 'high',
                             'ttl' => '0s',
+                            'notification' => [
+                                'channel_id' => 'emergency_alerts',
+                                'sound' => 'emergency_siren',
+                                'default_vibrate_timings' => true,
+                                'notification_priority' => 'PRIORITY_MAX',
+                                'visibility' => 'PUBLIC',
+                            ],
                         ])
                     )
                     ->withApnsConfig(
