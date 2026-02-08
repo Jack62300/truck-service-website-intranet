@@ -84,6 +84,9 @@ class SecurityHeadersSubscriber implements EventSubscriberInterface
             // Media (audio/video): self + blob
             "media-src 'self' blob:",
 
+            // Workers: self + blob (Tesseract.js LAPI scanner) + CDN
+            "worker-src 'self' blob: https://cdn.jsdelivr.net",
+
             // Objects (Flash, etc.): none
             "object-src 'none'",
 
