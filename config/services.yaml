@@ -5,6 +5,8 @@
 # See also https://symfony.com/doc/current/service_container/import.html
 
 parameters:
+    app.emergency_api_token: '%env(EMERGENCY_API_TOKEN)%'
+    app.firebase_credentials: '%kernel.project_dir%/config/firebase/alerte-urgence-firebase-adminsdk-fbsvc-a971922674.json'
     task_alert_to: '%env(TASK_ALERT_TO)%'
     twv.timezone: '%env(TWV_TIMEZONE)%'
     twv.shift_day_start: '%env(TWV_SHIFT_DAY_START)%'
@@ -181,6 +183,10 @@ services:
         arguments:
             $webhookUrl: '%env(default::DISCORD_WEBHOOK_URL)%'
             $sosRoleId: '%env(default::DISCORD_SOS_ROLE_ID)%'
+
+    App\Service\FcmService:
+        arguments:
+            $firebaseCredentialsPath: '%app.firebase_credentials%'
 
     App\Service\RoundPhotoUploader:
         arguments:

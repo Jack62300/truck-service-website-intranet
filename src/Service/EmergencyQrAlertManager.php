@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\DeviceToken;
 use App\Entity\EmergencyQrAlert;
 use App\Entity\EmergencyQrCode;
 use App\Entity\User;
@@ -20,6 +21,7 @@ class EmergencyQrAlertManager
         private readonly EmailNotificationService $emailNotificationService,
         private readonly UserRepository $userRepository,
         private readonly LoggerInterface $logger,
+        private readonly FcmService $fcmService,
     ) {}
 
     public function trigger(
@@ -82,6 +84,27 @@ class EmergencyQrAlertManager
             $this->sendEmergencyEmail($alert);
         } catch (\Exception $e) {
             $this->logger->error("Erreur email alerte urgence: " . $e->getMessage());
+        }
+
+        // 5) Envoyer notification push FCM
+        try {
+            $tokens = $this->em->getRepository(DeviceToken::class)->findAll();
+            if (!empty($tokens)) {
+                $fcmTokens = array_map(fn(DeviceToken $t) => $t->getFcmToken(), $tokens);
+                $lat = $alert->hasLocation() ? (float) $alert->getLatitude() : 0.0;
+                $lon = $alert->hasLocation() ? (float) $alert->getLongitude() : 0.0;
+
+                $this->fcmService->sendEmergencyAlert(
+                    $fcmTokens,
+                    'ALERTE URGENCE - Zone: ' . $qrCode->getName(),
+                    $reason ?? 'Alerte urgence déclenchée',
+                    $lat,
+                    $lon,
+                    'critical'
+                );
+            }
+        } catch (\Exception $e) {
+            $this->logger->error('Erreur FCM alerte urgence: ' . $e->getMessage());
         }
 
         return $alert;

@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\Entity\DeviceToken;
 use App\Entity\PanicAlert;
 use App\Entity\User;
 use App\Repository\SettingRepository;
@@ -18,6 +19,7 @@ class PanicAlertManager
         private readonly AlertNotificationService $alertNotificationService,
         private readonly HubInterface $hub,
         private readonly EmailNotificationService $emailNotificationService,
+        private readonly FcmService $fcmService,
     ) {}
 
     public function trigger(
@@ -81,6 +83,27 @@ class PanicAlertManager
             );
         } catch (\Exception $e) {
             error_log("Erreur lors de l'envoi de l'email SOS: " . $e->getMessage());
+        }
+
+        // 6) Envoyer notification push FCM
+        try {
+            $tokens = $this->em->getRepository(DeviceToken::class)->findAll();
+            if (!empty($tokens)) {
+                $fcmTokens = array_map(fn(DeviceToken $t) => $t->getFcmToken(), $tokens);
+                $lat = $alert->hasLocation() ? (float) $alert->getLatitude() : 0.0;
+                $lon = $alert->hasLocation() ? (float) $alert->getLongitude() : 0.0;
+
+                $this->fcmService->sendEmergencyAlert(
+                    $fcmTokens,
+                    'ALERTE SOS - ' . $alert->getAgentFullName(),
+                    $message ?? 'Alerte SOS déclenchée',
+                    $lat,
+                    $lon,
+                    'critical'
+                );
+            }
+        } catch (\Exception $e) {
+            error_log("Erreur lors de l'envoi FCM SOS: " . $e->getMessage());
         }
 
         return $alert;
