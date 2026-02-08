@@ -3,14 +3,17 @@
 namespace App\Controller\Api;
 
 use App\Entity\DeviceToken;
+use App\Entity\User;
 use App\Service\FcmService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/emergency')]
+#[IsGranted('ROLE_USER')]
 class EmergencyAlertController extends AbstractController
 {
     public function __construct(
@@ -21,10 +24,6 @@ class EmergencyAlertController extends AbstractController
     #[Route('/alert', name: 'api_emergency_alert', methods: ['POST'])]
     public function sendAlert(Request $request): JsonResponse
     {
-        if (!$this->isTokenValid($request)) {
-            return new JsonResponse(['error' => 'Unauthorized'], 401);
-        }
-
         $data = json_decode($request->getContent(), true);
 
         if (!$data || !isset($data['title'], $data['message'], $data['latitude'], $data['longitude'])) {
@@ -67,26 +66,27 @@ class EmergencyAlertController extends AbstractController
     #[Route('/register-device', name: 'api_emergency_register', methods: ['POST'])]
     public function registerDevice(Request $request): JsonResponse
     {
-        if (!$this->isTokenValid($request)) {
-            return new JsonResponse(['error' => 'Unauthorized'], 401);
-        }
-
         $data = json_decode($request->getContent(), true);
 
         if (!$data || !isset($data['fcm_token'])) {
             return new JsonResponse(['error' => 'Champ requis : fcm_token'], 400);
         }
 
+        /** @var User $user */
+        $user = $this->getUser();
+
         $existing = $this->em->getRepository(DeviceToken::class)
             ->findOneBy(['fcmToken' => $data['fcm_token']]);
 
         if ($existing) {
             $existing->setDeviceName($data['device_name'] ?? $existing->getDeviceName());
+            $existing->setUser($user);
             $existing->setUpdatedAt(new \DateTimeImmutable());
         } else {
             $deviceToken = new DeviceToken();
             $deviceToken->setFcmToken($data['fcm_token']);
             $deviceToken->setDeviceName($data['device_name'] ?? 'Unknown');
+            $deviceToken->setUser($user);
             $this->em->persist($deviceToken);
         }
 
@@ -98,10 +98,6 @@ class EmergencyAlertController extends AbstractController
     #[Route('/unregister-device', name: 'api_emergency_unregister', methods: ['DELETE'])]
     public function unregisterDevice(Request $request): JsonResponse
     {
-        if (!$this->isTokenValid($request)) {
-            return new JsonResponse(['error' => 'Unauthorized'], 401);
-        }
-
         $data = json_decode($request->getContent(), true);
 
         if (!$data || !isset($data['fcm_token'])) {
@@ -120,12 +116,8 @@ class EmergencyAlertController extends AbstractController
     }
 
     #[Route('/devices', name: 'api_emergency_devices', methods: ['GET'])]
-    public function listDevices(Request $request): JsonResponse
+    public function listDevices(): JsonResponse
     {
-        if (!$this->isTokenValid($request)) {
-            return new JsonResponse(['error' => 'Unauthorized'], 401);
-        }
-
         $tokens = $this->em->getRepository(DeviceToken::class)->findAll();
 
         $devices = array_map(fn(DeviceToken $t) => [
@@ -135,13 +127,5 @@ class EmergencyAlertController extends AbstractController
         ], $tokens);
 
         return new JsonResponse(['devices' => $devices, 'count' => count($devices)]);
-    }
-
-    private function isTokenValid(Request $request): bool
-    {
-        $authHeader = $request->headers->get('Authorization', '');
-        $expectedToken = $this->getParameter('app.emergency_api_token');
-
-        return $authHeader === 'Bearer ' . $expectedToken;
     }
 }
