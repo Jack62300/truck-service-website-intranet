@@ -88,12 +88,13 @@ class PanicAlertManager
         // 6) Envoyer notification push FCM
         try {
             $tokens = $this->em->getRepository(DeviceToken::class)->findAll();
+            error_log("FCM SOS: " . count($tokens) . " device(s) trouvé(s)");
             if (!empty($tokens)) {
                 $fcmTokens = array_map(fn(DeviceToken $t) => $t->getFcmToken(), $tokens);
                 $lat = $alert->hasLocation() ? (float) $alert->getLatitude() : 0.0;
                 $lon = $alert->hasLocation() ? (float) $alert->getLongitude() : 0.0;
 
-                $this->fcmService->sendEmergencyAlert(
+                $results = $this->fcmService->sendEmergencyAlert(
                     $fcmTokens,
                     'ALERTE SOS - ' . $alert->getAgentFullName(),
                     $message ?? 'Alerte SOS déclenchée',
@@ -101,9 +102,10 @@ class PanicAlertManager
                     $lon,
                     'critical'
                 );
+                error_log("FCM SOS résultats: " . json_encode($results));
             }
         } catch (\Exception $e) {
-            error_log("Erreur lors de l'envoi FCM SOS: " . $e->getMessage());
+            error_log("Erreur FCM SOS: " . $e->getMessage());
         }
 
         return $alert;
