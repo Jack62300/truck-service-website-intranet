@@ -34,6 +34,10 @@ final class TwoFactorEnforcementSubscriber implements EventSubscriberInterface
             return;
         }
 
+        if (str_starts_with($event->getRequest()->getPathInfo(), '/api/')) {
+            return;
+        }
+
         if (!$this->auth->isGranted('ROLE_USER')) {
             return;
         }

@@ -53,6 +53,10 @@ class TwoFactorEnforcerSubscriber implements EventSubscriberInterface
             return;
         }
 
+        if (str_starts_with($event->getRequest()->getPathInfo(), '/api/')) {
+            return;
+        }
+
         $token = $this->tokenStorage->getToken();
         if (!$token) {
             return;

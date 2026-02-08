@@ -212,6 +212,15 @@ services:
         arguments:
             $appEnv: '%kernel.environment%'
 
+    # JWT Event Listeners
+    App\EventListener\JWTCreatedListener:
+        tags:
+            - { name: kernel.event_listener, event: lexik_jwt_authentication.on_jwt_created, method: onJWTCreated }
+
+    App\EventListener\JWTAuthenticationSuccessListener:
+        tags:
+            - { name: kernel.event_listener, event: lexik_jwt_authentication.on_authentication_success, method: onAuthenticationSuccess }
+
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
