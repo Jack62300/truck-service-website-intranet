@@ -53,53 +53,50 @@ class FcmService
             'alert_id' => bin2hex(random_bytes(8)),
         ];
 
-        // Message data-only pour contrôle total côté app
-        $message = CloudMessage::new()
-            ->withData($alertData)
-            ->withAndroidConfig(
-                AndroidConfig::fromArray([
-                    'priority' => 'high',
-                    'ttl' => '0s',
-                ])
-            )
-            ->withApnsConfig(
-                ApnsConfig::fromArray([
-                    'headers' => [
-                        'apns-priority' => '10',
-                        'apns-push-type' => 'alert',
-                    ],
-                    'payload' => [
-                        'aps' => [
-                            'alert' => [
-                                'title' => '🚨 ' . $title,
-                                'body' => $body,
-                            ],
-                            'sound' => 'emergency_siren.caf',
-                            'badge' => 1,
-                            'content-available' => 1,
-                        ],
-                    ],
-                ])
-            );
-
-        $report = $this->messaging->sendMulticast($message, $tokens);
-
         $results = [];
 
-        foreach ($report->successes()->getItems() as $success) {
-            $results[] = [
-                'target' => $this->maskToken($success->target()->value()),
-                'status' => 'sent',
-            ];
-        }
+        foreach ($tokens as $token) {
+            try {
+                $tokenMessage = CloudMessage::withTarget('token', $token)
+                    ->withData($alertData)
+                    ->withAndroidConfig(
+                        AndroidConfig::fromArray([
+                            'priority' => 'high',
+                            'ttl' => '0s',
+                        ])
+                    )
+                    ->withApnsConfig(
+                        ApnsConfig::fromArray([
+                            'headers' => [
+                                'apns-priority' => '10',
+                                'apns-push-type' => 'alert',
+                            ],
+                            'payload' => [
+                                'aps' => [
+                                    'alert' => [
+                                        'title' => '🚨 ' . $title,
+                                        'body' => $body,
+                                    ],
+                                    'sound' => 'emergency_siren.caf',
+                                    'badge' => 1,
+                                    'content-available' => 1,
+                                ],
+                            ],
+                        ])
+                    );
 
-        foreach ($report->failures()->getItems() as $failure) {
-            $error = $failure->error();
-            $results[] = [
-                'target' => $this->maskToken($failure->target()->value()),
-                'status' => 'error',
-                'error' => $error ? $error->getMessage() : 'Unknown error',
-            ];
+                $this->messaging->send($tokenMessage);
+                $results[] = [
+                    'target' => $this->maskToken($token),
+                    'status' => 'sent',
+                ];
+            } catch (\Throwable $e) {
+                $results[] = [
+                    'target' => $this->maskToken($token),
+                    'status' => 'error',
+                    'error' => $e->getMessage(),
+                ];
+            }
         }
 
         return $results;
