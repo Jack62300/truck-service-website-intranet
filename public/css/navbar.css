@@ -1063,30 +1063,29 @@ body.menu-open {
 }
 
 /* =====================================================
-   RESPONSIVE - TABLET (1024px - 1200px)
+   RESPONSIVE - TABLET (< 1200px)
+   Menu items become icon-only, reduce spacing
    ===================================================== */
 @media (max-width: 1200px) {
-    .navbar-section {
+    .navbar-menu .navbar-section {
         gap: 2px;
     }
 
-    .nav-btn {
+    .navbar-menu .nav-btn {
         padding: 6px 10px;
         font-size: 11px;
     }
 
-    /* Hide text labels on tablet, keep icons only */
-    .nav-btn span {
+    .navbar-menu .nav-btn span {
         display: none;
     }
 
-    .nav-btn i:not(.dropdown-arrow) {
+    .navbar-menu .nav-btn i:not(.dropdown-arrow) {
         margin: 0;
     }
 
-    /* Keep text for important buttons */
-    .nav-btn-gold span,
-    .nav-btn-warning span {
+    .navbar-menu .nav-btn-gold span,
+    .navbar-menu .nav-btn-warning span {
         display: inline;
     }
 
@@ -1097,27 +1096,97 @@ body.menu-open {
     .sos-btn span {
         display: none;
     }
-
-    .navbar-end {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: 6px;
-    }
 }
 
 /* =====================================================
    RESPONSIVE - MOBILE (< 1024px)
+   Hamburger visible, menu becomes slide-in drawer
+   Top bar: [Brand] ---- [Lang] [SOS] [Avatar] [☰]
    ===================================================== */
 @media (max-width: 1024px) {
-    /* Show hamburger toggle */
-    .navbar-toggle {
-        display: flex;
+    /* --- TOP BAR: brand + end stay visible --- */
+    .navbar-container {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        height: 56px;
     }
 
-    /* Mobile drawer menu */
+    /* Show hamburger */
+    .navbar-toggle {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    /* --- NAVBAR-END: always horizontal row --- */
+    .navbar-end {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 6px;
+        margin-left: auto;
+        height: 56px;
+        flex-shrink: 0;
+    }
+
+    .navbar-end > * {
+        flex-shrink: 0;
+    }
+
+    /* Language button compact */
+    .navbar-end .language-selector {
+        display: block;
+        flex-shrink: 0;
+    }
+
+    .navbar-end .language-btn {
+        width: 34px;
+        height: 30px;
+    }
+
+    /* SOS compact: icon only */
+    .navbar-end .sos-btn {
+        padding: 6px 10px;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .navbar-end .sos-btn span {
+        display: none;
+    }
+
+    /* Profile: avatar only, round */
+    .navbar-end .profile-btn {
+        padding: 3px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+
+    .navbar-end .profile-name {
+        display: none;
+    }
+
+    .navbar-end .profile-btn .dropdown-arrow {
+        display: none;
+    }
+
+    /* Profile dropdown: fixed overlay on right */
+    .navbar-end .dropdown-profile {
+        position: fixed;
+        top: 56px;
+        right: 0;
+        left: auto;
+        width: 280px;
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+        border-radius: 0 0 0 var(--nav-radius);
+    }
+
+    /* --- DRAWER MENU --- */
     .navbar-menu {
+        display: flex;
         position: fixed;
         top: 56px;
         left: 0;
@@ -1140,27 +1209,25 @@ body.menu-open {
         transform: translateX(0);
     }
 
-    /* Stack sections vertically (scoped to menu only) */
+    /* Sections inside drawer: stack vertically */
     .navbar-menu .navbar-section {
+        display: flex;
         flex-direction: column;
         align-items: stretch;
         gap: 4px;
         width: 100%;
     }
 
-    /* Reorder: Quick actions first, then nav, then admin */
-    .navbar-center {
-        order: 1;
-    }
+    .navbar-menu .navbar-center { order: 1; }
 
-    .navbar-left {
+    .navbar-menu .navbar-left {
         order: 2;
         padding-top: 12px;
         border-top: 1px solid var(--nav-border);
         margin-top: 12px;
     }
 
-    .navbar-right {
+    .navbar-menu .navbar-right {
         order: 3;
         flex-direction: column;
         padding-top: 12px;
@@ -1168,21 +1235,22 @@ body.menu-open {
         margin-top: 12px;
     }
 
-    /* Touch-friendly nav buttons (scoped to menu only) */
+    /* Nav buttons inside drawer: full-width, touch-friendly */
     .navbar-menu .nav-btn {
         padding: 12px 16px;
         justify-content: flex-start;
         border: 1px solid var(--nav-border);
         font-size: 14px;
         border-radius: var(--nav-radius);
+        width: 100%;
+        box-sizing: border-box;
     }
 
-    /* Show text labels on mobile (scoped to menu only) */
     .navbar-menu .nav-btn span {
         display: inline;
     }
 
-    /* Dropdowns inside menu become accordion-style */
+    /* Dropdowns inside drawer: accordion-style */
     .navbar-menu .nav-dropdown {
         width: 100%;
     }
@@ -1228,54 +1296,11 @@ body.menu-open {
     .navbar-menu .dropdown-mega {
         max-height: none;
     }
-
-    /* Navbar-end: force horizontal row on mobile */
-    .navbar-end {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: 6px;
-        margin-left: auto;
-        height: 56px;
-    }
-
-    .profile-name {
-        display: none;
-    }
-
-    .profile-btn {
-        padding: 3px;
-        border-radius: 50%;
-    }
-
-    .profile-btn .dropdown-arrow {
-        display: none;
-    }
-
-    /* Profile dropdown positioning on mobile */
-    .navbar-end .dropdown-profile {
-        position: fixed;
-        top: 56px;
-        right: 0;
-        left: auto;
-        width: 280px;
-        max-height: calc(100vh - 56px);
-        overflow-y: auto;
-        border-radius: 0 0 0 var(--nav-radius);
-    }
-
-    .sos-btn {
-        padding: 8px 10px;
-    }
-
-    .sos-btn span {
-        display: none;
-    }
 }
 
 /* =====================================================
    RESPONSIVE - SMALL TABLET / LARGE PHONE (< 768px)
+   Hide brand text, hide language selector
    ===================================================== */
 @media (max-width: 768px) {
     .navbar-container {
@@ -1291,34 +1316,35 @@ body.menu-open {
     }
 
     .navbar-end .language-selector {
-        display: none;
+        display: none !important;
     }
 }
 
 /* =====================================================
    RESPONSIVE - SMALL PHONE (< 480px)
+   Reduce all sizes for tiny screens
    ===================================================== */
 @media (max-width: 480px) {
     .navbar-container {
-        padding: 0 8px;
+        padding: 0 6px;
     }
 
     .navbar-end {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: nowrap;
-        align-items: center;
-        gap: 4px;
+        gap: 4px !important;
     }
 
-    .sos-btn {
-        padding: 6px 8px;
+    .navbar-end .sos-btn {
+        padding: 5px 7px;
         font-size: 10px;
     }
 
-    .profile-avatar {
+    .navbar-end .profile-avatar {
         width: 26px;
         height: 26px;
+    }
+
+    .navbar-end .profile-btn {
+        padding: 2px;
     }
 
     .navbar-toggle {
