@@ -54,13 +54,6 @@
             </div>
         </a>
 
-        {# === MOBILE TOGGLE === #}
-        <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">
-            <span></span>
-            <span></span>
-            <span></span>
-        </button>
-
         {# === NAVIGATION PRINCIPALE === #}
         <div class="navbar-menu" id="navbarMenu">
 
@@ -617,72 +610,6 @@
                 </a>
                 {% endif %}
 
-                {# Sélecteur de langue #}
-                <div class="language-selector">
-                    <button class="language-btn" id="langToggle" title="{{ 'navbar.change_language'|trans }}">
-                        {% if app.request.locale == 'en' %}
-                        <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="EN">
-                        {% else %}
-                        <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="FR">
-                        {% endif %}
-                    </button>
-                    <div class="language-dropdown" id="langDropdown">
-                        <a href="{{ path('app_change_locale', {locale: 'fr'}) }}" class="language-option {{ app.request.locale == 'fr' ? 'active' : '' }}">
-                            <img src="https://flagcdn.com/w40/fr.png" alt="FR">
-                            <span>FR</span>
-                        </a>
-                        <a href="{{ path('app_change_locale', {locale: 'en'}) }}" class="language-option {{ app.request.locale == 'en' ? 'active' : '' }}">
-                            <img src="https://flagcdn.com/w40/gb.png" alt="EN">
-                            <span>EN</span>
-                        </a>
-                    </div>
-                </div>
-
-                {# Bouton SOS #}
-                <button id="panicBtn" class="sos-btn">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <span>SOS</span>
-                </button>
-
-                {# Profil utilisateur #}
-                <div class="nav-dropdown">
-                    <button class="profile-btn" data-dropdown="profile">
-                        <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                             alt="{{ app.user.prenom }}" class="profile-avatar">
-                        <span class="profile-name">{{ app.user.prenom }}</span>
-                        <i class="fas fa-chevron-down dropdown-arrow"></i>
-                    </button>
-                    <div class="dropdown-panel dropdown-profile" id="dropdown-profile">
-                        <div class="profile-header">
-                            <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
-                                 alt="{{ app.user.prenom }}" class="profile-avatar-large">
-                            <div class="profile-info">
-                                <span class="profile-fullname">{{ app.user.prenom }} {{ app.user.nom }}</span>
-                                <span class="profile-role">{{ user_grade(app.user.roles) }}</span>
-                                <span class="profile-email">{{ app.user.email }}</span>
-                            </div>
-                        </div>
-                        <div class="dropdown-divider"></div>
-                        <a href="{{ path('app_profile') }}" class="dropdown-item">
-                            <i class="fas fa-user-circle"></i>
-                            <span>{{ 'navbar.profile'|trans }}</span>
-                        </a>
-                        <a href="{{ path('app_profile_planning') }}" class="dropdown-item">
-                            <i class="fas fa-calendar-user text-blue"></i>
-                            <span>{{ 'navbar.my_planning'|trans }}</span>
-                        </a>
-                        <a href="{{ path('time_off_index') }}" class="dropdown-item">
-                            <i class="fas fa-umbrella-beach text-cyan"></i>
-                            <span>{{ 'navbar.my_conges'|trans }}</span>
-                        </a>
-                        <div class="dropdown-divider"></div>
-                        <a href="{{ path('app_logout') }}" class="dropdown-item item-danger">
-                            <i class="fas fa-sign-out-alt"></i>
-                            <span>{{ 'navbar.logout'|trans }}</span>
-                        </a>
-                    </div>
-                </div>
-
             </div>
             {% else %}
             {# === NON AUTHENTIFIÉ === #}
@@ -691,17 +618,99 @@
                     <i class="fas fa-question-circle"></i>
                     <span>FAQ</span>
                 </a>
-                <a href="{{ path('app_login') }}" class="nav-btn nav-btn-primary">
-                    <i class="fas fa-sign-in-alt"></i>
-                    <span>{{ 'navbar.login'|trans }}</span>
-                </a>
             </div>
             {% endif %}
 
         </div>
 
+        {# === NAVBAR END (toujours visible : SOS, langue, profil, toggle) === #}
+        <div class="navbar-end">
+            {% if app.user %}
+            {# Sélecteur de langue #}
+            <div class="language-selector">
+                <button class="language-btn" id="langToggle" title="{{ 'navbar.change_language'|trans }}">
+                    {% if app.request.locale == 'en' %}
+                    <img src="https://flagcdn.com/w40/gb.png" srcset="https://flagcdn.com/w80/gb.png 2x" alt="EN">
+                    {% else %}
+                    <img src="https://flagcdn.com/w40/fr.png" srcset="https://flagcdn.com/w80/fr.png 2x" alt="FR">
+                    {% endif %}
+                </button>
+                <div class="language-dropdown" id="langDropdown">
+                    <a href="{{ path('app_change_locale', {locale: 'fr'}) }}" class="language-option {{ app.request.locale == 'fr' ? 'active' : '' }}">
+                        <img src="https://flagcdn.com/w40/fr.png" alt="FR">
+                        <span>FR</span>
+                    </a>
+                    <a href="{{ path('app_change_locale', {locale: 'en'}) }}" class="language-option {{ app.request.locale == 'en' ? 'active' : '' }}">
+                        <img src="https://flagcdn.com/w40/gb.png" alt="EN">
+                        <span>EN</span>
+                    </a>
+                </div>
+            </div>
+
+            {# Bouton SOS #}
+            <button id="panicBtn" class="sos-btn">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span>SOS</span>
+            </button>
+
+            {# Profil utilisateur #}
+            <div class="nav-dropdown">
+                <button class="profile-btn" data-dropdown="profile">
+                    <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                         alt="{{ app.user.prenom }}" class="profile-avatar">
+                    <span class="profile-name">{{ app.user.prenom }}</span>
+                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                </button>
+                <div class="dropdown-panel dropdown-profile" id="dropdown-profile">
+                    <div class="profile-header">
+                        <img src="{% if app.user.avatarName %}{{ asset('uploads/avatars/' ~ app.user.avatarName) }}{% else %}{{ asset('images/avatar-default.png') }}{% endif %}"
+                             alt="{{ app.user.prenom }}" class="profile-avatar-large">
+                        <div class="profile-info">
+                            <span class="profile-fullname">{{ app.user.prenom }} {{ app.user.nom }}</span>
+                            <span class="profile-role">{{ user_grade(app.user.roles) }}</span>
+                            <span class="profile-email">{{ app.user.email }}</span>
+                        </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ path('app_profile') }}" class="dropdown-item">
+                        <i class="fas fa-user-circle"></i>
+                        <span>{{ 'navbar.profile'|trans }}</span>
+                    </a>
+                    <a href="{{ path('app_profile_planning') }}" class="dropdown-item">
+                        <i class="fas fa-calendar-user text-blue"></i>
+                        <span>{{ 'navbar.my_planning'|trans }}</span>
+                    </a>
+                    <a href="{{ path('time_off_index') }}" class="dropdown-item">
+                        <i class="fas fa-umbrella-beach text-cyan"></i>
+                        <span>{{ 'navbar.my_conges'|trans }}</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{{ path('app_logout') }}" class="dropdown-item item-danger">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>{{ 'navbar.logout'|trans }}</span>
+                    </a>
+                </div>
+            </div>
+            {% else %}
+            <a href="{{ path('app_login') }}" class="nav-btn nav-btn-primary">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>{{ 'navbar.login'|trans }}</span>
+            </a>
+            {% endif %}
+
+            {# Mobile toggle #}
+            <button class="navbar-toggle" id="navbarToggle" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+
     </div>
 </nav>
+
+{# Overlay pour menu mobile #}
+<div class="navbar-overlay" id="navbarOverlay"></div>
 
 <main class="main-content">
     {% block body %}
@@ -790,11 +799,40 @@ document.addEventListener('DOMContentLoaded', function() {
     // ===== NAVBAR TOGGLE (Mobile) =====
     const navbarToggle = document.getElementById('navbarToggle');
     const navbarMenu = document.getElementById('navbarMenu');
+    const navbarOverlay = document.getElementById('navbarOverlay');
+
+    function closeMobileMenu() {
+        if (navbarToggle) navbarToggle.classList.remove('active');
+        if (navbarMenu) navbarMenu.classList.remove('open');
+        if (navbarOverlay) navbarOverlay.classList.remove('active');
+        document.body.classList.remove('menu-open');
+    }
 
     if (navbarToggle && navbarMenu) {
         navbarToggle.addEventListener('click', function() {
-            navbarToggle.classList.toggle('active');
-            navbarMenu.classList.toggle('open');
+            const isOpen = navbarMenu.classList.contains('open');
+            if (isOpen) {
+                closeMobileMenu();
+            } else {
+                navbarToggle.classList.add('active');
+                navbarMenu.classList.add('open');
+                if (navbarOverlay) navbarOverlay.classList.add('active');
+                document.body.classList.add('menu-open');
+            }
+        });
+
+        // Fermer le menu quand on clique sur l'overlay
+        if (navbarOverlay) {
+            navbarOverlay.addEventListener('click', closeMobileMenu);
+        }
+
+        // Fermer le menu quand on clique sur un lien direct (non-dropdown)
+        navbarMenu.querySelectorAll('a.nav-btn, a.dropdown-item').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 1024) {
+                    closeMobileMenu();
+                }
+            });
         });
     }
 

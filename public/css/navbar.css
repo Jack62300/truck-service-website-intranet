@@ -204,6 +204,41 @@
 }
 
 /* =====================================================
+   NAVBAR END (always visible: SOS, lang, profile, toggle)
+   ===================================================== */
+.navbar-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+/* =====================================================
+   NAVBAR OVERLAY (mobile menu backdrop)
+   ===================================================== */
+.navbar-overlay {
+    display: none;
+    position: fixed;
+    top: 56px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1038;
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.navbar-overlay.active {
+    display: block;
+}
+
+body.menu-open {
+    overflow: hidden;
+}
+
+/* =====================================================
    NAV BUTTONS
    ===================================================== */
 .nav-btn {
@@ -1014,7 +1049,7 @@
 }
 
 /* =====================================================
-   RESPONSIVE - TABLET
+   RESPONSIVE - TABLET (1024px - 1200px)
    ===================================================== */
 @media (max-width: 1200px) {
     .navbar-section {
@@ -1026,6 +1061,7 @@
         font-size: 11px;
     }
 
+    /* Hide text labels on tablet, keep icons only */
     .nav-btn span {
         display: none;
     }
@@ -1034,6 +1070,7 @@
         margin: 0;
     }
 
+    /* Keep text for important buttons */
     .nav-btn-gold span,
     .nav-btn-warning span {
         display: inline;
@@ -1042,16 +1079,26 @@
     .profile-name {
         display: none;
     }
+
+    .sos-btn span {
+        display: none;
+    }
+
+    .navbar-end {
+        gap: 6px;
+    }
 }
 
 /* =====================================================
-   RESPONSIVE - MOBILE
+   RESPONSIVE - MOBILE (< 1024px)
    ===================================================== */
 @media (max-width: 1024px) {
+    /* Show hamburger toggle */
     .navbar-toggle {
         display: flex;
     }
 
+    /* Mobile drawer menu */
     .navbar-menu {
         position: fixed;
         top: 56px;
@@ -1065,14 +1112,17 @@
         padding: 16px;
         margin: 0;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         transform: translateX(-100%);
-        transition: transform 0.3s ease;
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 1039;
     }
 
     .navbar-menu.open {
         transform: translateX(0);
     }
 
+    /* Stack sections vertically */
     .navbar-section {
         flex-direction: column;
         align-items: stretch;
@@ -1080,39 +1130,46 @@
         width: 100%;
     }
 
+    /* Reorder: Quick actions first, then nav, then admin */
     .navbar-center {
         order: 1;
     }
 
     .navbar-left {
         order: 2;
+        padding-top: 12px;
+        border-top: 1px solid var(--nav-border);
+        margin-top: 12px;
     }
 
     .navbar-right {
         order: 3;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        padding-top: 16px;
+        flex-direction: column;
+        padding-top: 12px;
         border-top: 1px solid var(--nav-border);
-        margin-top: 16px;
+        margin-top: 12px;
     }
 
+    /* Touch-friendly nav buttons */
     .nav-btn {
         padding: 12px 16px;
         justify-content: flex-start;
         border: 1px solid var(--nav-border);
+        font-size: 14px;
+        border-radius: var(--nav-radius);
     }
 
+    /* Show text labels on mobile */
     .nav-btn span {
         display: inline;
     }
 
-    .nav-dropdown {
+    /* Dropdowns inside menu become accordion-style */
+    .navbar-menu .nav-dropdown {
         width: 100%;
     }
 
-    .dropdown-panel {
+    .navbar-menu .dropdown-panel {
         position: static;
         opacity: 1;
         visibility: visible;
@@ -1120,17 +1177,18 @@
         margin: 4px 0 0 0;
         box-shadow: none;
         border: none;
-        border-left: 2px solid var(--nav-accent);
+        border-left: 3px solid var(--nav-accent);
         border-radius: 0;
         padding-left: 12px;
         display: none;
+        background: transparent;
     }
 
-    .dropdown-panel.open {
+    .navbar-menu .dropdown-panel.open {
         display: block;
     }
 
-    .submenu-panel {
+    .navbar-menu .submenu-panel {
         position: static;
         opacity: 1;
         visibility: visible;
@@ -1142,33 +1200,63 @@
         border-radius: 0;
         padding-left: 12px;
         display: none;
+        background: transparent;
     }
 
-    .submenu-panel.open {
+    .navbar-menu .submenu-panel.open {
         display: block;
     }
 
-    .dropdown-mega {
+    .navbar-menu .dropdown-mega {
         max-height: none;
     }
 
-    .profile-btn {
-        width: auto;
+    /* Navbar-end adjustments for mobile */
+    .navbar-end {
+        gap: 6px;
+        margin-left: auto;
     }
 
     .profile-name {
-        display: inline;
+        display: none;
+    }
+
+    .profile-btn {
+        padding: 3px;
+        border-radius: 50%;
+    }
+
+    .profile-btn .dropdown-arrow {
+        display: none;
+    }
+
+    /* Profile dropdown positioning on mobile */
+    .navbar-end .dropdown-profile {
+        position: fixed;
+        top: 56px;
+        right: 0;
+        left: auto;
+        width: 280px;
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+        border-radius: 0 0 0 var(--nav-radius);
     }
 
     .sos-btn {
-        flex: 1;
-        justify-content: center;
+        padding: 8px 10px;
+    }
+
+    .sos-btn span {
+        display: none;
     }
 }
 
+/* =====================================================
+   RESPONSIVE - SMALL TABLET / LARGE PHONE (< 768px)
+   ===================================================== */
 @media (max-width: 768px) {
     .navbar-container {
-        padding: 0 12px;
+        padding: 0 10px;
     }
 
     .brand-text {
@@ -1176,27 +1264,46 @@
     }
 
     .main-content {
-        padding: 16px 12px;
+        padding: 16px 10px;
+    }
+
+    .navbar-end .language-selector {
+        display: none;
     }
 }
 
+/* =====================================================
+   RESPONSIVE - SMALL PHONE (< 480px)
+   ===================================================== */
 @media (max-width: 480px) {
-    .navbar-right {
-        gap: 6px;
+    .navbar-container {
+        padding: 0 8px;
     }
 
-    .sos-btn span {
-        display: none;
+    .navbar-end {
+        gap: 4px;
     }
 
-    .language-btn {
+    .sos-btn {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .profile-avatar {
+        width: 26px;
+        height: 26px;
+    }
+
+    .navbar-toggle {
         width: 32px;
-        height: 28px;
+        height: 32px;
+        padding: 6px;
     }
 
-    .language-btn img {
-        width: 18px;
-        height: 13px;
+    .navbar-end .dropdown-profile {
+        width: 100vw;
+        right: 0;
+        border-radius: 0;
     }
 }
 

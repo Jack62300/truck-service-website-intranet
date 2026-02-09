@@ -1,14 +1,11 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plan Parking P1 & P2 - TWV</title>
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicons/favicon-16x16.png">
+{% extends 'base.html.twig' %}
+
+{% block title %}Plan Parking P1 & P2 - TWV{% endblock %}
+
+{% block body_class %}parking-page{% endblock %}
+
+{% block stylesheets %}
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
         :root {
             /* TWV Base Colors */
@@ -41,27 +38,30 @@
             --accent-sale: #8d6e63;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
+        /* Page-level overrides */
+        body.parking-page {
             font-family: 'Inter', sans-serif;
-            background: var(--bg-dark);
-            color: var(--text-primary);
-            min-height: 100vh;
-            overflow-x: auto;
         }
 
-        .header {
+        body.parking-page .main-content {
+            padding: 0;
+            overflow-x: auto;
+            background: var(--bg-dark);
+        }
+
+        /* =====================================================
+           PARKING HEADER (stats + controls)
+           ===================================================== */
+        .parking-header {
             background: linear-gradient(135deg, var(--bg-card) 0%, var(--twv-gray) 100%);
             padding: 20px 30px;
             border-bottom: 2px solid var(--twv-yellow);
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .parking-header-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -69,36 +69,19 @@
             gap: 15px;
         }
 
-        .header h1 {
+        .parking-title {
             font-family: 'JetBrains Mono', monospace;
             font-size: 1.5rem;
             font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 8px;
         }
 
-        .header h1 span.p1 { color: var(--accent-p1); }
-        .header h1 span.p2 { color: var(--accent-p2); }
-
-        .back-link {
-            color: var(--text-secondary);
-            text-decoration: none;
-            font-size: 0.85rem;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 8px 12px;
-            background: var(--bg-dark);
-            border-radius: 6px;
-            border: 1px solid var(--border-color);
-            transition: all 0.2s;
-        }
-
-        .back-link:hover {
-            border-color: var(--twv-yellow);
-            color: var(--twv-yellow);
-        }
+        .parking-title span.p1 { color: var(--accent-p1); }
+        .parking-title span.p2 { color: var(--accent-p2); }
 
         .stats {
             display: flex;
@@ -158,7 +141,10 @@
             flex-wrap: wrap;
         }
 
-        .btn {
+        /* =====================================================
+           PARKING BUTTONS (prefixed to avoid Bootstrap conflicts)
+           ===================================================== */
+        .pk-btn {
             font-family: 'JetBrains Mono', monospace;
             padding: 10px 20px;
             border: none;
@@ -169,32 +155,35 @@
             transition: all 0.2s ease;
         }
 
-        .btn-primary {
+        .pk-btn-primary {
             background: var(--twv-yellow);
             color: var(--twv-black);
         }
 
-        .btn-primary:hover {
+        .pk-btn-primary:hover {
             box-shadow: 0 0 20px var(--twv-yellow-glow);
             transform: translateY(-2px);
             background: #e0b000;
         }
 
-        .btn-secondary {
+        .pk-btn-secondary {
             background: var(--bg-spot-empty);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
         }
 
-        .btn-secondary:hover {
+        .pk-btn-secondary:hover {
             background: var(--bg-spot-filled);
         }
 
-        .btn-danger {
+        .pk-btn-danger {
             background: var(--accent-p2);
             color: white;
         }
 
+        /* =====================================================
+           PARKING LAYOUT
+           ===================================================== */
         .main-container {
             display: flex;
             gap: 30px;
@@ -280,6 +269,9 @@
             border: 1px solid var(--border-color);
         }
 
+        /* =====================================================
+           SPOTS (unchanged)
+           ===================================================== */
         .spot {
             width: 140px;
             height: 32px;
@@ -448,7 +440,10 @@
             font-size: 0.5rem;
         }
 
-        .modal-overlay {
+        /* =====================================================
+           PARKING MODAL (prefixed to avoid Bootstrap conflicts)
+           ===================================================== */
+        .parking-modal-overlay {
             position: fixed;
             top: 0;
             left: 0;
@@ -458,15 +453,15 @@
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 1060;
             backdrop-filter: blur(5px);
         }
 
-        .modal-overlay.active {
+        .parking-modal-overlay.active {
             display: flex;
         }
 
-        .modal {
+        .parking-modal {
             background: var(--bg-card);
             padding: 30px;
             border-radius: 16px;
@@ -487,9 +482,10 @@
             }
         }
 
-        .modal h3 {
+        .parking-modal h3 {
             font-family: 'JetBrains Mono', monospace;
             margin-bottom: 20px;
+            color: var(--text-primary);
         }
 
         .modal-spot-info {
@@ -517,7 +513,7 @@
             margin-top: 5px;
         }
 
-        .modal input[type="text"] {
+        .parking-modal input[type="text"] {
             width: 100%;
             padding: 15px;
             background: var(--bg-dark);
@@ -530,7 +526,7 @@
             margin-bottom: 15px;
         }
 
-        .modal input[type="text"]:focus {
+        .parking-modal input[type="text"]:focus {
             outline: none;
             border-color: var(--twv-yellow);
         }
@@ -545,7 +541,7 @@
             margin-bottom: 0;
             flex: 1;
         }
-        .btn-scan {
+        .pk-btn-scan {
             padding: 0 18px;
             background: var(--twv-yellow);
             color: #000;
@@ -557,11 +553,11 @@
             transition: all 0.2s;
             flex-shrink: 0;
         }
-        .btn-scan:hover {
+        .pk-btn-scan:hover {
             background: #e0b000;
             box-shadow: 0 0 15px var(--twv-yellow-glow);
         }
-        .btn-scan:disabled {
+        .pk-btn-scan:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
@@ -602,7 +598,7 @@
             margin-top: 8px;
             margin-bottom: 10px;
         }
-        .lapi-controls .btn {
+        .lapi-controls .pk-btn {
             flex: 1;
         }
         .lapi-status {
@@ -622,12 +618,9 @@
             border: 2px solid var(--twv-yellow);
             border-top-color: transparent;
             border-radius: 50%;
-            animation: spin 0.8s linear infinite;
+            animation: pkSpin 0.8s linear infinite;
             vertical-align: middle;
             margin-right: 6px;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
         }
 
         .modal-options {
@@ -660,6 +653,7 @@
             display: flex;
             align-items: center;
             gap: 5px;
+            color: var(--text-primary);
         }
 
         .modal-option.sale-option label {
@@ -671,10 +665,13 @@
             gap: 10px;
         }
 
-        .modal-buttons .btn {
+        .modal-buttons .pk-btn {
             flex: 1;
         }
 
+        /* =====================================================
+           SEARCH
+           ===================================================== */
         .search-container {
             position: relative;
         }
@@ -725,6 +722,9 @@
             }
         }
 
+        /* =====================================================
+           LEGEND
+           ===================================================== */
         .legend {
             display: flex;
             gap: 15px;
@@ -768,6 +768,9 @@
             gap: 4px;
         }
 
+        /* =====================================================
+           EXPORT LOADING & SYNC
+           ===================================================== */
         .export-loading {
             position: fixed;
             top: 0;
@@ -793,10 +796,10 @@
             border: 4px solid var(--border-color);
             border-top-color: var(--twv-yellow);
             border-radius: 50%;
-            animation: spin 1s linear infinite;
+            animation: pkSpin 1s linear infinite;
         }
 
-        @keyframes spin {
+        @keyframes pkSpin {
             to { transform: rotate(360deg); }
         }
 
@@ -838,6 +841,9 @@
             color: var(--accent-p2);
         }
 
+        /* =====================================================
+           RESPONSIVE
+           ===================================================== */
         @media (max-width: 1400px) {
             .parking-grid {
                 flex-wrap: wrap;
@@ -845,21 +851,97 @@
             }
         }
 
+        @media (max-width: 768px) {
+            .parking-header {
+                padding: 15px;
+            }
+
+            .parking-header-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .parking-title {
+                font-size: 1.1rem;
+            }
+
+            .stats {
+                gap: 8px;
+            }
+
+            .stat-box {
+                padding: 6px 8px;
+            }
+
+            .stat-box .value {
+                font-size: 0.9rem;
+            }
+
+            .stat-box.total .value {
+                font-size: 1.1rem;
+            }
+
+            .stat-box .label {
+                font-size: 0.5rem;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .search-input:focus {
+                width: 100%;
+            }
+
+            .main-container {
+                padding: 15px;
+                gap: 15px;
+            }
+
+            .parking-section {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-box.total {
+                width: 100%;
+            }
+
+            .stats {
+                justify-content: center;
+            }
+        }
+
         @media print {
-            body { background: white; }
-            .header { position: relative; }
+            .navbar-pro { display: none; }
+            .parking-header { position: relative; }
             .controls { display: none; }
+            body.parking-page .main-content { padding: 0; }
         }
     </style>
-</head>
-<body>
-    <header class="header">
-        <h1>
-            <a href="{{ path('app_home') }}" class="back-link" title="Retour accueil">
-                <i class="fas fa-arrow-left"></i> TWV
-            </a>
-            Plan Parking <span class="p1">P1</span> & <span class="p2">P2</span>
-        </h1>
+{% endblock %}
+
+{% block body %}
+    {# ===== STATS & CONTROLS BAR ===== #}
+    <div class="parking-header">
+        <div class="parking-header-row">
+            <h2 class="parking-title">
+                Plan Parking <span class="p1">P1</span> & <span class="p2">P2</span>
+            </h2>
+            <div class="controls">
+                <div class="search-container">
+                    <span class="search-icon">&#128269;</span>
+                    <input type="text" class="search-input" id="search-input" placeholder="Rechercher plaque...">
+                </div>
+                <button class="pk-btn pk-btn-primary" onclick="exportPDF()">&#128196; Export PDF</button>
+                <button class="pk-btn pk-btn-danger" onclick="clearAll()">&#128465;&#65039; Tout effacer</button>
+            </div>
+        </div>
 
         <div class="stats">
             <div class="stat-box total">
@@ -895,29 +977,21 @@
                 <div class="value" id="stat-sales">0</div>
             </div>
         </div>
+    </div>
 
-        <div class="controls">
-            <div class="search-container">
-                <span class="search-icon">🔍</span>
-                <input type="text" class="search-input" id="search-input" placeholder="Rechercher plaque...">
-            </div>
-            <button class="btn btn-primary" onclick="exportPDF()">📄 Export PDF</button>
-            <button class="btn btn-danger" onclick="clearAll()">🗑️ Tout effacer</button>
-        </div>
-    </header>
-
-    <main class="main-container" id="parking-content">
+    {# ===== PARKING GRIDS (unchanged) ===== #}
+    <div class="main-container" id="parking-content">
         <section class="parking-section p1">
             <h2>PARKING P1</h2>
             <div class="parking-grid" id="parking-p1"></div>
             <div class="legend">
-                <div class="legend-item"><div class="legend-color p1"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color p1"></div> Occup&eacute;e</div>
                 <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
             </div>
             <div class="legend-icons">
-                <span>🔺 Cales</span>
-                <span>🚛 Remorque</span>
-                <span>🧹 Sale</span>
+                <span>&#128314; Cales</span>
+                <span>&#128667; Remorque</span>
+                <span>&#129529; Sale</span>
             </div>
         </section>
 
@@ -925,15 +999,15 @@
             <h2>PARKING P2</h2>
             <div class="parking-grid" id="parking-p2"></div>
             <div class="legend">
-                <div class="legend-item"><div class="legend-color p2"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color p2"></div> Occup&eacute;e</div>
                 <div class="legend-item"><div class="legend-color frigo"></div> Frigo</div>
                 <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
             </div>
             <div class="legend-icons">
-                <span>🔺 Cales</span>
-                <span>🚛 Remorque</span>
-                <span>❄️ Frigo</span>
-                <span>🧹 Sale</span>
+                <span>&#128314; Cales</span>
+                <span>&#128667; Remorque</span>
+                <span>&#10052;&#65039; Frigo</span>
+                <span>&#129529; Sale</span>
             </div>
         </section>
 
@@ -941,29 +1015,32 @@
             <h2>PLACES EXTRA</h2>
             <div id="parking-extra"></div>
             <div class="legend">
-                <div class="legend-item"><div class="legend-color extra"></div> Occupée</div>
+                <div class="legend-item"><div class="legend-color extra"></div> Occup&eacute;e</div>
                 <div class="legend-item"><div class="legend-color sale"></div> Sale</div>
             </div>
             <div class="legend-icons">
-                <span>🔺 Cales</span>
-                <span>🚛 Remorque</span>
-                <span>🧹 Sale</span>
+                <span>&#128314; Cales</span>
+                <span>&#128667; Remorque</span>
+                <span>&#129529; Sale</span>
             </div>
         </section>
-    </main>
-
-    <div class="export-loading" id="export-loading">
-        <div class="spinner"></div>
-        <p>Génération du PDF en cours...</p>
     </div>
 
+    {# ===== EXPORT LOADING ===== #}
+    <div class="export-loading" id="export-loading">
+        <div class="spinner"></div>
+        <p>G&eacute;n&eacute;ration du PDF en cours...</p>
+    </div>
+
+    {# ===== SYNC INDICATOR ===== #}
     <div class="sync-indicator" id="sync-indicator">
         <span class="sync-text">Sauvegarde...</span>
     </div>
 
-    <div class="modal-overlay" id="modal-overlay">
-        <div class="modal">
-            <h3>🚗 Emplacement</h3>
+    {# ===== SPOT MODAL ===== #}
+    <div class="parking-modal-overlay" id="modal-overlay">
+        <div class="parking-modal">
+            <h3>&#128663; Emplacement</h3>
             <div class="modal-spot-info">
                 <div class="spot-id" id="modal-spot-id">--</div>
                 <div class="spot-location" id="modal-spot-location">--</div>
@@ -971,7 +1048,7 @@
             </div>
             <div class="lapi-scan-row">
                 <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
-                <button type="button" class="btn-scan" id="btn-lapi" onclick="lapiToggleCamera()" title="Scanner une plaque">
+                <button type="button" class="pk-btn-scan" id="btn-lapi" onclick="lapiToggleCamera()" title="Scanner une plaque">
                     <i class="fas fa-camera"></i>
                 </button>
             </div>
@@ -982,8 +1059,8 @@
                 <div class="lapi-guide"></div>
             </div>
             <div class="lapi-controls" id="lapi-controls" style="display:none;">
-                <button type="button" class="btn btn-primary" onclick="lapiCapture()"><i class="fas fa-crosshairs"></i> Capturer</button>
-                <button type="button" class="btn btn-secondary" onclick="lapiStop()">Fermer</button>
+                <button type="button" class="pk-btn pk-btn-primary" onclick="lapiCapture()"><i class="fas fa-crosshairs"></i> Capturer</button>
+                <button type="button" class="pk-btn pk-btn-secondary" onclick="lapiStop()">Fermer</button>
             </div>
             <div class="lapi-status" id="lapi-status">
                 <span class="spinner"></span> Analyse de la plaque en cours...
@@ -992,789 +1069,783 @@
             <div class="modal-options">
                 <div class="modal-option">
                     <input type="checkbox" id="modal-cales">
-                    <label for="modal-cales">🔺 Cales</label>
+                    <label for="modal-cales">&#128314; Cales</label>
                 </div>
                 <div class="modal-option">
                     <input type="checkbox" id="modal-remorque">
-                    <label for="modal-remorque">🚛 Remorque</label>
+                    <label for="modal-remorque">&#128667; Remorque</label>
                 </div>
                 <div class="modal-option sale-option">
                     <input type="checkbox" id="modal-sale">
-                    <label for="modal-sale">🧹 Place sale</label>
+                    <label for="modal-sale">&#129529; Place sale</label>
                 </div>
             </div>
 
             <div class="modal-buttons">
-                <button class="btn btn-secondary" onclick="closeModal()">Annuler</button>
-                <button class="btn btn-danger" id="btn-clear" onclick="clearSpot()" style="display:none;">Vider</button>
-                <button class="btn btn-primary" onclick="saveSpot()">Enregistrer</button>
+                <button class="pk-btn pk-btn-secondary" onclick="closeModal()">Annuler</button>
+                <button class="pk-btn pk-btn-danger" id="btn-clear" onclick="clearSpot()" style="display:none;">Vider</button>
+                <button class="pk-btn pk-btn-primary" onclick="saveSpot()">Enregistrer</button>
             </div>
         </div>
     </div>
+{% endblock %}
 
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+{% block javascripts %}
+{{ parent() }}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    const API_BASE = '{{ path('parking_api_data') }}'.replace('/data', '');
 
-    <script>
-        // ============================================
-        // CONFIGURATION
-        // ============================================
-        const API_BASE = '{{ path('parking_api_data') }}'.replace('/data', '');
+    const parkingConfigP1 = {
+        colA: { label: 'A', spots: [60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 34, 32, 30, 'hole', 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2] },
+        colB: { label: 'B', spots: [59, 57, 55, 53, 51, 49, 47, 45, 43, 41, 39, 37, 35, 33, 31, 29, 27, 'hole', 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] },
+        colC: { label: 'C', spots: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 'hole', 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] },
+        colD: { label: 'D', spots: [90, 91, 92, 93, 94] }
+    };
 
-        const parkingConfigP1 = {
-            colA: { label: 'A', spots: [60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 38, 36, 34, 32, 30, 'hole', 28, 26, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6, 4, 2] },
-            colB: { label: 'B', spots: [59, 57, 55, 53, 51, 49, 47, 45, 43, 41, 39, 37, 35, 33, 31, 29, 27, 'hole', 25, 23, 21, 19, 17, 15, 13, 11, 9, 7, 5, 3, 1] },
-            colC: { label: 'C', spots: [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 'hole', 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89] },
-            colD: { label: 'D', spots: [90, 91, 92, 93, 94] }
-        };
-
-        const parkingConfigP2 = {
-            alleeE: {
-                name: "E",
-                bas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
-                haut: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
-            },
-            alleeF: {
-                name: "F",
-                bas: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
-                haut: [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]
-            },
-            alleeG: {
-                name: "G",
-                bas: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61],
-                haut: [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96],
-                hautIsFrigo: true
-            }
-        };
-
-        const parkingConfigExtra = {
-            'Virage Log': 4,
-            'Allée Centrale': 6,
-            'Station Lavage': 5,
-            'Fond Derrière Frigo': 4,
-            'Allée Magasin P2': 5,
-            'Entrée / Sortie': 2,
-            'Logistique': 20
-        };
-
-        // Données chargées depuis le serveur
-        let parkingData = {{ data|json_encode|raw }};
-        let currentSpot = null;
-
-        // ============================================
-        // INITIALISATION
-        // ============================================
-        document.addEventListener('DOMContentLoaded', () => {
-            renderP1();
-            renderP2();
-            renderExtra();
-            updateStatsDisplay({{ stats|json_encode|raw }});
-            setupSearch();
-        });
-
-        // ============================================
-        // INDICATEUR DE SYNC
-        // ============================================
-        function showSyncIndicator(status) {
-            const indicator = document.getElementById('sync-indicator');
-            const text = indicator.querySelector('.sync-text');
-
-            indicator.classList.remove('saving', 'saved', 'error');
-
-            if (status === 'saving') {
-                indicator.classList.add('saving');
-                text.textContent = '💾 Sauvegarde...';
-            } else if (status === 'saved') {
-                indicator.classList.add('saved');
-                text.textContent = '✓ Sauvegardé';
-                setTimeout(() => indicator.classList.remove('saved'), 2000);
-            } else if (status === 'error') {
-                indicator.classList.add('error');
-                text.textContent = '✗ Erreur';
-                setTimeout(() => indicator.classList.remove('error'), 3000);
-            }
+    const parkingConfigP2 = {
+        alleeE: {
+            name: "E",
+            bas: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+            haut: [32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+        },
+        alleeF: {
+            name: "F",
+            bas: [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31],
+            haut: [62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78]
+        },
+        alleeG: {
+            name: "G",
+            bas: [48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61],
+            haut: [79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96],
+            hautIsFrigo: true
         }
+    };
 
-        // ============================================
-        // API CALLS
-        // ============================================
-        async function apiUpdateSpot(parking, spotId, data) {
-            showSyncIndicator('saving');
-            try {
-                const response = await fetch(API_BASE + '/spot', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
-                    body: JSON.stringify({ parking, spotId, data })
-                });
+    const parkingConfigExtra = {
+        'Virage Log': 4,
+        'All\u00e9e Centrale': 6,
+        'Station Lavage': 5,
+        'Fond Derri\u00e8re Frigo': 4,
+        'All\u00e9e Magasin P2': 5,
+        'Entr\u00e9e / Sortie': 2,
+        'Logistique': 20
+    };
 
-                const result = await response.json();
-                if (result.success) {
-                    parkingData = result.data;
-                    updateStatsDisplay(result.stats);
-                    showSyncIndicator('saved');
+    // Donn\u00e9es charg\u00e9es depuis le serveur
+    let parkingData = {{ data|json_encode|raw }};
+    let currentSpot = null;
+
+    // ============================================
+    // INITIALISATION
+    // ============================================
+    document.addEventListener('DOMContentLoaded', () => {
+        renderP1();
+        renderP2();
+        renderExtra();
+        updateStatsDisplay({{ stats|json_encode|raw }});
+        setupSearch();
+    });
+
+    // ============================================
+    // INDICATEUR DE SYNC
+    // ============================================
+    function showSyncIndicator(status) {
+        const indicator = document.getElementById('sync-indicator');
+        const text = indicator.querySelector('.sync-text');
+
+        indicator.classList.remove('saving', 'saved', 'error');
+
+        if (status === 'saving') {
+            indicator.classList.add('saving');
+            text.textContent = '\uD83D\uDCBE Sauvegarde...';
+        } else if (status === 'saved') {
+            indicator.classList.add('saved');
+            text.textContent = '\u2713 Sauvegard\u00e9';
+            setTimeout(() => indicator.classList.remove('saved'), 2000);
+        } else if (status === 'error') {
+            indicator.classList.add('error');
+            text.textContent = '\u2717 Erreur';
+            setTimeout(() => indicator.classList.remove('error'), 3000);
+        }
+    }
+
+    // ============================================
+    // API CALLS
+    // ============================================
+    async function apiUpdateSpot(parking, spotId, data) {
+        showSyncIndicator('saving');
+        try {
+            const response = await fetch(API_BASE + '/spot', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ parking, spotId, data })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                parkingData = result.data;
+                updateStatsDisplay(result.stats);
+                showSyncIndicator('saved');
+            } else {
+                showSyncIndicator('error');
+            }
+            return result;
+        } catch (error) {
+            console.error('API Error:', error);
+            showSyncIndicator('error');
+            return { success: false };
+        }
+    }
+
+    async function apiClearAll() {
+        showSyncIndicator('saving');
+        try {
+            const response = await fetch(API_BASE + '/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                parkingData = result.data;
+                updateStatsDisplay(result.stats);
+                showSyncIndicator('saved');
+            }
+            return result;
+        } catch (error) {
+            console.error('API Error:', error);
+            showSyncIndicator('error');
+            return { success: false };
+        }
+    }
+
+    // ============================================
+    // RENDU
+    // ============================================
+    function renderP1() {
+        const container = document.getElementById('parking-p1');
+        container.innerHTML = '';
+
+        const columns = [
+            parkingConfigP1.colD,
+            parkingConfigP1.colC,
+            parkingConfigP1.colB,
+            parkingConfigP1.colA
+        ];
+
+        columns.forEach((col) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'allee-wrapper';
+
+            const label = document.createElement('div');
+            label.className = 'allee-label';
+            label.textContent = col.label;
+            wrapper.appendChild(label);
+
+            const colDiv = document.createElement('div');
+            colDiv.className = 'column';
+
+            col.spots.forEach(item => {
+                if (item === 'hole') {
+                    const hole = document.createElement('div');
+                    hole.className = 'hole';
+                    hole.textContent = '\u2022 \u2022 \u2022';
+                    colDiv.appendChild(hole);
                 } else {
-                    showSyncIndicator('error');
-                }
-                return result;
-            } catch (error) {
-                console.error('API Error:', error);
-                showSyncIndicator('error');
-                return { success: false };
-            }
-        }
-
-        async function apiClearAll() {
-            showSyncIndicator('saving');
-            try {
-                const response = await fetch(API_BASE + '/clear', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                });
-
-                const result = await response.json();
-                if (result.success) {
-                    parkingData = result.data;
-                    updateStatsDisplay(result.stats);
-                    showSyncIndicator('saved');
-                }
-                return result;
-            } catch (error) {
-                console.error('API Error:', error);
-                showSyncIndicator('error');
-                return { success: false };
-            }
-        }
-
-        // ============================================
-        // RENDU
-        // ============================================
-        function renderP1() {
-            const container = document.getElementById('parking-p1');
-            container.innerHTML = '';
-
-            // Ordre: D, C, B, A (A est à droite)
-            const columns = [
-                parkingConfigP1.colD,
-                parkingConfigP1.colC,
-                parkingConfigP1.colB,
-                parkingConfigP1.colA
-            ];
-
-            columns.forEach((col) => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'allee-wrapper';
-
-                const label = document.createElement('div');
-                label.className = 'allee-label';
-                label.textContent = col.label;
-                wrapper.appendChild(label);
-
-                const colDiv = document.createElement('div');
-                colDiv.className = 'column';
-
-                col.spots.forEach(item => {
-                    if (item === 'hole') {
-                        const hole = document.createElement('div');
-                        hole.className = 'hole';
-                        hole.textContent = '• • •';
-                        colDiv.appendChild(hole);
-                    } else {
-                        const spot = createSpot(item, 'p1');
-                        colDiv.appendChild(spot);
-                    }
-                });
-
-                wrapper.appendChild(colDiv);
-                container.appendChild(wrapper);
-            });
-        }
-
-        function renderP2() {
-            const container = document.getElementById('parking-p2');
-            container.innerHTML = '';
-
-            const allees = [
-                parkingConfigP2.alleeE,
-                parkingConfigP2.alleeF,
-                parkingConfigP2.alleeG
-            ];
-
-            allees.forEach((allee) => {
-                const wrapper = document.createElement('div');
-                wrapper.className = 'allee-wrapper';
-
-                const label = document.createElement('div');
-                label.className = 'allee-label' + (allee.hautIsFrigo ? ' frigo' : '');
-                label.textContent = allee.name + (allee.hautIsFrigo ? ' ❄️' : '');
-                wrapper.appendChild(label);
-
-                const colDiv = document.createElement('div');
-                colDiv.className = 'column';
-
-                allee.haut.slice().reverse().forEach(num => {
-                    const isFrigo = allee.hautIsFrigo || false;
-                    const parking = isFrigo ? 'frigo' : 'p2';
-                    const spot = createSpot(num, parking, null, null, isFrigo);
+                    const spot = createSpot(item, 'p1');
                     colDiv.appendChild(spot);
-                });
-
-                const hole = document.createElement('div');
-                hole.className = 'hole';
-                hole.textContent = '• • •';
-                colDiv.appendChild(hole);
-
-                allee.bas.slice().reverse().forEach(num => {
-                    const spot = createSpot(num, 'p2');
-                    colDiv.appendChild(spot);
-                });
-
-                wrapper.appendChild(colDiv);
-                container.appendChild(wrapper);
-            });
-        }
-
-        function renderExtra() {
-            const container = document.getElementById('parking-extra');
-            container.innerHTML = '';
-
-            Object.entries(parkingConfigExtra).forEach(([zone, count]) => {
-                const categoryDiv = document.createElement('div');
-                categoryDiv.className = 'extra-category';
-
-                const title = document.createElement('h3');
-                title.textContent = `${zone} (${count} places)`;
-                categoryDiv.appendChild(title);
-
-                const grid = document.createElement('div');
-                grid.className = 'extra-grid';
-
-                for (let i = 1; i <= count; i++) {
-                    const spotId = `${zone.replace(/[^a-zA-Z0-9]/g, '_')}_${i}`;
-                    const spot = createSpot(i, 'extra', zone, spotId);
-                    grid.appendChild(spot);
                 }
-
-                categoryDiv.appendChild(grid);
-                container.appendChild(categoryDiv);
             });
+
+            wrapper.appendChild(colDiv);
+            container.appendChild(wrapper);
+        });
+    }
+
+    function renderP2() {
+        const container = document.getElementById('parking-p2');
+        container.innerHTML = '';
+
+        const allees = [
+            parkingConfigP2.alleeE,
+            parkingConfigP2.alleeF,
+            parkingConfigP2.alleeG
+        ];
+
+        allees.forEach((allee) => {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'allee-wrapper';
+
+            const label = document.createElement('div');
+            label.className = 'allee-label' + (allee.hautIsFrigo ? ' frigo' : '');
+            label.textContent = allee.name + (allee.hautIsFrigo ? ' \u2744\uFE0F' : '');
+            wrapper.appendChild(label);
+
+            const colDiv = document.createElement('div');
+            colDiv.className = 'column';
+
+            allee.haut.slice().reverse().forEach(num => {
+                const isFrigo = allee.hautIsFrigo || false;
+                const parking = isFrigo ? 'frigo' : 'p2';
+                const spot = createSpot(num, parking, null, null, isFrigo);
+                colDiv.appendChild(spot);
+            });
+
+            const hole = document.createElement('div');
+            hole.className = 'hole';
+            hole.textContent = '\u2022 \u2022 \u2022';
+            colDiv.appendChild(hole);
+
+            allee.bas.slice().reverse().forEach(num => {
+                const spot = createSpot(num, 'p2');
+                colDiv.appendChild(spot);
+            });
+
+            wrapper.appendChild(colDiv);
+            container.appendChild(wrapper);
+        });
+    }
+
+    function renderExtra() {
+        const container = document.getElementById('parking-extra');
+        container.innerHTML = '';
+
+        Object.entries(parkingConfigExtra).forEach(([zone, count]) => {
+            const categoryDiv = document.createElement('div');
+            categoryDiv.className = 'extra-category';
+
+            const title = document.createElement('h3');
+            title.textContent = `${zone} (${count} places)`;
+            categoryDiv.appendChild(title);
+
+            const grid = document.createElement('div');
+            grid.className = 'extra-grid';
+
+            for (let i = 1; i <= count; i++) {
+                const spotId = `${zone.replace(/[^a-zA-Z0-9]/g, '_')}_${i}`;
+                const spot = createSpot(i, 'extra', zone, spotId);
+                grid.appendChild(spot);
+            }
+
+            categoryDiv.appendChild(grid);
+            container.appendChild(categoryDiv);
+        });
+    }
+
+    function createSpot(num, parking, zone = null, spotId = null, isFrigo = false) {
+        const spot = document.createElement('div');
+        spot.className = 'spot';
+
+        if (parking === 'p2') spot.classList.add('p2-spot');
+        if (parking === 'extra') spot.classList.add('extra-spot');
+        if (isFrigo || parking === 'frigo') spot.classList.add('frigo-spot');
+
+        const id = spotId || `${parking}_${num}`;
+        spot.dataset.id = id;
+        spot.dataset.parking = parking;
+        spot.dataset.num = num;
+        if (zone) spot.dataset.zone = zone;
+        if (isFrigo || parking === 'frigo') spot.dataset.frigo = 'true';
+
+        const data = parkingData[parking] ? parkingData[parking][id] : null;
+        const plate = data?.plate || '';
+        const hasCales = data?.cales || false;
+        const hasRemorque = data?.remorque || false;
+        const isSale = data?.sale || false;
+
+        if (plate) spot.classList.add('filled');
+        if (isSale) spot.classList.add('sale');
+
+        let iconsHtml = '';
+        if (hasCales) iconsHtml += '<span title="Cales">\uD83D\uDD3A</span>';
+        if (hasRemorque) iconsHtml += '<span title="Remorque">\uD83D\uDE9B</span>';
+        if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">\u2744\uFE0F</span>';
+        if (isSale) iconsHtml += '<span title="Sale">\uD83E\uDDF9</span>';
+
+        spot.innerHTML = `
+            <span class="spot-number">${String(num).padStart(2, '0')}</span>
+            <span class="spot-plate">${plate}</span>
+            <span class="spot-icons">${iconsHtml}</span>
+        `;
+
+        spot.addEventListener('click', () => openModal(spot));
+
+        return spot;
+    }
+
+    // ============================================
+    // MODAL
+    // ============================================
+    function openModal(spotElement) {
+        const id = spotElement.dataset.id;
+        const num = spotElement.dataset.num;
+        const parking = spotElement.dataset.parking;
+        const zone = spotElement.dataset.zone;
+        const isFrigo = spotElement.dataset.frigo === 'true';
+
+        currentSpot = { id, num, parking, zone, isFrigo, element: spotElement };
+
+        document.getElementById('modal-spot-id').textContent = `Place ${String(num).padStart(2, '0')}`;
+
+        let location = parking.toUpperCase();
+        if (zone) location = zone;
+        if (parking === 'frigo') location = 'P2 - FRIGO';
+        document.getElementById('modal-spot-location').textContent = location;
+
+        const typeEl = document.getElementById('modal-spot-type');
+        if (isFrigo || parking === 'frigo') {
+            typeEl.textContent = '\u2744\uFE0F Place r\u00e9serv\u00e9e FRIGO';
+            typeEl.style.display = 'block';
+        } else {
+            typeEl.style.display = 'none';
         }
 
-        function createSpot(num, parking, zone = null, spotId = null, isFrigo = false) {
-            const spot = document.createElement('div');
-            spot.className = 'spot';
+        const data = parkingData[parking] ? parkingData[parking][id] : null;
+        const plate = data?.plate || '';
+        const hasCales = data?.cales || false;
+        const hasRemorque = data?.remorque || false;
+        const isSale = data?.sale || false;
 
-            if (parking === 'p2') spot.classList.add('p2-spot');
-            if (parking === 'extra') spot.classList.add('extra-spot');
-            if (isFrigo || parking === 'frigo') spot.classList.add('frigo-spot');
+        document.getElementById('modal-input').value = plate;
+        document.getElementById('modal-cales').checked = hasCales;
+        document.getElementById('modal-remorque').checked = hasRemorque;
+        document.getElementById('modal-sale').checked = isSale;
 
-            const id = spotId || `${parking}_${num}`;
-            spot.dataset.id = id;
-            spot.dataset.parking = parking;
-            spot.dataset.num = num;
-            if (zone) spot.dataset.zone = zone;
-            if (isFrigo || parking === 'frigo') spot.dataset.frigo = 'true';
+        document.getElementById('btn-clear').style.display = (plate || isSale) ? 'block' : 'none';
 
-            const data = parkingData[parking] ? parkingData[parking][id] : null;
-            const plate = data?.plate || '';
-            const hasCales = data?.cales || false;
-            const hasRemorque = data?.remorque || false;
-            const isSale = data?.sale || false;
+        document.getElementById('modal-overlay').classList.add('active');
+        document.getElementById('modal-input').focus();
+    }
 
-            if (plate) spot.classList.add('filled');
-            if (isSale) spot.classList.add('sale');
+    function closeModal() {
+        lapiStop();
+        document.getElementById('modal-overlay').classList.remove('active');
+        currentSpot = null;
+    }
+
+    async function saveSpot() {
+        if (!currentSpot) return;
+
+        const plate = document.getElementById('modal-input').value.trim().toUpperCase();
+        const hasCales = document.getElementById('modal-cales').checked;
+        const hasRemorque = document.getElementById('modal-remorque').checked;
+        const isSale = document.getElementById('modal-sale').checked;
+        const { id, parking, element, isFrigo } = currentSpot;
+
+        let spotData = null;
+        if (plate || isSale) {
+            spotData = {
+                plate: plate,
+                cales: hasCales,
+                remorque: hasRemorque,
+                sale: isSale
+            };
+        }
+
+        const result = await apiUpdateSpot(parking, id, spotData);
+
+        if (result.success) {
+            if (plate) {
+                element.classList.add('filled');
+            } else {
+                element.classList.remove('filled');
+            }
+            if (isSale) {
+                element.classList.add('sale');
+            } else {
+                element.classList.remove('sale');
+            }
 
             let iconsHtml = '';
-            if (hasCales) iconsHtml += '<span title="Cales">🔺</span>';
-            if (hasRemorque) iconsHtml += '<span title="Remorque">🚛</span>';
-            if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
-            if (isSale) iconsHtml += '<span title="Sale">🧹</span>';
+            if (hasCales && plate) iconsHtml += '<span title="Cales">\uD83D\uDD3A</span>';
+            if (hasRemorque && plate) iconsHtml += '<span title="Remorque">\uD83D\uDE9B</span>';
+            if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">\u2744\uFE0F</span>';
+            if (isSale) iconsHtml += '<span title="Sale">\uD83E\uDDF9</span>';
 
-            spot.innerHTML = `
-                <span class="spot-number">${String(num).padStart(2, '0')}</span>
-                <span class="spot-plate">${plate}</span>
-                <span class="spot-icons">${iconsHtml}</span>
-            `;
-
-            spot.addEventListener('click', () => openModal(spot));
-
-            return spot;
+            element.querySelector('.spot-plate').textContent = plate;
+            element.querySelector('.spot-icons').innerHTML = iconsHtml;
         }
 
-        // ============================================
-        // MODAL
-        // ============================================
-        function openModal(spotElement) {
-            const id = spotElement.dataset.id;
-            const num = spotElement.dataset.num;
-            const parking = spotElement.dataset.parking;
-            const zone = spotElement.dataset.zone;
-            const isFrigo = spotElement.dataset.frigo === 'true';
+        closeModal();
+    }
 
-            currentSpot = { id, num, parking, zone, isFrigo, element: spotElement };
+    async function clearSpot() {
+        if (!currentSpot) return;
 
-            document.getElementById('modal-spot-id').textContent = `Place ${String(num).padStart(2, '0')}`;
+        const { id, parking, element, isFrigo } = currentSpot;
 
-            let location = parking.toUpperCase();
-            if (zone) location = zone;
-            if (parking === 'frigo') location = 'P2 - FRIGO';
-            document.getElementById('modal-spot-location').textContent = location;
+        const result = await apiUpdateSpot(parking, id, null);
 
-            const typeEl = document.getElementById('modal-spot-type');
-            if (isFrigo || parking === 'frigo') {
-                typeEl.textContent = '❄️ Place réservée FRIGO';
-                typeEl.style.display = 'block';
-            } else {
-                typeEl.style.display = 'none';
-            }
+        if (result.success) {
+            element.classList.remove('filled');
+            element.classList.remove('sale');
+            element.querySelector('.spot-plate').textContent = '';
 
-            const data = parkingData[parking] ? parkingData[parking][id] : null;
-            const plate = data?.plate || '';
-            const hasCales = data?.cales || false;
-            const hasRemorque = data?.remorque || false;
-            const isSale = data?.sale || false;
-
-            document.getElementById('modal-input').value = plate;
-            document.getElementById('modal-cales').checked = hasCales;
-            document.getElementById('modal-remorque').checked = hasRemorque;
-            document.getElementById('modal-sale').checked = isSale;
-
-            document.getElementById('btn-clear').style.display = (plate || isSale) ? 'block' : 'none';
-
-            document.getElementById('modal-overlay').classList.add('active');
-            document.getElementById('modal-input').focus();
+            let iconsHtml = '';
+            if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">\u2744\uFE0F</span>';
+            element.querySelector('.spot-icons').innerHTML = iconsHtml;
         }
 
-        function closeModal() {
-            lapiStop();
-            document.getElementById('modal-overlay').classList.remove('active');
-            currentSpot = null;
-        }
+        closeModal();
+    }
 
-        async function saveSpot() {
-            if (!currentSpot) return;
+    // ============================================
+    // STATS
+    // ============================================
+    function updateStatsDisplay(stats) {
+        document.getElementById('stat-total').textContent = stats.total;
+        document.getElementById('stat-p1').textContent = `${stats.p1.filled}/${stats.p1.total}`;
+        document.getElementById('stat-p2').textContent = `${stats.p2.filled}/${stats.p2.total}`;
+        document.getElementById('stat-frigo').textContent = `${stats.frigo.filled}/${stats.frigo.total}`;
+        document.getElementById('stat-extra').textContent = `${stats.extra.filled}/${stats.extra.total}`;
+        document.getElementById('stat-cales').textContent = stats.cales;
+        document.getElementById('stat-remorques').textContent = stats.remorques;
+        document.getElementById('stat-sales').textContent = stats.sales;
+    }
 
-            const plate = document.getElementById('modal-input').value.trim().toUpperCase();
-            const hasCales = document.getElementById('modal-cales').checked;
-            const hasRemorque = document.getElementById('modal-remorque').checked;
-            const isSale = document.getElementById('modal-sale').checked;
-            const { id, parking, element, isFrigo } = currentSpot;
+    // ============================================
+    // RECHERCHE
+    // ============================================
+    function setupSearch() {
+        const searchInput = document.getElementById('search-input');
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.toUpperCase().trim();
 
-            let spotData = null;
-            if (plate || isSale) {
-                spotData = {
-                    plate: plate,
-                    cales: hasCales,
-                    remorque: hasRemorque,
-                    sale: isSale
-                };
-            }
+            document.querySelectorAll('.spot.highlight').forEach(el => {
+                el.classList.remove('highlight');
+            });
 
-            // Appel API
-            const result = await apiUpdateSpot(parking, id, spotData);
+            if (query.length < 2) return;
 
-            if (result.success) {
-                // Mettre à jour l'affichage
-                if (plate) {
-                    element.classList.add('filled');
-                } else {
-                    element.classList.remove('filled');
+            document.querySelectorAll('.spot').forEach(spot => {
+                const plate = spot.querySelector('.spot-plate').textContent;
+                if (plate && plate.includes(query)) {
+                    spot.classList.add('highlight');
+                    spot.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
-                if (isSale) {
-                    element.classList.add('sale');
-                } else {
-                    element.classList.remove('sale');
-                }
+            });
+        });
+    }
 
-                let iconsHtml = '';
-                if (hasCales && plate) iconsHtml += '<span title="Cales">🔺</span>';
-                if (hasRemorque && plate) iconsHtml += '<span title="Remorque">🚛</span>';
-                if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
-                if (isSale) iconsHtml += '<span title="Sale">🧹</span>';
-
-                element.querySelector('.spot-plate').textContent = plate;
-                element.querySelector('.spot-icons').innerHTML = iconsHtml;
-            }
-
-            closeModal();
-        }
-
-        async function clearSpot() {
-            if (!currentSpot) return;
-
-            const { id, parking, element, isFrigo } = currentSpot;
-
-            const result = await apiUpdateSpot(parking, id, null);
-
+    // ============================================
+    // ACTIONS GLOBALES
+    // ============================================
+    async function clearAll() {
+        if (confirm('\u26A0\uFE0F \u00CAtes-vous s\u00FBr de vouloir effacer TOUTES les donn\u00e9es ?')) {
+            const result = await apiClearAll();
             if (result.success) {
-                element.classList.remove('filled');
-                element.classList.remove('sale');
-                element.querySelector('.spot-plate').textContent = '';
+                renderP1();
+                renderP2();
+                renderExtra();
+            }
+        }
+    }
 
-                let iconsHtml = '';
-                if (isFrigo || parking === 'frigo') iconsHtml += '<span title="Frigo">❄️</span>';
-                element.querySelector('.spot-icons').innerHTML = iconsHtml;
+    // ============================================
+    // EXPORT PDF
+    // ============================================
+    async function exportPDF() {
+        const loading = document.getElementById('export-loading');
+        loading.classList.add('active');
+
+        try {
+            const { jsPDF } = window.jspdf;
+
+            const pdf = new jsPDF({
+                orientation: 'landscape',
+                unit: 'mm',
+                format: 'a4'
+            });
+
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const margin = 8;
+
+            const date = new Date().toLocaleDateString('fr-FR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const totalCamions = document.getElementById('stat-total').textContent;
+            const statP1 = document.getElementById('stat-p1').textContent;
+            const statP2 = document.getElementById('stat-p2').textContent;
+            const statFrigo = document.getElementById('stat-frigo').textContent;
+            const statExtra = document.getElementById('stat-extra').textContent;
+            const statCales = document.getElementById('stat-cales').textContent;
+            const statRemorques = document.getElementById('stat-remorques').textContent;
+            const statSales = document.getElementById('stat-sales').textContent;
+
+            function drawHeader(title) {
+                pdf.setFillColor(18, 18, 26);
+                pdf.rect(0, 0, pageWidth, 28, 'F');
+
+                pdf.setFont('helvetica', 'bold');
+                pdf.setFontSize(16);
+                pdf.setTextColor(232, 232, 240);
+                pdf.text(title, margin, 10);
+
+                pdf.setFontSize(9);
+                pdf.setTextColor(136, 136, 170);
+                pdf.text(`Export: ${date}`, pageWidth - margin, 10, { align: 'right' });
+
+                pdf.setFontSize(10);
+                pdf.setFont('helvetica', 'bold');
+
+                let xPos = margin;
+                pdf.setTextColor(0, 212, 170);
+                pdf.text(`TOTAL: ${totalCamions}`, xPos, 18);
+
+                xPos += 40;
+                pdf.setTextColor(0, 212, 170);
+                pdf.text(`P1: ${statP1}`, xPos, 18);
+
+                xPos += 35;
+                pdf.setTextColor(255, 107, 107);
+                pdf.text(`P2: ${statP2}`, xPos, 18);
+
+                xPos += 35;
+                pdf.setTextColor(0, 191, 255);
+                pdf.text(`Frigo: ${statFrigo}`, xPos, 18);
+
+                xPos += 40;
+                pdf.setTextColor(255, 217, 61);
+                pdf.text(`Extra: ${statExtra}`, xPos, 18);
+
+                xPos = margin;
+                pdf.setTextColor(255, 152, 0);
+                pdf.text(`Cales: ${statCales}`, xPos, 25);
+
+                xPos += 40;
+                pdf.setTextColor(156, 39, 176);
+                pdf.text(`Remorques: ${statRemorques}`, xPos, 25);
+
+                xPos += 50;
+                pdf.setTextColor(139, 69, 19);
+                pdf.text(`Places sales: ${statSales}`, xPos, 25);
             }
 
-            closeModal();
+            // PAGE 1 - P1
+            drawHeader('PARKING P1');
+
+            const p1Section = document.querySelector('.parking-section.p1');
+            const canvasP1 = await html2canvas(p1Section, {
+                scale: 3,
+                backgroundColor: '#12121a',
+                logging: false,
+                useCORS: true
+            });
+
+            const imgP1 = canvasP1.toDataURL('image/png');
+            const availableHeight = pageHeight - 33;
+            const availableWidth = pageWidth - (margin * 2);
+
+            let imgP1Width = availableWidth;
+            let imgP1Height = (canvasP1.height * imgP1Width) / canvasP1.width;
+
+            if (imgP1Height > availableHeight) {
+                imgP1Height = availableHeight;
+                imgP1Width = (canvasP1.width * imgP1Height) / canvasP1.height;
+            }
+
+            const xOffset = (pageWidth - imgP1Width) / 2;
+            pdf.addImage(imgP1, 'PNG', xOffset, 31, imgP1Width, imgP1Height);
+
+            // PAGE 2 - P2
+            pdf.addPage();
+            drawHeader('PARKING P2');
+
+            const p2Section = document.querySelector('.parking-section.p2');
+            const canvasP2 = await html2canvas(p2Section, {
+                scale: 3,
+                backgroundColor: '#12121a',
+                logging: false,
+                useCORS: true
+            });
+
+            const imgP2 = canvasP2.toDataURL('image/png');
+
+            let imgP2Width = availableWidth;
+            let imgP2Height = (canvasP2.height * imgP2Width) / canvasP2.width;
+
+            if (imgP2Height > availableHeight) {
+                imgP2Height = availableHeight;
+                imgP2Width = (canvasP2.width * imgP2Height) / canvasP2.height;
+            }
+
+            const xOffset2 = (pageWidth - imgP2Width) / 2;
+            pdf.addImage(imgP2, 'PNG', xOffset2, 31, imgP2Width, imgP2Height);
+
+            // PAGE 3 - Extra
+            pdf.addPage();
+            drawHeader('PLACES EXTRA');
+
+            const extraSection = document.querySelector('.parking-section.extra');
+            const canvasExtra = await html2canvas(extraSection, {
+                scale: 3,
+                backgroundColor: '#12121a',
+                logging: false,
+                useCORS: true
+            });
+
+            const imgExtra = canvasExtra.toDataURL('image/png');
+
+            let imgExtraWidth = availableWidth;
+            let imgExtraHeight = (canvasExtra.height * imgExtraWidth) / canvasExtra.width;
+
+            if (imgExtraHeight > availableHeight) {
+                imgExtraHeight = availableHeight;
+                imgExtraWidth = (canvasExtra.width * imgExtraHeight) / canvasExtra.height;
+            }
+
+            const xOffset3 = (pageWidth - imgExtraWidth) / 2;
+            pdf.addImage(imgExtra, 'PNG', xOffset3, 31, imgExtraWidth, imgExtraHeight);
+
+            pdf.save(`parking_${new Date().toISOString().split('T')[0]}.pdf`);
+
+        } catch (error) {
+            console.error('Erreur export PDF:', error);
+            alert('\u274C Erreur lors de l\'export PDF');
+        } finally {
+            loading.classList.remove('active');
         }
+    }
 
-        // ============================================
-        // STATS
-        // ============================================
-        function updateStatsDisplay(stats) {
-            document.getElementById('stat-total').textContent = stats.total;
-            document.getElementById('stat-p1').textContent = `${stats.p1.filled}/${stats.p1.total}`;
-            document.getElementById('stat-p2').textContent = `${stats.p2.filled}/${stats.p2.total}`;
-            document.getElementById('stat-frigo').textContent = `${stats.frigo.filled}/${stats.frigo.total}`;
-            document.getElementById('stat-extra').textContent = `${stats.extra.filled}/${stats.extra.total}`;
-            document.getElementById('stat-cales').textContent = stats.cales;
-            document.getElementById('stat-remorques').textContent = stats.remorques;
-            document.getElementById('stat-sales').textContent = stats.sales;
-        }
+    // ============================================
+    // EVENTS
+    // ============================================
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+        if (e.key === 'Enter' && currentSpot) saveSpot();
+    });
 
-        // ============================================
-        // RECHERCHE
-        // ============================================
-        function setupSearch() {
-            const searchInput = document.getElementById('search-input');
-            searchInput.addEventListener('input', (e) => {
-                const query = e.target.value.toUpperCase().trim();
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+    });
 
-                document.querySelectorAll('.spot.highlight').forEach(el => {
-                    el.classList.remove('highlight');
-                });
+    // ============================================
+    // LAPI - Scanner de plaques (Tesseract.js)
+    // ============================================
+    let lapiStream = null;
+    let lapiWorker = null;
 
-                if (query.length < 2) return;
-
-                document.querySelectorAll('.spot').forEach(spot => {
-                    const plate = spot.querySelector('.spot-plate').textContent;
-                    if (plate && plate.includes(query)) {
-                        spot.classList.add('highlight');
-                        spot.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                });
+    async function lapiGetWorker() {
+        if (!lapiWorker) {
+            lapiWorker = await Tesseract.createWorker('eng', 1, {
+                workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+                corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
+            });
+            await lapiWorker.setParameters({
+                tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-. ',
+                tessedit_pageseg_mode: '7',
             });
         }
+        return lapiWorker;
+    }
 
-        // ============================================
-        // ACTIONS GLOBALES
-        // ============================================
-        async function clearAll() {
-            if (confirm('⚠️ Êtes-vous sûr de vouloir effacer TOUTES les données ?')) {
-                const result = await apiClearAll();
-                if (result.success) {
-                    renderP1();
-                    renderP2();
-                    renderExtra();
-                }
-            }
+    async function lapiToggleCamera() {
+        const container = document.getElementById('lapi-camera');
+        if (container.classList.contains('active')) {
+            lapiStop();
+            return;
         }
 
-        // ============================================
-        // EXPORT PDF
-        // ============================================
-        async function exportPDF() {
-            const loading = document.getElementById('export-loading');
-            loading.classList.add('active');
-
-            try {
-                const { jsPDF } = window.jspdf;
-
-                const pdf = new jsPDF({
-                    orientation: 'landscape',
-                    unit: 'mm',
-                    format: 'a4'
-                });
-
-                const pageWidth = pdf.internal.pageSize.getWidth();
-                const pageHeight = pdf.internal.pageSize.getHeight();
-                const margin = 8;
-
-                const date = new Date().toLocaleDateString('fr-FR', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit'
-                });
-
-                const totalCamions = document.getElementById('stat-total').textContent;
-                const statP1 = document.getElementById('stat-p1').textContent;
-                const statP2 = document.getElementById('stat-p2').textContent;
-                const statFrigo = document.getElementById('stat-frigo').textContent;
-                const statExtra = document.getElementById('stat-extra').textContent;
-                const statCales = document.getElementById('stat-cales').textContent;
-                const statRemorques = document.getElementById('stat-remorques').textContent;
-                const statSales = document.getElementById('stat-sales').textContent;
-
-                function drawHeader(title) {
-                    pdf.setFillColor(18, 18, 26);
-                    pdf.rect(0, 0, pageWidth, 28, 'F');
-
-                    pdf.setFont('helvetica', 'bold');
-                    pdf.setFontSize(16);
-                    pdf.setTextColor(232, 232, 240);
-                    pdf.text(title, margin, 10);
-
-                    pdf.setFontSize(9);
-                    pdf.setTextColor(136, 136, 170);
-                    pdf.text(`Export: ${date}`, pageWidth - margin, 10, { align: 'right' });
-
-                    pdf.setFontSize(10);
-                    pdf.setFont('helvetica', 'bold');
-
-                    let xPos = margin;
-                    pdf.setTextColor(0, 212, 170);
-                    pdf.text(`TOTAL: ${totalCamions}`, xPos, 18);
-
-                    xPos += 40;
-                    pdf.setTextColor(0, 212, 170);
-                    pdf.text(`P1: ${statP1}`, xPos, 18);
-
-                    xPos += 35;
-                    pdf.setTextColor(255, 107, 107);
-                    pdf.text(`P2: ${statP2}`, xPos, 18);
-
-                    xPos += 35;
-                    pdf.setTextColor(0, 191, 255);
-                    pdf.text(`Frigo: ${statFrigo}`, xPos, 18);
-
-                    xPos += 40;
-                    pdf.setTextColor(255, 217, 61);
-                    pdf.text(`Extra: ${statExtra}`, xPos, 18);
-
-                    xPos = margin;
-                    pdf.setTextColor(255, 152, 0);
-                    pdf.text(`Cales: ${statCales}`, xPos, 25);
-
-                    xPos += 40;
-                    pdf.setTextColor(156, 39, 176);
-                    pdf.text(`Remorques: ${statRemorques}`, xPos, 25);
-
-                    xPos += 50;
-                    pdf.setTextColor(139, 69, 19);
-                    pdf.text(`Places sales: ${statSales}`, xPos, 25);
-                }
-
-                // PAGE 1 - P1
-                drawHeader('PARKING P1');
-
-                const p1Section = document.querySelector('.parking-section.p1');
-                const canvasP1 = await html2canvas(p1Section, {
-                    scale: 3,
-                    backgroundColor: '#12121a',
-                    logging: false,
-                    useCORS: true
-                });
-
-                const imgP1 = canvasP1.toDataURL('image/png');
-                const availableHeight = pageHeight - 33;
-                const availableWidth = pageWidth - (margin * 2);
-
-                let imgP1Width = availableWidth;
-                let imgP1Height = (canvasP1.height * imgP1Width) / canvasP1.width;
-
-                if (imgP1Height > availableHeight) {
-                    imgP1Height = availableHeight;
-                    imgP1Width = (canvasP1.width * imgP1Height) / canvasP1.height;
-                }
-
-                const xOffset = (pageWidth - imgP1Width) / 2;
-                pdf.addImage(imgP1, 'PNG', xOffset, 31, imgP1Width, imgP1Height);
-
-                // PAGE 2 - P2
-                pdf.addPage();
-                drawHeader('PARKING P2');
-
-                const p2Section = document.querySelector('.parking-section.p2');
-                const canvasP2 = await html2canvas(p2Section, {
-                    scale: 3,
-                    backgroundColor: '#12121a',
-                    logging: false,
-                    useCORS: true
-                });
-
-                const imgP2 = canvasP2.toDataURL('image/png');
-
-                let imgP2Width = availableWidth;
-                let imgP2Height = (canvasP2.height * imgP2Width) / canvasP2.width;
-
-                if (imgP2Height > availableHeight) {
-                    imgP2Height = availableHeight;
-                    imgP2Width = (canvasP2.width * imgP2Height) / canvasP2.height;
-                }
-
-                const xOffset2 = (pageWidth - imgP2Width) / 2;
-                pdf.addImage(imgP2, 'PNG', xOffset2, 31, imgP2Width, imgP2Height);
-
-                // PAGE 3 - Extra
-                pdf.addPage();
-                drawHeader('PLACES EXTRA');
-
-                const extraSection = document.querySelector('.parking-section.extra');
-                const canvasExtra = await html2canvas(extraSection, {
-                    scale: 3,
-                    backgroundColor: '#12121a',
-                    logging: false,
-                    useCORS: true
-                });
-
-                const imgExtra = canvasExtra.toDataURL('image/png');
-
-                let imgExtraWidth = availableWidth;
-                let imgExtraHeight = (canvasExtra.height * imgExtraWidth) / canvasExtra.width;
-
-                if (imgExtraHeight > availableHeight) {
-                    imgExtraHeight = availableHeight;
-                    imgExtraWidth = (canvasExtra.width * imgExtraHeight) / canvasExtra.height;
-                }
-
-                const xOffset3 = (pageWidth - imgExtraWidth) / 2;
-                pdf.addImage(imgExtra, 'PNG', xOffset3, 31, imgExtraWidth, imgExtraHeight);
-
-                pdf.save(`parking_${new Date().toISOString().split('T')[0]}.pdf`);
-
-            } catch (error) {
-                console.error('Erreur export PDF:', error);
-                alert('❌ Erreur lors de l\'export PDF');
-            } finally {
-                loading.classList.remove('active');
-            }
+        try {
+            const video = document.getElementById('lapi-video');
+            lapiStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+            });
+            video.srcObject = lapiStream;
+            container.classList.add('active');
+            document.getElementById('lapi-controls').style.display = 'flex';
+        } catch (err) {
+            alert('Impossible d\'acc\u00e9der \u00e0 la cam\u00e9ra. V\u00e9rifiez les permissions.');
+            console.error('Camera error:', err);
         }
+    }
 
-        // ============================================
-        // EVENTS
-        // ============================================
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeModal();
-            if (e.key === 'Enter' && currentSpot) saveSpot();
-        });
-
-        document.getElementById('modal-overlay').addEventListener('click', (e) => {
-            if (e.target === e.currentTarget) closeModal();
-        });
-
-        // ============================================
-        // LAPI — Scanner de plaques (Tesseract.js)
-        // ============================================
-        let lapiStream = null;
-        let lapiWorker = null;
-
-        async function lapiGetWorker() {
-            if (!lapiWorker) {
-                lapiWorker = await Tesseract.createWorker('eng', 1, {
-                    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-                    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/tesseract-core.wasm.js',
-                });
-                await lapiWorker.setParameters({
-                    tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-. ',
-                    tessedit_pageseg_mode: '7',
-                });
-            }
-            return lapiWorker;
+    function lapiStop() {
+        if (lapiStream) {
+            lapiStream.getTracks().forEach(t => t.stop());
+            lapiStream = null;
         }
+        const video = document.getElementById('lapi-video');
+        if (video) video.srcObject = null;
 
-        async function lapiToggleCamera() {
-            const container = document.getElementById('lapi-camera');
-            if (container.classList.contains('active')) {
+        document.getElementById('lapi-camera').classList.remove('active');
+        document.getElementById('lapi-controls').style.display = 'none';
+        document.getElementById('lapi-status').classList.remove('active');
+    }
+
+    async function lapiCapture() {
+        const video = document.getElementById('lapi-video');
+        const canvas = document.getElementById('lapi-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const cropW = Math.floor(vw * 0.8);
+        const cropH = Math.floor(vh * 0.25);
+        const cropX = Math.floor((vw - cropW) / 2);
+        const cropY = Math.floor((vh - cropH) / 2);
+
+        canvas.width = cropW;
+        canvas.height = cropH;
+
+        ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+        const imageData = ctx.getImageData(0, 0, cropW, cropH);
+        const data = imageData.data;
+        let totalGray = 0;
+        for (let i = 0; i < data.length; i += 4) {
+            totalGray += 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+        }
+        const avgGray = totalGray / (data.length / 4);
+        const threshold = avgGray * 0.65;
+        for (let i = 0; i < data.length; i += 4) {
+            let gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
+            gray = gray > threshold ? 255 : 0;
+            data[i] = data[i+1] = data[i+2] = gray;
+        }
+        ctx.putImageData(imageData, 0, 0);
+
+        document.getElementById('lapi-status').classList.add('active');
+        document.getElementById('btn-lapi').disabled = true;
+
+        try {
+            const worker = await lapiGetWorker();
+            const { data: result } = await worker.recognize(canvas);
+
+            let raw = result.text.trim().toUpperCase();
+            let plate = raw.replace(/[^A-Z0-9\-. ]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+
+            if (plate.length >= 3) {
+                document.getElementById('modal-input').value = plate;
                 lapiStop();
-                return;
+            } else {
+                alert('Plaque non reconnue (' + raw.length + ' car.). R\u00e9essayez avec un meilleur cadrage.');
             }
-
-            try {
-                const video = document.getElementById('lapi-video');
-                lapiStream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
-                });
-                video.srcObject = lapiStream;
-                container.classList.add('active');
-                document.getElementById('lapi-controls').style.display = 'flex';
-            } catch (err) {
-                alert('Impossible d\'accéder à la caméra. Vérifiez les permissions.');
-                console.error('Camera error:', err);
-            }
-        }
-
-        function lapiStop() {
-            if (lapiStream) {
-                lapiStream.getTracks().forEach(t => t.stop());
-                lapiStream = null;
-            }
-            const video = document.getElementById('lapi-video');
-            if (video) video.srcObject = null;
-
-            document.getElementById('lapi-camera').classList.remove('active');
-            document.getElementById('lapi-controls').style.display = 'none';
+        } catch (err) {
+            console.error('OCR error:', err);
+            alert('Erreur lors de l\'analyse. R\u00e9essayez.');
+        } finally {
             document.getElementById('lapi-status').classList.remove('active');
+            document.getElementById('btn-lapi').disabled = false;
         }
-
-        async function lapiCapture() {
-            const video = document.getElementById('lapi-video');
-            const canvas = document.getElementById('lapi-canvas');
-            const ctx = canvas.getContext('2d');
-
-            // Capturer la zone du guide (centre de la vidéo)
-            const vw = video.videoWidth;
-            const vh = video.videoHeight;
-            const cropW = Math.floor(vw * 0.8);
-            const cropH = Math.floor(vh * 0.25);
-            const cropX = Math.floor((vw - cropW) / 2);
-            const cropY = Math.floor((vh - cropH) / 2);
-
-            canvas.width = cropW;
-            canvas.height = cropH;
-
-            // Dessiner la zone croppée
-            ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-
-            // Pré-traitement: niveaux de gris + contraste amélioré
-            const imageData = ctx.getImageData(0, 0, cropW, cropH);
-            const data = imageData.data;
-            // Calculer le seuil moyen pour binarisation adaptative
-            let totalGray = 0;
-            for (let i = 0; i < data.length; i += 4) {
-                totalGray += 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-            }
-            const avgGray = totalGray / (data.length / 4);
-            const threshold = avgGray * 0.65;
-            for (let i = 0; i < data.length; i += 4) {
-                let gray = 0.299 * data[i] + 0.587 * data[i+1] + 0.114 * data[i+2];
-                gray = gray > threshold ? 255 : 0;
-                data[i] = data[i+1] = data[i+2] = gray;
-            }
-            ctx.putImageData(imageData, 0, 0);
-
-            // Afficher le statut
-            document.getElementById('lapi-status').classList.add('active');
-            document.getElementById('btn-lapi').disabled = true;
-
-            try {
-                const worker = await lapiGetWorker();
-                const { data: result } = await worker.recognize(canvas);
-
-                let raw = result.text.trim().toUpperCase();
-                // Nettoyer : garder lettres, chiffres, tirets, espaces, points
-                let plate = raw.replace(/[^A-Z0-9\-. ]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
-
-                if (plate.length >= 3) {
-                    document.getElementById('modal-input').value = plate;
-                    lapiStop();
-                } else {
-                    alert('Plaque non reconnue (' + raw.length + ' car.). Réessayez avec un meilleur cadrage.');
-                }
-            } catch (err) {
-                console.error('OCR error:', err);
-                alert('Erreur lors de l\'analyse. Réessayez.');
-            } finally {
-                document.getElementById('lapi-status').classList.remove('active');
-                document.getElementById('btn-lapi').disabled = false;
-            }
-        }
-    </script>
-</body>
-</html>
+    }
+</script>
+{% endblock %}
