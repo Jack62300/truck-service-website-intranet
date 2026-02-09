@@ -78,3 +78,61 @@
 	</div>
 </div>
 {% endblock %}
+
+{% block javascripts %}
+	{{ parent() }}
+	<script>
+	(function() {
+		const allowedExtensions = [
+			'pdf','doc','docx','xls','xlsx','ppt','pptx','odt','ods','odp','rtf','txt','csv','xml','json',
+			'jpg','jpeg','png','gif','bmp','webp','svg','tiff','tif','ico',
+			'mp4','avi','mov','mkv','wmv','webm',
+			'mp3','wav','ogg','flac','aac',
+			'zip','rar','7z','tar','gz'
+		];
+		const maxFileSize = 100 * 1024 * 1024; // 100 Mo
+
+		const form = document.querySelector('form.admin-form');
+		const fileInput = form ? form.querySelector('input[type="file"]') : null;
+		if (!form || !fileInput) return;
+
+		function showClientError(message) {
+			const prev = document.getElementById('js-upload-error');
+			if (prev) prev.remove();
+
+			const alert = document.createElement('div');
+			alert.id = 'js-upload-error';
+			alert.className = 'alert alert-danger';
+			alert.innerHTML = '<i class="fas fa-exclamation-circle"></i> ' + message;
+			form.parentNode.insertBefore(alert, form);
+			alert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+		}
+
+		form.addEventListener('submit', function(e) {
+			const prev = document.getElementById('js-upload-error');
+			if (prev) prev.remove();
+
+			if (!fileInput.files || fileInput.files.length === 0) return;
+
+			const file = fileInput.files[0];
+			const name = file.name;
+			const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+
+			if (!ext || !allowedExtensions.includes(ext)) {
+				e.preventDefault();
+				showClientError('Extension « .' + (ext || '?') + ' » non prise en charge. Formats acceptés : images, vidéos, audio, documents (PDF, Word, Excel, PowerPoint), archives (ZIP, RAR, 7z).');
+				fileInput.value = '';
+				return;
+			}
+
+			if (file.size > maxFileSize) {
+				e.preventDefault();
+				const sizeMo = Math.round(file.size / (1024 * 1024));
+				showClientError('Le fichier fait ' + sizeMo + ' Mo, ce qui dépasse la limite de 100 Mo.');
+				fileInput.value = '';
+				return;
+			}
+		});
+	})();
+	</script>
+{% endblock %}

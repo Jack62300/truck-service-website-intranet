@@ -40,6 +40,18 @@ class SharedFileController extends AbstractController
         EntityManagerInterface $em,
         SharedFileUploader $uploader,
     ): Response {
+        // Detect if the upload was truncated by PHP (post_max_size exceeded)
+        if ($request->isMethod('POST')) {
+            $contentLength = $request->server->get('CONTENT_LENGTH');
+            $postMaxSize = $this->getPostMaxSizeBytes();
+
+            if ($contentLength && $postMaxSize > 0 && (int) $contentLength > $postMaxSize) {
+                $this->addFlash('danger', 'Le fichier est trop volumineux. Taille maximum autorisée par le serveur : ' . $this->formatFileSize($postMaxSize) . '.');
+
+                return $this->redirectToRoute('shared_file_new');
+            }
+        }
+
         $sharedFile = new SharedFile();
         $form = $this->createForm(SharedFileType::class, $sharedFile);
         $form->handleRequest($request);
@@ -126,5 +138,36 @@ class SharedFileController extends AbstractController
         $this->addFlash('success', 'Fichier supprimé.');
 
         return $this->redirectToRoute('shared_file_index');
+    }
+
+    private function getPostMaxSizeBytes(): int
+    {
+        $val = ini_get('post_max_size');
+        if (!$val) {
+            return 0;
+        }
+
+        $val = trim($val);
+        $unit = strtolower($val[\strlen($val) - 1]);
+        $num = (int) $val;
+
+        return match ($unit) {
+            'g' => $num * 1024 * 1024 * 1024,
+            'm' => $num * 1024 * 1024,
+            'k' => $num * 1024,
+            default => $num,
+        };
+    }
+
+    private function formatFileSize(int $bytes): string
+    {
+        if ($bytes >= 1024 * 1024 * 1024) {
+            return round($bytes / (1024 * 1024 * 1024), 1) . ' Go';
+        }
+        if ($bytes >= 1024 * 1024) {
+            return round($bytes / (1024 * 1024), 1) . ' Mo';
+        }
+
+        return round($bytes / 1024, 1) . ' Ko';
     }
 }
