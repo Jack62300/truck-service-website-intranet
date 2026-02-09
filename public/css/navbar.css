@@ -85,9 +85,12 @@
     margin: 0 auto;
     padding: 0 20px;
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     height: 56px;
+    overflow: visible;
 }
 
 /* =====================================================
@@ -95,12 +98,15 @@
    ===================================================== */
 .navbar-brand-pro {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 10px;
     text-decoration: none;
     padding: 6px 12px;
     border-radius: var(--nav-radius);
     transition: all var(--nav-transition);
+    flex-shrink: 0;
 }
 
 .navbar-brand-pro:hover {
@@ -182,16 +188,22 @@
    ===================================================== */
 .navbar-menu {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     flex: 1;
     justify-content: space-between;
     margin-left: 20px;
+    min-width: 0;
 }
 
 .navbar-section {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 4px;
+    min-width: 0;
 }
 
 .navbar-center {
@@ -208,6 +220,8 @@
    ===================================================== */
 .navbar-end {
     display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
     margin-left: 8px;
