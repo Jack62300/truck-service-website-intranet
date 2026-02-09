@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/shared-files')]
@@ -39,6 +40,7 @@ class SharedFileController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         SharedFileUploader $uploader,
+        LoggerInterface $logger,
     ): Response {
         // Detect if the upload was truncated by PHP (post_max_size exceeded)
         if ($request->isMethod('POST')) {
@@ -60,38 +62,74 @@ class SharedFileController extends AbstractController
             /** @var \Symfony\Component\HttpFoundation\File\UploadedFile $uploadedFile */
             $uploadedFile = $form->get('file')->getData();
 
-            // Capture file info BEFORE upload() moves the temp file
-            $originalName = $uploadedFile->getClientOriginalName();
-            $extension = $uploadedFile->getClientOriginalExtension();
-            $fileSize = $uploadedFile->getSize();
-            $mimeType = $uploadedFile->getClientMimeType() ?? 'application/octet-stream';
+            if (!$uploadedFile) {
+                $this->addFlash('danger', 'Aucun fichier reçu par le serveur. Le fichier est peut-être trop volumineux.');
 
-            $filename = $uploader->upload($uploadedFile);
+                return $this->redirectToRoute('shared_file_new');
+            }
 
-            $sharedFile->setFilename($filename);
-            $sharedFile->setOriginalName($originalName);
-            $sharedFile->setExtension($extension);
-            $sharedFile->setFileSize($fileSize);
-            $sharedFile->setMimeType($mimeType);
-            $sharedFile->setUploadedBy($this->getUser());
+            if (!$uploadedFile->isValid()) {
+                $this->addFlash('danger', match ($uploadedFile->getError()) {
+                    \UPLOAD_ERR_INI_SIZE, \UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille maximum autorisée (' . $this->formatFileSize($this->getPostMaxSizeBytes()) . ').',
+                    \UPLOAD_ERR_PARTIAL => 'Le fichier n\'a été que partiellement envoyé. Veuillez réessayer.',
+                    \UPLOAD_ERR_NO_FILE => 'Aucun fichier n\'a été envoyé.',
+                    \UPLOAD_ERR_NO_TMP_DIR => 'Erreur serveur : répertoire temporaire manquant.',
+                    \UPLOAD_ERR_CANT_WRITE => 'Erreur serveur : impossible d\'écrire le fichier.',
+                    \UPLOAD_ERR_EXTENSION => 'L\'envoi du fichier a été bloqué par le serveur.',
+                    default => 'Erreur lors de l\'envoi du fichier (code ' . $uploadedFile->getError() . ').',
+                });
 
-            // Generate plain password, store it, and hash it
-            $plainPassword = bin2hex(random_bytes(4)); // 8 chars hex
-            $sharedFile->setPlainSharePassword($plainPassword);
-            $sharedFile->setPasswordHash(password_hash($plainPassword, PASSWORD_BCRYPT));
+                return $this->redirectToRoute('shared_file_new');
+            }
 
-            $em->persist($sharedFile);
-            $em->flush();
+            try {
+                // Capture file info BEFORE upload() moves the temp file
+                $originalName = $uploadedFile->getClientOriginalName();
+                $extension = $uploadedFile->getClientOriginalExtension();
+                $fileSize = $uploadedFile->getSize();
+                $mimeType = $uploadedFile->getClientMimeType() ?? 'application/octet-stream';
 
-            $shareUrl = $this->generateUrl('public_shared_file_download', [
-                'token' => $sharedFile->getShareToken(),
-            ], UrlGeneratorInterface::ABSOLUTE_URL);
+                $filename = $uploader->upload($uploadedFile);
 
-            return $this->render('shared_files/created.html.twig', [
-                'sharedFile' => $sharedFile,
-                'shareUrl' => $shareUrl,
-                'plainPassword' => $plainPassword,
-            ]);
+                $sharedFile->setFilename($filename);
+                $sharedFile->setOriginalName($originalName);
+                $sharedFile->setExtension($extension);
+                $sharedFile->setFileSize($fileSize);
+                $sharedFile->setMimeType($mimeType);
+                $sharedFile->setUploadedBy($this->getUser());
+
+                // Generate plain password, store it, and hash it
+                $plainPassword = bin2hex(random_bytes(4)); // 8 chars hex
+                $sharedFile->setPlainSharePassword($plainPassword);
+                $sharedFile->setPasswordHash(password_hash($plainPassword, PASSWORD_BCRYPT));
+
+                $em->persist($sharedFile);
+                $em->flush();
+
+                $shareUrl = $this->generateUrl('public_shared_file_download', [
+                    'token' => $sharedFile->getShareToken(),
+                ], UrlGeneratorInterface::ABSOLUTE_URL);
+
+                return $this->render('shared_files/created.html.twig', [
+                    'sharedFile' => $sharedFile,
+                    'shareUrl' => $shareUrl,
+                    'plainPassword' => $plainPassword,
+                ]);
+            } catch (\Exception $e) {
+                $logger->error('Shared file upload failed: ' . $e->getMessage());
+                $this->addFlash('danger', 'Erreur lors de l\'enregistrement du fichier. Veuillez réessayer.');
+
+                return $this->redirectToRoute('shared_file_new');
+            }
+        }
+
+        // Convert form validation errors to flash messages
+        if ($form->isSubmitted() && !$form->isValid()) {
+            foreach ($form->getErrors(true) as $error) {
+                $this->addFlash('danger', $error->getMessage());
+            }
+
+            return $this->redirectToRoute('shared_file_new');
         }
 
         return $this->render('shared_files/new.html.twig', [
@@ -122,20 +160,30 @@ class SharedFileController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         SharedFileUploader $uploader,
+        LoggerInterface $logger,
     ): Response {
         if ($sharedFile->getUploadedBy() !== $this->getUser()) {
-            throw $this->createAccessDeniedException();
+            $this->addFlash('danger', 'Vous n\'êtes pas autorisé à supprimer ce fichier.');
+
+            return $this->redirectToRoute('shared_file_index');
         }
 
         if (!$this->isCsrfTokenValid('delete-shared-file-' . $sharedFile->getId(), $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Token CSRF invalide.');
+            $this->addFlash('danger', 'Token de sécurité invalide. Veuillez réessayer.');
+
+            return $this->redirectToRoute('shared_file_index');
         }
 
-        $uploader->remove($sharedFile->getFilename());
-        $em->remove($sharedFile);
-        $em->flush();
+        try {
+            $uploader->remove($sharedFile->getFilename());
+            $em->remove($sharedFile);
+            $em->flush();
 
-        $this->addFlash('success', 'Fichier supprimé.');
+            $this->addFlash('success', 'Fichier supprimé.');
+        } catch (\Exception $e) {
+            $logger->error('Shared file deletion failed: ' . $e->getMessage());
+            $this->addFlash('danger', 'Erreur lors de la suppression du fichier.');
+        }
 
         return $this->redirectToRoute('shared_file_index');
     }

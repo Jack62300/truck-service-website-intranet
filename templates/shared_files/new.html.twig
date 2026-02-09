@@ -90,7 +90,7 @@
 			'mp3','wav','ogg','flac','aac',
 			'zip','rar','7z','tar','gz'
 		];
-		const maxFileSize = 100 * 1024 * 1024; // 100 Mo
+		const maxFileSize = 1024 * 1024 * 1024; // 1 Go
 
 		const form = document.querySelector('form.admin-form');
 		const fileInput = form ? form.querySelector('input[type="file"]') : null;
@@ -128,7 +128,7 @@
 			if (file.size > maxFileSize) {
 				e.preventDefault();
 				const sizeMo = Math.round(file.size / (1024 * 1024));
-				showClientError('Le fichier fait ' + sizeMo + ' Mo, ce qui dépasse la limite de 100 Mo.');
+				showClientError('Le fichier fait ' + sizeMo + ' Mo, ce qui dépasse la limite de 1 Go.');
 				fileInput.value = '';
 				return;
 			}
