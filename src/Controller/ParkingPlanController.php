@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\PlateHistoryRepository;
 use App\Service\ParkingStorageService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -128,5 +129,24 @@ class ParkingPlanController extends AbstractController
             'success' => true,
             'stats' => $this->parkingStorage->getStats(),
         ]);
+    }
+
+    /**
+     * API: Suggestions de plaques d'immatriculation (autocomplétion)
+     */
+    #[Route('/api/plates', name: 'parking_api_plates', methods: ['GET'])]
+    public function apiPlates(Request $request, PlateHistoryRepository $plateHistoryRepo): JsonResponse
+    {
+        $query = $request->query->getString('q', '');
+
+        if (mb_strlen($query) < 1) {
+            return $this->json([]);
+        }
+
+        $results = $plateHistoryRepo->searchByPrefix($query, 8);
+
+        $plates = array_map(fn($ph) => $ph->getPlate(), $results);
+
+        return $this->json($plates);
     }
 }

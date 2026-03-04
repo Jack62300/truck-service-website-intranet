@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\ParkingData;
 use App\Entity\User;
 use App\Repository\ParkingDataRepository;
+use App\Repository\PlateHistoryRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -15,7 +16,8 @@ class ParkingStorageService
     public function __construct(
         private ParkingDataRepository $repository,
         private EntityManagerInterface $em,
-        private ChockService $chockService
+        private ChockService $chockService,
+        private PlateHistoryRepository $plateHistoryRepo
     ) {
     }
 
@@ -97,6 +99,12 @@ class ParkingStorageService
         }
 
         $this->saveData($data);
+
+        // Sauvegarder la plaque dans l'historique pour l'autocomplétion
+        $savedPlate = $data[$parking][$spotId]['plate'] ?? '';
+        if ($savedPlate !== '') {
+            $this->plateHistoryRepo->upsert($savedPlate);
+        }
 
         return $data;
     }

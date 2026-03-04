@@ -537,9 +537,47 @@
             gap: 8px;
             margin-bottom: 15px;
         }
+        .plate-input-wrapper {
+            position: relative;
+            flex: 1;
+        }
         .lapi-scan-row input[type="text"] {
             margin-bottom: 0;
-            flex: 1;
+            width: 100%;
+        }
+        .plate-suggestions {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #1e1e2e;
+            border: 1px solid #3a3a5c;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .plate-suggestions.active {
+            display: block;
+        }
+        .plate-suggestion-item {
+            padding: 10px 14px;
+            cursor: pointer;
+            color: #e0e0e0;
+            font-family: monospace;
+            font-size: 15px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #2a2a4a;
+        }
+        .plate-suggestion-item:last-child {
+            border-bottom: none;
+        }
+        .plate-suggestion-item:hover,
+        .plate-suggestion-item.active {
+            background: #2a2a5c;
+            color: #fff;
         }
         .pk-btn-scan {
             padding: 0 18px;
@@ -1047,7 +1085,10 @@
                 <div class="spot-type" id="modal-spot-type"></div>
             </div>
             <div class="lapi-scan-row">
-                <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
+                <div class="plate-input-wrapper">
+                    <input type="text" id="modal-input" placeholder="Plaque d'immatriculation..." maxlength="15" autocomplete="off">
+                    <div class="plate-suggestions" id="plate-suggestions"></div>
+                </div>
                 <button type="button" class="pk-btn-scan" id="btn-lapi" onclick="lapiToggleCamera()" title="Scanner une plaque">
                     <i class="fas fa-camera"></i>
                 </button>
@@ -1431,9 +1472,89 @@
 
     function closeModal() {
         lapiStop();
+        hidePlateSuggestions();
         document.getElementById('modal-overlay').classList.remove('active');
         currentSpot = null;
     }
+
+    // --- Autocomplétion des plaques ---
+    let plateDebounceTimer = null;
+    let plateSuggestionIndex = -1;
+
+    function hidePlateSuggestions() {
+        const box = document.getElementById('plate-suggestions');
+        box.classList.remove('active');
+        box.innerHTML = '';
+        plateSuggestionIndex = -1;
+    }
+
+    function showPlateSuggestions(plates) {
+        const box = document.getElementById('plate-suggestions');
+        if (!plates.length) {
+            hidePlateSuggestions();
+            return;
+        }
+        box.innerHTML = plates.map(p =>
+            '<div class="plate-suggestion-item" data-plate="' + p + '">' + p + '</div>'
+        ).join('');
+        box.classList.add('active');
+        plateSuggestionIndex = -1;
+
+        box.querySelectorAll('.plate-suggestion-item').forEach(item => {
+            item.addEventListener('mousedown', function(e) {
+                e.preventDefault();
+                document.getElementById('modal-input').value = this.dataset.plate;
+                hidePlateSuggestions();
+            });
+        });
+    }
+
+    async function fetchPlateSuggestions(query) {
+        if (query.length < 1) {
+            hidePlateSuggestions();
+            return;
+        }
+        try {
+            const resp = await fetch('/parking/api/plates?q=' + encodeURIComponent(query));
+            const plates = await resp.json();
+            showPlateSuggestions(plates);
+        } catch (e) {
+            hidePlateSuggestions();
+        }
+    }
+
+    document.getElementById('modal-input').addEventListener('input', function() {
+        const val = this.value.trim().toUpperCase();
+        clearTimeout(plateDebounceTimer);
+        plateDebounceTimer = setTimeout(() => fetchPlateSuggestions(val), 200);
+    });
+
+    document.getElementById('modal-input').addEventListener('keydown', function(e) {
+        const box = document.getElementById('plate-suggestions');
+        const items = box.querySelectorAll('.plate-suggestion-item');
+        if (!items.length || !box.classList.contains('active')) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            plateSuggestionIndex = Math.min(plateSuggestionIndex + 1, items.length - 1);
+            items.forEach((it, i) => it.classList.toggle('active', i === plateSuggestionIndex));
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            plateSuggestionIndex = Math.max(plateSuggestionIndex - 1, 0);
+            items.forEach((it, i) => it.classList.toggle('active', i === plateSuggestionIndex));
+        } else if (e.key === 'Enter' && plateSuggestionIndex >= 0) {
+            e.preventDefault();
+            this.value = items[plateSuggestionIndex].dataset.plate;
+            hidePlateSuggestions();
+        } else if (e.key === 'Escape') {
+            hidePlateSuggestions();
+        }
+    });
+
+    document.getElementById('modal-input').addEventListener('blur', function() {
+        setTimeout(hidePlateSuggestions, 150);
+    });
+    // --- Fin autocomplétion ---
 
     async function saveSpot() {
         if (!currentSpot) return;

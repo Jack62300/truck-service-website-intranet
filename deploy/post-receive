@@ -6,6 +6,8 @@ set -e
 
 APP_DIR="/var/www/app/twv/twvparkintranet"
 GIT_DIR="/srv/git/twvparkintranet.git"
+APP_USER="www-data"
+APP_GROUP="www-data"
 
 echo "==> Déploiement TWV Intranet"
 
@@ -15,11 +17,11 @@ git --work-tree="$APP_DIR" --git-dir="$GIT_DIR" checkout -f master
 
 # Permissions
 echo "==> Correction des permissions..."
-chown -R jack:www-data "$APP_DIR"
+chown -R ${APP_USER}:${APP_GROUP} "$APP_DIR"
 find "$APP_DIR" -type d -exec chmod 775 {} \;
 find "$APP_DIR" -type f -exec chmod 664 {} \;
 chmod +x "$APP_DIR/bin/console"
-chmod +x "$APP_DIR/bin/phpunit"
+[ -f "$APP_DIR/bin/phpunit" ] && chmod +x "$APP_DIR/bin/phpunit"
 [ -d "$APP_DIR/deploy" ] && chmod +x "$APP_DIR/deploy/"*.sh 2>/dev/null || true
 chmod -R 775 "$APP_DIR/var" 2>/dev/null || mkdir -p "$APP_DIR/var" && chmod -R 775 "$APP_DIR/var"
 [ -d "$APP_DIR/public/uploads" ] && chmod -R 775 "$APP_DIR/public/uploads"
@@ -27,14 +29,14 @@ chmod -R 775 "$APP_DIR/var" 2>/dev/null || mkdir -p "$APP_DIR/var" && chmod -R 7
 # Composer install (si composer.lock a changé)
 echo "==> Installation des dépendances..."
 cd "$APP_DIR"
-sudo -u jack composer install --no-dev --optimize-autoloader --no-interaction 2>/dev/null || true
+sudo -u ${APP_USER} composer install --no-dev --optimize-autoloader --no-interaction 2>/dev/null || true
 
 # Cache clear
 echo "==> Vidage du cache..."
-sudo -u jack php "$APP_DIR/bin/console" cache:clear --env=prod --no-interaction 2>/dev/null || true
+sudo -u ${APP_USER} php "$APP_DIR/bin/console" cache:clear --env=prod --no-interaction 2>/dev/null || true
 
 # Migrations
 echo "==> Exécution des migrations..."
-sudo -u jack php "$APP_DIR/bin/console" doctrine:migrations:migrate --no-interaction 2>/dev/null || true
+sudo -u ${APP_USER} php "$APP_DIR/bin/console" doctrine:migrations:migrate --no-interaction 2>/dev/null || true
 
 echo "==> Déploiement terminé!"
