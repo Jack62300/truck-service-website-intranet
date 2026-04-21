@@ -257,4 +257,13 @@ src/
 
 ### License
 
-Private — All rights reserved. © TWV Security.
+This project is licensed under the **PolyForm Noncommercial License 1.0.0**.
+
+- **Usage libre** pour tout usage non commercial (personnel, académique, associatif, recherche)
+- **Free to use** for any non-commercial purpose (personal, academic, non-profit, research)
+- **L'usage commercial est interdit** sans autorisation écrite explicite de l'auteur
+- **Commercial use is prohibited** without explicit written permission from the author
+
+See the [LICENSE](./LICENSE) file for full terms.
+
+© 2024 TWV Security — Jack Oneill
