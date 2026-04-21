@@ -266,4 +266,4 @@ This project is licensed under the **PolyForm Noncommercial License 1.0.0**.
 
 See the [LICENSE](./LICENSE) file for full terms.
 
-© 2024 TWV Security — Jack Oneill
+© 2026 Jack Oneill
